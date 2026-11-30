@@ -25,6 +25,29 @@
   }
 }
 
+.comment-form-toggle {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--roast-new-blue);
+  color: var(--roast-white);
+  font-family: "Loved by the King", sans-serif;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--roast-pink);
+    outline-offset: 2px;
+  }
+}
+
 .comments-list {
   list-style: none;
   padding: 0;
@@ -39,8 +62,12 @@
   background: var(--surface);
   border-left: 4px solid var(--roast-new-blue);
   border-radius: 4px;
-  min-width: 100%;
-  max-width: fit-content;
+  /* border-box + width: 100% keeps padding/border inside the list, and
+     overflow-wrap lets long URLs in comment text break instead of
+     stretching the thread wider than the viewport on mobile. */
+  box-sizing: border-box;
+  width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .comment-replies {
@@ -49,10 +76,6 @@
   margin-top: 0.5rem;
   display: flex;
   flex-direction: column;
-
-  .comment {
-    min-width: calc(100% - 1rem);
-  }
 }
 
 .comment-reply {

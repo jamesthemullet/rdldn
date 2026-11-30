@@ -178,6 +178,51 @@ describe("SundayRoastPlanner", () => {
     await act(async () => root.unmount());
   });
 
+  test("shows social share links with encoded picks text and utm params on the results screen", async () => {
+    window.history.replaceState(null, "", "/?area=Soho&budget=25");
+
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    const whatsapp = host.querySelector('a[aria-label="Share your roast picks on WhatsApp"]') as HTMLAnchorElement;
+    const bluesky = host.querySelector('a[aria-label="Share your roast picks on Bluesky"]') as HTMLAnchorElement;
+    const threads = host.querySelector('a[aria-label="Share your roast picks on Threads"]') as HTMLAnchorElement;
+
+    expect(whatsapp).not.toBeNull();
+    expect(whatsapp.href).toContain("https://wa.me/?text=");
+    expect(whatsapp.href).toContain(encodeURIComponent("Soho Roast (8.5/10)"));
+    expect(whatsapp.href).toContain(encodeURIComponent("utm_source=planner_share"));
+    expect(whatsapp.href).toContain(encodeURIComponent("utm_medium=whatsapp"));
+
+    expect(bluesky.href).toContain("https://bsky.app/intent/compose?text=");
+    expect(bluesky.href).toContain(encodeURIComponent("utm_medium=bluesky"));
+
+    expect(threads.href).toContain("https://www.threads.net/intent/post?text=");
+    expect(threads.href).toContain(encodeURIComponent("utm_medium=threads"));
+
+    await act(async () => root.unmount());
+  });
+
+  test("copies the share text to the clipboard when Copy text is clicked", async () => {
+    window.history.replaceState(null, "", "/?area=Soho&budget=25");
+
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    const copyTextBtn = getButton(host, "Copy text");
+    await act(async () => copyTextBtn.click());
+    await waitForEffects();
+
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+      expect.stringContaining("My top Sunday roast picks in Soho (under £25): Soho Roast (8.5/10)")
+    );
+    expect(host.textContent).toContain("Copied!");
+
+    await act(async () => root.unmount());
+  });
+
   test("restores from URL params and jumps directly to results step", async () => {
     window.history.replaceState(null, "", "/?area=Soho");
 
@@ -188,6 +233,144 @@ describe("SundayRoastPlanner", () => {
     expect(host.textContent).not.toContain("Step 1 of 3");
     expect(host.textContent).toContain("Soho Roast");
     expect(host.textContent).not.toContain("Camden Roast");
+    expect(host.textContent).not.toContain("Closed Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("filters by borough when the 'By borough' tab is selected", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    await act(async () => getButton(host, "By borough").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Westminster").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).not.toContain("Camden Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("filters by tube line when the 'By tube line' tab is selected", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    await act(async () => getButton(host, "By tube line").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Bakerloo").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).not.toContain("Camden Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("back button returns to the previous step", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Step 1 of 3");
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    expect(host.textContent).toContain("Step 2 of 3");
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    expect(host.textContent).toContain("Step 3 of 3");
+
+    await act(async () => getButton(host, "Back").click());
+    await waitForEffects();
+    expect(host.textContent).toContain("Step 2 of 3");
+
+    await act(async () => getButton(host, "Back").click());
+    await waitForEffects();
+    expect(host.textContent).toContain("Step 1 of 3");
+
+    await act(async () => root.unmount());
+  });
+
+  test("reset button returns to step 1 and clears selection", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Soho").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).not.toContain("Camden Roast");
+
+    await act(async () => getButton(host, "Try again").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Step 1 of 3");
+    expect(host.textContent).toContain("Where do you want to eat?");
+
+    await act(async () => root.unmount());
+  });
+
+  test("budget filter excludes posts priced above the selected maximum", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Up to £20").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).not.toContain("Camden Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("restores from URL borough param and filters results by borough", async () => {
+    window.history.replaceState(null, "", "/?borough=Camden");
+
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    expect(host.textContent).not.toContain("Step 1 of 3");
+    expect(host.textContent).toContain("Camden Roast");
+    expect(host.textContent).not.toContain("Soho Roast");
     expect(host.textContent).not.toContain("Closed Roast");
 
     await act(async () => root.unmount());

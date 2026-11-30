@@ -3,20 +3,20 @@ type Props = {
   postSlug: string;
   postTitle: string;
   postRating?: string | null;
+  hideSignIn?: boolean;
 };
 
-const { postSlug, postTitle, postRating } = Astro.props;
+const { postSlug, postTitle, postRating, hideSignIn = false } = Astro.props;
 
 import "./visit-button.css";
 ---
 
 <div
   x-data={`visitButton(${JSON.stringify({ postSlug, postTitle, postRating: postRating ?? null })})`}
-  x-show="flagEnabled"
 >
-  <a x-show="signedOut" href="/sign-in" class="visit-btn visit-sign-in"
-    >Sign in to log a visit</a
-  >
+  {!hideSignIn && (
+    <a x-show="signedOut" href="/sign-in" class="visit-btn visit-sign-in">Sign in to log a visit</a>
+  )}
   <button
     x-show="!signedOut"
     type="button"
@@ -35,4 +35,7 @@ import "./visit-button.css";
       x-text="loading ? 'Saving…' : visited ? ' Visited' : ' Mark as visited'"
     ></span>
   </button>
+  <p class="visit-btn__hint" x-show="!signedOut && visited">
+    Rate this place from <a href="/my-roasts">My Roasts</a>.
+  </p>
 </div>

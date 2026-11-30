@@ -2,13 +2,35 @@ import type { APIContext } from "astro";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../lib/db";
 import { users, visits } from "../../lib/schema";
+import { isNonEmptyString, isOptionalNullableString } from "../../lib/validation";
+
+type VisitsPostBody = {
+  postSlug: string;
+  postTitle: string;
+  postRating?: string | null;
+  notes?: string | null;
+};
+
+function isValidVisitsPostBody(body: unknown): body is VisitsPostBody {
+  if (typeof body !== "object" || body === null) {
+    return false;
+  }
+
+  const { postSlug, postTitle, postRating, notes } = body as Record<string, unknown>;
+  return (
+    isNonEmptyString(postSlug) &&
+    isNonEmptyString(postTitle) &&
+    isOptionalNullableString(postRating) &&
+    isOptionalNullableString(notes)
+  );
+}
 
 async function getUserId(clerkId: string): Promise<string | null> {
   const [user] = await db.select({ id: users.id }).from(users).where(eq(users.clerkId, clerkId)).limit(1);
   return user?.id ?? null;
 }
 
-export async function GET(context: APIContext) {
+export async function GET(context: APIContext): Promise<Response> {
   const { userId: clerkId } = context.locals.auth();
 
   if (!clerkId) {
@@ -27,24 +49,25 @@ export async function GET(context: APIContext) {
   });
 }
 
-export async function POST(context: APIContext) {
+export async function POST(context: APIContext): Promise<Response> {
   const { userId: clerkId } = context.locals.auth();
 
   if (!clerkId) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
-  const body = await context.request.json();
-  const { postSlug, postTitle, postRating, notes } = body as {
-    postSlug: string;
-    postTitle: string;
-    postRating?: string | null;
-    notes?: string | null;
-  };
+  let body: unknown;
+  try {
+    body = await context.request.json();
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON body" }), { status: 400 });
+  }
 
-  if (!postSlug || !postTitle) {
+  if (!isValidVisitsPostBody(body)) {
     return new Response(JSON.stringify({ error: "postSlug and postTitle are required" }), { status: 400 });
   }
+
+  const { postSlug, postTitle, postRating, notes } = body;
 
   let userId = await getUserId(clerkId);
   if (!userId) {

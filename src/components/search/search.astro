@@ -1,4 +1,6 @@
 ---
+import { DEFAULT_RATING_COLOR, RATING_COLOR_THRESHOLDS } from "../../lib/ratingColor";
+
 type Props = {
   resultLimit: number;
 };
@@ -7,7 +9,7 @@ const { resultLimit = 4 } = Astro.props;
 ---
 
 <div x-data="searchComponent" data-result-limit={resultLimit}>
-  <form @submit.prevent="handleSearch">
+  <form @submit.prevent="handleSearch" role="search">
     <label for="search-input" class="sr-only">Search posts</label>
     <input
       id="search-input"
@@ -51,6 +53,8 @@ const { resultLimit = 4 } = Astro.props;
               :href="`/${post.slug}`"
               rel="noopener noreferrer"
               class="featured-image"
+              aria-hidden="true"
+              tabindex="-1"
             >
               <img
                 :src="post.featuredImage?.node?.sourceUrl"
@@ -63,18 +67,29 @@ const { resultLimit = 4 } = Astro.props;
         </template>
       </ul>
     </section>
-    <p x-show="searchPerformed && searchResults.length === 0">
+    <p x-show="searchPerformed && !searchError && searchResults.length === 0">
       No results found.
+    </p>
+    <p class="search-error" x-show="searchError">
+      Search is unavailable right now. Please try again in a moment.
     </p>
   </div>
 </div>
 
-<script is:inline define:vars={{ GRAPHQL_URL: import.meta.env.PUBLIC_GRAPHQL_URL }}>
+<script
+  is:inline
+  define:vars={{
+    GRAPHQL_URL: import.meta.env.PUBLIC_GRAPHQL_URL,
+    RATING_COLOR_THRESHOLDS,
+    DEFAULT_RATING_COLOR,
+  }}
+>
   document.addEventListener("alpine:init", () => {
     Alpine.data("searchComponent", () => ({
       searchTerm: "",
       searchResults: [],
       searchPerformed: false,
+      searchError: false,
       resultLimit: 4,
 
       init() {
@@ -84,52 +99,57 @@ const { resultLimit = 4 } = Astro.props;
 
       getScoreColor(scoreStr) {
         const score = parseFloat(scoreStr);
-        if (isNaN(score)) return { color: "#fff", background: "#000000" };
-        if (score >= 9) return { color: "#fff", background: "#4B0082" };
-        if (score >= 8.5) return { color: "#fff", background: "#83539B" };
-        if (score >= 8) return { color: "#fff", background: "#588EB5" };
-        if (score >= 7.5) return { color: "#000", background: "#51A790" };
-        if (score >= 7) return { color: "#000", background: "#4D7833" };
-        if (score >= 6.5) return { color: "#000", background: "#6A972A" };
-        if (score >= 6) return { color: "#000", background: "#CFB920" };
-        if (score >= 5) return { color: "#fff", background: "#CF7C1D" };
-        if (score >= 4) return { color: "#fff", background: "#FF0000" };
-        if (score >= 3) return { color: "#fff", background: "#8B0000" };
-        return { color: "#fff", background: "#000000" };
+        if (isNaN(score)) return DEFAULT_RATING_COLOR;
+        const threshold = RATING_COLOR_THRESHOLDS.find((t) => score >= t.min);
+        return threshold
+          ? { color: threshold.color, background: threshold.background }
+          : DEFAULT_RATING_COLOR;
       },
 
       async handleSearch() {
-        const response = await fetch(GRAPHQL_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: `
-              query SearchPosts($search: String!, $first: Int!) {
-                posts(where: { search: $search }, first: $first) {
-                  nodes {
-                    title
-                    slug
-                    featuredImage {
-                      node {
-                        sourceUrl
-                      }
+        // GET rather than POST: WAF rules on the WordPress host (Wordfence) have blocked
+        // POSTed post queries before, and GET responses can be cached.
+        const params = new URLSearchParams({
+          query: `
+            query SearchPosts($search: String!, $first: Int!) {
+              posts(where: { search: $search }, first: $first) {
+                nodes {
+                  title
+                  slug
+                  featuredImage {
+                    node {
+                      sourceUrl
                     }
-                    ratings { nodes { name } }
-                    areas { nodes { name } }
-                    closedDowns { nodes { name } }
                   }
+                  ratings { nodes { name } }
+                  areas { nodes { name } }
+                  closedDowns { nodes { name } }
                 }
               }
-            `,
-            variables: {
-              search: this.searchTerm,
-              first: this.resultLimit,
-            },
+            }
+          `,
+          variables: JSON.stringify({
+            search: this.searchTerm,
+            first: this.resultLimit,
           }),
         });
 
-        const json = await response.json();
-        this.searchResults = json.data.posts.nodes || [];
+        try {
+          const response = await fetch(`${GRAPHQL_URL}?${params}`);
+          if (!response.ok) throw new Error(`Search request failed: ${response.status}`);
+
+          const json = await response.json();
+          if (json.errors || !json.data?.posts) {
+            throw new Error(`Search GraphQL error: ${JSON.stringify(json.errors)}`);
+          }
+
+          this.searchResults = json.data.posts.nodes || [];
+          this.searchError = false;
+        } catch (error) {
+          console.error(error);
+          this.searchResults = [];
+          this.searchError = true;
+        }
         this.searchPerformed = true;
       },
     }));

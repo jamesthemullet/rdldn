@@ -1,4 +1,3 @@
-import type { Clerk as ClerkInstance } from "@clerk/shared/types";
 import type { Alpine as AlpineInstance } from "alpinejs";
 
 type WishlistButtonProps = {
@@ -13,26 +12,27 @@ type VisitButtonProps = {
   postRating: string | null;
 };
 
-function isAuthFeaturesFlagEnabled(): boolean {
-  const match = document.cookie.match(/(^| )flag_authFeatures=([^;]+)/);
-  const val = match ? match[2] : null;
-  return val === "true";
-}
+type RatingAverageProps = {
+  postSlug: string;
+};
+
+type RatingInputProps = {
+  postSlug: string;
+  initialRating: number | null;
+};
 
 export default (alpine: AlpineInstance) => {
-  (window as unknown as { Alpine: AlpineInstance }).Alpine = alpine;
+  window.Alpine = alpine;
 
   alpine.data("wishlistButton", (props: WishlistButtonProps = {} as WishlistButtonProps) => {
     const { postSlug, postTitle, postRating } = props;
     return {
       saved: false,
       signedOut: false,
-      flagEnabled: isAuthFeaturesFlagEnabled(),
       loading: false,
 
       async init() {
-        if (!this.flagEnabled) return;
-        const clerk = (window as unknown as { Clerk?: ClerkInstance }).Clerk;
+        const clerk = window.Clerk;
         if (!clerk) {
           this.signedOut = true;
           return;
@@ -84,12 +84,10 @@ export default (alpine: AlpineInstance) => {
     return {
       visited: false,
       signedOut: false,
-      flagEnabled: isAuthFeaturesFlagEnabled(),
       loading: false,
 
       async init() {
-        if (!this.flagEnabled) return;
-        const clerk = (window as unknown as { Clerk?: ClerkInstance }).Clerk;
+        const clerk = window.Clerk;
         if (!clerk) {
           this.signedOut = true;
           return;
@@ -136,9 +134,79 @@ export default (alpine: AlpineInstance) => {
     };
   });
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => alpine.start());
-  } else {
-    alpine.start();
-  }
+  alpine.data("ratingAverage", (props: RatingAverageProps = {} as RatingAverageProps) => {
+    const { postSlug } = props;
+    return {
+      loading: true,
+      average: null as number | null,
+      ratingCount: 0,
+
+      async init() {
+        try {
+          const res = await fetch(`/api/ratings/${postSlug}`);
+          if (res.ok) {
+            const data: { average: number | null; count: number } = await res.json();
+            this.average = data.average;
+            this.ratingCount = data.count;
+          }
+        } catch {
+          // ignore — no average shown
+        } finally {
+          this.loading = false;
+        }
+      },
+    };
+  });
+
+  alpine.data("ratingInput", (props: RatingInputProps = {} as RatingInputProps) => {
+    const { postSlug, initialRating } = props;
+    return {
+      rating: initialRating,
+      saving: false,
+      saved: false,
+
+      preview(value: string) {
+        this.saved = false;
+        this.rating = Number(value);
+      },
+
+      async rate(value: string) {
+        const numericValue = Number(value);
+        if (this.saving || Number.isNaN(numericValue)) return;
+        this.saving = true;
+        this.saved = false;
+        try {
+          const res = await fetch(`/api/visits/${postSlug}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userRating: numericValue }),
+          });
+          if (res.ok) {
+            this.rating = numericValue;
+            this.saved = true;
+          }
+        } finally {
+          this.saving = false;
+        }
+      },
+
+      async clear() {
+        if (this.saving) return;
+        this.saving = true;
+        this.saved = false;
+        try {
+          const res = await fetch(`/api/visits/${postSlug}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userRating: null }),
+          });
+          if (res.ok) {
+            this.rating = null;
+          }
+        } finally {
+          this.saving = false;
+        }
+      },
+    };
+  });
 };

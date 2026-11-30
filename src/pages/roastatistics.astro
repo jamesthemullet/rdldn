@@ -86,7 +86,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
     title={singlePage.title}
   />
   <div class="container">
-    <div set:html={singlePage.content} />
+    <div set:html={sanitizeContent(singlePage.content)} />
     <section class="other-list">
       <ul>
         {
@@ -101,6 +101,8 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
                 href={`/${post?.slug}`}
                 rel="noopener noreferrer"
                 class="featured-image"
+                aria-hidden="true"
+                tabindex="-1"
               >
                 <img
                   src={post?.featuredImageUrl}

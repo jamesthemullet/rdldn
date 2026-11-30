@@ -3,7 +3,7 @@ export type Size = {
   sourceUrl: string;
 };
 
-export type Sizes = {
+type Sizes = {
   name: string;
   sourceUrl: string;
 }[];
@@ -77,11 +77,6 @@ export type PostsConnection = {
     hasNextPage: boolean;
     endCursor: string | null;
   };
-};
-
-export type Location = {
-  name: string;
-  slug: string;
 };
 
 export type Page = {

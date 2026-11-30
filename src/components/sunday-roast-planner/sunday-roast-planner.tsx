@@ -1,5 +1,6 @@
 import { useAuth } from "@clerk/astro/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { parsePrice } from "../../lib/parsePrice";
 import type { Post } from "../../types";
 import WishlistButton from "../wishlist-button/wishlist-button.tsx";
 import "./sunday-roast-planner.css";
@@ -24,13 +25,32 @@ const RATING_OPTIONS = [
 
 const getAdjustedPrice = (post: Post, inflationIndex: Record<string, number>): number | null => {
   const year = post.yearsOfVisit?.nodes[0]?.name ?? "";
-  const priceStr = post.prices?.nodes[0]?.name ?? "";
-  const match = priceStr.match(/[\d,.]+/);
-  if (!match) return null;
-  const raw = Number.parseFloat(match[0].replace(",", ""));
-  if (Number.isNaN(raw) || raw <= 0) return null;
+  const raw = parsePrice(post.prices?.nodes[0]?.name);
+  if (!raw) return null;
   const multiplier = year ? (inflationIndex[year] ?? 1) : 1;
   return raw * multiplier;
+};
+
+const PriceDisplay = ({
+  post,
+  inflationIndex,
+  mostRecentYear,
+}: {
+  post: Post;
+  inflationIndex: Record<string, number>;
+  mostRecentYear: string;
+}) => {
+  const adjusted = getAdjustedPrice(post, inflationIndex);
+  const raw = post.prices?.nodes[0]?.name;
+  if (!raw) return null;
+  if (adjusted !== null && mostRecentYear) {
+    return (
+      <span className="planner__result-price" title={`Originally ${raw}; estimated ${mostRecentYear} price`}>
+        ~£{adjusted.toFixed(2)}
+      </span>
+    );
+  }
+  return <span className="planner__result-price">{raw}</span>;
 };
 
 const SundayRoastPlanner = ({
@@ -54,6 +74,7 @@ const SundayRoastPlanner = ({
   const [budget, setBudget] = useState("");
   const [minRating, setMinRating] = useState("");
   const [copied, setCopied] = useState(false);
+  const [textCopied, setTextCopied] = useState(false);
 
   const openPosts = useMemo(
     () => posts.filter((p) => !p.closedDowns?.nodes[0]?.name),
@@ -167,12 +188,12 @@ const SundayRoastPlanner = ({
     window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
   }, []);
 
-  function showResults(): void {
+  const showResults = useCallback((): void => {
     updateUrl(locationType, area, borough, tubeLine, budget, minRating);
     setStep("results");
-  }
+  }, [updateUrl, locationType, area, borough, tubeLine, budget, minRating]);
 
-  function reset(): void {
+  const reset = useCallback((): void => {
     setLocationType("area");
     setArea("");
     setBorough("");
@@ -181,34 +202,60 @@ const SundayRoastPlanner = ({
     setMinRating("");
     setStep(1);
     window.history.replaceState(null, "", window.location.pathname);
-  }
+  }, []);
 
-  function copyLink(): void {
+  const copyLink = useCallback((): void => {
     navigator.clipboard.writeText(window.location.href).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
-  }
+  }, []);
 
-  function handleSaveToggle(slug: string, nowSaved: boolean): void {
+  const shareUrl = useCallback((medium: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("utm_source", "planner_share");
+    url.searchParams.set("utm_medium", medium);
+    return url.toString();
+  }, []);
+
+  const handleSaveToggle = useCallback((slug: string, nowSaved: boolean): void => {
     setSavedSlugs((prev) => {
       const next = new Set(prev);
       if (nowSaved) next.add(slug);
       else next.delete(slug);
       return next;
     });
-  }
+  }, []);
 
-  function switchLocationType(lt: LocationType): void {
+  const switchLocationType = useCallback((lt: LocationType): void => {
     setLocationType(lt);
     setArea("");
     setBorough("");
     setTubeLine("");
-  }
+  }, []);
 
   const locationLabel = locationType === "borough"
     ? (borough || "no preference")
     : (area || "no preference");
+
+  const shareText = useMemo(() => {
+    if (results.length === 0) return "";
+    const picks = results
+      .map((post) => {
+        const rating = post.ratings?.nodes[0]?.name;
+        return rating ? `${post.title} (${rating}/10)` : post.title;
+      })
+      .join(", ");
+    const budgetSuffix = budget ? ` (under £${budget})` : "";
+    return `🍖 My top Sunday roast picks in ${locationLabel}${budgetSuffix}: ${picks}`;
+  }, [results, locationLabel, budget]);
+
+  const copyShareText = useCallback(() => {
+    navigator.clipboard.writeText(`${shareText} ${shareUrl("copy")}`).then(() => {
+      setTextCopied(true);
+      setTimeout(() => setTextCopied(false), 2000);
+    });
+  }, [shareText, shareUrl]);
 
   return (
     <div className="planner">
@@ -250,6 +297,7 @@ const SundayRoastPlanner = ({
               <button
                 type="button"
                 className={`planner__option ${area === "" ? "planner__option--selected" : ""}`}
+                aria-pressed={area === ""}
                 onClick={() => setArea("")}
               >
                 No preference
@@ -259,6 +307,7 @@ const SundayRoastPlanner = ({
                   key={a}
                   type="button"
                   className={`planner__option ${area === a ? "planner__option--selected" : ""}`}
+                  aria-pressed={area === a}
                   onClick={() => setArea(a)}
                 >
                   {a}
@@ -271,6 +320,7 @@ const SundayRoastPlanner = ({
               <button
                 type="button"
                 className={`planner__option ${borough === "" ? "planner__option--selected" : ""}`}
+                aria-pressed={borough === ""}
                 onClick={() => setBorough("")}
               >
                 No preference
@@ -280,6 +330,7 @@ const SundayRoastPlanner = ({
                   key={b}
                   type="button"
                   className={`planner__option ${borough === b ? "planner__option--selected" : ""}`}
+                  aria-pressed={borough === b}
                   onClick={() => setBorough(b)}
                 >
                   {b}
@@ -292,6 +343,7 @@ const SundayRoastPlanner = ({
               <button
                 type="button"
                 className={`planner__option ${tubeLine === "" ? "planner__option--selected" : ""}`}
+                aria-pressed={tubeLine === ""}
                 onClick={() => setTubeLine("")}
               >
                 No preference
@@ -301,6 +353,7 @@ const SundayRoastPlanner = ({
                   key={tl}
                   type="button"
                   className={`planner__option ${tubeLine === tl ? "planner__option--selected" : ""}`}
+                  aria-pressed={tubeLine === tl}
                   onClick={() => setTubeLine(tl)}
                 >
                   {tl}
@@ -331,6 +384,7 @@ const SundayRoastPlanner = ({
                 key={opt.value}
                 type="button"
                 className={`planner__option ${budget === opt.value ? "planner__option--selected" : ""}`}
+                aria-pressed={budget === opt.value}
                 onClick={() => setBudget(opt.value)}
               >
                 {opt.label}
@@ -362,6 +416,7 @@ const SundayRoastPlanner = ({
                 key={opt.value}
                 type="button"
                 className={`planner__option ${minRating === opt.value ? "planner__option--selected" : ""}`}
+                aria-pressed={minRating === opt.value}
                 onClick={() => setMinRating(opt.value)}
               >
                 {opt.label}
@@ -410,19 +465,7 @@ const SundayRoastPlanner = ({
                             {post.ratings.nodes[0].name}/10
                           </span>
                         )}
-                        {(() => {
-                          const adjusted = getAdjustedPrice(post, inflationIndex);
-                          const raw = post.prices?.nodes[0]?.name;
-                          if (!raw) return null;
-                          if (adjusted !== null && mostRecentYear) {
-                            return (
-                              <span className="planner__result-price" title={`Originally ${raw}; estimated ${mostRecentYear} price`}>
-                                ~£{adjusted.toFixed(2)}
-                              </span>
-                            );
-                          }
-                          return <span className="planner__result-price">{raw}</span>;
-                        })()}
+                        <PriceDisplay post={post} inflationIndex={inflationIndex} mostRecentYear={mostRecentYear} />
                         {post.boroughs?.nodes[0]?.name && (
                           <span className="planner__result-area">
                             {post.boroughs.nodes[0].name}
@@ -448,6 +491,46 @@ const SundayRoastPlanner = ({
                   {copied ? "Copied!" : "Copy shareable link"}
                 </button>
               </div>
+              <section className="planner__result-actions" aria-labelledby="planner-share-heading">
+                <p className="planner__share-label" id="planner-share-heading">
+                  Share with friends:
+                </p>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl("whatsapp")}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="planner__share-btn"
+                  aria-label="Share your roast picks on WhatsApp"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={`https://bsky.app/intent/compose?text=${encodeURIComponent(`${shareText} ${shareUrl("bluesky")}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="planner__share-btn"
+                  aria-label="Share your roast picks on Bluesky"
+                >
+                  Bluesky
+                </a>
+                <a
+                  href={`https://www.threads.net/intent/post?text=${encodeURIComponent(`${shareText} ${shareUrl("threads")}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="planner__share-btn"
+                  aria-label="Share your roast picks on Threads"
+                >
+                  Threads
+                </a>
+                <button
+                  type="button"
+                  className="planner__share-btn"
+                  onClick={copyShareText}
+                  aria-label="Copy your roast picks text to clipboard"
+                >
+                  {textCopied ? "Copied!" : "Copy text"}
+                </button>
+              </section>
             </>
           )}
         </div>

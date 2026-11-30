@@ -1,10 +1,13 @@
 # robots.txt
 
 User-agent: *
-Disallow: /404.html
-Disallow: /flags
-Disallow: /sign-in
+Disallow: /404
 Disallow: /api/
 
 # Allow all other pages
 Allow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+Sitemap: https://rdldn.co.uk/sitemap-index.xml

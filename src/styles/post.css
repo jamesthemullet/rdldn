@@ -66,26 +66,32 @@ section {
 
       li {
         list-style: none;
-        display: inline-block;
+        display: flex;
+        flex-direction: column;
         flex: 0 0 auto;
-        align-content: end;
         max-width: 70%;
 
         @media (min-width: 768px) {
-          max-width: 45%;
+          flex: 1 1 0;
+          max-width: calc(33.333% - 0.67rem);
         }
 
-        @media (min-width: 1200px) {
-          flex: 33%;
-          max-width: calc(33% - 1rem);
+        h4 {
+          margin-top: 0.5rem;
         }
-        @media (min-width: 1400px) {
-          flex: 33%;
-          max-width: calc(33% - 1rem);
+
+        /* Photo sits above the title; the DOM keeps the title first for screen readers. */
+        > a[aria-hidden="true"] {
+          order: -1;
+        }
+
+        p {
+          font-size: 1rem;
         }
 
         img {
           aspect-ratio: 4 / 3;
+          object-fit: cover;
         }
       }
 
@@ -176,7 +182,6 @@ h4 {
   .featured-image {
     margin: 0 auto;
     max-width: 100%;
-    height: auto;
     margin-top: 64px;
 
     @media (min-width: 1024px) {
@@ -209,6 +214,8 @@ h4 {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .copyright-overlay {
@@ -508,7 +515,7 @@ p {
     gap: 0.5rem;
     margin-top: 1rem;
 
-    h3 {
+    :is(h3, h4) {
       text-decoration: none;
 
       a {
@@ -636,6 +643,10 @@ p {
     }
   }
 
+  .station-name {
+    padding-right: 1rem;
+  }
+
   .station-post {
     margin-left: auto;
     text-align: right;
@@ -646,6 +657,14 @@ p {
       color: var(--roast-main-text);
     }
   }
+}
+
+.tube-branch-heading {
+  margin: 1.5rem 0 0;
+}
+
+.station-rating {
+  padding-left: 0.5rem;
 }
 
 .heading-underline {
@@ -678,6 +697,9 @@ p {
   }
   &.victoria {
     text-decoration-color: var(--victoria);
+  }
+  &.elizabeth {
+    text-decoration-color: var(--elizabeth);
   }
 }
 
@@ -879,4 +901,36 @@ p {
 .re-reviewed-rating {
   color: #888;
   text-decoration: line-through;
+}
+
+/* Keep WordPress page content inside the viewport on narrow screens:
+   long unbroken strings (URLs, pub names), tables and embeds must not
+   push the page wider than 100% and cause horizontal scrolling. */
+.page-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
+  iframe,
+  figure,
+  pre,
+  .wp-block-columns,
+  .wp-block-group {
+    max-width: 100%;
+  }
+
+  figure {
+    margin-inline: 0;
+  }
+
+  table,
+  .wp-block-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  pre {
+    overflow-x: auto;
+  }
 }

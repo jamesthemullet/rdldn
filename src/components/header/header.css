@@ -51,6 +51,9 @@ header {
     display: block;
     min-height: 4rem;
     align-content: center;
+    margin: 0;
+    font: inherit;
+    text-transform: none;
 
     a {
       font-size: 1rem;
@@ -344,6 +347,12 @@ header {
   min-width: unset;
   padding: 0;
   margin: 0;
+}
+
+.header-top-right .cl-userButtonTrigger:focus-visible {
+  outline: 3px solid var(--roast-pink);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 .header-top-right .cl-userButtonAvatarBox,

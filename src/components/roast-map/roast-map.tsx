@@ -1,6 +1,8 @@
 import L from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { getRatingColor } from "../../lib/ratingColor";
 import "leaflet/dist/leaflet.css";
+import "./roast-map.css";
 
 type Marker = {
   lat: number;
@@ -9,25 +11,16 @@ type Marker = {
   rating: number;
   slug?: string;
   closed?: string;
+  year?: string;
 };
 
 type Props = {
   markers: Marker[];
 };
 
-const getMarkerColor = (rating: number): { colour: string; backgroundColour: string } => {
-  if (rating >= 9) return { colour: "#fff", backgroundColour: "#4B0082" };
-  if (rating >= 8.5) return { colour: "#fff", backgroundColour: "#83539B" };
-  if (rating >= 8) return { colour: "#fff", backgroundColour: "#588EB5" };
-  if (rating >= 7.5) return { colour: "#000", backgroundColour: "#51A790" };
-  if (rating >= 7) return { colour: "#000", backgroundColour: "#4D7833" };
-  if (rating >= 6.5) return { colour: "#000", backgroundColour: "#6A972A" };
-  if (rating >= 6) return { colour: "#000", backgroundColour: "#CFB920" };
-  if (rating >= 5) return { colour: "#fff", backgroundColour: "#CF7C1D" };
-  if (rating >= 4) return { colour: "#fff", backgroundColour: "#FF0000" };
-  if (rating >= 3) return { colour: "#fff", backgroundColour: "#8B0000" };
-  return { colour: "#fff", backgroundColour: "#000000" };
-};
+const LONDON_CENTER: [number, number] = [51.505, -0.09];
+const MAP_DEFAULT_ZOOM = 10;
+const TOOLTIP_OPACITY = 0.9;
 
 const createColouredIcon = (colour: string, backgroundColour: string, value: number): L.DivIcon => {
   const formattedValue = value.toFixed(1);
@@ -57,15 +50,25 @@ export default function RoastMap({ markers }: Props) {
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const [showClosed, setShowClosed] = useState(false);
   const [minRating, setMinRating] = useState(0);
+  const [selectedYears, setSelectedYears] = useState<string[]>([]);
+  const availableYears = useMemo(
+    () =>
+      Array.from(new Set(markers.map(({ year }) => year).filter((year): year is string => Boolean(year)))).sort(),
+    [markers]
+  );
+  const toggleYear = (year: string) => {
+    setSelectedYears((prev) => (prev.includes(year) ? prev.filter((y) => y !== year) : [...prev, year]));
+  };
   const filteredMarkers = useMemo(
     () =>
-      markers.filter(({ lat, lng, closed, rating }) => {
+      markers.filter(({ lat, lng, closed, rating, year }) => {
         if (!showClosed && closed) return false;
         if (!Number.isFinite(rating)) return false;
         if (rating < minRating) return false;
+        if (selectedYears.length > 0 && (!year || !selectedYears.includes(year))) return false;
         return Boolean(lat && lng);
       }),
-    [markers, showClosed, minRating]
+    [markers, showClosed, minRating, selectedYears]
   );
   const visibleMarkers = filteredMarkers.length;
   const closedMarkers = useMemo(
@@ -78,7 +81,7 @@ export default function RoastMap({ markers }: Props) {
   useEffect(() => {
     if (!mapRef.current) return;
 
-    const map = L.map(mapRef.current).setView([51.505, -0.09], 10);
+    const map = L.map(mapRef.current).setView(LONDON_CENTER, MAP_DEFAULT_ZOOM);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
@@ -102,8 +105,8 @@ export default function RoastMap({ markers }: Props) {
     layer.clearLayers();
 
     filteredMarkers.forEach(({ lat, lng, label, rating, slug }) => {
-      const { colour, backgroundColour } = getMarkerColor(rating);
-      const icon = createColouredIcon(colour, backgroundColour, rating);
+      const { color, background } = getRatingColor(rating);
+      const icon = createColouredIcon(color, background, rating);
       const markerLabel = label ? `${label} (${rating.toFixed(1)}/10)` : `Roast location (${rating.toFixed(1)}/10)`;
       L.marker([lat, lng], {
         icon,
@@ -111,7 +114,7 @@ export default function RoastMap({ markers }: Props) {
         alt: markerLabel,
       })
         .addTo(layer)
-        .bindTooltip(markerLabel, { direction: "top", opacity: 0.9 })
+        .bindTooltip(markerLabel, { direction: "top", opacity: TOOLTIP_OPACITY })
         .bindPopup(`<a href="/${slug}">${label}</a> - ${rating}/10`);
     });
   }, [filteredMarkers]);
@@ -143,6 +146,19 @@ export default function RoastMap({ markers }: Props) {
         value={minRating}
         onChange={(e) => setMinRating(Number(e.target.value))}
       />
+      <br />
+      <br />
+      {availableYears.length > 0 && (
+        <fieldset>
+          <legend>Filter by year visited:</legend>
+          {availableYears.map((year) => (
+            <label key={year} className="roast-map__year-label">
+              <input type="checkbox" checked={selectedYears.includes(year)} onChange={() => toggleYear(year)} />
+              {year}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <p aria-live="polite" className="sr-only">
         {visibleMarkers} {visibleMarkers === 1 ? "restaurant" : "restaurants"} shown on map
       </p>
@@ -155,8 +171,12 @@ export default function RoastMap({ markers }: Props) {
         data-closed-markers={closedMarkers}
         hidden
       />
+      <a href="#roast-map-end" className="roast-map__skip-link">
+        Skip map markers
+      </a>
       {/** biome-ignore lint/correctness/useUniqueElementIds: <explanation> */}
-      <section id="map" ref={mapRef} style={{ height: "600px" }} aria-label="Map of reviewed roast dinner locations in London" />
+      <section id="map" ref={mapRef} className="roast-map__container" aria-label="Map of reviewed roast dinner locations in London" />
+      <div id="roast-map-end" tabIndex={-1} />
     </>
   );
 }

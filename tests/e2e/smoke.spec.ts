@@ -44,6 +44,46 @@ test("home page renders key hero elements without console errors", async ({ page
   expect(consoleErrors).toEqual([]);
 });
 
+const HOMEPAGE_CARD_SECTIONS = [
+  "Latest Reviews:",
+  "Find Your Favourite Roast:",
+  "Interactive:",
+  "Roast By Location:",
+  "A few of the best roasts:",
+  "Features:",
+  "Roastatistics:",
+];
+
+test("every homepage section renders cards with loaded images", async ({ page }) => {
+  test.setTimeout(60_000);
+  const response = await page.goto("/");
+  expect(response?.status()).toBe(200);
+
+  for (const heading of HOMEPAGE_CARD_SECTIONS) {
+    const section = page.locator("section.home-list", {
+      has: page.getByRole("heading", { level: 2, name: heading, exact: true }),
+    });
+    await expect(section, `section "${heading}" should render`).toBeVisible();
+
+    const cards = section.locator("li.heading:not(.interactive-features__placeholder)");
+    expect(await cards.count(), `section "${heading}" should have cards`).toBeGreaterThan(0);
+    await expect(cards.first().locator("h3 a")).toHaveAttribute("href", /^\/.+/);
+
+    const images = section.locator("li.heading img");
+    for (let i = 0; i < (await images.count()); i++) {
+      const img = images.nth(i);
+      await img.scrollIntoViewIfNeeded();
+      await expect(img, `image ${i + 1} in "${heading}" should load`).toHaveJSProperty("complete", true);
+      // Broken or missing images swap to a local fallback via onerror, so allow for that swap
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth), {
+          message: `image ${i + 1} in "${heading}" should have content`,
+        })
+        .toBeGreaterThan(0);
+    }
+  }
+});
+
 test("SEO basics are present on home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.ok()).toBeTruthy();
@@ -61,8 +101,10 @@ test("custom 404 page renders and home link works", async ({ page }) => {
 
   const homeLink = page.locator("a.safety-link");
   await expect(homeLink).toBeVisible();
-  await homeLink.click();
-  await expect(page).toHaveURL(/\/$/, { timeout: 15000 });
+  await Promise.all([
+    page.waitForURL(/\/$/, { timeout: 15000 }),
+    homeLink.click(),
+  ]);
   await expect(page.getByRole("heading", { level: 1, name: "Roast Dinners in London" })).toBeVisible();
 });
 
@@ -149,10 +191,8 @@ test("league of roasts table renders, filters, and reveals extra data", async ({
   await page.goto("/league-of-roasts");
   await expect(page).toHaveURL(/\/league-of-roasts\/?$/);
 
-  const sortPostsContainer = page.locator(".sort-posts-container");
-  await expect(sortPostsContainer).toBeVisible({ timeout: 15000 });
-
   const leagueItems = page.locator("ol.league-of-roasts li.grid-item");
+  await expect(leagueItems.first()).toBeVisible({ timeout: 15000 });
   const initialCount = await leagueItems.count();
   expect(initialCount).toBeGreaterThan(0);
 
@@ -189,12 +229,16 @@ test("league of roasts table renders, filters, and reveals extra data", async ({
   await expect(page).toHaveURL(/\/league-of-roasts\/?$/);
   await expect(leagueItems.first()).toBeVisible({ timeout: 15000 });
 
+  // After goBack the server-rendered button is visible before the React island hydrates,
+  // and a click before hydration does nothing. Retry until the options panel opens.
   const optionsButton = page.locator(".show-hide-button");
-  const buttonLabel = (await optionsButton.textContent()) || "";
-  if (buttonLabel.toLowerCase().includes("show")) {
-    await optionsButton.click();
-  }
-  await expect(page.locator(".toggle-columns")).toBeVisible();
+  await expect(async () => {
+    const buttonLabel = (await optionsButton.textContent()) || "";
+    if (buttonLabel.toLowerCase().includes("show")) {
+      await optionsButton.click();
+    }
+    await expect(page.locator(".toggle-columns")).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 
   await page.locator("#price").check();
   await page.locator("#meat").check();

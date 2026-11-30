@@ -1,4 +1,4 @@
-import { type ChangeEvent, useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { type ChangeEvent, type SetStateAction, useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import type { ValueScoredPost } from "../../lib/valueScore";
 
 type FilterState = {
@@ -16,6 +16,8 @@ const initialFilterState: FilterState = {
   borough: "",
   tubeLine: "",
 };
+
+const isFilterKey = (key: string): key is keyof FilterState => key in initialFilterState;
 
 const filterReducer = (state: FilterState, action: FilterAction): FilterState => {
   switch (action.type) {
@@ -47,7 +49,18 @@ const filterScoredPosts = (scoredPosts: ValueScoredPost[], filters: FilterState)
 const sortByValueScoreDesc = (scoredPosts: ValueScoredPost[]): ValueScoredPost[] =>
   [...scoredPosts].sort((a, b) => b.valueScore - a.valueScore);
 
-export const useValueFilter = (scoredPosts: ValueScoredPost[]) => {
+type UseValueFilterReturn = {
+  filters: FilterState;
+  showOptions: boolean;
+  setShowOptions: (value: SetStateAction<boolean>) => void;
+  handleFilterChange: (e: ChangeEvent<HTMLSelectElement>) => void;
+  clearFilters: () => void;
+  copyShareableLink: () => void;
+  copied: boolean;
+  sortedPosts: ValueScoredPost[];
+};
+
+export const useValueFilter = (scoredPosts: ValueScoredPost[]): UseValueFilterReturn => {
   const urlParams = getInitialStateFromUrl();
 
   const [filters, dispatch] = useReducer(filterReducer, {
@@ -57,7 +70,10 @@ export const useValueFilter = (scoredPosts: ValueScoredPost[]) => {
   });
 
   const handleFilterChange = useCallback((e: ChangeEvent<HTMLSelectElement>) => {
-    dispatch({ type: "SET_FILTER", name: e.target.name as keyof FilterState, value: e.target.value });
+    const { name, value } = e.target;
+    if (isFilterKey(name)) {
+      dispatch({ type: "SET_FILTER", name, value });
+    }
   }, []);
 
   const clearFilters = useCallback((): void => {

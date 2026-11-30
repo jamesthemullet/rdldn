@@ -7,6 +7,7 @@ const GET_BEST_ROASTS = `
         slug
         featuredImage {
           node {
+            sourceUrl
             mediaDetails {
               sizes {
                 sourceUrl
@@ -21,6 +22,11 @@ const GET_BEST_ROASTS = `
           }
         }
         yearsOfVisit {
+          nodes {
+            name
+          }
+        }
+        closedDowns {
           nodes {
             name
           }

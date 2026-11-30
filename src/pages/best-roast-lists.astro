@@ -15,7 +15,6 @@ export const prerender = true;
 import GET_ALL_PAGES from "../lib/queries/getAllPages";
 
 const variables = { id: "10368" };
-const singlePage = await getSinglePageData({ variables });
 
 type PageWithFeaturedImage = Page & { featuredImage: string };
 
@@ -23,10 +22,15 @@ let allPages: Page[] = [];
 let allBestListPages: Page[] = [];
 let bestRoasts: Array<PageWithFeaturedImage> = [];
 
+const singlePagePromise = getSinglePageData({ variables });
+const pagesPromise = fetchGraphQL(GET_ALL_PAGES) as Promise<{
+  pages: { nodes: Page[] };
+}>;
+
+const singlePage = await singlePagePromise;
+
 try {
-  const response = (await fetchGraphQL(GET_ALL_PAGES)) as {
-    pages: { nodes: Page[] };
-  };
+  const response = await pagesPromise;
   allPages = response?.pages?.nodes
     ?.map((page: Page) => {
       const featuredImage = page.featuredImage?.node;
@@ -77,25 +81,37 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
     title={singlePage.title}
   />
   <div class="container">
-    <div set:html={singlePage.content} />
+    <div set:html={sanitizeContent(singlePage.content)} />
 
     <section class="other-list">
-      <h3>Best Roasts In...</h3>
+      <h3>Browse by Borough</h3>
+      <p>
+        <a href="/boroughs"
+          >See every London borough Lord Gravy has reviewed a roast dinner
+          in <span aria-hidden="true">→</span></a
+        >
+      </p>
+    </section>
+
+    <section class="other-list" aria-labelledby="best-roasts-in-heading">
+      <h3 id="best-roasts-in-heading">Best Roasts In...</h3>
       <ul>
         {
           bestRoasts
             .filter((post) => !post.title?.toLowerCase().includes("line"))
             .map((post) => (
               <li class="heading">
-                <h3>
+                <h4>
                   <a href={`/${post?.slug}`} rel="noopener noreferrer">
                     <Fragment set:html={sanitizeTitle(post?.title)} />
                   </a>
-                </h3>
+                </h4>
                 <a
                   href={`/${post?.slug}`}
                   rel="noopener noreferrer"
                   class="featured-image"
+                  aria-hidden="true"
+                  tabindex="-1"
                 >
                   <img
                     src={post?.featuredImageUrl}
@@ -111,23 +127,25 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
       </ul>
     </section>
 
-    <section class="other-list">
-      <h3>Best Roast Dinners on Tube Lines</h3>
+    <section class="other-list" aria-labelledby="best-tube-roasts-heading">
+      <h3 id="best-tube-roasts-heading">Best Roast Dinners on Tube Lines</h3>
       <ul>
         {
           bestRoasts
             .filter((post) => post.title?.toLowerCase().includes("line"))
             .map((post, index) => (
               <li class="heading">
-                <h3>
+                <h4>
                   <a href={`/${post?.slug}`} rel="noopener noreferrer">
                     <Fragment set:html={sanitizeTitle(post?.title)} />
                   </a>
-                </h3>
+                </h4>
                 <a
                   href={`/${post?.slug}`}
                   rel="noopener noreferrer"
                   class="featured-image"
+                  aria-hidden="true"
+                  tabindex="-1"
                 >
                   <img
                     src={post?.featuredImageUrl}
