@@ -48,6 +48,8 @@ One-tap, geolocation-based "closest great roast to me right now."
 `Restaurant` name — no price or location, so Google has less to show in results.
 
 - [ ] Add `priceRange` and `address` (borough, London) to the existing `itemReviewed` block from fields the post already fetches, plus a test asserting the JSON-LD output.
+- [ ] Add `image` (featured image), `url` (`highlights.website`) and `servesCuisine: "British"` to `itemReviewed`, and `dateModified` on the `Review` (add `modified` to `singlePostBySlug`), plus tests.
+- [ ] `BreadcrumbList` JSON-LD (Home → Borough → Review) alongside the `Review` block. `BaseLayout`'s `structuredData` prop takes one object, so emit an `@graph` array; tests for both.
 
 ### 4. Embeddable rating badge — *Acquisition*
 A small "As rated on Roast Dinners in London — 4.2★" badge pubs can embed on their own site.
@@ -85,6 +87,7 @@ for list-style search results.
 
 - [ ] Pure `buildItemListJsonLd(posts, siteUrl)` + tests, emitted through `BaseLayout`'s existing `structuredData` prop on the 13 `BestPostsList` pages.
 - [ ] Same JSON-LD on the 13 `BestRoastLayout` area pages, reusing the builder.
+- [ ] Same JSON-LD on the 7 `TubeLinePageLayout` line pages (and any added by item 13), reusing the builder.
 
 ### 9. Area best-of pages, same treatment as ingredient pages — *Engagement, Acquisition*
 The ingredient pages now have numbered entries, a newsletter panel and follow card mid-list, and
@@ -96,11 +99,55 @@ at the bottom. They keep their "Also worth a try" section and their existing sel
 - [ ] Render `topRated` in `BestRoastLayout` with `BestPostsList`: removes the duplicated card markup and adds numbering and mid-list prompts.
 - [ ] Make `BestOfBottom`'s link card take its heading and links as props, so area pages link to the other area pages; swap the layout's `<Newsletter />` + `<Comments />` for `BestOfBottom`.
 
+### 10. A real, page-specific `<h1>` on every page — *Acquisition*
+Every page's only `<h1>` is the site name in the header (`header.astro:18`). The page's own title
+is an `<h2>` in `featured-post-header.astro:26`, so Google reads "Roast Dinners in London" as the
+main heading of every review and list. This is the open SEO item in `AUDIT.md` section 4. Nothing
+changes visually.
+
+- [ ] Header site name becomes a `<p>` with the same styling, and `FeaturedPostHeader`'s title becomes `<h1>`. Check that pages without `FeaturedPostHeader` (search, archive, boroughs, chains, roastatistics…) render their own `<h1>`, and update tests and `AUDIT.md`.
+
+### 11. Search-intent page titles — *Acquisition*
+The homepage `<title>` renders as "Home of Roast Dinners In London | Roast Dinners In London",
+which repeats itself and leaves out "Sunday roast". Review titles are the bare post title, but
+people search "[pub name] sunday roast". This changes the meta title only, never the on-page
+copy.
+
+> **Blocked by** [#772](https://github.com/jamesthemullet/rdldn/issues/772): the wording for the
+> homepage title and the review title pattern needs deciding.
+
+- [ ] New homepage `pageTitle` in `index.astro`, plus a test.
+- [ ] Review-only `<title>` suffix in `[slug].astro` (posts tagged "Roast Dinner" only, visible headline untouched), plus tests.
+
+### 12. Link reviews to their hub pages — *Acquisition, Engagement*
+In the review summary, the tube station and tube lines are plain text and the borough isn't shown
+at all. So none of the 300+ reviews link to `/boroughs/*`, the line pages or
+`/tube-stations-with-roast-dinner-reviews`, and those are the pages that can rank for "best roast
+in Hackney" and similar searches. This complements item 5: that adds related posts, this links
+up to the hubs.
+
+- [ ] Shared slug helper mapping a borough or tube line name to its hub URL (`null` when no page exists, e.g. a line without a page), with tests.
+- [ ] Add a linked Borough fact to the `[slug].astro` summary, and link each tube line with a page and the tube station.
+
+### 13. Missing tube line pages — *Acquisition*
+There are line pages for Bakerloo, Central, Elizabeth, Jubilee, Metropolitan, Piccadilly and
+Victoria, but none for the Northern line (the busiest, running through Camden, Kentish Town,
+Clapham and Balham), the District line (Fulham, Putney, Richmond) or the Overground (Hackney,
+Dalston, Peckham). Each one is a copy of an existing line page with a new station list. The intro
+copy comes from WordPress, in Lord Gravy's voice.
+
+> **Blocked by** [#773](https://github.com/jamesthemullet/rdldn/issues/773): each line needs a
+> WordPress page (intro, featured image, SEO description) and its page ID.
+
+- [ ] `best-roast-dinners-on-the-northern-line.astro` + test.
+- [ ] `best-roast-dinners-on-the-district-line.astro` + test.
+- [ ] `best-roast-dinners-on-the-overground.astro` + test (station list may need a decision on which Overground branches to include).
+
 ## Next (this quarter — moderate new build)
 
 Bigger dishes: new mechanics and a first outbound channel.
 
-### 10. Roast Battle — *Engagement, Fun*
+### 14. Roast Battle — *Engagement, Fun*
 A quick "which roast wins" head-to-head swipe that quietly feeds a crowdsourced Elo ranking.
 
 - [ ] Migration: a `post_elo` table keyed by post slug (posts live in WordPress, not Postgres).
@@ -109,7 +156,7 @@ A quick "which roast wins" head-to-head swipe that quietly feeds a crowdsourced 
 - [ ] Vote API route — wires the swipe UI to the Elo update function and `post_elo`.
 - [ ] Surface Elo as a sortable column in League of Roasts.
 
-### 11. Roast crews — *Retention, Engagement*
+### 15. Roast crews — *Retention, Engagement*
 Follow other roast-hunters, compare stats, run a private leaderboard for your group of mates.
 
 - [ ] Migration: a `follows` table (follower/following user IDs).
@@ -119,7 +166,7 @@ Follow other roast-hunters, compare stats, run a private leaderboard for your gr
 - [ ] Group leaderboard UI, reusing the existing League of Roasts table component.
 - [ ] Side-by-side stats comparison view (optional — can ship later independently).
 
-### 12. The Sunday Post — *Retention, Acquisition*
+### 16. The Sunday Post — *Retention, Acquisition*
 A weekly digest email: new reviews near your wishlist or borough, this week's Roastle streaks, one
 Roast Battle prompt. The site's first outbound channel.
 
@@ -129,7 +176,7 @@ Roast Battle prompt. The site's first outbound channel.
 - [ ] Opt-in / unsubscribe — a `digestOptIn` column + settings toggle, gated behind a new `sundayPost` flag.
 - [ ] Weekly Vercel cron that assembles and sends the digest to opted-in users only.
 
-### 13. Dietary & occasion filters — *Acquisition, Fun*
+### 17. Dietary & occasion filters — *Acquisition, Fun*
 Filter Search and League of Roasts by veggie/vegan nut roast, gluten-free Yorkshires, kid-friendly.
 
 > **Blocked by** [#632](https://github.com/jamesthemullet/rdldn/issues/632) — existing posts need
@@ -139,7 +186,7 @@ Filter Search and League of Roasts by veggie/vegan nut roast, gluten-free Yorksh
 - [ ] Filter UI control on the Search page.
 - [ ] Same filter added to League of Roasts, reusing the Search filter component.
 
-### 14. Price history, per venue — *Engagement*
+### 18. Price history, per venue — *Engagement*
 A small sparkline on each post showing how that specific roast's price has moved over time.
 
 - [ ] Query extracting one venue's price points across its posts — pure function + tests. Run it against live data in the PR description: if most venues have fewer than two price points, stop here and drop the rest of this feature.
@@ -151,7 +198,7 @@ A small sparkline on each post showing how that specific roast's price has moved
 Each needs a kitchen upgrade first, but they're what turns the site from "a list someone
 maintains" into "a community that maintains itself."
 
-### 15. Community reviews — *Engagement, Retention*
+### 19. Community reviews — *Engagement, Retention*
 Users add their own short review and photo alongside the editorial one, moderated before going live.
 
 - [ ] Migration: a `community_reviews` table with a status (`pending` / `approved` / `rejected`).
@@ -161,7 +208,7 @@ Users add their own short review and photo alongside the editorial one, moderate
 - [ ] Render approved community reviews on the post page.
 - [ ] **Infra (Mise en place):** photo upload — Vercel Blob storage + a `photoUrl` column, attached to the submission form.
 
-### 16. Wishlist alerts — *Retention*
+### 20. Wishlist alerts — *Retention*
 Opt-in push notification when a wishlisted pub gets a new review, or a Roastle streak is about to lapse.
 
 - [ ] **Infra (Mise en place):** web push setup — service worker registration, VAPID keys in env, and a send utility. No feature logic.
@@ -170,7 +217,7 @@ Opt-in push notification when a wishlisted pub gets a new review, or a Roastle s
 - [ ] Send a push to users whose wishlist contains a newly detected slug, reusing the send utility.
 - [ ] Streak-about-to-lapse reminder, reusing the same send utility.
 
-### 17. Roast Crawl planner — *Fun, Acquisition*
+### 21. Roast Crawl planner — *Fun, Acquisition*
 Extend the Sunday Roast Planner into a shareable, multi-stop itinerary across boroughs or tube stops.
 
 - [ ] Extend the planner's state model from one stop to N stops (data model change inside the existing component, no new UI) + tests.
@@ -194,4 +241,4 @@ Shared infra that more than one feature leans on, so it isn't built twice:
 | **Blob storage** | Community reviews, last step | Review photos, and any future user uploads. |
 
 ---
-*Roast Dinners in London — product roadmap, 3 November 2026*
+*Roast Dinners in London — product roadmap, 1 December 2026*
