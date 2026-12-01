@@ -11,6 +11,7 @@ is scored against four jobs:
 - **Engagement** — deepens a single visit
 - **Retention** — earns a repeat visit
 - **Fun** — no metric, just delight
+- **Revenue** — turns existing traffic into income
 
 ## How to read this
 
@@ -142,6 +143,15 @@ copy comes from WordPress, in Lord Gravy's voice.
 - [ ] `best-roast-dinners-on-the-northern-line.astro` + test.
 - [ ] `best-roast-dinners-on-the-district-line.astro` + test.
 - [ ] `best-roast-dinners-on-the-overground.astro` + test (station list may need a decision on which Overground branches to include).
+
+### 22. Ask readers to support the site — *Revenue*
+The site gets ~14k visits a month but its only income is a handful of paid Substack
+subscriptions, and nothing on the site mentions that paying is an option. Paid subscribers don't
+get extra content — it's a support ask, not a perk — so the copy says that plainly: ad-free,
+independent, support it if you find it useful.
+
+- [ ] Support line linking to the paid Substack subscription in the `Newsletter` component (both variants, so it shows on every review and best-of page), plus tests.
+- [ ] Same support line in the newsletter popup.
 
 ## Next (this quarter — moderate new build)
 
