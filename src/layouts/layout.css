@@ -333,3 +333,7 @@ input:focus-visible {
 .substack-signup iframe {
   max-width: 100%;
 }
+
+.substack-support {
+  margin: 0.75rem 0 0;
+}

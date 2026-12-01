@@ -24,4 +24,18 @@ describe("newsletter component", () => {
     expect(html).toContain("substack-signup--panel");
     expect(html).toContain('src="https://rdldn.substack.com/embed"');
   });
+
+  test.each([["default"], ["panel"]] as const)(
+    "asks readers to support the site in the %s variant",
+    async (variant) => {
+      const container = await AstroContainer.create();
+      const { default: Newsletter } = await import("./newsletter.astro");
+
+      const html = await container.renderToString(Newsletter, { props: { variant } });
+
+      expect(html).toContain('class="substack-support"');
+      expect(html).toContain('href="https://rdldn.substack.com/subscribe"');
+      expect(html.match(/substack-support"/g)).toHaveLength(1);
+    },
+  );
 });

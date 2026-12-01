@@ -11,6 +11,7 @@ is scored against four jobs:
 - **Engagement** — deepens a single visit
 - **Retention** — earns a repeat visit
 - **Fun** — no metric, just delight
+- **Revenue** — turns existing traffic into income
 
 ## How to read this
 
@@ -95,6 +96,15 @@ at the bottom. They keep their "Also worth a try" section and their existing sel
 
 - [ ] Render `topRated` in `BestRoastLayout` with `BestPostsList`: removes the duplicated card markup and adds numbering and mid-list prompts.
 - [ ] Make `BestOfBottom`'s link card take its heading and links as props, so area pages link to the other area pages; swap the layout's `<Newsletter />` + `<Comments />` for `BestOfBottom`.
+
+### 22. Ask readers to support the site — *Revenue*
+The site gets ~14k visits a month but its only income is a handful of paid Substack
+subscriptions, and nothing on the site mentions that paying is an option. Paid subscribers don't
+get extra content — it's a support ask, not a perk — so the copy says that plainly: ad-free,
+independent, support it if you find it useful.
+
+- [ ] Support line linking to the paid Substack subscription in the `Newsletter` component (both variants, so it shows on every review and best-of page), plus tests.
+- [ ] Same support line in the newsletter popup.
 
 ## Next (this quarter — moderate new build)
 
