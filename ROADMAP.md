@@ -153,6 +153,15 @@ independent, support it if you find it useful.
 - [ ] Support line linking to the paid Substack subscription in the `Newsletter` component (both variants, so it shows on every review and best-of page), plus tests.
 - [ ] Same support line in the newsletter popup.
 
+### 23. "Book a table" links — *Revenue*
+Readers finish a review wanting to go, but nothing helps them book. A booking-affiliate link on
+reviews of bookable venues turns that intent into income without ads.
+> **Blocked by** [#776](https://github.com/jamesthemullet/rdldn/issues/776): affiliate account
+> approved, and a check of how many reviewed venues are bookable on the chosen platform.
+
+- [ ] Optional booking-URL field read from WordPress for each review, plus tests (nothing renders yet).
+- [ ] "Book a table" button on review pages, shown only when the field is set, with `rel="sponsored"` and a disclosure line, plus tests.
+
 ## Next (this quarter — moderate new build)
 
 Bigger dishes: new mechanics and a first outbound channel.
