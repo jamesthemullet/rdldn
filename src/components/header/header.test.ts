@@ -35,7 +35,7 @@ describe("header component", () => {
     expect(html).toContain('href="/advertise-with-us"');
   });
 
-  test("renders a page-specific visible h1 on non-home routes", async () => {
+  test("keeps the brand in the nav and renders a page-specific h1 on non-home routes", async () => {
     const container = await AstroContainer.create();
     const { default: Header } = await import("./header.astro");
     const html = await container.renderToString(Header, {
@@ -44,6 +44,7 @@ describe("header component", () => {
     });
 
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(html).toMatch(/<h1 class="title">\s*Privacy Policy\s*<\/h1>/);
+    expect(html).toMatch(/<h1 class="sr-only"[^>]*>\s*Privacy Policy\s*<\/h1>/);
+    expect(html).toMatch(/<p class="title"[^>]*>\s*<a href="\/"[^>]*>Roast Dinners in London<\/a>\s*<\/p>/);
   });
 });

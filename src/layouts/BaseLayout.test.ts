@@ -29,7 +29,8 @@ describe("BaseLayout", () => {
     expect(html).toContain('charset="utf-8"');
     expect(html).toContain('href="#main-content"');
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
-    expect(html).toMatch(/<h1 class="title">\s*My Test Page\s*<\/h1>/);
+    expect(html).toMatch(/<h1 class="sr-only"[^>]*>\s*My Test Page\s*<\/h1>/);
+    expect(html).toContain("Roast Dinners in London</a>");
   });
 
   test("inlines structured data as an application/ld+json script when provided", async () => {

@@ -57,7 +57,7 @@ anywhere else in the codebase.
 - 2026-10-27 — scheduled maintenance run: resolved performance item "featured-post-header.astro raw img with no width/height; astro.config.mjs missing image remotePatterns" by adding explicit width/height to the hero image and configuring `image.remotePatterns` for the WordPress media host (section 3)
 - 2026-10-29 — scheduled maintenance run: resolved performance item "best-posts-list.astro serves raw full-size WordPress sourceUrl instead of a resized/optimized variant" by switching to Astro's `<Image>` component (section 3)
 - 2026-11-01 — scheduled maintenance run: resolved test coverage item "guessthescore/api/scores.ts uncovered line 17" by adding a unit test for the flatMap fallback branch (non-object/non-string leaderboard members), since the KV-failure error path it originally described was already covered by an existing test (section 1)
-- 2026-11-26 — scheduled maintenance run: resolved SEO item "no route has a visible, page-topic-specific h1" by making header.astro's single h1 render the page's `pageTitle` on non-home routes, keeping the brand name only on the homepage (section 4)
+- 2026-11-26 — scheduled maintenance run: resolved SEO item "no route has a visible, page-topic-specific h1" by making the page's `pageTitle` the single (sr-only) h1 on non-home routes, while the nav always shows the "Roast Dinners in London" brand link (as an h1 only on the homepage); each page already shows its title visibly as its heading (section 4)
 
 ## 1. Test coverage — unit gaps and e2e
 

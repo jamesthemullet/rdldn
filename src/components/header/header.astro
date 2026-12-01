@@ -12,6 +12,11 @@ type Props = {
 const { pageTitle } = Astro.props;
 const currentPath = Astro.url.pathname;
 const isHome = currentPath === "/";
+// The brand always shows in the nav. Off the homepage, the page's own title
+// is the h1 (each page already shows it visibly as its heading), so the
+// brand becomes plain text instead of a second h1.
+const showPageHeading = !isHome && Boolean(pageTitle);
+const BrandTag = showPageHeading ? "p" : "h1";
 const isTesting = import.meta.env.PLAYWRIGHT === "true";
 ---
 
@@ -21,13 +26,10 @@ const isTesting = import.meta.env.PLAYWRIGHT === "true";
       <a class="logo" href="/" aria-label="Home"
         ><Image src={logo1} alt="" width="100" height="100" /></a
       >
-      <h1 class="title">
-        {isHome ? (
-          <a href="/">Roast Dinners in London</a>
-        ) : (
-          pageTitle || "Roast Dinners in London"
-        )}
-      </h1>
+      <BrandTag class="title">
+        <a href="/">Roast Dinners in London</a>
+      </BrandTag>
+      {showPageHeading && <h1 class="sr-only">{pageTitle}</h1>}
 
       <div class="header-top-right">
         {!isTesting && <HeaderAuthDesktop client:idle />}
