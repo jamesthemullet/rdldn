@@ -6,7 +6,6 @@ type Props = {
 const { variant = "default" } = Astro.props;
 const isPanel = variant === "panel";
 const isTesting = import.meta.env.PLAYWRIGHT === "true";
-const supportUrl = "https://rdldn.substack.com/subscribe";
 ---
 
 <div
@@ -19,10 +18,6 @@ const supportUrl = "https://rdldn.substack.com/subscribe";
     <div>
       <h2 class="substack-signup-heading">Get new roast reviews direct to your inbox</h2>
       <p class="substack-signup-note">Free on Substack. Unsubscribe any time.</p>
-      <p class="substack-support">
-        rdldn is ad-free and independent. If you find it useful, you can
-        <a href={supportUrl}>support it with a paid Substack subscription</a>.
-      </p>
     </div>
   ) : (
     <h2 class="substack-signup-heading">📬 Get new roast reviews direct to your inbox</h2>
@@ -37,11 +32,5 @@ const supportUrl = "https://rdldn.substack.com/subscribe";
       loading="lazy"
       title="Subscribe to the Roast Dinners in London newsletter"
     ></iframe>
-  )}
-  {!isPanel && (
-    <p class="substack-support">
-      rdldn is ad-free and independent. If you find it useful, you can
-      <a href={supportUrl}>support it with a paid Substack subscription</a>.
-    </p>
   )}
 </div>

@@ -146,14 +146,9 @@
     }
   }
 
-  .substack-signup-note,
-  .substack-support {
+  .substack-signup-note {
     margin: 0.5rem 0 0;
     color: var(--roast-white);
-  }
-
-  .substack-support a {
-    color: inherit;
   }
 
   iframe {
