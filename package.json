@@ -22,7 +22,7 @@
   },
   "resolutions": {
     "htmlparser2": "10.1.0",
-    "path-to-regexp": "6.3.0"
+    "path-to-regexp": "9.0.0"
   },
   "dependencies": {
     "@astrojs/alpinejs": "^1.0.0",
