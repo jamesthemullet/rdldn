@@ -1,5 +1,18 @@
-import { describe, expect, test } from "vitest";
-import { blockBadBots, isProtectedRoute } from "./middleware.js";
+import { describe, expect, test, vi } from "vitest";
+
+type AuthResult = { userId: string | null; redirectToSignIn: () => Response };
+type AuthHandler = (auth: () => AuthResult, context: { request: Request }) => Response | undefined;
+
+let capturedAuthHandler: AuthHandler | undefined;
+
+vi.mock("@clerk/astro/server", () => ({
+	clerkMiddleware: (handler: AuthHandler) => {
+		capturedAuthHandler = handler;
+		return (_context: unknown, next: () => unknown) => next();
+	},
+}));
+
+const { blockBadBots, isProtectedRoute, onRequest } = await import("./middleware.js");
 
 const makeRequest = (userAgent: string): Request =>
 	new Request("http://localhost/", {
@@ -61,4 +74,59 @@ describe("isProtectedRoute", () => {
 			expect(isProtectedRoute(makeUrlRequest(pathname))).toBe(false);
 		}
 	);
+});
+
+describe("clerk auth handler", () => {
+	test("redirects signed-out users away from a protected route", () => {
+		const redirectResponse = new Response(null, { status: 302 });
+		const redirectToSignIn = vi.fn(() => redirectResponse);
+		const auth = vi.fn((): AuthResult => ({ userId: null, redirectToSignIn }));
+
+		const result = capturedAuthHandler?.(auth, { request: makeUrlRequest("/my-roasts") });
+
+		expect(redirectToSignIn).toHaveBeenCalled();
+		expect(result).toBe(redirectResponse);
+	});
+
+	test("lets signed-in users through a protected route", () => {
+		const redirectToSignIn = vi.fn();
+		const auth = vi.fn((): AuthResult => ({ userId: "user_123", redirectToSignIn }));
+
+		const result = capturedAuthHandler?.(auth, { request: makeUrlRequest("/api/wishlist") });
+
+		expect(redirectToSignIn).not.toHaveBeenCalled();
+		expect(result).toBeUndefined();
+	});
+
+	test("never checks auth on a public route", () => {
+		const auth = vi.fn();
+
+		const result = capturedAuthHandler?.(auth, { request: makeUrlRequest("/league-of-roasts") });
+
+		expect(auth).not.toHaveBeenCalled();
+		expect(result).toBeUndefined();
+	});
+});
+
+describe("onRequest", () => {
+	test("blocks bad bots before the auth handler runs", async () => {
+		const context = { request: makeRequest("AhrefsBot") };
+		const next = vi.fn();
+
+		const result = await onRequest(context as never, next as never);
+
+		expect(result).toBeInstanceOf(Response);
+		expect((result as Response).status).toBe(403);
+		expect(next).not.toHaveBeenCalled();
+	});
+
+	test("delegates allowed requests to the auth handler", async () => {
+		const context = { request: makeUrlRequest("/") };
+		const next = vi.fn(() => new Response("ok"));
+
+		const result = await onRequest(context as never, next as never);
+
+		expect(next).toHaveBeenCalled();
+		expect(await (result as Response).text()).toBe("ok");
+	});
 });
