@@ -109,25 +109,18 @@ jobs:
           node-version: 24.x
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - name: Get Chromium version 🌐
-        run: |
-          CHROMIUM_VERSION=$(wget -qO- https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_STABLE | cut -d. -f1)
-          echo "Chromium version: $CHROMIUM_VERSION"
-          echo "CHROMIUM_VERSION=$CHROMIUM_VERSION" >> $GITHUB_ENV
-      - name: Setup Chrome 🌐
+      - name: Setup Chrome and matching chromedriver 🌐
         id: setup-chrome
         uses: browser-actions/setup-chrome@v2
         with:
-          chrome-version: ${{ env.CHROMIUM_VERSION }}
-      - name: Install chromedriver 🚗
-        run: |
-          echo "Installing chromedriver version: $CHROMIUM_VERSION"
-          yarn add chromedriver@$CHROMIUM_VERSION
-          echo "chromedriver version: $(chromedriver --version)"
+          chrome-version: stable
+          install-chromedriver: true
       - run: yarn dev & npx wait-on http://localhost:4321 --timeout 60000
       - name: Run axe
+        env:
+          CHROMEDRIVER_SKIP_DOWNLOAD: "true"
         run: |
-          yarn add @axe-core/cli
-          CHROMIUM_VERSION=$(google-chrome --version | cut -d' ' -f3 | cut -d'.' -f1)
-          yarn add chromedriver@$CHROMIUM_VERSION
-          npx axe --chromedriver-path $(yarn bin)/chromedriver http://localhost:4321/ --load-delay=1500 --exit
+          npx --yes @axe-core/cli http://localhost:4321/ \
+            --chrome-path "${{ steps.setup-chrome.outputs.chrome-path }}" \
+            --chromedriver-path "${{ steps.setup-chrome.outputs.chromedriver-path }}" \
+            --load-delay=1500 --exit
