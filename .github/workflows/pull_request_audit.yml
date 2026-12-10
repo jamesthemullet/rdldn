@@ -115,6 +115,7 @@ jobs:
         with:
           chrome-version: stable
           install-chromedriver: true
+          install-dependencies: true
       - run: yarn dev & npx wait-on http://localhost:4321 --timeout 60000
       - name: Run axe
         env:
@@ -123,4 +124,5 @@ jobs:
           npx --yes @axe-core/cli http://localhost:4321/ \
             --chrome-path "${{ steps.setup-chrome.outputs.chrome-path }}" \
             --chromedriver-path "${{ steps.setup-chrome.outputs.chromedriver-path }}" \
+            --chrome-options="no-sandbox,disable-dev-shm-usage" \
             --load-delay=1500 --exit
