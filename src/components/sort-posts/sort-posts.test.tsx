@@ -2,11 +2,19 @@
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+vi.mock("@clerk/astro/react", () => ({
+  useAuth: vi.fn()
+}));
+
+import { useAuth } from "@clerk/astro/react";
 import type { Post } from "../../types";
 import SortPosts from "./sort-posts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const mockUseAuth = useAuth as ReturnType<typeof vi.fn>;
 
 const createPost = ({
   title,
@@ -113,11 +121,13 @@ const getRoastTitles = (host: HTMLDivElement) =>
 beforeEach(() => {
   document.body.innerHTML = "";
   window.history.replaceState(null, "", "/");
+  mockUseAuth.mockReturnValue({ isSignedIn: false, isLoaded: true });
 });
 
 afterEach(() => {
   document.body.innerHTML = "";
   window.history.replaceState(null, "", "/");
+  vi.clearAllMocks();
 });
 
 describe("sort-posts component", () => {
@@ -814,6 +824,119 @@ describe("sort-posts component", () => {
     expect(statuses).toContain("Popup Stopped");
     expect(statuses).toContain("otherstatus");
     expect(statuses).toContain("Re-reviewed in 2022");
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  test("renders inflation-adjusted prices when the toggle is enabled", async () => {
+    const inflationPosts: Post[] = [
+      {
+        date: "2026-01-01",
+        title: "Alpha Arms",
+        slug: "alpha-arms",
+        ratings: { nodes: [{ name: "7.1" }] },
+        prices: { nodes: [{ name: "£18" }] },
+        yearsOfVisit: { nodes: [{ name: "2023" }] }
+      },
+      {
+        date: "2026-01-01",
+        title: "Bravo House",
+        slug: "bravo-house",
+        ratings: { nodes: [{ name: "8.0" }] },
+        prices: { nodes: [{ name: "£21" }] },
+        yearsOfVisit: { nodes: [{ name: "2025" }] }
+      }
+    ];
+
+    const { host, root } = createHost();
+
+    await act(async () => {
+      root.render(
+        <SortPosts
+          posts={inflationPosts}
+          inflationIndex={{ "2023": 1.5 }}
+          mostRecentYear="2025"
+        />
+      );
+    });
+    await waitForRender();
+
+    const showOptionsButton = Array.from(host.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Show all options / filters")
+    ) as HTMLButtonElement;
+
+    await act(async () => {
+      showOptionsButton.click();
+    });
+    await waitForRender();
+
+    expect(
+      Array.from(host.querySelectorAll("label")).some((label) =>
+        label.textContent?.includes("Inflation-adjusted price (2025 est.)")
+      )
+    ).toBe(true);
+
+    const inflationCheckbox = host.querySelector('input[id="inflationPrice"]') as HTMLInputElement;
+    await act(async () => {
+      inflationCheckbox.click();
+    });
+    await waitForRender();
+
+    const inflationPrices = Array.from(
+      host.querySelectorAll('[data-test-id="roast-inflation-price"]')
+    ).map((el) => (el.textContent ?? "").trim());
+
+    expect(inflationPrices).toContain("~£27.00");
+    expect(inflationPrices).toContain("");
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
+  test("primes saved wishlist state and toggles save when signed in", async () => {
+    mockUseAuth.mockReturnValue({ isSignedIn: true, isLoaded: true });
+    global.fetch = vi.fn().mockResolvedValue({
+      json: vi.fn().mockResolvedValue([{ postSlug: "charlie-tavern" }])
+    });
+
+    const { host, root } = createHost();
+
+    await act(async () => {
+      root.render(<SortPosts posts={posts} />);
+    });
+    await waitForRender();
+
+    expect(global.fetch).toHaveBeenCalledWith("/api/wishlist");
+
+    const findSaveButton = (title: string) => {
+      const item = Array.from(host.querySelectorAll("li.grid-item")).find((li) => {
+        const linkText = li.querySelector('[data-test-id="roast-link"]')?.textContent ?? "";
+        return linkText.replace(/\s*\(Closed\)\s*$/, "").trim() === title;
+      }) as HTMLLIElement;
+      return item.querySelector("button") as HTMLButtonElement;
+    };
+
+    expect(findSaveButton("Charlie Tavern").getAttribute("aria-label")).toBe("Remove from your list");
+
+    const alphaButton = findSaveButton("Alpha Arms");
+    expect(alphaButton.getAttribute("aria-label")).toBe("Save to your list");
+
+    await act(async () => {
+      alphaButton.click();
+    });
+    await waitForRender();
+
+    expect(findSaveButton("Alpha Arms").getAttribute("aria-label")).toBe("Remove from your list");
+
+    await act(async () => {
+      findSaveButton("Alpha Arms").click();
+    });
+    await waitForRender();
+
+    expect(findSaveButton("Alpha Arms").getAttribute("aria-label")).toBe("Save to your list");
 
     await act(async () => {
       root.unmount();
