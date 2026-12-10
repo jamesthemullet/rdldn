@@ -22,7 +22,8 @@
   },
   "resolutions": {
     "htmlparser2": "10.1.0",
-    "path-to-regexp": "6.3.0"
+    "path-to-regexp": "6.3.0",
+    "**/@mapbox/node-pre-gyp/tar": "^8.0.2"
   },
   "dependencies": {
     "@astrojs/alpinejs": "^1.0.0",
