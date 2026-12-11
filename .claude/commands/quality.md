@@ -8,8 +8,6 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
-  - mcp__github__create_pull_request
-  - mcp__github__create_branch
 ---
 
 You are running an incremental code quality improvement session for the **rdldn** (Roast Dinners in London) Astro / React / TypeScript project.
@@ -84,7 +82,7 @@ Run `yarn build 2>&1 | tail -20` to confirm TypeScript still compiles cleanly af
    ```
    git push -u origin quality/<short-slug>
    ```
-4. Open a PR using `mcp__github__create_pull_request` targeting `main`. Title should be concise (≤ 70 chars). Body should follow this template:
+4. Open a PR with `gh pr create --base main --title "<title>" --body-file <file>`. Title should be concise (≤ 70 chars). Body should follow this template:
    ```
    ## Summary
    - <what was changed and why>

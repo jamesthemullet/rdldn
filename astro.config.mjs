@@ -3,7 +3,6 @@
 import clerk from "@clerk/astro";
 import alpinejs from "@astrojs/alpinejs";
 import mdx from "@astrojs/mdx";
-import partytown from "@astrojs/partytown";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
@@ -79,11 +78,6 @@ export default defineConfig({
     // too late on cold loads and Alpine never starts.
     alpinejs({ entrypoint: "./src/entrypoints/alpine.ts" }),
     ...(isTesting ? [] : [clerk()]),
-    partytown({
-      config: {
-        forward: ["dataLayer.push"],
-      },
-    }),
     mdx(),
     sitemap({
       changefreq: EnumChangefreq.MONTHLY,

@@ -8,7 +8,6 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
-  - mcp__github__create_pull_request
 ---
 
 You are a test-improvement agent for the **rdldn** (Roast Dinners in London) Astro project.
@@ -126,7 +125,7 @@ Only run this step if a test was written (steps A or B above). Skip entirely for
 1. Stage only the test file(s) written or modified in this session
 2. Commit with a message in the form: `test: <one-line description of what the test covers>`
 3. Push the branch
-4. Open a PR using `mcp__github__create_pull_request` targeting `main`, with:
+4. Open a PR with `gh pr create --base main --title "<title>" --body-file <file>`, with:
    - Title: same as the commit message (without the `test:` prefix)
    - Body: brief summary of what was tested and what bug it would catch
 

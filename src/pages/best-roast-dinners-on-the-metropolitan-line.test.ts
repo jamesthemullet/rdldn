@@ -30,7 +30,6 @@ const mockRoastPosts = [
   }
 ];
 
-vi.mock("../components/header/HeaderAuth");
 
 vi.mock("../lib/getSinglePageData", () => ({
   getSinglePageData: vi.fn(async () => mockPage)

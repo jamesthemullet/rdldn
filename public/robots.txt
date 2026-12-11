@@ -7,7 +7,16 @@ Disallow: /api/
 # Allow all other pages
 Allow: /
 
+# Crawlers that bring no visitors but count towards Vercel's CDN request quota
 User-agent: meta-externalagent
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: PetalBot
+User-agent: Baiduspider
+User-agent: Amazonbot
+User-agent: SERankingBacklinksBot
+User-agent: ShapBot
+User-agent: ExaBot
 Disallow: /
 
 Sitemap: https://rdldn.co.uk/sitemap-index.xml

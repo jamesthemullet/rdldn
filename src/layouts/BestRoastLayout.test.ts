@@ -1,7 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, test, vi } from "vitest";
 
-vi.mock("../components/header/HeaderAuth");
 
 vi.mock("astro:assets", () => ({
   Image: Object.assign(
