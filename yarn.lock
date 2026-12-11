@@ -172,14 +172,6 @@
     "@astrojs/markdown-satteri" "^0.4.10"
     es-module-lexer "^3.0.4"
 
-"@astrojs/partytown@2.1.9":
-  version "2.1.9"
-  resolved "https://registry.yarnpkg.com/@astrojs/partytown/-/partytown-2.1.9.tgz#fa50f63e35b7b8e29fe81663a1fe409affa59404"
-  integrity sha512-jAywLxinR9XRHH8NB4AOJL0cohFlqX+VWEsC9WUWTWNxfDun774rpi8DMaXPOieGjuAOSkr2BM5ejcdY/eZhsQ==
-  dependencies:
-    "@qwik.dev/partytown" "^1.0.1"
-    mrmime "^2.0.1"
-
 "@astrojs/prism@^4.1.2":
   version "4.1.2"
   resolved "https://registry.yarnpkg.com/@astrojs/prism/-/prism-4.1.2.tgz#371b58c0ae105583dddc233f6f33b09346719ed5"
@@ -1481,11 +1473,6 @@
   version "1.14.4"
   resolved "https://registry.yarnpkg.com/@preact/signals-core/-/signals-core-1.14.4.tgz#d3588cbda237fcb3c8a8e478f6cc370653609eb7"
   integrity sha512-HNB6HYeYKhQbJ1aKl+YRjrS4+QWHLKX6qKoUsfS/m0vqzsVaEBiZiaKbG/e+NKk2ch5ALQr/ihWaMHxiCuuWHA==
-
-"@qwik.dev/partytown@^1.0.1":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@qwik.dev/partytown/-/partytown-1.0.2.tgz#5e9bd9fe99e107c24a5d2d7eb7a550745d77b1a2"
-  integrity sha512-27Oe9GpbrPHrJC+CWqwW5GA+h4mFyK3ilWByPfICgFQXTUFDAFa3hOIQsE1qBeZ6a847AcAEyBPsQV/CoZm4ig==
 
 "@rolldown/binding-android-arm-eabi@1.2.16":
   version "1.2.16"
