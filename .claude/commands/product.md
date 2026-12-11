@@ -74,7 +74,7 @@ Output exactly this structure:
 
 ### Step 5 — Create a GitHub issue
 
-Use `ToolSearch` to find the `mcp__github__create_issue` tool, then call it to log the opportunity as a GitHub issue on the `jamesthemullet/rdldn` repo with:
+Use `gh issue create --title "<title>" --label product --body-file <file>` to log the opportunity as a GitHub issue on the `jamesthemullet/rdldn` repo with:
 
 - **title:** the Feature Name
 - **labels:** `["product"]`
