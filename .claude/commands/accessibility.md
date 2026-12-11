@@ -137,7 +137,7 @@ Use a descriptive slug, e.g. `a11y/missing-alt-venue-card`, `a11y/lang-attribute
 
 ## Step 6 — Open a PR
 
-Use `ToolSearch` to find `mcp__github__create_pull_request`, then create a PR on `jamesthemullet/rdldn`:
+Create a PR on `jamesthemullet/rdldn` with `gh pr create --base main --title "<title>" --body-file <file>`:
 
 **Title:** `a11y: <short description>`
 

@@ -2,14 +2,8 @@
 
 ## GitHub Integration
 
-**Do NOT use `gh` CLI or `hub` CLI** — they are not installed in this environment.
+Use the **`gh` CLI** for all GitHub interactions (viewing PRs, creating PRs, posting comments, checking CI, creating issues). It is installed and authenticated. For example:
 
-For all GitHub interactions (viewing PRs, creating PRs, posting comments, checking CI, browsing the repo), use the **GitHub MCP server tools** exclusively. These are functions prefixed with `mcp__github__`, for example:
-
-- `mcp__github__create_pull_request` — create a pull request
-- `mcp__github__list_pull_requests` — list pull requests
-- `mcp__github__get_pull_request` — get PR details
-- `mcp__github__create_issue` — create an issue
-- `mcp__github__list_commits` — list commits
-
-Use `ToolSearch` to discover the full set of available `mcp__github__` tools if needed.
+- `gh pr create --base main --title "<title>" --body-file <file>` — create a pull request
+- `gh pr view <number>` / `gh pr checks <number>` — PR details and CI status
+- `gh issue create --title "<title>" --label <label> --body-file <file>` — create an issue

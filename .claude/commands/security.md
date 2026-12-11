@@ -111,7 +111,7 @@ If there are **no findings worth reporting**, state that clearly with a brief su
 
 ## Step 4 — Create GitHub issues
 
-Use `ToolSearch` to find `mcp__github__create_issue`, then create issues on the `jamesthemullet/rdldn` repo:
+Create issues on the `jamesthemullet/rdldn` repo with `gh issue create --title "<title>" --label <label> --body-file <file>`:
 
 ### For each MAJOR finding → one separate issue
 
