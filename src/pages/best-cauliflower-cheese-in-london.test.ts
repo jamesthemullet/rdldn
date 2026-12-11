@@ -60,7 +60,6 @@ const mockPosts = [
   }
 ];
 
-vi.mock("../components/header/HeaderAuth");
 
 vi.mock("../lib/api", () => {
   return {
