@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 const getSinglePageDataMock = vi.fn();
 const getAllRoastDinnerPostsMock = vi.fn();
 
-vi.mock("../components/header/HeaderAuth");
 
 vi.mock("../lib/getSinglePageData", () => ({
   getSinglePageData: getSinglePageDataMock

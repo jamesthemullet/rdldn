@@ -382,3 +382,9 @@ header {
     transform: rotate(180deg);
   }
 }
+
+/* Auth controls stay hidden until Clerk loads; beats the display rules above */
+[data-auth-signed-in][hidden],
+[data-auth-signed-out][hidden] {
+  display: none;
+}

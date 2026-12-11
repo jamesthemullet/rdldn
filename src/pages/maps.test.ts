@@ -1,7 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../components/header/HeaderAuth");
 
 vi.mock("../lib/api", () => ({
   fetchGraphQL: vi.fn()
