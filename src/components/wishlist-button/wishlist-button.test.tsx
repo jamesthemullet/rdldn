@@ -158,4 +158,32 @@ describe("WishlistButton", () => {
 
     await act(async () => root.unmount());
   });
+
+  test("toggles from saved back to unsaved when clicked again in uncontrolled mode", async () => {
+    mockUseAuth.mockReturnValue({ isSignedIn: true, isLoaded: true });
+
+    const { host, root } = createHost();
+    await act(async () => {
+      root.render(<WishlistButton postSlug="my-slug" postTitle="My Post" />);
+    });
+    await waitForEffects();
+
+    const button = host.querySelector("button");
+    await act(async () => {
+      button?.click();
+    });
+    await waitForEffects();
+
+    expect(host.querySelector("button")?.getAttribute("aria-pressed")).toBe("true");
+
+    await act(async () => {
+      host.querySelector("button")?.click();
+    });
+    await waitForEffects();
+
+    expect(host.querySelector("button")?.getAttribute("aria-pressed")).toBe("false");
+    expect(host.querySelector("button")?.textContent).toContain("Save to your list");
+
+    await act(async () => root.unmount());
+  });
 });
