@@ -24,17 +24,7 @@ its own and the feature is switched on via `/flags` once the last box is ticked.
 
 ## Now (ship in weeks — reuses existing infra)
 
-Everything here leans on plumbing that already exists: the stats engine behind Roastatistics, the
-leaderboard behind Guess the Score, the Leaflet map.
-
-### 1. Roastle — *Engagement, Retention, Acquisition*
-A daily "guess the score" puzzle with one attempt, a streak counter, and a Wordle-style emoji grid
-to share the result. Turns an existing game into a daily habit.
-
-- [ ] Deterministic daily post picker — pure `postForDate(date)` function + tests, and a route exposing it.
-- [ ] Streak persistence — store last-played day + current streak via `src/lib/kv.ts`; increment/reset logic + tests.
-- [ ] Emoji-grid share text generator — pure function + tests, reusing the share-button pattern.
-- [ ] "Daily mode" on the existing Guess the Score page (single attempt, streak display), gated behind a new `roastle` flag.
+Everything here leans on plumbing that already exists: the stats engine behind Roastatistics, the Leaflet map.
 
 ### 2. Nearest roast — *Acquisition*
 One-tap, geolocation-based "closest great roast to me right now."
@@ -186,7 +176,7 @@ Follow other roast-hunters, compare stats, run a private leaderboard for your gr
 - [ ] Side-by-side stats comparison view (optional — can ship later independently).
 
 ### 16. The Sunday Post — *Retention, Acquisition*
-A weekly digest email: new reviews near your wishlist or borough, this week's Roastle streaks, one
+A weekly digest email: new reviews near your wishlist or borough, one
 Roast Battle prompt. The site's first outbound channel.
 
 - [ ] **Infra (Mise en place):** wire an email provider — env vars + a `sendTestEmail` utility, no feature logic.
@@ -228,13 +218,12 @@ Users add their own short review and photo alongside the editorial one, moderate
 - [ ] **Infra (Mise en place):** photo upload — Vercel Blob storage + a `photoUrl` column, attached to the submission form.
 
 ### 20. Wishlist alerts — *Retention*
-Opt-in push notification when a wishlisted pub gets a new review, or a Roastle streak is about to lapse.
+Opt-in push notification when a wishlisted pub gets a new review.
 
 - [ ] **Infra (Mise en place):** web push setup — service worker registration, VAPID keys in env, and a send utility. No feature logic.
 - [ ] Subscription opt-in UI + an endpoint that stores the subscription, gated behind a new `wishlistAlerts` flag.
 - [ ] New-review detection — a cron that compares the latest WordPress posts against a last-seen marker in KV and returns new slugs — pure diff function + tests.
 - [ ] Send a push to users whose wishlist contains a newly detected slug, reusing the send utility.
-- [ ] Streak-about-to-lapse reminder, reusing the same send utility.
 
 ### 21. Roast Crawl planner — *Fun, Acquisition*
 Extend the Sunday Roast Planner into a shareable, multi-stop itinerary across boroughs or tube stops.
@@ -246,6 +235,7 @@ Extend the Sunday Roast Planner into a shareable, multi-stop itinerary across bo
 
 ## Ruled out
 
+- **Roastle** (daily guess-the-score puzzle with streaks and a share grid) — not wanted. Don't re-propose it or any daily-puzzle/streak variant of Guess the Score.
 - **Roast Wrapped** (yearly stats recap) — duplicates the existing `/annual-roastatistics` page. Extend that page instead of building a parallel one.
 
 ## Mise en place — infrastructure prerequisites
@@ -255,7 +245,7 @@ Shared infra that more than one feature leans on, so it isn't built twice:
 | Investment | First built in | Unlocks |
 | :--- | :--- | :--- |
 | **Email provider** | The Sunday Post, step 1 | The Sunday Post digest, and any future lapsed-user win-back. |
-| **Web push** | Wishlist alerts, step 1 | Wishlist alerts and Roastle streak reminders. |
+| **Web push** | Wishlist alerts, step 1 | Wishlist alerts. |
 | **Moderation queue** | Community reviews, steps 1 & 4 | Community reviews, and any future user-submitted content. |
 | **Blob storage** | Community reviews, last step | Review photos, and any future user uploads. |
 
