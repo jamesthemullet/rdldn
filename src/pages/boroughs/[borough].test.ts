@@ -165,4 +165,27 @@ describe("borough detail page", () => {
 
     expect(html).not.toContain("Average price:");
   });
+
+  test("falls back to the logo image, N/A rating, and no average rating when post data is sparse", async () => {
+    const container = await AstroContainer.create();
+    const { default: Page } = await import("./[borough].astro");
+
+    const html = await container.renderToString(Page, {
+      props: {
+        boroughName: "Sparse Borough",
+        posts: [
+          {
+            slug: "sparse-post",
+            title: "Sparse Post",
+            prices: { nodes: [{ name: "Ask staff" }] },
+          },
+        ],
+      },
+    });
+
+    expect(html).toMatch(/logo-3\.png/);
+    expect(html).not.toContain("Average rating:");
+    expect(html).not.toContain("Average price:");
+    expect(html).toContain("Rating:</strong> N/A");
+  });
 });
