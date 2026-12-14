@@ -44,6 +44,9 @@ test.describe("maps page", () => {
   });
 
   test("clicking a marker shows location info and link navigates", async ({ page }) => {
+    // The popup link is often the first request in this worker to hit src/pages/[slug].astro,
+    // so it pays the dev server's cold compile of the post page (~10s locally, 30s+ on CI runners).
+    test.slow();
     await page.goto("/maps");
     await waitForMapTiles(page);
 
