@@ -105,4 +105,22 @@ describe("boroughs hub page", () => {
 
     expect(html).not.toContain('id="sort-field"');
   });
+
+  test("shows N/A placeholders for a borough with no rated or priced reviews", async () => {
+    vi.mocked(getAllRoastDinnerPosts).mockResolvedValue([
+      {
+        slug: "sparse-1",
+        boroughs: { nodes: [{ name: "Sparse Borough" }] },
+        prices: { nodes: [{ name: "POA" }] },
+      },
+    ] as Post[]);
+
+    const container = await AstroContainer.create();
+    const { default: Page } = await import("./index.astro");
+
+    const html = await container.renderToString(Page, {});
+
+    expect(html).toContain("Sparse Borough");
+    expect(html).toContain("<td>N/A</td><td>N/A</td>");
+  });
 });
