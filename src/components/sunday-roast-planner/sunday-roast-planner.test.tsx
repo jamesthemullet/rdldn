@@ -361,6 +361,100 @@ describe("SundayRoastPlanner", () => {
     await act(async () => root.unmount());
   });
 
+  test("'No preference' resets the filter for each location tab, and switching back to 'By area' works", async () => {
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    await act(async () => getButton(host, "By borough").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Westminster").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "No preference").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "By tube line").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Bakerloo").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "No preference").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "By area").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Soho").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "No preference").click());
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).toContain("Camden Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("copies the shareable link to the clipboard when 'Copy shareable link' is clicked", async () => {
+    window.history.replaceState(null, "", "/?area=Soho&budget=25");
+
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    const copyLinkBtn = getButton(host, "Copy shareable link");
+    await act(async () => copyLinkBtn.click());
+    await waitForEffects();
+
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(window.location.href);
+    expect(host.textContent).toContain("Copied!");
+
+    await act(async () => root.unmount());
+  });
+
+  test("restores from URL tubeLine param and filters results by tube line", async () => {
+    window.history.replaceState(null, "", "/?tubeLine=Bakerloo");
+
+    const { host, root } = createHost();
+    await act(async () => root.render(<SundayRoastPlanner posts={openPosts} />));
+    await waitForEffects();
+
+    expect(host.textContent).not.toContain("Step 1 of 3");
+    expect(host.textContent).toContain("Soho Roast");
+    expect(host.textContent).not.toContain("Camden Roast");
+    expect(host.textContent).not.toContain("Closed Roast");
+
+    await act(async () => root.unmount());
+  });
+
+  test("shows the inflation-adjusted price when inflationIndex and mostRecentYear are provided", async () => {
+    const { host, root } = createHost();
+    await act(async () =>
+      root.render(
+        <SundayRoastPlanner posts={openPosts} inflationIndex={{ "2024": 1.2 }} mostRecentYear="2026" />
+      )
+    );
+    await waitForEffects();
+
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Next").click());
+    await waitForEffects();
+    await act(async () => getButton(host, "Find my roast").click());
+    await waitForEffects();
+
+    const priceEl = host.querySelector(".planner__result-price") as HTMLSpanElement;
+    expect(priceEl.textContent).toContain("~£24.00");
+    expect(priceEl.title).toContain("estimated 2026 price");
+
+    await act(async () => root.unmount());
+  });
+
   test("restores from URL borough param and filters results by borough", async () => {
     window.history.replaceState(null, "", "/?borough=Camden");
 
