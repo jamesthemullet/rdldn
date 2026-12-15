@@ -54,6 +54,10 @@ describe("chains index page", () => {
         date: "",
         owners: { nodes: [{ name: "Zeta Chain" }] },
       },
+      {
+        slug: "no-owners-1",
+        date: "",
+      },
     ] as Post[]);
 
     const container = await AstroContainer.create();
