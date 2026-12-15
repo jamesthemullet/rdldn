@@ -147,6 +147,7 @@ const inflationAdjustedPrice =
     ? `~£${(rawPrice * inflationMultiplier).toFixed(2)}`
     : null;
 const rating = post.ratings?.nodes?.[0]?.name;
+const borough = post.boroughs?.nodes?.[0]?.name;
 const tubeStation = post.tubeStations?.nodes?.[0]?.name;
 const tubeLines = post.tubeLines?.nodes?.map((line: { name: string }) => line.name).join(", ");
 const isRoastDinner = post.typesOfPost?.nodes?.some((node: { name: string }) => node.name === "Roast Dinner");
@@ -191,6 +192,16 @@ const reviewStructuredData =
         itemReviewed: {
           "@type": "Restaurant",
           name: singlePost.title,
+          ...(price ? { priceRange: price } : {}),
+          ...(borough
+            ? {
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: borough,
+                  addressRegion: "London",
+                },
+              }
+            : {}),
         },
         author: {
           "@type": "Person",
