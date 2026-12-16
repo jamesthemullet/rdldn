@@ -233,6 +233,20 @@ Extend the Sunday Roast Planner into a shareable, multi-stop itinerary across bo
 - [ ] Generate and persist a shareable itinerary slug/URL.
 - [ ] Read-only page rendering a shared itinerary from that slug.
 
+## Yarn 4 migration — *Tech debt*
+
+Yarn 1 is frozen (security fixes only), and Cloudflare Workers Builds defaults to Yarn 4. Until this
+is done, a Cloudflare build needs `"packageManager": "yarn@1.22.22"` to stay on Yarn 1. Migrate the repo.
+**Wait until the trial run in croydon-chicken-mile has landed cleanly**, then follow the same steps.
+
+- [ ] Switch to Yarn 4 in one PR: `corepack enable` + `yarn set version stable`; add `.yarnrc.yml` with
+  `nodeLinker: node-modules` (not Plug'n'Play); set `packageManager` to the exact Yarn 4 version; replace
+  glob `resolutions` keys (`**/pkg` → `pkg`); regenerate `yarn.lock`; in CI run `corepack enable`
+  before install and change `--frozen-lockfile` to `--immutable`. The lockfile diff is big but mechanical,
+  so keep everything else out of this PR. Check that install, build, lint and tests pass locally and on the
+  hosting build.
+- [ ] Update docs and scripts for Yarn 4 commands (`yarn upgrade` → `yarn up`, README setup steps).
+
 ## Ruled out
 
 - **Roastle** (daily guess-the-score puzzle with streaks and a share grid) — not wanted. Don't re-propose it or any daily-puzzle/streak variant of Guess the Score.
