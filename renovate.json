@@ -3,7 +3,7 @@
     "config:recommended"
   ],
   "timezone": "Europe/London",
-  "schedule": ["* 2-5 * * *"],
+  "schedule": ["* 2-5 * * 1"],
   "minimumReleaseAge": "1 day",
   "packageRules": [
     {
