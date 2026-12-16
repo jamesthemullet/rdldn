@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("chains detail page", () => {
-  test("getStaticPaths groups by chain, excludes independent, and sorts posts by date descending", async () => {
+  test("getStaticPaths groups by chain, excludes independent and ownerless posts, and sorts posts by date descending", async () => {
     vi.mocked(getAllRoastDinnerPosts).mockResolvedValue([
       {
         slug: "alpha-newer",
@@ -59,6 +59,11 @@ describe("chains detail page", () => {
         owners: { nodes: [{ name: "Beta Group" }] },
         ratings: { nodes: [{ name: "7.0" }] },
       },
+      {
+        slug: "no-owners-post",
+        date: "2025-04-01T00:00:00.000Z",
+        ratings: { nodes: [{ name: "6.0" }] },
+      },
     ] as Post[]);
 
     const pageModule = await import("./[chain].astro");
@@ -74,6 +79,11 @@ describe("chains detail page", () => {
     expect(alpha).toBeDefined();
     expect(beta).toBeDefined();
     expect(independent).toBeUndefined();
+    expect(
+      paths.some((entry) =>
+        entry.props.posts.some((post) => post.slug === "no-owners-post")
+      )
+    ).toBe(false);
     expect(alpha?.props.chainName).toBe("Alpha & Co");
     expect(alpha?.props.posts.map((post) => post.slug)).toEqual([
       "alpha-newer",
