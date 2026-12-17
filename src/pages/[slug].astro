@@ -142,11 +142,15 @@ const price = post.prices?.nodes?.[0]?.name;
 const priceMatch = price?.match(/[\d,.]+/);
 const rawPrice = priceMatch ? Number.parseFloat(priceMatch[0].replace(",", "")) : null;
 const inflationMultiplier = yearOfVisit ? inflationIndex?.[yearOfVisit] : undefined;
-const inflationAdjustedPrice =
+const inflationAdjustedAmount =
   rawPrice && inflationMultiplier && yearOfVisit !== mostRecentYear
-    ? `~£${(rawPrice * inflationMultiplier).toFixed(2)}`
+    ? (rawPrice * inflationMultiplier).toFixed(2)
     : null;
+const inflationAdjustedPrice = inflationAdjustedAmount ? `~£${inflationAdjustedAmount}` : null;
+// Older visits use today's estimated price, so search results don't show a stale figure.
+const structuredDataPrice = inflationAdjustedAmount ? `£${inflationAdjustedAmount}` : price;
 const rating = post.ratings?.nodes?.[0]?.name;
+const borough = post.boroughs?.nodes?.[0]?.name;
 const tubeStation = post.tubeStations?.nodes?.[0]?.name;
 const tubeLines = post.tubeLines?.nodes?.map((line: { name: string }) => line.name).join(", ");
 const isRoastDinner = post.typesOfPost?.nodes?.some((node: { name: string }) => node.name === "Roast Dinner");
@@ -191,6 +195,16 @@ const reviewStructuredData =
         itemReviewed: {
           "@type": "Restaurant",
           name: singlePost.title,
+          ...(structuredDataPrice ? { priceRange: structuredDataPrice } : {}),
+          ...(borough
+            ? {
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: borough,
+                  addressRegion: "London",
+                },
+              }
+            : {}),
         },
         author: {
           "@type": "Person",
