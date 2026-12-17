@@ -47,7 +47,7 @@ A small "As rated on Roast Dinners in London — 4.2★" badge pubs can embed on
 Pairs well with telling the pubs in each year's top 10 that they placed: they share it, which
 brings followers and links from other sites.
 
-- [ ] One new API route rendering a static SVG per venue slug, plus tests — self-contained, nothing else depends on it.
+- [x] One new API route rendering a static SVG per venue slug, plus tests — self-contained, nothing else depends on it.
 
 ### 5. Related roasts — *Engagement, Retention*
 "You might also like" links at the bottom of every post — same borough, same tube line, or a
