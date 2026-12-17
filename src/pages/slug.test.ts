@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { resetGraphQLRequestCache } from "../lib/api";
+import { resetGetAllRoastDinnerPostsCache } from "../lib/getAllRoastDinnerPosts";
 
 
 vi.mock("astro:assets", () => ({
@@ -24,6 +25,7 @@ const makeResponse = (data: unknown) => ({
 
 afterEach(() => {
   resetGraphQLRequestCache();
+  resetGetAllRoastDinnerPostsCache();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -320,6 +322,67 @@ describe("[slug] render", () => {
         addressRegion: "London"
       }
     });
+  });
+
+  test("uses today's estimated price as priceRange for an older visit", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-27T00:00:00.000Z"));
+
+    const fetchMock = vi.fn().mockImplementation(async (_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      if (body.query.includes("GetAllPosts")) {
+        return makeResponse({
+          posts: {
+            nodes: [
+              { yearsOfVisit: { nodes: [{ name: "2021" }] }, prices: { nodes: [{ name: "£16" }] } },
+              { yearsOfVisit: { nodes: [{ name: "2025" }] }, prices: { nodes: [{ name: "£20" }] } }
+            ],
+            pageInfo: { hasNextPage: false, endCursor: null }
+          }
+        });
+      }
+      return makeResponse({
+        post: {
+          postId: "6",
+          date: "2021-03-03",
+          content: "<p>Review content</p>",
+          title: "Old Roast",
+          featuredImage: { node: { sourceUrl: "https://example.com/img6.jpg" } },
+          seo: {
+            opengraphDescription: "Desc",
+            opengraphImage: { sourceUrl: "https://example.com/og6.jpg" }
+          },
+          areas: { nodes: [{ name: "North" }] },
+          boroughs: { nodes: [{ name: "Islington" }] },
+          tubeStations: { nodes: [{ name: "Angel" }] },
+          tubeLines: { nodes: [{ name: "Northern" }] },
+          prices: { nodes: [{ name: "£16" }] },
+          ratings: { nodes: [{ name: "7.0" }] },
+          yearsOfVisit: { nodes: [{ name: "2021" }] },
+          typesOfPost: { nodes: [{ name: "Roast Dinner" }] },
+          closedDowns: { nodes: [] },
+          nSFWs: { nodes: [] },
+          highlights: { loved: "Yorkies", loathed: "None" },
+          comments: { nodes: [] }
+        }
+      });
+    });
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const container = await AstroContainer.create();
+    const { default: Page } = await import("./[slug].astro");
+    const html = await container.renderToString(Page, {
+      params: { slug: "old-roast" },
+      props: { contentType: "post" },
+      request: new Request("https://rdldn.co.uk/old-roast")
+    });
+
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(jsonLdMatch).not.toBeNull();
+    const jsonLd = JSON.parse(jsonLdMatch?.[1] ?? "{}");
+
+    expect(jsonLd.itemReviewed.priceRange).toBe("£20.00");
   });
 
   test("renders NSFW warning with reasons", async () => {

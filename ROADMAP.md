@@ -38,7 +38,7 @@ One-tap, geolocation-based "closest great roast to me right now."
 `[slug].astro` already emits `Review` JSON-LD with the rating, but `itemReviewed` is just a
 `Restaurant` name — no price or location, so Google has less to show in results.
 
-- [ ] Add `priceRange` and `address` (borough, London) to the existing `itemReviewed` block from fields the post already fetches, plus a test asserting the JSON-LD output.
+- [x] Add `priceRange` and `address` (borough, London) to the existing `itemReviewed` block from fields the post already fetches, plus a test asserting the JSON-LD output.
 - [ ] Add `image` (featured image), `url` (`highlights.website`) and `servesCuisine: "British"` to `itemReviewed`, and `dateModified` on the `Review` (add `modified` to `singlePostBySlug`), plus tests.
 - [ ] `BreadcrumbList` JSON-LD (Home → Borough → Review) alongside the `Review` block. `BaseLayout`'s `structuredData` prop takes one object, so emit an `@graph` array; tests for both.
 
