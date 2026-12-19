@@ -1,6 +1,6 @@
 # Gravy Run (draft idea)
 
-Status: **draft, parked until the new year.** Needs a lot more fleshing out before anything is built in this repo.
+Status: **draft, parked until the new year.** Needs a lot more fleshing out before anything is built in this repo. See also the [Legend of Lord Gravy](./legend-of-lord-gravy.md) adventure-game idea, which is currently the favourite.
 
 ## The idea
 
