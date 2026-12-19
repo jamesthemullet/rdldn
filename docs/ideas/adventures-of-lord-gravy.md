@@ -1,4 +1,4 @@
-# The Legend of Lord Gravy (draft idea)
+# The Adventures of Lord Gravy (draft idea)
 
 Status: **draft, parked until the new year.** This is the favourite of the two game ideas so far; the other is [Gravy Run](./gravy-run.md).
 
