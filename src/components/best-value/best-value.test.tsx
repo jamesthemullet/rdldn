@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { Post } from "../../types";
 import BestValue from "./best-value";
 
@@ -85,11 +85,17 @@ const getVenueNames = (host: HTMLDivElement) =>
 beforeEach(() => {
   document.body.innerHTML = "";
   window.history.replaceState(null, "", "/");
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    writable: true,
+    configurable: true,
+  });
 });
 
 afterEach(() => {
   document.body.innerHTML = "";
   window.history.replaceState(null, "", "/");
+  vi.clearAllMocks();
 });
 
 describe("best-value component", () => {
@@ -350,6 +356,50 @@ describe("best-value component", () => {
     await act(async () => {
       root.unmount();
     });
+  });
+
+  test("copies the shareable link to the clipboard when 'Copy shareable link' is clicked", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+
+    const { host, root } = createHost();
+
+    await act(async () => {
+      root.render(<BestValue posts={posts} />);
+    });
+    await waitForRender();
+
+    const showOptionsButton = Array.from(host.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes("Show all options / filters")
+    ) as HTMLButtonElement;
+
+    await act(async () => {
+      showOptionsButton.click();
+    });
+    await waitForRender();
+
+    const copyLinkButton = Array.from(host.querySelectorAll("button")).find((button) =>
+      button.textContent?.includes("Copy shareable link")
+    ) as HTMLButtonElement;
+
+    await act(async () => {
+      copyLinkButton.click();
+      await Promise.resolve();
+    });
+
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(window.location.href);
+    expect(copyLinkButton.textContent).toBe("Copied!");
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+    });
+
+    expect(copyLinkButton.textContent).toBe("Copy shareable link");
+
+    await act(async () => {
+      root.unmount();
+    });
+
+    vi.useRealTimers();
   });
 });
 
