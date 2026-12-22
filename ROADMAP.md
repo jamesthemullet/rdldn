@@ -48,6 +48,7 @@ Pairs well with telling the pubs in each year's top 10 that they placed: they sh
 brings followers and links from other sites.
 
 - [x] One new API route rendering a static SVG per venue slug, plus tests — self-contained, nothing else depends on it.
+- [x] "Embed this rating" box on open, rated review pages, with a badge preview and copyable embed code, plus tests.
 
 ### 5. Related roasts — *Engagement, Retention*
 "You might also like" links at the bottom of every post — same borough, same tube line, or a

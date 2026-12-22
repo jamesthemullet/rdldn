@@ -7,6 +7,7 @@ export type RatingBadgePost = {
 };
 
 const SITE_NAME = "Roast Dinners In London";
+const SITE_URL = "https://rdldn.co.uk";
 const BADGE_HEIGHT = 54;
 const CHAR_WIDTH = 6.4;
 const HORIZONTAL_PADDING = 16;
@@ -41,4 +42,16 @@ export function buildRatingBadgeSvg(post: RatingBadgePost): string {
   <text x="${width - HORIZONTAL_PADDING}" y="${BADGE_HEIGHT / 2}" text-anchor="end" dominant-baseline="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#e8b84b">${escapeXml(value)}</text>
 </svg>
 `;
+}
+
+export type RatingBadgeEmbedOptions = {
+  slug: string;
+  rating: string;
+};
+
+/** Builds the HTML a venue pastes into its own site: the badge image, linked to its review. */
+export function buildRatingBadgeEmbed({ slug, rating }: RatingBadgeEmbedOptions): string {
+  const alt = escapeXml(`Rated ${toPlainText(rating)}/10 on ${SITE_NAME}`);
+
+  return `<a href="${SITE_URL}/${slug}/"><img src="${SITE_URL}/api/badge/${slug}.svg" alt="${alt}" height="${BADGE_HEIGHT}" style="width:auto;height:${BADGE_HEIGHT}px"></a>`;
 }

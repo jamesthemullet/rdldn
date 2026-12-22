@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildRatingBadgeSvg } from "./ratingBadge";
+import { buildRatingBadgeEmbed, buildRatingBadgeSvg } from "./ratingBadge";
 
 describe("buildRatingBadgeSvg", () => {
   test("renders the venue's rating out of 10, without stars", () => {
@@ -38,5 +38,19 @@ describe("buildRatingBadgeSvg", () => {
     const withRating = buildRatingBadgeSvg({ title: "The Pub", rating: "8.4" });
 
     expect(widthOf(withRating)).toBeGreaterThan(widthOf(noRating));
+  });
+});
+
+describe("buildRatingBadgeEmbed", () => {
+  test("links the badge image to the venue's review", () => {
+    expect(buildRatingBadgeEmbed({ slug: "the-pub", rating: "8.4" })).toBe(
+      '<a href="https://rdldn.co.uk/the-pub/"><img src="https://rdldn.co.uk/api/badge/the-pub.svg" alt="Rated 8.4/10 on Roast Dinners In London" height="54" style="width:auto;height:54px"></a>'
+    );
+  });
+
+  test("escapes the rating so it cannot break out of the alt attribute", () => {
+    expect(buildRatingBadgeEmbed({ slug: "the-pub", rating: '8" onload="x' })).toContain(
+      'alt="Rated 8&quot; onload=&quot;x/10 on Roast Dinners In London"'
+    );
   });
 });

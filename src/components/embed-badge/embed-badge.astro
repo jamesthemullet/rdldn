@@ -1,0 +1,46 @@
+---
+import { buildRatingBadgeEmbed } from "../../lib/ratingBadge";
+import "./embed-badge.css";
+
+type Props = {
+  slug: string;
+  rating: string;
+};
+
+const { slug, rating } = Astro.props;
+const embedCode = buildRatingBadgeEmbed({ slug, rating });
+---
+
+<details class="embed-badge">
+  <summary>Is this your pub? Embed this rating</summary>
+  <p>Copy this code into your website to show the badge, linked to this review.</p>
+  <img
+    class="embed-badge__preview"
+    src={`/api/badge/${slug}.svg`}
+    alt={`Preview of the badge: rated ${rating}/10 on Roast Dinners In London`}
+    height="54"
+    loading="lazy"
+  />
+  <label for="embed-badge-code">Embed code</label>
+  <textarea id="embed-badge-code" class="embed-badge__code" rows="4" readonly spellcheck="false">{embedCode}</textarea>
+  <button type="button" id="embed-badge-copy" class="embed-badge__copy">Copy code</button>
+  <span id="embed-badge-status" class="embed-badge__status" role="status"></span>
+</details>
+
+<script>
+  const code = document.querySelector<HTMLTextAreaElement>("#embed-badge-code");
+  const button = document.querySelector<HTMLButtonElement>("#embed-badge-copy");
+  const status = document.querySelector<HTMLElement>("#embed-badge-status");
+
+  if (code && button && status) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.value);
+        status.textContent = "Copied!";
+      } catch {
+        code.select();
+        status.textContent = "Couldn't copy automatically. The code is selected, so copy it from there.";
+      }
+    });
+  }
+</script>

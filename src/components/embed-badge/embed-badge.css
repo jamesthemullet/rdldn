@@ -1,0 +1,51 @@
+.embed-badge {
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+
+.embed-badge summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.embed-badge p {
+  margin: 0.5rem 0 0;
+  font-size: inherit;
+}
+
+.embed-badge .embed-badge__preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 54px;
+  margin: 0.75rem 0;
+}
+
+.embed-badge__code {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--roast-new-blue);
+  background: var(--surface);
+  color: var(--roast-main-text);
+  font-family: monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+}
+
+.embed-badge__copy {
+  min-width: unset;
+  height: auto;
+  margin: 0 0.5rem 0 0;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--roast-new-blue);
+  background: none;
+  color: var(--roast-main-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: normal;
+  text-transform: none;
+  cursor: pointer;
+}

@@ -17,6 +17,7 @@ import "../styles/post.css";
 import "../styles/post-bottom.css";
 import sanitizeHtml from "sanitize-html";
 import Comments from "../components/comments/comments.astro";
+import EmbedBadge from "../components/embed-badge/embed-badge.astro";
 import ExploreCard from "../components/explore-card/explore-card.astro";
 import FeaturedPostHeader from "../components/featured-post-header/featured-post-header.astro";
 import FollowCard from "../components/follow-card/follow-card.astro";
@@ -424,6 +425,7 @@ const reviewStructuredData =
         loathed={post.highlights?.loathed}
         slug={String(slug)}
       />
+      {rating && !closedDownId && <EmbedBadge slug={String(slug)} rating={rating} />}
     </section>
 
     <RoastByTagSection
