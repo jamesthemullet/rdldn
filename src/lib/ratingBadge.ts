@@ -32,7 +32,7 @@ const toPlainText = (html: string | null | undefined): string => decodeHTML(sani
 /** Renders a self-contained, embeddable SVG badge for a venue's editorial rating. */
 export function buildRatingBadgeSvg(post: RatingBadgePost): string {
   const label = post.rating ? `As rated on ${SITE_NAME} —` : `Read reviews on ${SITE_NAME}`;
-  const value = post.rating ? `${toPlainText(post.rating)}/10 ★` : "";
+  const value = post.rating ? `${toPlainText(post.rating)}/10` : "";
   const width = Math.round(HORIZONTAL_PADDING * 2 + (label.length + value.length + 1) * CHAR_WIDTH);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${BADGE_HEIGHT}" viewBox="0 0 ${width} ${BADGE_HEIGHT}" role="img" aria-label="${escapeXml(`${label} ${value}`.trim())}">

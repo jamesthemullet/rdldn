@@ -36,7 +36,7 @@ describe("GET /api/badge/[slug].svg", () => {
     expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
     expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=3600, stale-while-revalidate=86400");
     expect(svg).toContain("<svg");
-    expect(svg).toContain("8.4/10 ★");
+    expect(svg).toContain("8.4/10");
   });
 
   test("renders without a rating when the venue has none yet", async () => {
