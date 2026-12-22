@@ -207,6 +207,7 @@ describe("[slug] render", () => {
     expect(html).toContain('class="rating-value">8.5<');
     expect(html).toContain("substack-signup--panel");
     expect(html).not.toContain("Go Yourself:");
+    expect(html).not.toContain("Embed this rating");
   });
 
   test("omits year in price label for current year", async () => {
@@ -307,6 +308,8 @@ describe("[slug] render", () => {
     });
 
     expect(html).toMatch(/NSFW: Warning - this review may not be safe for work due to\s*sweary, rude\./);
+    expect(html).toContain("Embed this rating");
+    expect(html).toContain("https://rdldn.co.uk/api/badge/naughty-roast.svg");
   });
 
   test("uses logo3 fallback when no featured image", async () => {
