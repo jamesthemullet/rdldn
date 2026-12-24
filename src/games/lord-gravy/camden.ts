@@ -3,7 +3,8 @@
 /** A solid rectangle on the ground, given by its centre and full size. */
 export type Block = { x: number; z: number; w: number; d: number };
 export type Building = Block & { h: number; wall: string; roof: string; sign?: string };
-export type Interactable = { id: string; x: number; z: number; label: string };
+/** Anything the Talk button works on. The verb is what the button says. */
+export type Interactable = { id: string; x: number; z: number; label: string; verb: string };
 export type Point = { x: number; z: number };
 
 export const BOUNDS = { minX: -30, maxX: 30, minZ: -36, maxZ: 36 };
@@ -58,6 +59,21 @@ export const PEA_HOMES: Point[] = [
   { x: 24, z: -21 },
 ];
 
+/** Watery gravy hangs around The Lock Tavern, because of what the review said about it.
+ *  The homes are out of sight of its door, so nobody gets mugged while ordering. */
+export const PUDDLE_HOMES: Point[] = [
+  { x: 17.5, z: 20.5 },
+  { x: 17.5, z: 6 },
+  { x: 13, z: 5.2 },
+];
+
+export const GRANULE_TINS: Point[] = [
+  { x: 22, z: 10.5 },
+  { x: 5, z: 24 },
+  { x: -8, z: 6 },
+  { x: 4.5, z: -10 },
+];
+
 export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: -33 },
   { x: -27, z: 21 },
@@ -65,13 +81,13 @@ export const NIGHT_BUS_STOPS: Point[] = [
 ];
 
 export const INTERACTABLES: Interactable[] = [
-  { id: "spread-eagle", x: -12, z: 16, label: "The Spread Eagle" },
-  { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern" },
-  { id: "enterprise", x: -11, z: -8, label: "The Enterprise" },
-  { id: "lord-southampton", x: 12, z: -8, label: "The Lord Southampton" },
-  { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station" },
-  { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station" },
-  { id: "canal", x: 6.5, z: 5, label: "Canal sign" },
+  { id: "spread-eagle", x: -12, z: 16, label: "The Spread Eagle", verb: "Go in" },
+  { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
+  { id: "enterprise", x: -11, z: -8, label: "The Enterprise", verb: "Go in" },
+  { id: "lord-southampton", x: 12, z: -8, label: "The Lord Southampton", verb: "Go in" },
+  { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
+  { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
+  { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
 ];
 
 const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);

@@ -52,7 +52,7 @@ Not included: hunger, XP, strict one roast a day, or choosing another main chara
 | Part | Content |
 |---|---|
 | Pubs | The Lock Tavern (3.50), The Spread Eagle (7.19), The Enterprise (7.60), The Lord Southampton (8.36); one is fully booked |
-| Job | Collecting glasses in one of those pubs, dodging punters |
+| Job | Collecting glasses in The Enterprise, dodging punters |
 | Quest | Dealing gravy granules on the street without the Gravy Standards Officer noticing |
 | Baddies | Evil peas, watery gravy, King Elon |
 | People | One accomplice. No love interest yet |
@@ -75,5 +75,6 @@ Before building anything beyond Camden:
 
 ## Still to check
 
-- That the four Camden pubs are still open, plus their prices and locations.
+- That the Camden pubs are still open. Prices come from the reviews: The Lock Tavern £23, The Spread Eagle £16, The Lord Southampton £24.
+- The Enterprise stopped doing roasts in 2018, according to its review, so it is where Lord Gravy works. It sells no roast and can't hide a potato.
 - Which 45 pubs to propose, and how many score highly enough to hide a potato.

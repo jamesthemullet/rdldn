@@ -26,8 +26,15 @@
         </p>
         <p class="stat"><span class="visually-hidden">Money</span> <span id="money"></span></p>
         <p class="stat">Peas squashed <span id="peas">0</span></p>
+        <p class="stat">Granules <span id="granules">0</span></p>
+        <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
         <a class="stat leave" href="/">Leave</a>
+      </div>
+
+      <div class="zoom">
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
       </div>
 
       <p id="quip" class="quip" aria-live="polite"></p>
@@ -35,7 +42,7 @@
 
       <div class="controls">
         <div id="stick" class="stick" aria-hidden="true"><div id="knob" class="knob"></div></div>
-        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk</p>
+        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · Drag to look, scroll to zoom</p>
         <div class="buttons">
           <p id="prompt" class="prompt" aria-live="polite"></p>
           <button id="use" type="button" class="round" disabled>Talk</button>
@@ -46,9 +53,15 @@
       <section id="talk" class="talk" aria-labelledby="talk-speaker" hidden>
         <h2 id="talk-speaker"></h2>
         <p id="talk-line" aria-live="polite"></p>
+        <div id="talk-guess" class="guess" hidden>
+          <label for="guess-input">Score out of 10</label>
+          <input id="guess-input" type="range" min="0" max="10" step="0.1" value="5" />
+          <output id="guess-value" for="guess-input">5.0</output>
+        </div>
         <div class="talk-actions">
           <a id="talk-review" target="_blank" rel="noopener" hidden>Read the review</a>
           <button id="talk-next" type="button">Next</button>
+          <button id="talk-action" type="button" class="main-action" hidden></button>
         </div>
       </section>
     </main>
@@ -129,6 +142,10 @@
     border: 2px solid #f0b13e;
     border-radius: 6px;
     background: linear-gradient(#f0b13e 0 0) 0 / var(--full, 100%) 100% no-repeat #5a3016;
+  }
+  .job {
+    background: #f0b13e;
+    color: #2a1508;
   }
   .leave {
     margin-left: auto;
@@ -213,6 +230,21 @@
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+  .zoom {
+    position: absolute;
+    top: 42%;
+    right: calc(8px + env(safe-area-inset-right));
+    display: grid;
+    gap: 8px;
+  }
+  .zoom button {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgb(42 21 8 / 0.88);
+    color: #f8e6bd;
+    font-size: 24px;
+  }
   .round {
     width: 72px;
     height: 72px;
@@ -254,8 +286,34 @@
     color: #f0b13e;
     font-size: 18px;
   }
+  .guess {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .guess label {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+  .guess input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: #f0b13e;
+  }
+  .guess output {
+    min-width: 2.2em;
+    color: #f0b13e;
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
   .talk-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 18px;
@@ -269,6 +327,12 @@
     min-height: 44px;
     padding: 0 20px;
     border-radius: 22px;
+  }
+  /* When there is something to buy or start, leaving is the quieter choice. */
+  .talk-actions button:has(+ .main-action:not([hidden])) {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px #f0b13e;
+    color: #f0b13e;
   }
   @media (any-pointer: coarse) {
     .stick {

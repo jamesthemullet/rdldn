@@ -1,16 +1,26 @@
 import * as THREE from "three";
-import type { Point } from "./camden";
-import { makeCamden, makeLordGravy, makePea, makeSplat } from "./models";
+import { BOUNDS, GRANULE_TINS, type Point } from "./camden";
+import type { Shift } from "./glasses";
+import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
+import { makePubInterior, makeStack } from "./pub-interior";
+import { BAR, ROOM } from "./room";
 import { type Game, SWING_SECONDS } from "./sim";
+import { DINNER_TABLE, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 const SPLAT_SECONDS = 6;
-const SKY = "#bcd9e4";
+const SKY = new THREE.Color("#bcd9e4");
+const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
   draw: (game: Game, dt: number) => void;
-  splat: (at: Point) => void;
+  drawShift: (shift: Shift, pubId: string, dt: number) => void;
+  drawVisit: (visit: Visit, dt: number) => void;
+  splat: (at: Point, color: string) => void;
   jumpToPlayer: () => void;
+  setZoom: (zoom: number) => void;
+  /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
+  panBy: (dx: number, dy: number) => void;
   dispose: () => void;
 };
 
@@ -19,23 +29,35 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 34, 62);
-  const camera = new THREE.PerspectiveCamera(42, 1, 1, 80);
+  scene.background = SKY;
+  const fog = new THREE.Fog(SKY, 34, 62);
+  scene.fog = fog;
+  const camera = new THREE.PerspectiveCamera(42, 1, 4, 120);
   const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
   sun.position.set(-8, 16, 10);
   scene.add(new THREE.HemisphereLight("#e8f4ff", "#8a7355", 1.9), sun);
 
   const { town, buildings, markers } = makeCamden();
   const lord = makeLordGravy();
-  scene.add(town, lord.root);
+  const pub = makePubInterior();
+  const stack = makeStack();
+  lord.root.add(stack.root);
+  const tins = GRANULE_TINS.map(makeTin);
+  const street = new THREE.Group();
+  street.add(town, ...tins);
+  scene.add(street, pub.root, lord.root);
+  const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
   const splats: { mesh: ReturnType<typeof makeSplat>; left: number }[] = [];
 
   let time = 0;
   let shouldJump = true;
+  let zoom = 1;
+  let zoomTarget = 1;
+  const pan = { x: 0, z: 0 };
   const target = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
+  const centre = new THREE.Vector3();
 
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -50,8 +72,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   observer.observe(canvas);
   resize();
 
-  const drawPeople = (game: Game) => {
-    const { player } = game;
+  const drawLord = (player: Point & { facing: number; moving: boolean; safe: number }, swing: number) => {
     lord.root.position.set(player.x, 0, player.z);
     lord.root.rotation.y = player.facing;
     lord.root.visible = player.safe === 0 || calm || Math.floor(time * 12) % 2 === 0;
@@ -59,19 +80,42 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.legs[0].position.z = stride * 0.25;
     lord.legs[1].position.z = -stride * 0.25;
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
-    const swung = player.swing > 0 ? 1 - player.swing / SWING_SECONDS : 0;
-    lord.arm.rotation.y = player.swing > 0 ? -1.3 + swung * 2.8 : 0;
+    const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
+    lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
 
+  const drawBaddies = (game: Game) => {
     game.peas.forEach((pea, i) => {
       if (!peas[i]) {
         peas[i] = makePea();
-        scene.add(peas[i].root);
+        street.add(peas[i].root);
       }
       const { root, bouncer } = peas[i];
       root.visible = pea.squashedFor === 0;
       root.position.set(pea.x, 0, pea.z);
       root.rotation.y = pea.heading;
       bouncer.position.y = Math.abs(Math.sin(time * 7 + i)) * 0.35;
+    });
+
+    game.puddles.forEach((puddle, i) => {
+      if (!puddles[i]) {
+        puddles[i] = makePuddle();
+        street.add(puddles[i].root);
+      }
+      const { root, body, face, watery } = puddles[i];
+      const thick = puddle.thickFor > 0;
+      const wobble = calm ? 0 : Math.sin(time * 5 + i) * 0.08;
+      root.visible = puddle.goneFor === 0;
+      root.position.set(puddle.x, 0, puddle.z);
+      body.scale.set(1 + wobble, thick ? 0.7 : 0.25, 0.8 - wobble);
+      face.position.y = thick ? 0.35 : 0;
+      watery.color.set(thick ? "#5b2c12" : "#a9977c");
+      watery.opacity = thick ? 1 : 0.75;
+    });
+
+    game.tins.forEach((tin, i) => {
+      tins[i].visible = tin.goneFor === 0;
+      if (!calm) tins[i].rotation.y = time * 1.5;
     });
   };
 
@@ -95,10 +139,48 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
+  type View = { halfW: number; halfD: number; moving: boolean };
+  const follow = (x: number, z: number, { halfW, halfD, moving }: View, dt: number) => {
+    if (shouldJump) Object.assign(pan, { x: 0, z: 0 });
+    if (moving) {
+      pan.x = THREE.MathUtils.damp(pan.x, 0, 6, dt);
+      pan.z = THREE.MathUtils.damp(pan.z, 0, 6, dt);
+    }
+    // Never look past the edge of the map or the room.
+    pan.x = THREE.MathUtils.clamp(pan.x, -halfW - x, halfW - x);
+    pan.z = THREE.MathUtils.clamp(pan.z, -halfD - z, halfD - z);
+    target.set(x, 1, z);
+    if (shouldJump) lookAt.copy(target);
+    else lookAt.lerp(target, 1 - Math.exp(-7 * dt));
+    zoom = shouldJump ? zoomTarget : THREE.MathUtils.damp(zoom, zoomTarget, 12, dt);
+    shouldJump = false;
+    centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
+    camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, zoom);
+    // The mist moves back as the camera does, or zooming out would just show fog.
+    fog.near = 34 * Math.max(1, zoom);
+    fog.far = 62 * Math.max(1, zoom);
+    camera.lookAt(centre);
+    renderer.render(scene, camera);
+  };
+  const showStreet = (visible: boolean) => {
+    scene.background = visible ? SKY : INDOORS;
+    street.visible = visible;
+    pub.root.visible = !visible;
+    lord.arm.visible = visible;
+    for (const { mesh, left } of splats) mesh.visible = visible && left > 0;
+  };
+
+  // The room is small, so the camera only drifts after him.
+  const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
+    follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
+
   return {
     draw: (game, dt) => {
       time += dt;
-      drawPeople(game);
+      showStreet(true);
+      stack.root.visible = false;
+      drawLord(game.player, game.player.swing);
+      drawBaddies(game);
       fadeBuildings(game, dt);
       for (const marker of markers) {
         // Once he's there, the name above the Talk button takes over.
@@ -107,18 +189,59 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const splat of splats) {
         splat.left = Math.max(0, splat.left - dt);
-        splat.mesh.visible = splat.left > 0;
         splat.mesh.material.opacity = Math.min(1, splat.left / 2) * 0.8;
       }
-      target.set(game.player.x, 1, game.player.z);
-      if (shouldJump) lookAt.copy(target);
-      else lookAt.lerp(target, 1 - Math.exp(-7 * dt));
-      shouldJump = false;
-      camera.position.copy(lookAt).add(CAMERA_OFFSET);
-      camera.lookAt(lookAt);
-      renderer.render(scene, camera);
+      const { x, z, moving } = game.player;
+      follow(x, z, { halfW: BOUNDS.maxX, halfD: BOUNDS.maxZ, moving }, dt);
     },
-    splat: ({ x, z }) => {
+    drawVisit: (visit, dt) => {
+      time += dt;
+      showStreet(false);
+      stack.root.visible = false;
+      drawLord(visit.player, 0);
+      for (const punter of pub.punters) punter.visible = false;
+      for (const glass of pub.empties.flat()) glass.visible = false;
+      const { people, roast } = pub.dress(visit.pubId);
+      people.forEach((person, i) => {
+        person.visible = true;
+        // They turn to look at him.
+        person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
+        person.position.y = calm ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
+      });
+      roast.visible = visit.hasOrdered;
+      const next = visit.hasOrdered ? DINNER_TABLE : BAR;
+      pub.pointer.visible = true;
+      pub.pointer.position.set(next.x, 2.4 + (calm ? 0 : Math.sin(time * 3) * 0.15), next.z);
+      followIndoors(visit.player, dt);
+    },
+    drawShift: (shift, pubId, dt) => {
+      time += dt;
+      showStreet(false);
+      stack.root.visible = true;
+      pub.pointer.visible = false;
+      const { people, roast } = pub.dress(pubId);
+      for (const extra of [...people, roast]) extra.visible = false;
+      drawLord(shift.player, 0);
+      pub.empties.forEach((glasses, table) => {
+        glasses.forEach((glass, i) => {
+          glass.visible = shift.empties[table] > i;
+        });
+      });
+      pub.punters.forEach((model, i) => {
+        const punter = shift.punters[i];
+        model.visible = Boolean(punter);
+        if (!punter) return;
+        model.position.set(punter.x, 0, punter.z);
+        model.rotation.y = punter.heading + punter.sway;
+        model.rotation.z = calm ? 0 : Math.sin(time * 3 + i) * 0.35 * shift.level.drunk;
+      });
+      stack.glasses.forEach((glass, i) => {
+        glass.visible = shift.carried > i;
+        glass.position.x = calm ? 0 : Math.sin(time * 6 + i * 0.5) * 0.03 * i;
+      });
+      followIndoors(shift.player, dt);
+    },
+    splat: ({ x, z }, color) => {
       let splat = splats.find(({ left }) => left === 0);
       if (!splat) {
         splat = { mesh: makeSplat(), left: 0 };
@@ -126,8 +249,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         scene.add(splat.mesh);
       }
       splat.left = SPLAT_SECONDS;
-      splat.mesh.position.set(x, 0.06, z);
+      splat.mesh.material.color.set(color);
+      splat.mesh.position.set(x, SPLAT, z);
       splat.mesh.scale.set(0.9 + Math.random() * 0.4, 1, 0.7 + Math.random() * 0.4);
+    },
+    panBy: (dx, dy) => {
+      const away = CAMERA_OFFSET.length() * zoom;
+      const metresPerPixel =
+        (2 * away * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / Math.max(1, canvas.clientHeight);
+      pan.x -= dx * metresPerPixel;
+      // The camera looks down at an angle, so the ground is squashed up the screen.
+      pan.z -= (dy * metresPerPixel * CAMERA_OFFSET.length()) / CAMERA_OFFSET.y;
+    },
+    setZoom: (next) => {
+      zoomTarget = next;
     },
     jumpToPlayer: () => {
       shouldJump = true;

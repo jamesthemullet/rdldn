@@ -12,26 +12,39 @@ import {
   TREES,
 } from "./camden";
 
+// Flat things on the ground each need their own height. Two at the same height flicker as the
+// camera moves, because the graphics card can't tell which is on top.
+const CROSS_ROAD = 0.01;
+const ROAD = 0.02;
+const BRIDGE_DECK = 0.05;
+const SHADOW = 0.07;
+export const SPLAT = 0.09;
+
 const GOLD = "#f0b13e";
 const DARK = "#2a1508";
-const box = new THREE.BoxGeometry(1, 1, 1);
-const ball = new THREE.IcosahedronGeometry(1, 1);
+export const box = new THREE.BoxGeometry(1, 1, 1);
+export const ball = new THREE.IcosahedronGeometry(1, 1);
 const disc = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2);
 
-const paint = (color: string) => new THREE.MeshLambertMaterial({ color, flatShading: true });
+export const paint = (color: string) => new THREE.MeshLambertMaterial({ color, flatShading: true });
 const shadowPaint = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.22 });
 
-type Vec = [number, number, number];
-const part = (geometry: THREE.BufferGeometry, material: THREE.Material, at: Vec, size: Vec = [1, 1, 1]) => {
+export type Vec = [number, number, number];
+export const part = <M extends THREE.Material>(
+  geometry: THREE.BufferGeometry,
+  material: M,
+  at: Vec,
+  size: Vec = [1, 1, 1]
+) => {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...at);
   mesh.scale.set(...size);
   return mesh;
 };
-const shadow = (radius: number) => part(disc, shadowPaint, [0, 0.04, 0], [radius, 1, radius]);
+export const shadow = (radius: number) => part(disc, shadowPaint, [0, SHADOW, 0], [radius, 1, radius]);
 
 /** One draw call for many copies of a shape. */
-const copies = (geometry: THREE.BufferGeometry, color: string, places: { at: Vec; size: Vec }[]) => {
+export const copies = (geometry: THREE.BufferGeometry, color: string, places: { at: Vec; size: Vec }[]) => {
   const mesh = new THREE.InstancedMesh(geometry, paint(color), places.length);
   const matrix = new THREE.Matrix4();
   places.forEach(({ at, size }, i) => {
@@ -140,10 +153,10 @@ export const makeCamden = () => {
     flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, CANAL.maxZ, maxZ + BEYOND, 0, 1),
     flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, minZ - BEYOND, CANAL.minZ, 0, 1),
     flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
-    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, 0.02),
-    flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, 0.02),
-    flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, 0.02),
-    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, 0.015),
+    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
+    flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
+    flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
+    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
     ...makeRoadworks(),
     flat("#6aa84f", minX, -18, minZ, -6, 0.02),
     part(box, paint("#3a3a42"), [BRIDGE.minX, 0.5, 0], [0.3, 1, 6.6]),
@@ -287,9 +300,41 @@ export const makePea = () => {
   return { root, bouncer };
 };
 
+/** Watery gravy: a flat, see-through puddle with a face, which turns brown and lumpy when thickened. */
+export const makePuddle = () => {
+  const root = new THREE.Group();
+  const watery = new THREE.MeshLambertMaterial({ color: "#a9977c", transparent: true, opacity: 0.75 });
+  const body = part(ball, watery, [0, 0.1, 0], [1, 0.25, 0.8]);
+  const face = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const brow = part(box, peaDark, [side * 0.26, 0.62, 0.34], [0.34, 0.08, 0.08]);
+    brow.rotation.z = side * 0.45;
+    face.add(
+      part(ball, peaWhite, [side * 0.26, 0.4, 0.3], [0.18, 0.2, 0.14]),
+      part(ball, peaDark, [side * 0.24, 0.4, 0.42], [0.08, 0.1, 0.06]),
+      brow
+    );
+  }
+  root.add(body, face);
+  return { root, body, face, watery };
+};
+
+export const makeTin = ({ x, z }: { x: number; z: number }) => {
+  const root = new THREE.Group();
+  root.position.set(x, 0, z);
+  const tin = new THREE.CylinderGeometry(0.32, 0.32, 0.8, 10);
+  root.add(
+    shadow(0.45),
+    part(tin, paint("#d2372f"), [0, 0.6, 0]),
+    part(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 10), paint("#f4efe4"), [0, 0.6, 0]),
+    part(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 10), paint(GOLD), [0, 1.03, 0])
+  );
+  return root;
+};
+
 export const makeSplat = () =>
   part(
     disc,
-    new THREE.MeshBasicMaterial({ color: "#5da02f", transparent: true, depthWrite: false }),
-    [0, 0.06, 0]
+    new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    [0, SPLAT, 0]
   );

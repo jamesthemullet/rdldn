@@ -2,20 +2,26 @@ import { describe, expect, it } from "vitest";
 import {
   BOUNDS,
   BRIDGE,
+  GRANULE_TINS,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
   type Point,
+  PUDDLE_HOMES,
   SOLIDS,
   START,
 } from "./camden";
-import { CONVERSATIONS } from "./dialogue";
+import { PUB_WORDS, SIGNS } from "./dialogue";
+import { PUBS } from "./pubs";
 import {
   createGame,
+  HELPINGS_PER_TIN,
   type Input,
   MAX_ENERGY,
   NIGHT_BUS_FARE,
+  PUDDLE_SIGHT,
   parseSave,
+  pay,
   resolveCollisions,
   STARTING_MONEY,
   step,
@@ -28,6 +34,8 @@ const emptyWorld: World = {
   start: { x: 0, z: 0 },
   solids: [],
   peaHomes: [],
+  puddleHomes: [],
+  tins: [],
   busStops: [{ x: 20, z: 20 }],
   interactables: [],
 };
@@ -35,6 +43,8 @@ const camden: World = {
   start: START,
   solids: SOLIDS,
   peaHomes: PEA_HOMES,
+  puddleHomes: PUDDLE_HOMES,
+  tins: GRANULE_TINS,
   busStops: NIGHT_BUS_STOPS,
   interactables: INTERACTABLES,
 };
@@ -107,13 +117,83 @@ describe("peas", () => {
   });
 });
 
+describe("watery gravy", () => {
+  const world = { ...emptyWorld, puddleHomes: [{ x: 0, z: 1.8 }] };
+  const swingTwice = (granules: number) => {
+    const game = createGame(world);
+    Object.assign(game, { granules });
+    game.player.facing = 0;
+    const seen: string[] = [];
+    for (let i = 0; i < 40; i++) {
+      const ladle = i === 0 || i === 25;
+      seen.push(...step(game, { ...still, ladle }, frame, world, half).map(({ type }) => type));
+    }
+    return { game, seen: seen.filter((type) => type !== "swing" && type !== "hurt") };
+  };
+
+  it("can't be beaten without granules", () => {
+    expect(swingTwice(0).seen).toEqual(["tooWatery", "tooWatery"]);
+  });
+
+  it("takes one swing to thicken and another to finish, using one helping", () => {
+    const { game, seen } = swingTwice(2);
+    expect(seen).toEqual(["thickened", "gravyBeaten"]);
+    expect(game.granules).toBe(1);
+  });
+
+  it("hurts him when it is watery, but not when it is thick", () => {
+    const close = { ...emptyWorld, puddleHomes: [{ x: 0, z: 0.8 }] };
+    const game = createGame(close);
+    game.puddles[0].thickFor = 1;
+    expect(step(game, still, frame, close, half)).toEqual([]);
+    game.puddles[0].thickFor = 0;
+    expect(step(game, still, frame, close, half)).toEqual([{ type: "hurt" }]);
+  });
+
+  it("goes home when he gets away", () => {
+    const game = createGame(world);
+    Object.assign(game.puddles[0], { x: 0, z: 9 });
+    game.player.x = 25;
+    for (let i = 0; i < 600; i++) step(game, still, frame, world, half);
+    expect(game.puddles[0].z).toBeCloseTo(1.8, 0);
+  });
+});
+
+describe("granules", () => {
+  it("come in tins, which vanish once picked up", () => {
+    const world = { ...emptyWorld, tins: [{ x: 0, z: 0.5 }] };
+    const game = createGame(world);
+    expect(step(game, still, frame, world)).toEqual([{ type: "tin" }]);
+    expect(step(game, still, frame, world)).toEqual([]);
+    expect(game.granules).toBe(HELPINGS_PER_TIN);
+  });
+});
+
+describe("paying", () => {
+  it("takes the money", () => {
+    const game = createGame(emptyWorld);
+    game.money = 20;
+    expect(pay(game, 16)).toBe(true);
+    expect(game.money).toBe(4);
+  });
+
+  it("does nothing if he can't afford it", () => {
+    const game = createGame(emptyWorld);
+    game.money = 15;
+    expect(pay(game, 16)).toBe(false);
+    expect(game.money).toBe(15);
+  });
+});
+
 describe("the night bus", () => {
   const world = { ...emptyWorld, peaHomes: [{ x: 0, z: 0.5 }] };
 
   it("drops him elsewhere with full energy and less money, keeping his score", () => {
     const game = createGame(world);
     Object.assign(game, { energy: 1, peasSquashed: 7 });
-    expect(step(game, still, frame, world, half)).toEqual([{ type: "nightBus", fare: NIGHT_BUS_FARE }]);
+    expect(step(game, still, frame, world, half)).toEqual([
+      { type: "nightBus", fare: NIGHT_BUS_FARE, by: "peas" },
+    ]);
     expect(game).toMatchObject({
       energy: MAX_ENERGY,
       money: STARTING_MONEY - NIGHT_BUS_FARE,
@@ -133,10 +213,19 @@ describe("the night bus", () => {
 describe("saving", () => {
   it("survives a round trip", () => {
     const game = createGame(emptyWorld);
-    Object.assign(game, { energy: 3, money: 4, peasSquashed: 5 });
+    Object.assign(game, { energy: 3, money: 4, peasSquashed: 5, granules: 2, eatenAt: ["lock-tavern"], shiftsWorked: 3 });
     game.player.x = 12;
     const restored = createGame(emptyWorld, parseSave(JSON.stringify(toSave(game))));
     expect(toSave(restored)).toEqual(toSave(game));
+  });
+
+  it("still opens saves from before granules and roasts", () => {
+    expect(parseSave('{"x":1,"z":2,"energy":3,"money":4,"peasSquashed":5}')).toMatchObject({
+      money: 4,
+      granules: 0,
+      shiftsWorked: 0,
+      eatenAt: [],
+    });
   });
 
   it.each([null, "", "null", "peas", "{}", '{"x":1,"z":"2","energy":1,"money":1,"peasSquashed":0}'])(
@@ -172,11 +261,18 @@ describe("Camden", () => {
   });
 
   it.each(INTERACTABLES)("has something to say at $label", ({ id }) => {
-    expect(CONVERSATIONS[id].lines.length).toBeGreaterThan(0);
+    const isPub = PUBS.some((pub) => pub.id === id);
+    expect(id in (isPub ? PUB_WORDS : SIGNS)).toBe(true);
   });
 
-  it.each([...NIGHT_BUS_STOPS, ...PEA_HOMES])("has nothing stuck at $x, $z", (point) => {
+  it.each([...NIGHT_BUS_STOPS, ...PEA_HOMES, ...PUDDLE_HOMES, ...GRANULE_TINS])("has nothing stuck at $x, $z", (point) => {
     expect(canReach(point, 0.75)).toBe(true);
+  });
+
+  it.each(INTERACTABLES)("has no puddle lying in wait at $label", (thing) => {
+    for (const home of PUDDLE_HOMES) {
+      expect(Math.hypot(home.x - thing.x, home.z - thing.z)).toBeGreaterThan(PUDDLE_SIGHT);
+    }
   });
 
   it("only lets him cross the canal by the bridge", () => {
@@ -184,6 +280,13 @@ describe("Camden", () => {
     expect(crossings.length).toBeGreaterThan(0);
     expect(Math.min(...crossings)).toBeGreaterThanOrEqual(BRIDGE.minX);
     expect(Math.max(...crossings)).toBeLessThanOrEqual(BRIDGE.maxX);
+  });
+
+  it("lets him into a pub by walking into its door", () => {
+    const pub = INTERACTABLES[0];
+    const game = createGame({ ...camden, start: pub, peaHomes: [] });
+    const events = Array.from({ length: 30 }, () => step(game, { ...still, z: -1 }, frame, camden)).flat();
+    expect(events).toContainEqual({ type: "talk", id: pub.id });
   });
 
   it("opens a conversation when he presses use beside a pub", () => {
