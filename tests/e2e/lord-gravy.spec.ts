@@ -157,3 +157,12 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   const saved = await page.evaluate(() => localStorage.getItem("lord-gravy-quest-v1") ?? "");
   expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
 });
+
+test("he is told where to earn money when he can't afford a roast", async ({ page }) => {
+  await startWith({ x: -12, z: 16, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("The Enterprise");
+  await expect(page.getByRole("button", { name: /Buy it/ })).toBeHidden();
+});

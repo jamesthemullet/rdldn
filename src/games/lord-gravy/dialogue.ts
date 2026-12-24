@@ -127,11 +127,13 @@ export const PUB_WORDS: Record<string, PubWords> = {
 
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
   speaker: PUB_WORDS[id].name,
-  lines: [
+  lines:
     purse >= price
-      ? `A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`
-      : `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-  ],
+      ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
+      : [
+          `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
+          "He needs cash. The Enterprise, over the bridge on the left, pays him to collect glasses.",
+        ],
 });
 
 export const ROAST_ON_ITS_WAY: Conversation = {
