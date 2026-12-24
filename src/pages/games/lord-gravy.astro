@@ -31,6 +31,7 @@
         <p id="objective" class="stat job" hidden></p>
         <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
+        <button id="meh-open" type="button" class="stat meh-open" hidden></button>
         <a class="stat leave" href="/">Leave</a>
       </div>
 
@@ -61,11 +62,22 @@
           <output id="guess-value" for="guess-input">5.0</output>
         </div>
         <div class="talk-actions">
+          <button id="talk-meh" type="button" class="meh" aria-pressed="false">Meh</button>
           <a id="talk-review" target="_blank" rel="noopener" hidden>Read the review</a>
           <button id="talk-next" type="button">Next</button>
           <button id="talk-action" type="button" class="main-action" hidden></button>
         </div>
       </section>
+
+      <dialog id="meh-list" class="meh-list" aria-labelledby="meh-title">
+        <h2 id="meh-title">Lines that were a bit meh</h2>
+        <p>Copy these and send them to Claude.</p>
+        <textarea id="meh-lines" rows="8" readonly aria-labelledby="meh-title"></textarea>
+        <form method="dialog" class="talk-actions">
+          <button id="meh-clear" type="button" class="meh">Clear the list</button>
+          <button>Back to the game</button>
+        </form>
+      </dialog>
     </main>
     <script>
       import "../../games/lord-gravy/main";
@@ -329,6 +341,45 @@
     min-height: 44px;
     padding: 0 20px;
     border-radius: 22px;
+  }
+  .talk-actions .meh {
+    margin-right: auto;
+    padding: 0 14px;
+    background: #5a3016;
+    color: #f8e6bd;
+  }
+  .talk-actions .meh[aria-pressed="true"] {
+    background: #f8e6bd;
+    color: #2a1508;
+  }
+  .meh-open {
+    color: #f8e6bd;
+    font-family: inherit;
+    pointer-events: auto;
+  }
+  .meh-list {
+    width: min(560px, calc(100% - 24px));
+    padding: 18px 20px;
+    border: 3px solid #f0b13e;
+    border-radius: 14px;
+    background: #2a1508;
+    color: inherit;
+  }
+  .meh-list h2 {
+    color: #f0b13e;
+    font-size: 18px;
+  }
+  .meh-list textarea {
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #f8e6bd;
+    color: #2a1508;
+    font: inherit;
+    user-select: text;
+    -webkit-user-select: text;
   }
   /* When there is something to buy or start, leaving is the quieter choice. */
   .talk-actions button:has(+ .main-action:not([hidden])) {

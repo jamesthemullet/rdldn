@@ -20,7 +20,12 @@ type Elements = {
   guessValue: HTMLElement;
 };
 
-export const createTalk = (elements: Elements, onToggle: () => void) => {
+export const createTalk = (
+  elements: Elements,
+  onToggle: () => void,
+  /** Told about each line as it appears. */
+  onLine: (line: string) => void
+) => {
   const { box, speaker, line, review, action, next, guess, guessInput, guessValue } = elements;
   let current: { panel: Panel; at: number } | null = null;
 
@@ -34,6 +39,7 @@ export const createTalk = (elements: Elements, onToggle: () => void) => {
     const isGuessing = isLast && Boolean(panel.onGuess);
     speaker.textContent = panel.speaker;
     line.textContent = panel.lines[at];
+    onLine(`${panel.speaker}: ${panel.lines[at]}`);
     review.hidden = !isLast || !panel.reviewSlug;
     if (panel.reviewSlug) review.href = `/${panel.reviewSlug}/`;
     action.hidden = !isLast || !panel.action;

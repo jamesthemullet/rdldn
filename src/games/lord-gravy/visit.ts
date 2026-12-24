@@ -1,5 +1,6 @@
 // Going into a pub: talk to people, order at the bar, sit down and eat.
 import type { Block, Interactable, Point } from "./camden";
+import { PUBS } from "./pubs";
 import { BAR, DOORMAT, ROOM_SOLIDS, type RoomWalker, TABLES, walkInRoom } from "./room";
 import { type Input, nearestInReach } from "./sim";
 
@@ -39,9 +40,9 @@ export const startVisit = (pubId: string): Visit => ({
   nearby: null,
 });
 
-const spotsIn = ({ hasOrdered, player }: Visit): Interactable[] => [
+const spotsIn = ({ hasOrdered, player, pubId }: Visit): Interactable[] => [
   // He can order from anywhere along the bar.
-  { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: "Order" },
+  { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work" },
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
   ...(hasOrdered

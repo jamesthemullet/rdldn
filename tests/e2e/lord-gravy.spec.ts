@@ -75,7 +75,8 @@ test("he can work a shift collecting glasses", async ({ page }) => {
   test.setTimeout(90_000);
   await startWith({ x: -11, z: -8, money: 0 })(page);
   await page.goto("/games/lord-gravy");
-  await goToBar(page);
+  // The job is offered at the door, so nobody has to find the bar first.
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Start a shift" }).click();
@@ -165,4 +166,19 @@ test("he is told where to earn money when he can't afford a roast", async ({ pag
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.locator("#talk-line")).toContainText("The Enterprise");
   await expect(page.getByRole("button", { name: /Buy it/ })).toBeHidden();
+});
+
+test("lines can be marked as meh, listed and cleared", async ({ page }) => {
+  await startWith({ x: 6.5, z: 5, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#meh-open")).toBeHidden();
+  await page.getByRole("button", { name: "Read", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Meh", exact: true }).click();
+  await expect(page.locator("#talk-meh")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.getByRole("button", { name: "Meh list (1)" }).click();
+  await expect(page.locator("#meh-lines")).toHaveValue(/^Regent’s Canal: “I would say/);
+  await page.getByRole("button", { name: "Clear the list" }).click();
+  await expect(page.locator("#meh-list")).toBeHidden();
+  await expect(page.locator("#meh-open")).toBeHidden();
 });

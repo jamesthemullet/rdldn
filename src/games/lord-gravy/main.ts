@@ -35,6 +35,7 @@ import {
   sameAgain,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
+import { createMeh } from "./meh";
 import { guessBonus, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -65,6 +66,7 @@ import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
+const MEH_KEY = "lord-gravy-meh-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
@@ -145,6 +147,16 @@ const start = () => {
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
     write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
   };
+  const meh = createMeh(
+    {
+      mark: find<HTMLButtonElement>("talk-meh"),
+      open: find<HTMLButtonElement>("meh-open"),
+      dialog: find<HTMLDialogElement>("meh-list"),
+      list: find<HTMLTextAreaElement>("meh-lines"),
+      clear: find<HTMLButtonElement>("meh-clear"),
+    },
+    { read: () => read(MEH_KEY), write: (value) => write(MEH_KEY, value) }
+  );
   const talk = createTalk(
     {
       box: find("talk"),
@@ -160,7 +172,8 @@ const start = () => {
     () => {
       controls.release();
       saveNow();
-    }
+    },
+    meh.showLine
   );
   const flash = (lines: string[]) => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
@@ -249,10 +262,13 @@ const start = () => {
       talk.open(SIGNS[id]);
       return;
     }
-    if (!PUBS.some((pub) => pub.id === id)) return;
+    const pub = PUBS.find((place) => place.id === id);
+    if (!pub) return;
     visit = startVisit(id);
     controls.release();
     renderer.jumpToPlayer();
+    // Where there's no roast there's a job, so offer it straight away.
+    if (!pub.roast) goToBar(pub, visit);
   };
 
   const leavePub = (id: string) => {
@@ -381,7 +397,7 @@ const start = () => {
   fps.hidden = !showFps;
 
   const tick = () => {
-    if (talk.isOpen()) return;
+    if (talk.isOpen() || meh.isOpen()) return;
     const input = controls.read();
     if (shift) {
       const current = shift;
