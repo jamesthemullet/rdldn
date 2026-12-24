@@ -1,4 +1,4 @@
-const NOINDEX_PATHS = ["/my-roasts", "/sign-in", "/flags", "/404"];
+const NOINDEX_PATHS = ["/my-roasts", "/sign-in", "/flags", "/404", "/games/lord-gravy"];
 
 export const shouldIncludeInSitemap = (url: string): boolean => {
   const { pathname } = new URL(url);
