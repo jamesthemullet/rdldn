@@ -4,6 +4,8 @@ import type { Conversation } from "./dialogue";
 export type Panel = Conversation & {
   action?: { label: string; run: () => void };
   onGuess?: (score: number) => void;
+  /** Runs once the last line has been read. */
+  onDone?: () => void;
 };
 
 type Elements = {
@@ -62,6 +64,7 @@ export const createTalk = (elements: Elements, onToggle: () => void) => {
     }
     close();
     panel.onGuess?.(Number(guessInput.value));
+    panel.onDone?.();
   });
   action.addEventListener("click", () => {
     const run = current?.panel.action?.run;

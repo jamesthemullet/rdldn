@@ -57,7 +57,7 @@ const LOOKS: Record<string, Look> = {
   },
 };
 
-const makePunter = (color: string, sleeves?: string) => {
+export const makePunter = (color: string, sleeves?: string) => {
   const root = new THREE.Group();
   root.add(
     shadow(0.6),

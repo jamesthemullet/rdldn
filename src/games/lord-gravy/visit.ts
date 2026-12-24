@@ -25,6 +25,8 @@ export type Visit = {
   player: RoomWalker;
   /** True from paying for a roast until it has been eaten. */
   hasOrdered: boolean;
+  /** Holding the golden potato aloft, having just found it here. */
+  isTriumphant: boolean;
   nearby: Interactable | null;
 };
 export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
@@ -33,6 +35,7 @@ export const startVisit = (pubId: string): Visit => ({
   pubId,
   player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
+  isTriumphant: false,
   nearby: null,
 });
 

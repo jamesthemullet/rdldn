@@ -120,3 +120,40 @@ test("dragging looks around without moving him or breaking the zoom", async ({ p
   });
   expect(save).toMatchObject({ x: 0, z: 22, zoom: "1" });
 });
+
+const withQuest = (quest: object) => (page: Page) =>
+  page.addInitScript((value) => {
+    localStorage.setItem("lord-gravy-quest-v1", value);
+  }, JSON.stringify({ served: [], elonHits: 0, potatoAt: "spread-eagle", hasPotato: false, ...quest }));
+
+test("he can take a job from Dave and sell some granules", async ({ page }) => {
+  await startWith({ x: -4, z: 6, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "I’m in" }).click();
+  await expect(page.locator("#objective")).toHaveText("Sell granules, unseen · Sold 0/5");
+  await expect(page.locator("#granules")).toHaveText("3");
+});
+
+test("eating at the right pub wins the golden potato, and the game remembers", async ({ page }) => {
+  await startWith({ x: -12, z: 16, money: 30, eatenAt: ["spread-eagle"] })(page);
+  await withQuest({ stage: "clue" })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£16)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.getByRole("heading", { name: "A Golden Roast Potato!" })).toBeVisible();
+  await expect(page.locator("#potatoes")).toHaveText("1");
+  const saved = await page.evaluate(() => localStorage.getItem("lord-gravy-quest-v1") ?? "");
+  expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
+});

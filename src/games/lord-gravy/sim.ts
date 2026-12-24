@@ -58,7 +58,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy";
+export type Culprit = "peas" | "gravy" | "elon";
 export type Game = {
   player: Point & {
     /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */
@@ -201,7 +201,7 @@ export const resolveCollisions = (at: Point, radius: number, solids: Block[]): P
 
 const angleBetween = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
-const isInLadleArc = (player: Game["player"], target: Point) => {
+export const isInLadleArc = (player: Game["player"], target: Point) => {
   const gap = distance(player, target);
   if (gap > LADLE_REACH) return false;
   // Something right on top of him always counts, whichever way he faces.
@@ -261,7 +261,7 @@ const catchNightBus = (game: Game, world: World, random: () => number, by: Culpr
 };
 
 /** Costs him some energy and knocks him back, or puts him on the night bus if that was the last of it. */
-const hurtPlayer = (game: Game, from: Point, by: Culprit, world: World, random: () => number): GameEvent => {
+export const hurtPlayer = (game: Game, from: Point, by: Culprit, world: World, random: () => number): GameEvent => {
   const { player } = game;
   game.energy -= 1;
   if (game.energy <= 0) return catchNightBus(game, world, random, by);

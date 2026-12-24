@@ -10,6 +10,9 @@ export const PUBS: Pub[] = [
   { id: "lord-southampton", slug: "the-lord-southampton-kentish-town", roast: { price: 24, score: 8.36 } },
 ];
 
+/** Only highly rated pubs with a roast can hide a golden potato. */
+export const POTATO_PUBS = PUBS.flatMap(({ id, roast }) => (roast && roast.score >= 7 ? [id] : []));
+
 const BONUSES = [
   { within: 0.5, bonus: 8 },
   { within: 1, bonus: 4 },

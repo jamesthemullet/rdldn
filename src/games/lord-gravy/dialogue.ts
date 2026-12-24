@@ -248,17 +248,123 @@ export const INTRO: Conversation = {
   ],
 };
 
-export const nightBus = (fare: number, by: "peas" | "gravy"): Conversation => ({
+const BEATEN_BY = {
+  peas: "Beaten up by peas. Actual peas. Lord Gravy wakes on the top deck with a stranger’s kebab on his knee.",
+  gravy:
+    "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
+  elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
+};
+
+export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
   speaker: "The night bus",
   lines: [
-    by === "peas"
-      ? "Beaten up by peas. Actual peas. Lord Gravy wakes on the top deck with a stranger’s kebab on his knee."
-      : "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
+    BEATEN_BY[by],
     fare > 0
       ? `The bus has dumped him somewhere inconvenient. He is ${money(fare)} lighter and refuses to discuss it.`
       : "The bus has dumped him somewhere inconvenient. He was already skint, so there was nothing to take.",
   ],
 });
+
+export const DAVE_OFFER: Conversation = {
+  speaker: "Dripping Dave",
+  lines: [
+    "“Psst. Your Lordship. Gravy granules. Uncut. You could stand a spoon in it.”",
+    "“There’s people on this High Street who’ve been served watery gravy. They’re desperate. They’re licking Yorkshires.”",
+    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. Don’t let the Gravy Standards Officer see you. If you’re in the red bit, he can see you.”",
+  ],
+};
+
+export const daveWaiting = (left: number): Conversation => ({
+  speaker: "Dripping Dave",
+  lines: [
+    `“${left} more to shift. If you run out, there’s tins all over Camden. Don’t ask why. I’m not well.”`,
+  ],
+});
+
+export const DAVE_ON_ELON: Conversation = {
+  speaker: "Dripping Dave",
+  lines: [
+    "“Beautiful work. The whole street’s thickened. Now, the Golden Roast Potato. I had a map.”",
+    "“King Elon’s nicked it. He’s bought Primrose Hill, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
+    "“Over the bridge, turn left, the big green bit. His truck drives itself, which is the good news. Let it crash, then ladle the smug git.”",
+  ],
+};
+
+export const DAVE_REMINDER_ELON: Conversation = {
+  speaker: "Dripping Dave",
+  lines: ["“Primrose Hill. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+};
+
+/** Each clue points at something in the review of the pub where the potato is. */
+const CLUES: Record<string, { map: string; short: string }> = {
+  "spread-eagle": {
+    map: "The map shows a potato, a pub, and two men with enormous beards seizing the means of roast production.",
+    short: "Find the pub with the beardy communists",
+  },
+  "lord-southampton": {
+    map: "The map shows a potato, surrounded by wood panelling and dark green wallpaper.",
+    short: "Find the pub with dark green walls",
+  },
+};
+
+export const elonBeaten = (potatoAt: string, hasPotato: boolean): Conversation => ({
+  speaker: "King Elon has been gravied",
+  lines: [
+    "He is dripping. He says it was a joke, that he actually won, and that gravy is a woke mind virus. Then he bans himself.",
+    hasPotato
+      ? "Dave’s map is on the seat. It leads to the potato that Lord Gravy already has. Marvellous. All that for nothing."
+      : CLUES[potatoAt].map,
+    "Dave texts: “Had a word with the Lord Southampton. They’ve got a table for you now. Don’t mention my name.”",
+  ],
+});
+
+export const daveAfter = (hasPotato: boolean): Conversation => ({
+  speaker: "Dripping Dave",
+  lines: [
+    hasPotato
+      ? "“You found it! Can I touch it? No? Can I smell it?”"
+      : "“You’ve got the map. Get in there, buy the roast and check the spuds. I’d come, but I’m barred from potatoes.”",
+  ],
+});
+
+export const FULLY_BOOKED: Conversation = {
+  speaker: "The Lord Southampton",
+  lines: [
+    "Fully booked. Lord Gravy points at his crown. Still fully booked.",
+    "He needs somebody who knows somebody. Possibly somebody in a big coat, by the canal.",
+  ],
+};
+
+export const POTATO_FOUND: Conversation = {
+  speaker: "A Golden Roast Potato!",
+  lines: [
+    "There, under the last bit of Yorkshire. Crispy. Golden. Fluffy in the middle. Lord Gravy makes a noise that clears the next table.",
+    "He weeps. He proposes to it. He is asked to keep it down.",
+    "That’s Camden’s golden potato. The rest are out there, somewhere in London, going cold.",
+  ],
+};
+
+type Progress = {
+  stage: "new" | "dealing" | "elon" | "clue";
+  sales: number;
+  salesNeeded: number;
+  granules: number;
+  elonHits: number;
+  elonHitsNeeded: number;
+  potatoAt: string;
+  hasPotato: boolean;
+};
+/** The one-line reminder of what to do next. */
+export const objective = (p: Progress): string => {
+  if (p.stage === "new") return p.hasPotato ? "" : "See the man by the canal";
+  if (p.stage === "dealing") {
+    if (p.sales >= p.salesNeeded) return "Go back to Dave by the canal";
+    if (p.granules === 0) return `Find a tin of granules · Sold ${p.sales}/${p.salesNeeded}`;
+    return `Sell granules, unseen · Sold ${p.sales}/${p.salesNeeded}`;
+  }
+  if (p.stage === "elon") return `Ladle King Elon on Primrose Hill · ${p.elonHits}/${p.elonHitsNeeded}`;
+  return p.hasPotato ? "" : CLUES[p.potatoAt].short;
+};
 
 /** Short lines that flash up mid-action. One is picked at random. */
 export const QUIPS = {
@@ -267,6 +373,12 @@ export const QUIPS = {
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],
   thickened: ["It’s thickening! Hit it again!"],
   gravyBeaten: ["Now that’s a gravy.", "Reduced.", "Stick that in your boat."],
+  sold: ["“You’ve saved my Sunday.”", "“Is it the thick stuff?”", "Sold. Act natural.", "“I can feel my Yorkshires again.”"],
+  noGranules: ["No granules left. Find a tin."],
+  caught: ["NICKED! He’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
+  elonCrashed: ["Full self-crashing! Ladle him!", "He’s hit something! Ladle him!"],
+  elonShrugged: ["Bounced off. Wait for him to crash."],
+  elonHit: ["Straight in the crown!", "He’s posting about it.", "That’s going to stain."],
   delivered: ["Kerching.", "Lovely stuff."],
   forgotDinner: ["Not without that roast."],
   smashed: ["WAHEEEEY!", "Smash. The whole pub cheers."],

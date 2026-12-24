@@ -19,7 +19,7 @@ Lord Gravy crosses London, earns money through silly jobs, buys roasts at their 
 - **Guess the Score:** optional, for bonus cash.
 - **Roast Passport:** a stamp for every pub eaten at.
 - **Gravy granule dealing:** one quest, on the street.
-- **Accomplices (assumed: two or three to start):** they join some meals and quests, not all.
+- **Accomplices (assumed: two or three to start; Dripping Dave is the first):** they join some meals and quests, not all.
 - **Love story (details assumed):** a glamorous, sharp-tongued Spanish woman who thinks roasts are a crime against food. Flirty, not explicit. She arrives after the Camden test.
 - **Ending (assumed):** finding every available potato leads to one perfect roast cooked for her. Her score is never quite a 10.
 - **No main villain.**

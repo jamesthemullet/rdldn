@@ -11,11 +11,20 @@ import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
 import {
   ALREADY_ORDERED,
+  DAVE_OFFER,
+  DAVE_ON_ELON,
+  DAVE_REMINDER_ELON,
+  daveAfter,
+  daveWaiting,
+  elonBeaten,
+  FULLY_BOOKED,
   HECKLES,
   INTRO,
   jobDone,
   jobOffer,
   nightBus,
+  objective,
+  POTATO_FOUND,
   PUB_WORDS,
   QUIPS,
   ROAST_ON_ITS_WAY,
@@ -27,10 +36,23 @@ import {
 } from "./dialogue";
 import { PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { guessBonus, PUBS, type Pub } from "./pubs";
+import {
+  createQuest,
+  ELON_HITS_NEEDED,
+  findPotato,
+  isBookedUp,
+  parseQuestSave,
+  type QuestEvent,
+  SALES_NEEDED,
+  salesMade,
+  startDealing,
+  startElon,
+  stepQuest,
+  toQuestSave,
+} from "./quest";
 import { createRenderer } from "./renderer";
 import {
   createGame,
-  type GameEvent,
   MAX_ENERGY,
   parseSave,
   pay,
@@ -42,6 +64,7 @@ import { createTalk } from "./talk";
 import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
+const QUEST_KEY = "lord-gravy-quest-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
@@ -108,6 +131,7 @@ const start = () => {
   );
   const save = parseSave(read(SAVE_KEY));
   const game = createGame(WORLD, save);
+  const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
   let shift: Shift | null = null;
@@ -119,6 +143,7 @@ const start = () => {
   const saveNow = () => {
     const refund = visit?.hasOrdered ? (pubNow()?.roast?.price ?? 0) : 0;
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
+    write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
   };
   const talk = createTalk(
     {
@@ -149,13 +174,20 @@ const start = () => {
     flash(HECKLES.slice(0, game.shiftsWorked + 2));
   };
 
+  /** The potato turns up at the end of the meal, if this is the right pub. */
+  const checkForPotato = (id: string, table: Visit) => {
+    if (!findPotato(quest, id)) return;
+    table.isTriumphant = true;
+    talk.open(POTATO_FOUND);
+  };
+
   const eat = ({ id, slug, roast }: Pub, table: Visit) => {
     if (!roast) return;
     table.hasOrdered = false;
     game.energy = MAX_ENERGY;
     // He already knows the score on a second visit, so there is no bonus to win.
     if (game.eatenAt.includes(id)) {
-      talk.open(sameAgain(id));
+      talk.open({ ...sameAgain(id), onDone: () => checkForPotato(id, table) });
       return;
     }
     talk.open({
@@ -164,7 +196,10 @@ const start = () => {
         const bonus = guessBonus(guess, roast.score);
         game.eatenAt.push(id);
         game.money += bonus;
-        talk.open(roastVerdict(id, guess, roast.score, bonus, slug));
+        talk.open({
+          ...roastVerdict(id, guess, roast.score, bonus, slug),
+          onDone: () => checkForPotato(id, table),
+        });
       },
     });
   };
@@ -181,6 +216,10 @@ const start = () => {
           },
         },
       });
+      return;
+    }
+    if (isBookedUp(quest, id)) {
+      talk.open(FULLY_BOOKED);
       return;
     }
     if (room.hasOrdered) {
@@ -243,7 +282,19 @@ const start = () => {
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 
-  const handle = (event: GameEvent) => {
+  const talkToDave = () => {
+    const left = SALES_NEEDED - salesMade(quest);
+    if (quest.stage === "new") {
+      talk.open({ ...DAVE_OFFER, action: { label: "I’m in", run: () => startDealing(quest, game) } });
+    } else if (quest.stage === "dealing" && left > 0) talk.open(daveWaiting(left));
+    else if (quest.stage === "dealing") {
+      startElon(quest);
+      talk.open(DAVE_ON_ELON);
+    } else if (quest.stage === "elon") talk.open(DAVE_REMINDER_ELON);
+    else talk.open(daveAfter(quest.hasPotato));
+  };
+
+  const handle = (event: QuestEvent) => {
     switch (event.type) {
       case "talk":
         interactOutside(event.id);
@@ -260,6 +311,22 @@ const start = () => {
         renderer.splat(event.at, "#5b2c12");
         sayQuip("gravyBeaten");
         break;
+      case "dave":
+        talkToDave();
+        break;
+      case "elonHit":
+        renderer.splat(event.at, "#5b2c12");
+        sayQuip("elonHit");
+        break;
+      case "elonBeaten":
+        renderer.splat(event.at, "#5b2c12");
+        talk.open(elonBeaten(quest.potatoAt, quest.hasPotato));
+        break;
+      case "sold":
+      case "noGranules":
+      case "caught":
+      case "elonCrashed":
+      case "elonShrugged":
       case "tin":
       case "tooWatery":
       case "thickened":
@@ -287,6 +354,16 @@ const start = () => {
     setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
+    setText(find("potatoes"), quest.hasPotato ? "1" : "0");
+    const next = objective({
+      ...quest,
+      sales: salesMade(quest),
+      salesNeeded: SALES_NEEDED,
+      granules: game.granules,
+      elonHitsNeeded: ELON_HITS_NEEDED,
+    });
+    setText(find("objective"), next);
+    find("objective").hidden = shift !== null || next === "";
     jobStatus.hidden = !shift;
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : game.nearby;
@@ -316,6 +393,7 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, WORLD).forEach(handle);
+      if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, WORLD).forEach(handle);
     }
   };
 
@@ -329,7 +407,7 @@ const start = () => {
     updateHud();
     if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
     else if (visit) renderer.drawVisit(visit, dt);
-    else renderer.draw(game, dt);
+    else renderer.draw(game, quest, dt);
     frames += 1;
     if (showFps && now - countedFrom >= 1000) {
       setText(fps, `${Math.round((frames * 1000) / (now - countedFrom))} fps`);

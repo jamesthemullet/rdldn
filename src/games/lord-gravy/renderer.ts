@@ -3,6 +3,8 @@ import { BOUNDS, GRANULE_TINS, type Point } from "./camden";
 import type { Shift } from "./glasses";
 import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
 import { makePubInterior, makeStack } from "./pub-interior";
+import type { Quest } from "./quest";
+import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { BAR, ROOM } from "./room";
 import { type Game, SWING_SECONDS } from "./sim";
 import { DINNER_TABLE, type Visit } from "./visit";
@@ -13,7 +15,7 @@ const SKY = new THREE.Color("#bcd9e4");
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (game: Game, dt: number) => void;
+  draw: (game: Game, quest: Quest, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -41,10 +43,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const lord = makeLordGravy();
   const pub = makePubInterior();
   const stack = makeStack();
-  lord.root.add(stack.root);
+  const potato = makeGoldenPotato();
+  lord.root.add(stack.root, potato);
+  const people = makeQuestPeople();
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
-  street.add(town, ...tins);
+  street.add(town, people.root, ...tins);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -167,6 +171,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     street.visible = visible;
     pub.root.visible = !visible;
     lord.arm.visible = visible;
+    potato.visible = false;
     for (const { mesh, left } of splats) mesh.visible = visible && left > 0;
   };
 
@@ -175,12 +180,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
 
   return {
-    draw: (game, dt) => {
+    draw: (game, quest, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
       drawLord(game.player, game.player.swing);
       drawBaddies(game);
+      people.draw(quest, time, calm);
       fadeBuildings(game, dt);
       for (const marker of markers) {
         // Once he's there, the name above the Talk button takes over.
@@ -208,6 +214,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
         person.position.y = calm ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
       });
+      potato.visible = visit.isTriumphant;
+      if (!calm) potato.rotation.y = time * 2;
       roast.visible = visit.hasOrdered;
       const next = visit.hasOrdered ? DINNER_TABLE : BAR;
       pub.pointer.visible = true;
