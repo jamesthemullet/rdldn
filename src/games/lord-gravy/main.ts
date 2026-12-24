@@ -34,7 +34,7 @@ import {
   SIGNS,
   sameAgain,
 } from "./dialogue";
-import { PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
+import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { guessBonus, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -291,7 +291,7 @@ const start = () => {
       startElon(quest);
       talk.open(DAVE_ON_ELON);
     } else if (quest.stage === "elon") talk.open(DAVE_REMINDER_ELON);
-    else talk.open(daveAfter(quest.hasPotato));
+    else talk.open(daveAfter(quest.potatoAt, quest.hasPotato));
   };
 
   const handle = (event: QuestEvent) => {
@@ -342,10 +342,9 @@ const start = () => {
     if (event !== "finished") return;
     shift = null;
     game.money += earned;
-    // Earning nothing doesn't count, so a disaster never makes the next one harder.
-    if (earned > 0) game.shiftsWorked += 1;
+    game.shiftsWorked = nextRowdiness(game.shiftsWorked, earned);
     renderer.jumpToPlayer();
-    talk.open(jobDone(earned));
+    talk.open(jobDone(earned, earned >= GOOD_SHIFT));
   };
 
   const updateHud = () => {

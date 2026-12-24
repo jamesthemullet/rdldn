@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  GOOD_SHIFT,
   LEVELS,
   MAX_CARRIED,
+  nextRowdiness,
   PAY_PER_GLASS,
   SHIFT_SECONDS,
   type Shift,
@@ -80,6 +82,16 @@ describe("collecting glasses", () => {
     };
     expect(Math.abs(headingAfterTurn(LEVELS.length - 1))).toBeCloseTo(Math.PI);
     expect(headingAfterTurn(0)).toBeCloseTo(Math.PI / 2);
+  });
+
+  it("gets rowdier after a good shift and quieter after a poor one", () => {
+    const top = LEVELS.length - 1;
+    expect(nextRowdiness(1, GOOD_SHIFT)).toBe(2);
+    expect(nextRowdiness(top, GOOD_SHIFT)).toBe(top);
+    expect(nextRowdiness(3, GOOD_SHIFT - 1)).toBe(1);
+    expect(nextRowdiness(0, 0)).toBe(0);
+    // Saves from before this rule can hold any number of shifts.
+    expect(nextRowdiness(40, 0)).toBe(top - 2);
   });
 
   it("stops getting harder after the last level", () => {

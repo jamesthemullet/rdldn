@@ -19,7 +19,7 @@ export type Level = {
 };
 /** The same every shift. It's the glasses that get harder to collect. */
 export const PAY_PER_GLASS = 1;
-/** Every shift he works makes the next one busier and drunker, up to the last of these. */
+/** A good shift makes the next one busier and drunker, up to the last of these. */
 export const LEVELS: Level[] = [
   { punters: 3, drunk: 0 },
   { punters: 4, drunk: 0.2 },
@@ -29,6 +29,17 @@ export const LEVELS: Level[] = [
   { punters: 9, drunk: 1 },
 ];
 const levelFor = (shiftsWorked: number): Level => LEVELS[Math.min(shiftsWorked, LEVELS.length - 1)];
+
+export const GOOD_SHIFT = 12;
+/**
+ * How rowdy the next shift is. A poor one quietens the pub by two levels, so a player who is
+ * skint can always get back to a shift that pays for a roast.
+ */
+export const nextRowdiness = (rowdiness: number, earned: number): number => {
+  const top = LEVELS.length - 1;
+  const now = Math.min(rowdiness, top);
+  return earned >= GOOD_SHIFT ? Math.min(now + 1, top) : Math.max(now - 2, 0);
+};
 
 const GLASSES_PER_TABLE = 2;
 const NEW_GLASS_SECONDS = 1.3;

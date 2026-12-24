@@ -47,24 +47,65 @@ const makeOfficer = () => {
   return root;
 };
 
-/** King Elon: a crown, a black T-shirt and a truck that looks unfinished. */
-const makeElon = () => {
+/** A slab with this side-on outline, given as [forwards, up] points. */
+const slab = (outline: [number, number][], width: number) => {
+  const shape = new THREE.Shape(outline.map(([forwards, up]) => new THREE.Vector2(forwards, up)));
+  return new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false })
+    .translate(0, 0, -width / 2)
+    .rotateY(-Math.PI / 2);
+};
+
+/** All flat steel and one big triangle, with a window that didn't survive its own launch. */
+const makeTruck = () => {
   const root = new THREE.Group();
-  const steel = paint("#b9bec6");
+  const steel = paint("#c9ced6");
+  const trim = paint("#3b3f47");
+  const dark = paint("#17181c");
+  const glass = paint("#2b3440");
+  const white = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  const red = new THREE.MeshBasicMaterial({ color: "#ff3020" });
+  const tyre = new THREE.CylinderGeometry(0.44, 0.44, 0.34, 12).rotateZ(Math.PI / 2);
+  const hub = new THREE.CylinderGeometry(0.22, 0.22, 0.36, 6).rotateZ(Math.PI / 2);
+  const body = slab([[-1.9, 0.6], [-1.9, 1.35], [0, 2], [1.9, 1.2], [1.8, 0.6]], 1.8);
+  const windows = slab([[-1, 1.42], [0, 1.8], [1.1, 1.36]], 1.84);
+  const windscreen = part(box, glass, [0, 1.66, 0.85], [1.5, 0.05, 1.1]);
+  windscreen.rotation.x = Math.atan2(0.8, 1.9);
+  root.add(
+    shadow(1.7),
+    part(body, steel, [0, 0, 0]),
+    part(windows, glass, [0, 0, 0]),
+    windscreen,
+    part(box, trim, [0, 0.55, 0], [1.86, 0.22, 3.6]),
+    part(box, white, [0, 1.12, 1.9], [1.7, 0.07, 0.06]),
+    part(box, red, [0, 1.25, -1.91], [1.7, 0.07, 0.06]),
+    // Panel gaps. They're meant to be there, apparently.
+    ...[-0.75, 0.6].map((z) => part(box, trim, [0, 0.98, z], [1.83, 0.65, 0.04])),
+    ...[-0.8, 0.8].flatMap((x) =>
+      [-1.2, 1.2].flatMap((z) => [
+        part(box, dark, [x, 0.72, z], [0.24, 0.62, 1.1]),
+        part(tyre, dark, [x * 1.08, 0.44, z]),
+        part(hub, steel, [x * 1.1, 0.44, z]),
+      ])
+    )
+  );
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i += 1) {
+      const crack = part(box, white, [side * 0.93, 1.52, 0.1], [0.02, 0.4, 0.025]);
+      crack.rotation.x = (i / 4) * Math.PI + 0.3;
+      root.add(crack);
+    }
+  }
+  return root;
+};
+
+/** King Elon: a crown, a black T-shirt and far too much confidence in his truck. */
+const makeElon = () => {
+  const root = makeTruck();
   const dark = paint("#17181c");
   const gold = paint(GOLD);
   const skin = paint("#f0cdb0");
-  const nose = new THREE.CylinderGeometry(0.62, 1.15, 0.8, 4).rotateY(Math.PI / 4);
-  const wheel = new THREE.CylinderGeometry(0.38, 0.38, 0.3, 10).rotateZ(Math.PI / 2);
-  root.add(
-    shadow(1.6),
-    part(box, steel, [0, 0.75, 0], [1.7, 0.6, 3]),
-    part(nose, steel, [0, 1.35, 0.1], [1, 1, 1.5]),
-    part(box, paint("#fff6cf"), [0, 0.9, 1.52], [1.5, 0.08, 0.05]),
-    ...[-0.85, 0.85].flatMap((x) => [-1, 1].map((z) => part(wheel, dark, [x, 0.38, z])))
-  );
   const driver = new THREE.Group();
-  driver.position.set(0, 1.6, 0);
+  driver.position.set(0, 1.7, -0.2);
   driver.add(
     part(new THREE.CylinderGeometry(0.36, 0.5, 0.7, 8), dark, [0, 0.3, 0]),
     part(ball, skin, [0, 1, 0], [0.5, 0.48, 0.46]),

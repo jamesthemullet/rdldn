@@ -176,7 +176,7 @@ export const roastVerdict = (
   reviewSlug,
 });
 
-/** The mood in the pub, from the first shift to the last and rowdiest. */
+/** The mood in the pub, from quietest to rowdiest. */
 const MOODS = [
   "It’s quiet. Everyone is upright and using full sentences.",
   "It’s a bit busier. Somebody has started a story with “no offence, but”.",
@@ -197,7 +197,7 @@ export const HECKLES = [
 ];
 
 export const jobOffer = (shiftsWorked: number, payPerGlass: number): Conversation => ({
-  speaker: `The Enterprise: shift ${shiftsWorked + 1}`,
+  speaker: "A shift at The Enterprise",
   lines: [
     ...(shiftsWorked === 0
       ? [
@@ -210,14 +210,13 @@ export const jobOffer = (shiftsWorked: number, payPerGlass: number): Conversatio
   reviewSlug: "enterprise-public-house-camden",
 });
 
-export const jobDone = (earned: number): Conversation => ({
-  speaker: "Time, please",
-  lines: [
-    earned > 0
-      ? `Lord Gravy earned ${money(earned)}. They want him back. It will be worse next time.`
-      : "Lord Gravy earned nothing whatsoever. A career in middle management beckons.",
-  ],
-});
+export const jobDone = (earned: number, wasGood: boolean): Conversation => {
+  const pay = earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing whatsoever.";
+  const next = wasGood
+    ? "Word gets round. The next shift will be rowdier."
+    : "Mostly, he wore the drinks. A few people have gone home to change, so the next shift will be quieter.";
+  return { speaker: "Time, please", lines: [`${pay} ${next}`] };
+};
 
 export const SIGNS: Record<string, Conversation> = {
   "camden-town": {
@@ -299,11 +298,11 @@ export const DAVE_REMINDER_ELON: Conversation = {
 const CLUES: Record<string, { map: string; short: string }> = {
   "spread-eagle": {
     map: "The map shows a potato, a pub, and two men with enormous beards seizing the means of roast production.",
-    short: "Find the pub with the beardy communists",
+    short: "Potato clue: eat at the pub with bearded communists on the wall",
   },
   "lord-southampton": {
     map: "The map shows a potato, surrounded by wood panelling and dark green wallpaper.",
-    short: "Find the pub with dark green walls",
+    short: "Potato clue: eat at the pub with dark green wallpaper",
   },
 };
 
@@ -318,13 +317,14 @@ export const elonBeaten = (potatoAt: string, hasPotato: boolean): Conversation =
   ],
 });
 
-export const daveAfter = (hasPotato: boolean): Conversation => ({
+export const daveAfter = (potatoAt: string, hasPotato: boolean): Conversation => ({
   speaker: "Dripping Dave",
-  lines: [
-    hasPotato
-      ? "“You found it! Can I touch it? No? Can I smell it?”"
-      : "“You’ve got the map. Get in there, buy the roast and check the spuds. I’d come, but I’m barred from potatoes.”",
-  ],
+  lines: hasPotato
+    ? ["“You found it! Can I touch it? No? Can I smell it?”"]
+    : [
+        CLUES[potatoAt].map,
+        "“So have a nose round the pubs till one matches. Then buy the roast and check the spuds. I’d come, but I’m barred from potatoes.”",
+      ],
 });
 
 export const FULLY_BOOKED: Conversation = {
