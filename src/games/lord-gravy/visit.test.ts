@@ -60,3 +60,16 @@ describe("visiting a pub", () => {
     expect(INTERACTABLES.find((thing) => thing.id === id)?.verb).toBe("Go in");
   });
 });
+
+describe("reaching his dinner", () => {
+  it.each([
+    ["the wall", -7.5],
+    ["the middle aisle", -2.9],
+  ])("works from %s", (_, x) => {
+    const visit = startVisit("lock-tavern");
+    visit.hasOrdered = true;
+    Object.assign(visit.player, { x, z: 3.4 });
+    stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
+    expect(visit.nearby?.id).toBe("dinner");
+  });
+});

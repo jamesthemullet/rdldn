@@ -196,7 +196,7 @@ export const HECKLES = [
   "“AND THROUGH IT AAAAALL…”",
 ];
 
-export const jobOffer = (shiftsWorked: number, target: number, wage: number): Conversation => ({
+export const jobOffer = (shiftsWorked: number, payPerGlass: number): Conversation => ({
   speaker: `The Enterprise: shift ${shiftsWorked + 1}`,
   lines: [
     ...(shiftsWorked === 0
@@ -205,18 +205,16 @@ export const jobOffer = (shiftsWorked: number, target: number, wage: number): Co
           "Walk past a table to grab its glasses, then take them to the bar. Bump into anyone and you drop the lot.",
         ]
       : []),
-    `${MOODS[Math.min(shiftsWorked, MOODS.length - 1)]} Get ${target} glasses to the bar in time for ${money(wage)}.`,
+    `${MOODS[Math.min(shiftsWorked, MOODS.length - 1)]} The pay is ${money(payPerGlass)} a glass.`,
   ],
   reviewSlug: "enterprise-public-house-camden",
 });
 
-export const jobDone = (earned: number, target: number, didHitTarget: boolean): Conversation => ({
-  speaker: didHitTarget ? "Shift done" : "Time, please",
+export const jobDone = (earned: number): Conversation => ({
+  speaker: "Time, please",
   lines: [
-    didHitTarget
-      ? `All ${target} glasses, and the full ${money(earned)}. They want him back. It will be worse next time.`
-      : earned > 0
-      ? `Not quite ${target}. Lord Gravy gets ${money(earned)}, and his dignity is on the floor with the broken glass.`
+    earned > 0
+      ? `Lord Gravy earned ${money(earned)}. They want him back. It will be worse next time.`
       : "Lord Gravy earned nothing whatsoever. A career in middle management beckons.",
   ],
 });

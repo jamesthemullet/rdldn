@@ -79,7 +79,7 @@ export type Game = {
   granules: number;
   /** Ids of the pubs where he has had the roast. */
   eatenAt: string[];
-  /** Glass collecting targets hit, which sets how rowdy the next one is. */
+  /** Glass collecting shifts worked, which sets how rowdy the next one is. */
   shiftsWorked: number;
   nearby: Interactable | null;
 };

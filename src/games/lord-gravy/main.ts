@@ -25,16 +25,7 @@ import {
   SIGNS,
   sameAgain,
 } from "./dialogue";
-import {
-  hitTarget,
-  levelFor,
-  SHIFT_WAGE,
-  type Shift,
-  type ShiftEvent,
-  startShift,
-  stepShift,
-  wageFor,
-} from "./glasses";
+import { PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { guessBonus, PUBS, type Pub } from "./pubs";
 import { createRenderer } from "./renderer";
 import {
@@ -181,7 +172,7 @@ const start = () => {
   const goToBar = ({ id, slug, roast }: Pub, room: Visit) => {
     if (!roast) {
       talk.open({
-        ...jobOffer(game.shiftsWorked, levelFor(game.shiftsWorked).target, SHIFT_WAGE),
+        ...jobOffer(game.shiftsWorked, PAY_PER_GLASS),
         action: {
           label: "Start a shift",
           run: () => {
@@ -279,26 +270,25 @@ const start = () => {
     }
   };
 
-  const handleShift = (event: ShiftEvent, current: Shift) => {
+  const handleShift = (event: ShiftEvent, { earned }: Shift) => {
     if (event === "delivered" || event === "smashed") sayQuip(event);
     if (event !== "finished") return;
-    const earned = wageFor(current);
     shift = null;
     game.money += earned;
-    // Falling short means trying the same level again.
-    if (hitTarget(current)) game.shiftsWorked += 1;
+    // Earning nothing doesn't count, so a disaster never makes the next one harder.
+    if (earned > 0) game.shiftsWorked += 1;
     renderer.jumpToPlayer();
-    talk.open(jobDone(earned, current.level.target, hitTarget(current)));
+    talk.open(jobDone(earned));
   };
 
   const updateHud = () => {
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
-    setText(find("money"), `£${game.money}`);
+    setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     jobStatus.hidden = !shift;
-    if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s · ${shift.delivered}/${shift.level.target} glasses · Carrying ${shift.carried}`);
+    if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : game.nearby;
     useButton.hidden = shift !== null;
     ladleButton.hidden = visit !== null;

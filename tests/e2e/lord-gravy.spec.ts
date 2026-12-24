@@ -53,7 +53,7 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
   await expect(page.locator("#money")).toHaveText("£7");
   // Across to the left-hand aisle, then down to the table by the door.
   await page.keyboard.down("ArrowLeft");
-  await page.waitForTimeout(900);
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
   await page.keyboard.down("ArrowDown");
   await expect(page.locator("#prompt")).toHaveText("Your roast");
   await page.keyboard.up("ArrowDown");

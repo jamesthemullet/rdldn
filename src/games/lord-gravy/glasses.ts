@@ -16,28 +16,29 @@ export type Level = {
   punters: number;
   /** From 0, sober, to 1, singing. */
   drunk: number;
-  newGlassSeconds: number;
-  /** Glasses to deliver for the full wage. */
-  target: number;
 };
-/** The most a shift pays, however rowdy it gets. */
-export const SHIFT_WAGE = 30;
-/** Hitting the target makes the next shift busier and drunker, up to the last of these. */
+/** The same every shift. It's the glasses that get harder to collect. */
+export const PAY_PER_GLASS = 1;
+/** Every shift he works makes the next one busier and drunker, up to the last of these. */
 export const LEVELS: Level[] = [
-  { punters: 4, drunk: 0, newGlassSeconds: 1.3, target: 12 },
-  { punters: 5, drunk: 0.2, newGlassSeconds: 1.2, target: 15 },
-  { punters: 6, drunk: 0.4, newGlassSeconds: 1.1, target: 18 },
-  { punters: 7, drunk: 0.6, newGlassSeconds: 1, target: 21 },
-  { punters: 8, drunk: 0.8, newGlassSeconds: 0.9, target: 24 },
-  { punters: 9, drunk: 1, newGlassSeconds: 0.8, target: 27 },
+  { punters: 3, drunk: 0 },
+  { punters: 4, drunk: 0.2 },
+  { punters: 6, drunk: 0.4 },
+  { punters: 7, drunk: 0.6 },
+  { punters: 8, drunk: 0.8 },
+  { punters: 9, drunk: 1 },
 ];
-export const levelFor = (shiftsWorked: number): Level => LEVELS[Math.min(shiftsWorked, LEVELS.length - 1)];
+const levelFor = (shiftsWorked: number): Level => LEVELS[Math.min(shiftsWorked, LEVELS.length - 1)];
 
 const GLASSES_PER_TABLE = 2;
+const NEW_GLASS_SECONDS = 1.3;
 const SPEED = 6;
 const SLOWER_PER_GLASS = 0.4;
 const PUNTER_SPEED = 2.1;
-const DRUNK_EXTRA_SPEED = 0.9;
+const DRUNK_EXTRA_SPEED = 1.8;
+/** Drunk punters this close may decide that Lord Gravy needs a hug. */
+const HUG_DISTANCE = 6;
+const HUG_CHANCE = 0.8;
 const PICK_UP_DISTANCE = 1.7;
 const SAFE_SECONDS = 1.2;
 
@@ -66,7 +67,7 @@ export type Shift = {
   /** Empties waiting on each table, in the same order as TABLES. */
   empties: number[];
   carried: number;
-  delivered: number;
+  earned: number;
   left: number;
   nextGlass: number;
 };
@@ -83,16 +84,10 @@ export const startShift = (shiftsWorked = 0): Shift => ({
   })),
   empties: TABLES.map((_, i) => (i % 2 === 0 ? 1 : 0)),
   carried: 0,
-  delivered: 0,
+  earned: 0,
   left: SHIFT_SECONDS,
-  nextGlass: levelFor(shiftsWorked).newGlassSeconds,
+  nextGlass: NEW_GLASS_SECONDS,
 });
-
-export const hitTarget = ({ delivered, level }: Shift) => delivered >= level.target;
-
-/** The full wage for hitting the target, or a share of it for getting part of the way. */
-export const wageFor = ({ delivered, level }: Shift) =>
-  Math.floor(SHIFT_WAGE * Math.min(1, delivered / level.target));
 
 const addGlass = (shift: Shift, random: () => number) => {
   const free = shift.empties.flatMap((count, i) => (count < GLASSES_PER_TABLE ? [i] : []));
@@ -116,7 +111,7 @@ export const stepShift = (
 
   shift.nextGlass -= dt;
   if (shift.nextGlass <= 0) {
-    shift.nextGlass = level.newGlassSeconds;
+    shift.nextGlass = NEW_GLASS_SECONDS;
     addGlass(shift, random);
   }
 
@@ -131,13 +126,9 @@ export const stepShift = (
 
   const atBar = Math.abs(player.x - BAR.x) < BAR.w / 2 && player.z < BAR.z + BAR.d / 2 + 1.1;
   if (atBar && shift.carried > 0) {
-    shift.delivered += shift.carried;
+    shift.earned += shift.carried * PAY_PER_GLASS;
     shift.carried = 0;
     events.push("delivered");
-    if (hitTarget(shift)) {
-      shift.left = 0;
-      return [...events, "finished"];
-    }
   }
 
   const speed = PUNTER_SPEED + DRUNK_EXTRA_SPEED * level.drunk;
@@ -145,7 +136,10 @@ export const stepShift = (
     punter.turnIn -= dt;
     if (punter.turnIn <= 0) {
       punter.turnIn = 1 + random() * 2.5;
-      punter.heading = random() * Math.PI * 2;
+      const toHim = { x: player.x - punter.x, z: player.z - punter.z };
+      const wantsHug =
+        Math.hypot(toHim.x, toHim.z) < HUG_DISTANCE && random() < HUG_CHANCE * level.drunk;
+      punter.heading = wantsHug ? Math.atan2(toHim.x, toHim.z) : random() * Math.PI * 2;
     }
     punter.sway = Math.sin(shift.left * 2.5 + i * 1.7) * level.drunk;
     const course = punter.heading + punter.sway;

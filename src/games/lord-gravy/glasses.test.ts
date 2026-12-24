@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { LEVELS, MAX_CARRIED, SHIFT_SECONDS, SHIFT_WAGE, type Shift, startShift, stepShift, wageFor } from "./glasses";
+import {
+  LEVELS,
+  MAX_CARRIED,
+  PAY_PER_GLASS,
+  SHIFT_SECONDS,
+  type Shift,
+  startShift,
+  stepShift,
+} from "./glasses";
 import { guessBonus } from "./pubs";
 import { TABLES } from "./room";
 import type { Input } from "./sim";
@@ -28,22 +36,21 @@ describe("collecting glasses", () => {
     expect(shift.empties[0]).toBe(1);
   });
 
-  it("pays a share of the wage for glasses that reach the bar", () => {
+  it("pays for glasses that reach the bar", () => {
     const shift = quietShift();
     shift.carried = 4;
     Object.assign(shift.player, { x: 0, z: -3.6 });
     expect(stepShift(shift, still, frame)).toEqual(["delivered"]);
-    expect(shift).toMatchObject({ carried: 0, delivered: 4 });
-    expect(wageFor(shift)).toBe(10);
+    expect(shift).toMatchObject({ carried: 0, earned: 4 * PAY_PER_GLASS });
   });
 
   it("smashes the lot when he bumps into a punter, but keeps what he has earned", () => {
     const shift = quietShift();
-    Object.assign(shift, { carried: 5, delivered: 3 });
+    Object.assign(shift, { carried: 5, earned: 3 });
     Object.assign(shift.player, { x: 2.5, z: 1 });
     shift.punters = [{ x: 2.5, z: 1.5, heading: 0, turnIn: 1, sway: 0 }];
     expect(stepShift(shift, still, frame)).toEqual(["smashed"]);
-    expect(shift).toMatchObject({ carried: 0, delivered: 3 });
+    expect(shift).toMatchObject({ carried: 0, earned: 3 });
   });
 
   it("walks more slowly with an armful", () => {
@@ -56,22 +63,23 @@ describe("collecting glasses", () => {
     expect(heavy.player.x).toBeLessThan(light.player.x);
   });
 
-  it("gets busier and drunker each time, with more to deliver for the same money", () => {
+  it("gets busier and drunker each time", () => {
     for (let i = 1; i < LEVELS.length; i++) {
       expect(startShift(i).punters.length).toBeGreaterThan(startShift(i - 1).punters.length);
       expect(LEVELS[i].drunk).toBeGreaterThan(LEVELS[i - 1].drunk);
-      expect(LEVELS[i].target).toBeGreaterThan(LEVELS[i - 1].target);
-      expect(wageFor({ ...startShift(i), delivered: LEVELS[i].target })).toBe(SHIFT_WAGE);
     }
   });
 
-  it("finishes early once he hits the target", () => {
-    const shift = quietShift();
-    Object.assign(shift, { carried: 3, delivered: shift.level.target - 1 });
-    Object.assign(shift.player, { x: 0, z: -3.6 });
-    expect(stepShift(shift, still, frame)).toEqual(["delivered", "finished"]);
-    expect(wageFor(shift)).toBe(SHIFT_WAGE);
-    expect(stepShift(shift, still, frame)).toEqual([]);
+  it("has drunk punters lurch at him for a hug, but not sober ones", () => {
+    const headingAfterTurn = (shiftsWorked: number) => {
+      const shift = startShift(shiftsWorked);
+      Object.assign(shift.player, { x: 2.5, z: -2 });
+      shift.punters = [{ x: 2.5, z: 1.5, heading: 0, turnIn: 0, sway: 0 }];
+      stepShift(shift, still, frame, () => 0.25);
+      return shift.punters[0].heading;
+    };
+    expect(Math.abs(headingAfterTurn(LEVELS.length - 1))).toBeCloseTo(Math.PI);
+    expect(headingAfterTurn(0)).toBeCloseTo(Math.PI / 2);
   });
 
   it("stops getting harder after the last level", () => {

@@ -11,6 +11,11 @@ export const PEOPLE_SPOTS: Point[] = [
 /** Something worth reading on the left-hand wall. */
 export const WALL_SPOT: Point = { x: -7.2, z: -2.4 };
 export const DINNER_TABLE = TABLES[3];
+/** The nearest edge of the table, so he can reach his roast from either aisle. */
+const dinnerSpot = ({ x }: Point): Point => ({
+  x: Math.min(DINNER_TABLE.x + DINNER_TABLE.w / 2, Math.max(DINNER_TABLE.x - DINNER_TABLE.w / 2, x)),
+  z: DINNER_TABLE.z,
+});
 
 const SPEED = 6;
 const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
@@ -37,7 +42,7 @@ const spotsIn = ({ hasOrdered, player }: Visit): Interactable[] => [
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
   ...(hasOrdered
-    ? [{ id: "dinner", x: DINNER_TABLE.x, z: DINNER_TABLE.z, label: "Your roast", verb: "Eat" }]
+    ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
     : []),
 ];
 
