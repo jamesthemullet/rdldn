@@ -1,6 +1,6 @@
 # The Adventures of Lord Gravy: game plan
 
-Status: **confirmed by James on 24 Dec 2026.** The Camden test is being built.
+Status: **confirmed by James on 24 Dec 2026**, and updated the same day after he played the Camden test. What gets built, and when, is in [LORD-GRAVY-ROADMAP.md](../../LORD-GRAVY-ROADMAP.md).
 
 Where this disagrees with `LORD-GRAVY-NOTES.md` or [the earlier draft](./adventures-of-lord-gravy.md), this plan wins. Terms are defined in [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -12,16 +12,20 @@ Lord Gravy crosses London, earns money through silly jobs, buys roasts at their 
 
 - **World:** a squashed cartoon London, walkable end to end in about 20 minutes. Trains cost money and take seconds. Popular neighbourhoods get more detail.
 - **Baddies:** evil peas, watery gravy, burnt Yorkshire puddings, and parodies such as King Elon and Donald Grump. Fights are quick, silly and in real time, and each baddie has a comic weakness. No gore.
-- **Energy:** baddies drain it and roasts restore it. At zero, Lord Gravy wakes up on a night bus with a bit less money. Quest progress is never lost.
+- **Energy:** baddies drain it. Roasts restore all of it and snacks restore a little. At zero, Lord Gravy wakes up on a night bus with a bit less money. Quest progress is never lost.
 - **Reputation:** earned through quests and roasts. It gets him into fussier pubs.
-- **Time (assumed):** it is always Sunday. Sleeping brings another Sunday. A day is about 10 minutes, with no penalty for wasting one.
+- **Time:** it is always Sunday, starting on 18 December 2016. Each roast moves time on by one Sunday, occasionally two, and so does sleeping. Seasons and real events come and go, including the pandemic. The calendar never locks a player out of anything.
+- **Never the same roast twice:** Lord Gravy eats at each pub once. The only second helpings are places James really reviewed twice.
+- **People:** London as it is, with Black, Asian and disabled people, and women, in every crowd and in main roles. Nobody is the punchline for who they are.
+- **Money:** each new area brings better-paid work and posher pubs. The dearest roasts are long-term goals.
+- **Missions:** some stay local, and the main ones cross the whole city.
 - **Getting a table:** walk-in (sometimes full today), reputation needed, or booking only. Blacklock is booking only.
 - **Guess the Score:** optional, for bonus cash.
 - **Roast Passport:** a stamp for every pub eaten at.
 - **Gravy granule dealing:** one quest, on the street.
 - **Accomplices (assumed: two or three to start; Dripping Dave is the first):** they join some meals and quests, not all.
-- **Love story (details assumed):** a glamorous, sharp-tongued Spanish woman who thinks roasts are a crime against food. Flirty, not explicit. She arrives after the Camden test.
-- **Ending (assumed):** finding every available potato leads to one perfect roast cooked for her. Her score is never quite a 10.
+- **The wife hunt:** Lord Gravy wants a Spanish or Latin American wife, and is hopeless at finding one. Bad dates, worse advice and terrible dating profiles run through the whole game, and the joke is always on him. It begins in Soho.
+- **Ending:** the very last golden potato leads him to her at last, and to one perfect roast. The first release ends with a near miss.
 - **No main villain.**
 
 Not included: hunger, XP, strict one roast a day, or choosing another main character (maybe later).
@@ -39,13 +43,16 @@ Not included: hunger, XP, strict one roast a day, or choosing another main chara
 - Jokes about a pub stick to what its review said. Nothing is invented about its staff, hygiene or crimes.
 - Jobs inside pubs are harmless slapstick.
 - Every pub links to its review.
-- Closed pubs become haunted versions and never hide a potato **(assumed)**.
+- Closed pubs serve him normally once, then are boarded up and haunted. They never hide a potato, and the game doesn't claim to know when they closed.
+- Pubs are open from the start of the game, at the price in the review, whatever year that was.
+- Pop-ups come and go, and turn up in different places **(assumed)**.
+- Every pub is made by hand, to the five-point standard in the roadmap.
 
 ## Releases
 
-1. **Camden test (private).**
-2. **First release:** 45 pubs, 3 potatoes. Pubs spread across London, with a mix of scores **(assumed)**.
-3. **Expansions:** 15 pubs and 1 potato at a time, up to all 401 reviews. That is 24 expansions and 27 potatoes. Existing games carry on, and the new potato is hidden in the new batch **(assumed)**.
+1. **Camden test (private).** Built.
+2. **First release:** 45 pubs and 3 potatoes, in six areas that join up, played a chunk at a time.
+3. **Expansions:** about 15 pubs and 1 potato at a time, in the order James reviewed them, up to all 394 places. Existing games carry on.
 
 ## The Camden test
 
@@ -77,4 +84,3 @@ Before building anything beyond Camden:
 
 - That the Camden pubs are still open. Prices come from the reviews: The Lock Tavern £23, The Spread Eagle £16, The Lord Southampton £24.
 - The Enterprise stopped doing roasts in 2018, according to its review, so it is where Lord Gravy works. It sells no roast and can't hide a potato.
-- Which 45 pubs to propose, and how many score highly enough to hide a potato.

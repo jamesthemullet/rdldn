@@ -12,7 +12,7 @@ A hostile character or foodstuff that drains Lord Gravy's **Energy**, such as ev
 _Avoid_: Enemy, monster, mob
 
 **Energy**:
-How much more trouble Lord Gravy can take from **Baddies**. Eating a roast restores it.
+How much more trouble Lord Gravy can take from **Baddies**. Eating a roast restores all of it, and a snack restores a little.
 _Avoid_: Health, HP, hunger
 
 **Roast Reputation**:
@@ -38,3 +38,18 @@ _Avoid_: Companion, sidekick
 **Clue**:
 A hint, drawn from the reviews, that narrows down which **Reviewed Pub** hides a **Golden Roast Potato**.
 _Avoid_: Hint, tip
+
+**Sunday**:
+The unit of time in the game, which starts on Sunday 18 December 2016. Eating a roast or sleeping moves on to a later one.
+_Avoid_: Day, turn, week
+
+**Haunted Pub**:
+A **Reviewed Pub** that has closed in real life. It serves Lord Gravy normally once, and is boarded up and haunted afterwards.
+_Avoid_: Closed pub, ghost pub
+
+**Pop-up**:
+A **Reviewed Pub** with no fixed home, which appears somewhere for a while and then moves on.
+
+**Wife Hunt**:
+Lord Gravy's long, badly run search for love, which lasts the whole game.
+_Avoid_: Romance, love interest
