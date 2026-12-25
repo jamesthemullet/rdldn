@@ -1,6 +1,14 @@
 // Facts from the reviews: price paid, score out of 10 and where to read it.
 export type Roast = { price: number; score: number };
-export type Pub = { id: string; slug: string; roast?: Roast };
+export type Pub = {
+  id: string;
+  slug: string;
+  roast?: Roast;
+  /** Ordered and eaten on the street, so there is no inside. */
+  isStall?: boolean;
+  /** Gone in real life. It serves him once, and is boarded up and haunted after that. */
+  hasClosed?: boolean;
+};
 
 export const PUBS: Pub[] = [
   { id: "spread-eagle", slug: "the-spread-eagle-camden", roast: { price: 16, score: 7.19 } },
@@ -8,10 +16,18 @@ export const PUBS: Pub[] = [
   // The review says it stopped doing roasts in 2018, so this is where he works instead.
   { id: "enterprise", slug: "enterprise-public-house-camden" },
   { id: "lord-southampton", slug: "the-lord-southampton-kentish-town", roast: { price: 24, score: 8.36 } },
+  { id: "bull-and-last", slug: "the-bull-last-dartmouth-park", roast: { price: 20, score: 8.14 } },
+  { id: "michael-nadra", slug: "michael-nadra-primrose-hill", roast: { price: 25, score: 7.74 } },
+  { id: "guanabana", slug: "guanabana-camden", roast: { price: 20, score: 7.22 } },
+  // It was in Soho when it was reviewed, and has moved to Camden since.
+  { id: "yorkshire-burrito", slug: "yorkshire-burrito-soho", roast: { price: 8.5, score: 7.15 }, isStall: true },
+  { id: "york-albany", slug: "york-albany-camden", roast: { price: 25, score: 7.03 }, hasClosed: true },
 ];
 
-/** Only highly rated pubs with a roast can hide a golden potato. */
-export const POTATO_PUBS = PUBS.flatMap(({ id, roast }) => (roast && roast.score >= 7 ? [id] : []));
+export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);
+
+/** Only highly rated pubs with a roast can hide a golden potato, and never one that has closed. */
+export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed }) => (roast && roast.score >= 7 && !hasClosed ? [id] : []));
 
 const BONUSES = [
   { within: 0.5, bonus: 8 },

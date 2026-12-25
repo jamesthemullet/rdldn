@@ -18,11 +18,26 @@ const dinnerSpot = ({ x }: Point): Point => ({
   z: DINNER_TABLE.z,
 });
 
+/** York & Albany after it closes, when it has different people, words and decor. */
+export const SQUAT = "york-albany-squat";
+
+/** Something on a table that no other pub has. The words are in PUB_WORDS. */
+export const EXTRAS: Record<string, { label: string; verb: string }> = {
+  "bull-and-last": { label: "A forking long fork", verb: "Look" },
+  "michael-nadra": { label: "Extra gravy", verb: "Look" },
+  guanabana: { label: "Some books", verb: "Read" },
+  "york-albany": { label: "The VAR screen", verb: "Check" },
+  [SQUAT]: { label: "The washing-up rota", verb: "Read" },
+};
+export const EXTRA_TABLE = TABLES[5];
+
 const SPEED = 6;
 const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
 
 export type Visit = {
   pubId: string;
+  /** Whether it has closed and the squatters have moved in. */
+  isSquat: boolean;
   player: RoomWalker;
   /** True from paying for a roast until it has been eaten. */
   hasOrdered: boolean;
@@ -32,23 +47,37 @@ export type Visit = {
 };
 export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
 
-export const startVisit = (pubId: string): Visit => ({
+export const startVisit = (pubId: string, isSquat = false): Visit => ({
   pubId,
+  isSquat,
   player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
   isTriumphant: false,
   nearby: null,
 });
 
-const spotsIn = ({ hasOrdered, player, pubId }: Visit): Interactable[] => [
+/** Whose people, words and decor to use. */
+export const roomOf = ({ pubId, isSquat }: Visit) => (isSquat ? SQUAT : pubId);
+
+const barVerb = ({ pubId, isSquat }: Visit) => {
+  if (isSquat) return "Deal";
+  return PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work";
+};
+
+const spotsIn = (visit: Visit): Interactable[] => {
+  const { hasOrdered, player } = visit;
+  const extra = EXTRAS[roomOf(visit)];
+  return [
   // He can order from anywhere along the bar.
-  { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work" },
+  { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: barVerb(visit) },
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
+  ...(extra ? [{ id: "extra", x: EXTRA_TABLE.x, z: EXTRA_TABLE.z, ...extra }] : []),
   ...(hasOrdered
     ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
     : []),
-];
+  ];
+};
 
 export const stepVisit = (visit: Visit, input: Input, dt: number): VisitEvent[] => {
   const { player } = visit;

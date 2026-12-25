@@ -214,6 +214,74 @@ test("he can hire a Lime bike", async ({ page }) => {
   await expect(page.locator("#money")).toHaveText("£0");
 });
 
+test("he can order at The Bull & Last", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 40, z: -55, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£20)" }).click();
+  await expect(page.locator("#money")).toHaveText("£0");
+  expect(errors).toEqual([]);
+});
+
+for (const { name, x, z, price } of [
+  { name: "Michael Nadra", x: -11, z: -42, price: 25 },
+  { name: "Guanabana", x: 40, z: -8, price: 20 },
+  { name: "York & Albany", x: -11, z: -57, price: 25 },
+]) {
+  test(`he can order at ${name}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await startWith({ x, z, money: price })(page);
+    await page.goto("/games/lord-gravy");
+    await goToBar(page);
+    await page.getByRole("button", { name: `Buy it (£${price})` }).click();
+    await expect(page.locator("#money")).toHaveText("£0");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("he can eat a Yorkshire burrito on the street", async ({ page }) => {
+  await startWith({ x: 40, z: 29, money: 10 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Order", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£1.50");
+  for (let line = 0; line < 3; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Score out of 10").fill("7.2");
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await expect(page.getByRole("heading", { name: "The real score: 7.15" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("York & Albany is haunted once he has eaten there, and the squatters buy granules", async ({ page }) => {
+  await startWith({ x: -11, z: -57, money: 0, granules: 3, eatenAt: ["york-albany"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#talk-line")).toContainText("boarded up");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Climb in" }).click();
+  await page.keyboard.down("ArrowUp");
+  await expect(page.locator("#prompt")).toHaveText("The bar");
+  await page.keyboard.up("ArrowUp");
+  await page.getByRole("button", { name: "Deal", exact: true }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Hand them over" }).click();
+  await expect(page.locator("#money")).toHaveText("£6");
+});
+
+test("the traffic doesn't put up with him standing in the road", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 10, z: 18, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#energy-text")).toHaveText("2 of 6", { timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
 test("he can carry the gravy to a picnic", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -322,7 +390,7 @@ test("Mother's Day leaves one table in Camden", async ({ page }) => {
 });
 
 test("he finds an egg at Easter", async ({ page }) => {
-  await startWith({ x: 28, z: 18, money: 0, sundays: 0 })(page);
+  await startWith({ x: 29, z: 23.4, money: 0, sundays: 0 })(page);
   await page.goto("/games/lord-gravy?date=2017-04-16");
   await expect(page.locator("#energy-text")).toHaveText("4 of 6", { timeout: 30_000 });
 });

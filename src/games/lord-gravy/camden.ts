@@ -17,6 +17,15 @@ export const BRIDGES = [
   { minX: 31, maxX: 35 },
 ];
 
+/** The one with traffic on it, running right across Camden. */
+export const MAIN_ROAD = { minZ: 17, maxZ: 20.6 };
+/** Where the streets people walk along meet it. The cars stop here when the lights change. */
+export const CROSSINGS = [
+  { x: -33, halfWidth: 2.4 },
+  { x: 0, halfWidth: 5 },
+  { x: 33, halfWidth: 2.4 },
+];
+
 /** Primrose Hill. The only place in Camden that isn't flat. */
 export const HILL = { x: -30, z: -56, r: 13, h: 3 };
 /** How high the ground is. The rules are flat, so only the drawing needs to know. */
@@ -57,17 +66,15 @@ export const BUILDINGS: Building[] = [
   { x: 40, z: -47, w: 9, d: 8, h: 5, wall: "#7f9a6a", roof: "#5b5d63" },
   { x: 11, z: -62, w: 10, d: 7, h: 5.5, wall: "#b5604a", roof: "#6b6e75" },
   { x: 24, z: -60, w: 9, d: 8, h: 5, wall: "#d8cba0", roof: "#62646b" },
+  { x: 40, z: -60, w: 9, d: 8, h: 6, wall: "#2c3d4f", roof: "#55575d", sign: "The Bull & Last" },
+  { x: -11, z: -47, w: 10, d: 8, h: 5, wall: "#e4ddcf", roof: "#5b5d63", sign: "Michael Nadra" },
+  { x: -11, z: -62, w: 10, d: 8, h: 7, wall: "#f1e8d2", roof: "#6b6e75", sign: "York & Albany" },
+  { x: 40, z: -13, w: 9, d: 8, h: 4.5, wall: "#f0ae3a", roof: "#2a8a7a", sign: "Guanabana" },
 ];
 
-/** Boarded up until each pub is built, in this order: Michael Nadra, York & Albany, The Bull & Last,
- *  Guanabana and Yorkshire Burrito. To build one, move its block to BUILDINGS. */
-export const PLOTS: (Block & { sign: string })[] = [
-  { x: -11, z: -47, w: 10, d: 8, sign: "Not Flats, Honest" },
-  { x: -11, z: -62, w: 10, d: 8, sign: "Coming Soon: Gravy" },
-  { x: 40, z: -60, w: 9, d: 8, sign: "Roasts Pending" },
-  { x: 40, z: -13, w: 9, d: 8, sign: "Mind The Hole" },
-  { x: 40, z: 28, w: 9, d: 7, sign: "Do Not Lick" },
-];
+export const BURRITO_STALL: Block = { x: 40, z: 27, w: 3.4, d: 1.6 };
+export const BURRITO_BENCH: Block = { x: 37, z: 29.4, w: 2.2, d: 1.2 };
+export const BURRITO_BIN: Block = { x: 43, z: 27, w: 0.8, d: 0.8 };
 
 export const ROUNDHOUSE = { x: 14, z: -28, r: 6 };
 
@@ -127,7 +134,7 @@ export const PEA_HOMES: Point[] = [
 /** Watery gravy hangs around The Lock Tavern, because of what the review said about it.
  *  The homes are out of sight of its door, so nobody gets mugged while ordering. */
 export const PUDDLE_HOMES: Point[] = [
-  { x: 17.5, z: 20.5 },
+  { x: 17.5, z: 22.6 },
   { x: 17.5, z: 6 },
   { x: 13, z: 5.2 },
 ];
@@ -137,7 +144,7 @@ export const GRANULE_TINS: Point[] = [
   { x: 5, z: 24 },
   { x: -8, z: 6 },
   { x: 4.5, z: -10 },
-  { x: -39.5, z: 20 },
+  { x: -39.5, z: 22.4 },
   { x: 40, z: -36.5 },
   { x: 17.7, z: -54 },
   { x: -30, z: -66 },
@@ -145,8 +152,8 @@ export const GRANULE_TINS: Point[] = [
 
 export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: -33 },
-  { x: -27, z: 21 },
-  { x: 27, z: 21 },
+  { x: -27, z: 22.4 },
+  { x: 27, z: 22.4 },
   { x: 39, z: -39 },
   { x: -39, z: -39 },
 ];
@@ -171,14 +178,14 @@ export const PUNKS: Point[] = [
 export const BIKE_PILES: (Block & { id: string })[] = [
   { id: "bikes-high-street", x: -5.7, z: 26.5, w: 1.6, d: 1.2 },
   { id: "bikes-north", x: 5.9, z: -35.6, w: 1.6, d: 1.2 },
-  { id: "bikes-market", x: 38.5, z: 17, w: 1.6, d: 1.2 },
+  { id: "bikes-market", x: 38.5, z: 15, w: 1.6, d: 1.2 },
   { id: "bikes-hill", x: -24.6, z: -59, w: 1.6, d: 1.2 },
 ];
 
 /** People stood about chatting in pairs, away from the High Street. */
 export const STANDERS: Point[] = [
-  { x: 23.4, z: 17.4 },
-  { x: 24.6, z: 17.4 },
+  { x: 21.4, z: 16.3 },
+  { x: 22.6, z: 16.3 },
   { x: -20, z: 5 },
   { x: -18.8, z: 5 },
   { x: 9.8, z: -5 },
@@ -200,6 +207,13 @@ export const INTERACTABLES: Interactable[] = [
   { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
   { id: "enterprise", x: -11, z: -8, label: "The Enterprise", verb: "Go in" },
   { id: "lord-southampton", x: 12, z: -8, label: "The Lord Southampton", verb: "Go in" },
+  { id: "bull-and-last", x: 40, z: -55, label: "The Bull & Last", verb: "Go in" },
+  { id: "michael-nadra", x: -11, z: -42, label: "Michael Nadra", verb: "Go in" },
+  { id: "york-albany", x: -11, z: -57, label: "York & Albany", verb: "Go in" },
+  { id: "guanabana", x: 40, z: -8, label: "Guanabana", verb: "Go in" },
+  { id: "yorkshire-burrito", x: BURRITO_STALL.x, z: BURRITO_STALL.z + 2, label: "Yorkshire Burrito", verb: "Order" },
+  { id: "burrito-bench", x: BURRITO_BENCH.x, z: BURRITO_BENCH.z + 1.6, label: "A picnic bench", verb: "Look" },
+  { id: "burrito-bin", x: 42.8, z: BURRITO_BIN.z + 1.4, label: "A bin", verb: "Look" },
   { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
@@ -230,7 +244,9 @@ const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((en
 
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
-  ...PLOTS,
+  BURRITO_STALL,
+  BURRITO_BENCH,
+  BURRITO_BIN,
   BENCH,
   COOK,
   ...PICNICS,

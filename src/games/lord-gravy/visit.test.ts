@@ -4,7 +4,7 @@ import { PUB_WORDS } from "./dialogue";
 import { PUBS } from "./pubs";
 import { DOORMAT } from "./room";
 import type { Input } from "./sim";
-import { DINNER_TABLE, PEOPLE_SPOTS, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
+import { DINNER_TABLE, EXTRA_TABLE, EXTRAS, PEOPLE_SPOTS, SQUAT, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
 
 const still: Input = { x: 0, z: 0, use: false, ladle: false };
 const frame = 1 / 60;
@@ -54,10 +54,28 @@ describe("visiting a pub", () => {
     expect(visit.player.z).toBeLessThan(DOORMAT.z - 5);
   });
 
-  it.each(PUBS)("has people and a wall worth reading in $id", ({ id }) => {
+  it.each(PUBS.filter(({ isStall }) => !isStall))("has people and a wall worth reading in $id", ({ id }) => {
     expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
-    expect(PUB_WORDS[id].wall.lines.length).toBeGreaterThan(0);
+    expect(PUB_WORDS[id].wall?.lines.length).toBeGreaterThan(0);
     expect(INTERACTABLES.find((thing) => thing.id === id)?.verb).toBe("Go in");
+  });
+});
+
+describe("what's on the table", () => {
+  const lookAtTable = (room: string) => {
+    const visit = room === SQUAT ? startVisit("york-albany", true) : startVisit(room);
+    Object.assign(visit.player, { x: EXTRA_TABLE.x, z: EXTRA_TABLE.z - 1.4 });
+    stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
+    return visit.nearby?.id;
+  };
+
+  it.each(Object.keys(EXTRAS))("has something to say at %s", (id) => {
+    expect(lookAtTable(id)).toBe("extra");
+    expect(PUB_WORDS[id].extra?.lines.length).toBeGreaterThan(0);
+  });
+
+  it("is only there in some pubs", () => {
+    expect(lookAtTable("lock-tavern")).not.toBe("extra");
   });
 });
 

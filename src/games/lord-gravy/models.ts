@@ -7,13 +7,16 @@ import {
   BOUNDS,
   BRIDGES,
   BUILDINGS,
+  BURRITO_BENCH,
+  BURRITO_BIN,
+  BURRITO_STALL,
   type Building,
   CANAL,
   HILL,
   heightAt,
   INTERACTABLES,
+  MAIN_ROAD,
   PARKS,
-  PLOTS,
   type Point,
   ROUNDHOUSE,
   STALLS,
@@ -267,22 +270,60 @@ const makeBikePile = ({ x, z }: Point) => {
   return pile;
 };
 
-/** A boarded-up hole in the ground, saving the space for a pub. */
-const makePlot = ({ x, z, w, d, sign }: (typeof PLOTS)[number]) => {
-  const plot = new THREE.Group();
-  plot.position.set(x, 0, z);
-  const boards = paint("#3f78a8");
-  const board = makeSign(sign, 6);
-  board.position.set(0, 1.9, d / 2 + 0.3);
-  plot.add(
-    part(box, paint("#4a3a2c"), [0, 0.03, 0], [w, 0.06, d]),
-    ...[-1, 1].map((side) => part(box, boards, [0, 1, side * (d / 2 - 0.1)], [w, 2, 0.2])),
-    ...[-1, 1].map((side) => part(box, boards, [side * (w / 2 - 0.1), 1, 0], [0.2, 2, d])),
-    part(ball, paint("#8a6a48"), [-w / 5, 0.3, 0], [1.8, 1.2, 1.5]),
-    part(box, paint("#f0b13e"), [w / 5, 0.7, -0.4], [1.8, 1.2, 1.3]),
-    board
+const makeBurritoStall = () => {
+  const root = new THREE.Group();
+  const { x, z, w, d } = BURRITO_STALL;
+  root.position.set(x, 0, z);
+  const awning = part(box, paint("#f4efe4"), [0, 2.4, -0.1], [w + 0.4, 0.12, d + 0.5]);
+  awning.rotation.x = 0.2;
+  const board = makeSign("Yorkshire Burrito", 3.6);
+  board.position.set(0, 2.9, d / 2);
+  // Rolled up in foil, with a bit of Yorkshire pudding poking out of the end.
+  const burritos = [-0.9, 0, 0.9].flatMap((dx) => [
+    part(box, paint("#cfd4da"), [dx, 1.1, 0.35], [0.5, 0.2, 0.22]),
+    part(box, paint("#d99a3a"), [dx + 0.3, 1.1, 0.35], [0.14, 0.18, 0.2]),
+  ]);
+  const benchAt = { x: BURRITO_BENCH.x - x, z: BURRITO_BENCH.z - z };
+  const wood = paint("#8a5a30");
+  root.add(
+    part(box, paint("#3a5a9a"), [0, 0.5, 0], [w, 1, d]),
+    awning,
+    board,
+    ...burritos,
+    ...[-1, 1].map((side) => part(box, paint("#3a3a42"), [side * (w / 2 - 0.1), 1.6, -0.5], [0.1, 1.5, 0.1])),
+    part(box, wood, [benchAt.x, 0.8, benchAt.z], [BURRITO_BENCH.w, 0.1, 0.6]),
+    ...[-0.5, 0.5].map((dz) => part(box, wood, [benchAt.x, 0.45, benchAt.z + dz], [BURRITO_BENCH.w, 0.08, 0.25])),
+    ...[-0.8, 0.8].map((dx) => part(box, wood, [benchAt.x + dx, 0.4, benchAt.z], [0.1, 0.8, 1])),
+    part(new THREE.CylinderGeometry(0.4, 0.34, 1.1, 10), paint("#2f3a34"), [BURRITO_BIN.x - x, 0.55, BURRITO_BIN.z - z])
   );
-  return plot;
+  return root;
+};
+
+/** Planks over the door and windows of a pub that has closed, and whatever won't leave. */
+export const makeHaunting = ({ x, z, w, d, h }: Building) => {
+  const root = new THREE.Group();
+  root.position.set(x, 0, z + d / 2 + 0.14);
+  const plank = paint("#9a7a50");
+  const planks = [-w / 3, 0, w / 3].flatMap((dx) =>
+    [0.9, 1.6].map((y, i) => {
+      const board = part(box, plank, [dx, y, 0], [2.2, 0.28, 0.1]);
+      board.rotation.z = i === 0 ? 0.18 : -0.14;
+      return board;
+    })
+  );
+  const upstairs = [-w / 4, w / 4].map((dx) => part(box, plank, [dx, h - 0.9, 0], [w / 2.4, 0.3, 0.1]));
+  const ghost = new THREE.Group();
+  const mist = new THREE.MeshLambertMaterial({ color: "#e9f2f5", transparent: true, opacity: 0.6 });
+  ghost.add(
+    part(ball, mist, [0, 0, 0], [0.7, 0.5, 0.45]),
+    // A baked potato, so it has a cross cut in the top.
+    part(box, paint("#f0dfa0"), [0, 0.46, 0], [0.5, 0.05, 0.08]),
+    part(box, paint("#f0dfa0"), [0, 0.46, 0], [0.08, 0.05, 0.4]),
+    ...[-0.2, 0.2].map((dx) => part(ball, paint("#26262c"), [dx, 0.08, 0.4], [0.07, 0.12, 0.05]))
+  );
+  root.add(...planks, ...upstairs, ghost);
+  root.visible = false;
+  return { root, ghost };
 };
 
 export const makeCamden = () => {
@@ -295,7 +336,7 @@ export const makeCamden = () => {
   const roads = [
     flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
-    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
+    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, MAIN_ROAD.minZ, MAIN_ROAD.maxZ, CROSS_ROAD),
     flat("#5a5a62", minX - BEYOND, maxX + BEYOND, -42, -38, CROSS_ROAD),
     // The back streets. The west one stops at the bottom of the hill.
     flat("#5a5a62", -35, -31, CANAL.maxZ, maxZ + BEYOND, ROAD),
@@ -322,7 +363,8 @@ export const makeCamden = () => {
   );
   const dashes = [];
   for (let z = minZ + 1; z < maxZ; z += 3) {
-    if (Math.abs(z) > 4) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
+    const isOnCrossing = z > MAIN_ROAD.minZ - 1 && z < MAIN_ROAD.maxZ + 1;
+    if (Math.abs(z) > 4 && !isOnCrossing) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
   }
   town.add(copies(box, "#e9d26a", dashes));
 
@@ -393,7 +435,7 @@ export const makeCamden = () => {
 
   const buildings = BUILDINGS.map(makeBuilding);
   /** Everything big enough to be worth not drawing when he is nowhere near it. */
-  const scenery = [...buildings.map(({ group }) => group), ...PLOTS.map(makePlot), round];
+  const scenery = [...buildings.map(({ group }) => group), makeBurritoStall(), round];
   const bikePiles = BIKE_PILES.map(makeBikePile);
   town.add(...scenery, ...bikePiles);
   // None of it ever moves, so work out where it all goes once and not for every frame.

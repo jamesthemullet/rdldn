@@ -4,7 +4,7 @@ import { type Game, type GameEvent, hurtPlayer, isInLadleArc, MAX_ENERGY, type W
 
 export const EGGS: Point[] = [
   { x: -18.2, z: 11 },
-  { x: 28, z: 18 },
+  { x: 29, z: 23.4 },
   { x: 0, z: -33 },
   { x: -26, z: -30 },
   { x: 18.75, z: -13 },
