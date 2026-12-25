@@ -22,6 +22,17 @@ describe("the railway", () => {
     }
   });
 
+  it("slows down for the signal and pulls away gently", () => {
+    for (const from of [0, 55]) {
+      // All of it is in sight for the whole of this, so the front carriage is always the same one.
+      const seen = times.filter((t) => t >= from && t < from + 54.9 && carriagesAt(t).length === CARRIAGES && carriagesAt(t + 0.1).length === CARRIAGES);
+      const speeds = seen.map((t) => Math.abs(carriagesAt(t + 0.1)[0] - carriagesAt(t)[0]) / 0.1);
+      expect(Math.min(...speeds)).toBeCloseTo(0, 5);
+      expect(Math.max(...speeds)).toBeGreaterThan(10);
+      for (let i = 1; i < speeds.length; i += 1) expect(Math.abs(speeds[i] - speeds[i - 1])).toBeLessThan(0.3);
+    }
+  });
+
   it("never shows a carriage past the end of the line", () => {
     for (const x of times.flatMap(carriagesAt)) {
       expect(x).toBeGreaterThan(RAILWAY.minX);
