@@ -10,6 +10,7 @@ import {
   ELON_HITS_NEEDED,
   ELON_HOME,
   findPotato,
+  hasHadRoast,
   isBookedUp,
   parseQuestSave,
   type Quest,
@@ -183,6 +184,22 @@ describe("the golden potato", () => {
     expect(isBookedUp(quest, "spread-eagle")).toBe(false);
     quest.stage = "clue";
     expect(isBookedUp(quest, BOOKED_PUB)).toBe(false);
+  });
+});
+
+describe("never the same roast twice", () => {
+  const quest = () => ({ ...createQuest(), potatoAt: "spread-eagle" });
+
+  it("serves him once at each pub", () => {
+    expect(hasHadRoast(quest(), [], "lock-tavern")).toBe(false);
+    expect(hasHadRoast(quest(), ["lock-tavern"], "lock-tavern")).toBe(true);
+    expect(hasHadRoast(quest(), ["lock-tavern"], "lord-southampton")).toBe(false);
+  });
+
+  it("never locks an old save out of the potato", () => {
+    const eatenAt = [...POTATO_PUBS];
+    expect(hasHadRoast(quest(), eatenAt, "spread-eagle")).toBe(false);
+    expect(hasHadRoast({ ...quest(), hasPotato: true }, eatenAt, "spread-eagle")).toBe(true);
   });
 });
 
