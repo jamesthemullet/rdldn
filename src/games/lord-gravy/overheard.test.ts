@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Crowd, createCrowd } from "./crowd";
+import { type Crowd, createCrowd, createStanders } from "./crowd";
 import { CHATS, EVENT_MUTTERINGS, MUTTERINGS } from "./dialogue";
 import { createOverheard, type Overheard, stepOverheard } from "./overheard";
 
@@ -54,6 +54,12 @@ describe("overhearing people", () => {
     expect(christmas).toContain(listen(heard, [near()], 4, player, christmas)[0]);
     expect(halloween).toContain(listen(heard, [near()], 12, player, halloween)[0]);
     expect(MUTTERINGS).toContain(listen(createOverheard(), [near()], 4)[0]);
+  });
+
+  it("hears both of a pair stood about by the market", () => {
+    const standers = createStanders();
+    const lines = listen(createOverheard(), standers, 9, { x: 24, z: 16 });
+    expect(lines).toEqual(CHATS[0]);
   });
 
   it("stops listening when he walks off", () => {

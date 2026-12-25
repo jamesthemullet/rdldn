@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { BAR_STAFF, CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PASSERS_BY, PUB_PEOPLE, PUNK_LOOKS, SHIFT_PEOPLE } from "./people";
+import { BAR_STAFF, CUSTOMER_PEOPLE, DAVE_LOOK, KID_LOOKS, OFFICER_LOOK, PASSERS_BY, PUB_PEOPLE, PUNK_LOOKS, SHIFT_PEOPLE, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 
-const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, ...PUNK_LOOKS, ...Object.values(BAR_STAFF), DAVE_LOOK, OFFICER_LOOK];
+const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, ...STANDER_PEOPLE, ...PUNK_LOOKS, ...Object.values(BAR_STAFF), DAVE_LOOK, OFFICER_LOOK];
 
 describe("makePerson", () => {
   it("builds everybody from one shape and a shadow", () => {
@@ -25,4 +25,10 @@ describe("makePerson", () => {
   it("keeps wheelchairs on the ground when everyone else hops", () => {
     for (const person of everyone) expect(makePerson(person).canHop).toBe(person.aid !== "wheelchair");
   });
+});
+
+it("makes children shorter than every grown-up", () => {
+  const tallness = (person: (typeof everyone)[number]) => new THREE.Box3().setFromObject(makePerson(person).root).max.y;
+  const shortest = Math.min(...everyone.map(tallness));
+  for (const kid of KID_LOOKS) expect(tallness(kid)).toBeLessThan(shortest);
 });

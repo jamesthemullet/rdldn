@@ -1,5 +1,5 @@
 // The people going up and down the High Street. No graphics in here, so all of it can be tested.
-import { type Point, PUNKS } from "./camden";
+import { type Point, PUNKS, STANDERS } from "./camden";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
@@ -20,7 +20,7 @@ const CHAT_AGAIN_SECONDS = 20;
 const PASSED_SECONDS = 3;
 
 export type Walker = Point & {
-  /** Which of PASSERS_BY this is. */
+  /** Which of PASSERS_BY this is, or which of STANDER_PEOPLE once those run out. */
   look: number;
   /** Which half of the street: -1 is west, 1 is east. They never cross over. */
   side: 1 | -1;
@@ -39,6 +39,7 @@ export type Walker = Point & {
 };
 export type Crowd = Walker[];
 
+const facingTowards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
 const between = (min: number, max: number, random: () => number) => min + random() * (max - min);
 const pickLane = (side: number, random: () => number) => side * between(NEAREST_MIDDLE + 0.2, FURTHEST_OUT, random);
 
@@ -63,11 +64,35 @@ export const createCrowd = (random: () => number = Math.random): Crowd =>
     };
   });
 
+/** The ones who never go anywhere. They're drawn and overheard like the rest, but not moved. */
+export const createStanders = (): Crowd => {
+  const standers = STANDERS.map(
+    ({ x, z }, i): Walker => ({
+      look: PASSERS_BY.length + i,
+      x,
+      z,
+      side: 1,
+      direction: 1,
+      lane: x,
+      speed: 0,
+      facing: 0,
+      pauseFor: Number.POSITIVE_INFINITY,
+      nextStop: 0,
+      friend: null,
+      chatIn: 0,
+    })
+  );
+  standers.forEach((stander, i) => {
+    // Next to each other in the list, so 0 talks to 1 and 2 talks to 3.
+    const friend = standers[i % 2 === 0 ? i + 1 : i - 1];
+    Object.assign(stander, { friend, facing: facingTowards(stander, friend) });
+  });
+  return standers;
+};
+
 const stayOnSide = (walker: Walker) => {
   walker.x = walker.side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, walker.x * walker.side));
 };
-
-const facingTowards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
 
 const isInTheWay = (walker: Walker, other: Point) => {
   const ahead = (other.z - walker.z) * walker.direction;

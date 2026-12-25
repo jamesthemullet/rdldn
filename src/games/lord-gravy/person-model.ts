@@ -7,17 +7,17 @@ import type { Person } from "./people";
 
 const DARK = "#2a1508";
 const STEEL = "#8a8d94";
-const tube = (top: number, bottom: number) => new THREE.CylinderGeometry(top, bottom, 1, 8);
+export const tube = (top: number, bottom: number) => new THREE.CylinderGeometry(top, bottom, 1, 8);
 const wheel = new THREE.CylinderGeometry(1, 1, 1, 12).rotateZ(Math.PI / 2);
 const lens = new THREE.TorusGeometry(0.1, 0.025, 4, 8);
 const painted = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 
-const makeMesh = (geometry: THREE.BufferGeometry, colour: string, at: Vec, size?: Vec) =>
+export const makeMesh = (geometry: THREE.BufferGeometry, colour: string, at: Vec, size?: Vec) =>
   part(geometry, paint(colour), at, size);
-type Piece = ReturnType<typeof makeMesh>;
+export type Piece = ReturnType<typeof makeMesh>;
 
 /** Bakes each piece's place and colour into one shape, so that it takes one draw call. */
-const merge = (pieces: Piece[]) =>
+export const merge = (pieces: Piece[], material: THREE.Material = painted) =>
   new THREE.Mesh(
     mergeGeometries(
       pieces.map((piece) => {
@@ -30,7 +30,7 @@ const merge = (pieces: Piece[]) =>
         return baked.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
       })
     ),
-    painted
+    material
   );
 
 const makeHair = ({ hair: { style, colour } }: Person): Piece[] => {

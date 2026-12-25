@@ -1,9 +1,10 @@
 // Pumpkins, ghosts, goths, a bonfire and a Guy.
 import * as THREE from "three";
 import { BUILDINGS, type Point } from "./camden";
-import { BIG_PUMPKIN, BONFIRE, GOTHS, GUY } from "./events";
+import { costumeFor, makeCostume } from "./costumes";
+import { BIG_PUMPKIN, BONFIRE, GOTHS, GUY, KIDS } from "./events";
 import { ball, box, copies, makeSign, paint, part, shadow, type Vec } from "./models";
-import { GOTH_LOOKS } from "./people";
+import { GOTH_LOOKS, KID_LOOKS } from "./people";
 import { makePerson } from "./person-model";
 import { makeDriver } from "./quest-models";
 
@@ -54,33 +55,28 @@ export const makeHalloween = () => {
     goth.rotation.y = i === 0 ? 0.3 : -0.3;
     return goth;
   });
-  root.add(makePumpkins([...doorsteps, { ...BIG_PUMPKIN, size: 1.05 }]), ...goths);
-  return root;
-};
-
-const SHEET = new THREE.LatheGeometry(
-  [
-    [0.84, 0.12],
-    [0.8, 0.9],
-    [0.68, 1.5],
-    [0.62, 1.8],
-    [0.46, 2.15],
-    [0.2, 2.34],
-    [0, 2.38],
-  ].map(([radius, height]) => new THREE.Vector2(radius, height)),
-  14
-);
-
-/** An old sheet with eyeholes, big enough to go over somebody this tall. */
-export const makeGhost = (height: number) => {
-  const root = new THREE.Group();
-  root.add(
-    part(SHEET, new THREE.MeshLambertMaterial({ color: "#f4f2ec", side: THREE.DoubleSide }), [0, 0, 0]),
-    ...[-0.2, 0.2].map((side) => part(ball, lit("#17181c"), [side, 1.78, 0.57], [0.11, 0.15, 0.08]))
-  );
-  root.scale.setScalar(height);
-  root.visible = false;
-  return root;
+  const kids = KID_LOOKS.map((look, i) => {
+    const { root: kid } = makePerson(look);
+    const costume = costumeFor(look, i);
+    if (costume) {
+      const outfit = makeCostume(costume, look, i);
+      outfit.visible = true;
+      kid.add(outfit);
+    }
+    const group = KIDS[Math.floor(i / 3)];
+    const place = i % 3;
+    kid.position.set(group.x + (place - 1) * 0.7, 0, group.z + (place === 1 ? 0.25 : 0));
+    kid.rotation.y = (1 - place) * 0.4;
+    return kid;
+  });
+  root.add(makePumpkins([...doorsteps, { ...BIG_PUMPKIN, size: 1.05 }]), ...goths, ...kids);
+  /** Full of sugar. */
+  const draw = (time: number, calm: boolean) => {
+    kids.forEach((kid, i) => {
+      kid.position.y = calm ? 0 : Math.abs(Math.sin(time * 5 + i * 1.7)) * 0.16;
+    });
+  };
+  return { root, draw };
 };
 
 const makeFire = () => {

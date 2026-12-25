@@ -90,6 +90,18 @@ export const PUNKS: Point[] = [
   { x: 4.3, z: 0.6 },
 ];
 
+/** People stood about chatting in pairs, away from the High Street. */
+export const STANDERS: Point[] = [
+  { x: 23.4, z: 17.4 },
+  { x: 24.6, z: 17.4 },
+  { x: -20, z: 5 },
+  { x: -18.8, z: 5 },
+  { x: 9.8, z: -5 },
+  { x: 8.6, z: -5 },
+  { x: -9, z: -20.6 },
+  { x: -7.8, z: -20.6 },
+];
+
 export const INTERACTABLES: Interactable[] = [
   { id: "spread-eagle", x: -12, z: 16, label: "The Spread Eagle", verb: "Go in" },
   { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
@@ -111,6 +123,7 @@ const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
   BENCH,
+  ...STANDERS.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
   ...STALLS.map(({ x, z }) => ({ x, z, w: 2.4, d: 1.4 })),
   ...TREES.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),

@@ -48,6 +48,11 @@ export const WINE_STALL = { ...RIGHT, w: 2.4, d: 1.4 };
 export const FLOWER_STALL = { ...RIGHT, w: 2.4, d: 1.4 };
 export const GOTHS = { ...LEFT, w: 2, d: 0.8 };
 export const BIG_PUMPKIN = { ...RIGHT, w: 2, d: 2 };
+/** Two gangs of trick-or-treaters, each waiting by a door. */
+export const KIDS = [
+  { x: -15.6, z: 16.9, w: 2, d: 0.9 },
+  { x: 7.8, z: 32.9, w: 2, d: 0.9 },
+];
 export const BONFIRE = { ...LEFT, w: 1.8, d: 1.8 };
 export const GUY = { ...RIGHT, w: 2, d: 1.2 };
 export const EGG_SIGN = { ...LEFT, w: 1.6, d: 0.5 };
@@ -72,7 +77,7 @@ export const EVENT_PLACES: Record<EventId, { solids: Block[]; interactables: Int
     interactables: [{ id: "egg-hunt", ...inFrontOf(EGG_SIGN), label: "Easter egg hunt", verb: "Read" }],
   },
   halloween: {
-    solids: [GOTHS, BIG_PUMPKIN],
+    solids: [GOTHS, BIG_PUMPKIN, ...KIDS],
     interactables: [
       { id: "goths", ...inFrontOf(GOTHS), label: "Two goths", verb: "Talk" },
       { id: "pumpkin", ...inFrontOf(BIG_PUMPKIN), label: "An enormous pumpkin", verb: "Look" },

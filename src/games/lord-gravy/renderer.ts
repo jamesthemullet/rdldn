@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import { makeBonfireNight, makeGhost, makeHalloween } from "./autumn-models";
+import { makeBonfireNight, makeHalloween } from "./autumn-models";
 import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
+import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import { makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
-import { isSunburnt, PASSERS_BY, PUNK_LOOKS } from "./people";
+import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
@@ -18,6 +19,8 @@ import { makeEaster, makeMothersDay } from "./spring-models";
 import { DINNER_TABLE, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
+/** Everyone a Walker's look can point to. */
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE];
 const SPLAT_SECONDS = 6;
 const SKY = new THREE.Color("#bcd9e4");
 const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = {
@@ -74,9 +77,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const people = makeQuestPeople();
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
-  const passersBy = PASSERS_BY.map(makePerson);
+  const passersBy = CROWD_LOOKS.map(makePerson);
   const sunburns = [lord.sunburn];
-  PASSERS_BY.forEach((person, i) => {
+  CROWD_LOOKS.forEach((person, i) => {
     if (!isSunburnt(person)) return;
     // Lower down and further back for anyone sitting in a wheelchair.
     const isSeated = person.aid === "wheelchair";
@@ -102,13 +105,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   });
   const easter = makeEaster();
   const bonfireNight = makeBonfireNight();
+  const halloween = makeHalloween();
   let eventNow: EventId | null = null;
   let seasonNow: Season = "winter";
   const eventRoots: Record<EventId, THREE.Group> = {
     christmas: makeChristmas(),
     "mothers-day": makeMothersDay(),
     easter: easter.root,
-    halloween: makeHalloween(),
+    halloween: halloween.root,
     "bonfire-night": bonfireNight.root,
   };
   const hats = punks.map((punk) => {
@@ -117,19 +121,19 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     punk.add(hat);
     return hat;
   });
-  PASSERS_BY.forEach(({ headwear, hair, aid, height = 1 }, i) => {
+  CROWD_LOOKS.forEach(({ headwear, hair, aid, height = 1 }, i) => {
     if (i % 2 === 1 || headwear || hair.style === "afro" || aid === "wheelchair") return;
     const hat = makeSantaHat(2.05 * height);
     passersBy[i].root.add(hat);
     hats.push(hat);
   });
-  // Sheets go over anyone whose hair or wheelchair wouldn't poke out.
-  const ghosts = PASSERS_BY.flatMap(({ headwear, hair, aid, height = 1 }, i) => {
-    if (headwear || aid === "wheelchair" || ["afro", "bun", "mohawk"].includes(hair.style)) return [];
-    const ghost = makeGhost(height);
-    passersBy[i].root.add(ghost);
-    return [ghost];
-  }).slice(0, PASSERS_BY.length / 2);
+  const costumes = CROWD_LOOKS.flatMap((person, i) => {
+    const costume = costumeFor(person, i);
+    if (!costume) return [];
+    const outfit = makeCostume(costume, person, i);
+    passersBy[i].root.add(outfit);
+    return [outfit];
+  });
   // The arrows over whatever an event brings with it.
   const eventSets = Object.entries(EVENT_PLACES).map(([event, { interactables }]) => {
     const dressing = eventRoots[event as EventId];
@@ -322,6 +326,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawCrowd(crowd);
       drawSnow(game.player);
       easter.draw(game);
+      if (eventNow === "halloween") halloween.draw(time, calm);
       if (eventNow === "bonfire-night") bonfireNight.draw(time, game.player, calm);
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
@@ -422,7 +427,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     setEvent: (event) => {
       eventNow = event;
       setLight();
-      for (const ghost of ghosts) ghost.visible = event === "halloween";
+      for (const outfit of costumes) outfit.visible = event === "halloween";
       for (const set of eventSets) set.root.visible = set.event === event;
       for (const hat of hats) hat.visible = event === "christmas";
     },
