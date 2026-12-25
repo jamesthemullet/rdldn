@@ -45,8 +45,10 @@ const PASSED_SECONDS = 3;
 export type Walker = Point & {
   /** Which of PASSERS_BY this is, or which of STANDER_PEOPLE once those run out. */
   look: number;
-  /** They never leave it, or cross over to the other side of the street. */
+  /** They never leave it, apart from the odd one who crosses the High Street. */
   path: Path;
+  /** On the way over the High Street, to a path on the far side. */
+  isCrossing: boolean;
   direction: 1 | -1;
   /** Where across the street they would like to be walking. */
   lane: number;
@@ -84,6 +86,7 @@ export const createCrowd = (random: () => number = Math.random): Crowd => {
       x: lane,
       z: kerb ?? spread,
       path,
+      isCrossing: false,
       direction,
       lane,
       speed: old ? 1.1 : between(1.5, 2.3, random),
@@ -104,6 +107,7 @@ export const createStanders = (): Crowd => {
       x,
       z,
       path: PATHS[0],
+      isCrossing: false,
       direction: 1,
       lane: x,
       speed: 0,
@@ -123,6 +127,7 @@ export const createStanders = (): Crowd => {
 };
 
 const stayOnSide = (walker: Walker) => {
+  if (walker.isCrossing) return;
   const { middle, side, nearest, furthest } = walker.path;
   walker.x = middle + side * Math.min(furthest, Math.max(nearest, (walker.x - middle) * side));
 };
@@ -142,7 +147,26 @@ const isInTheWay = (walker: Walker, other: Point) => {
   return ahead > 0 && ahead < LOOKS_AHEAD && Math.abs(other.x - walker.x) < PERSONAL_SPACE;
 };
 
-const walk = (walker: Walker, others: Point[], dt: number, random: () => number, greens: boolean[]) => {
+/** Chance a second, while waiting to go straight on, of crossing the High Street instead. */
+const CROSS_CHANCE = 0.12;
+/** How far from the middle of the other road they do it: clear of its traffic, and in front of the buses. */
+const CROSS_AT = 2.3;
+/** How much they can be shoved off that line, either way. */
+const CROSS_WOBBLE = 0.15;
+const nearestLine = ({ z }: Point) => {
+  const [road] = ROADS.map(({ minZ, maxZ }) => (minZ + maxZ) / 2).sort((a, b) => Math.abs(a - z) - Math.abs(b - z));
+  return road + Math.sign(z - road) * CROSS_AT;
+};
+
+const crossHighStreet = (walker: Walker, dt: number) => {
+  const { middle, side, nearest } = walker.path;
+  const way = Math.sign(walker.lane - walker.x);
+  walker.x += way * walker.speed * dt;
+  walker.facing = (way * Math.PI) / 2;
+  if ((walker.x - middle) * side >= nearest) walker.isCrossing = false;
+};
+
+const walk = (walker: Walker, others: Point[], dt: number, random: () => number, greens: boolean[], sideGreens: boolean[]) => {
   const { middle, side, nearest, furthest, minZ, maxZ } = walker.path;
   walker.chatIn = Math.max(0, walker.chatIn - dt);
   if (walker.pauseFor > 0) {
@@ -150,7 +174,19 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number,
     if (walker.pauseFor === 0) walker.friend = null;
     return;
   }
-  if (greens[roadAhead(walker)] === false) return;
+  if (walker.isCrossing) {
+    crossHighStreet(walker, dt);
+    return;
+  }
+  const road = roadAhead(walker);
+  if (greens[road] === false) {
+    const farSide = PATHS.slice(0, 2).find((path) => path !== walker.path);
+    if (!sideGreens[road] || !farSide || !PATHS.slice(0, 2).includes(walker.path) || random() > CROSS_CHANCE * dt) return;
+    walker.path = farSide;
+    walker.lane = pickLane(farSide, random);
+    walker.isCrossing = true;
+    return;
+  }
   walker.nextStop -= dt;
   // Nobody stops to look in a window halfway over the road.
   if (walker.nextStop <= 0 && !isInRoad(walker)) {
@@ -234,17 +270,20 @@ export const stepCrowd = (
   dt: number,
   random: () => number = Math.random,
   /** Whether the green man is showing on each of ROADS. */
-  greens: boolean[] = []
+  greens: boolean[] = [],
+  /** Whether it's safe to cross the High Street beside each of ROADS. */
+  sideGreens: boolean[] = []
 ) => {
   const before = crowd.map(({ z }) => z);
   crowd.forEach((walker, i) => {
     const others = crowd.filter((other) => other !== walker && Math.abs(other.z - walker.z) < NEARBY);
-    walk(walker, [player, ...PUNKS, ...others], dt, random, greens);
+    walk(walker, [player, ...PUNKS, ...others], dt, random, greens, sideGreens);
     for (const other of others) {
       // The ones before this in the list have already had a look at each other.
       if (crowd.indexOf(other) < i) continue;
       maybeChat(walker, other, random);
-      separate(walker, other, 0.5);
+      // Nobody stands on ceremony in the middle of the High Street, or they'd be stuck there.
+      if (!walker.isCrossing && !other.isCrossing) separate(walker, other, 0.5);
     }
   });
   for (const walker of crowd) {
@@ -252,6 +291,9 @@ export const stepCrowd = (
     for (const punk of PUNKS) separate(walker, { ...punk }, 1);
     separate(walker, player, player.moving ? 0.5 : 1);
     stayOnSide(walker);
+    if (!walker.isCrossing) continue;
+    const line = nearestLine(walker);
+    walker.z = Math.min(line + CROSS_WOBBLE, Math.max(line - CROSS_WOBBLE, walker.z));
   }
   // Nobody gets shoved off the kerb by the queue behind them.
   ROADS.forEach(({ minZ, maxZ }, road) => {

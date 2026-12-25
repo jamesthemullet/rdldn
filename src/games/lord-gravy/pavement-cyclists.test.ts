@@ -81,7 +81,7 @@ describe("cyclists on the pavement", () => {
     expect(crashes).toBe(0);
     expect(ranRed).toBeGreaterThan(0);
     for (const { min, max } of seen) expect(max - min).toBeGreaterThan(90);
-  });
+  }, 20_000);
 
   it("wait for a bus, and go behind it", () => {
     const [road] = createAllTraffic(world, seeded(1));

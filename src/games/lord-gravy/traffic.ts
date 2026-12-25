@@ -46,12 +46,16 @@ const TANKER_SIGHTING = 16;
 /** Slower than people like to walk, past a queue of buses. */
 const CYCLIST_AT_RED = 2.5;
 
-/** The lights: each road goes in turn, then people do. After each, everyone waits for the last few to clear. */
+/**
+ * The lights: each road goes in turn, then neither does, so that people can go any way they like. After
+ * each road the drivers wait for the last few to clear. Nothing ever turns, so people can walk
+ * alongside whichever traffic is moving.
+ */
 const LIGHTS = [
   ["cars", 14],
   ["wait", 4],
   ["highStreet", 10],
-  ["wait", 4],
+  ["clear", 4],
   ["walk", 9],
   ["wait", 4],
 ] as const;
@@ -111,8 +115,29 @@ export const createTraffic = (road: Road = ROADS[0], i = 0): Traffic => ({
 export const jumpsLights = ({ kind, id }: Pick<Vehicle, "kind" | "id">) => kind === "cyclist" && id % 2 === 0;
 /** The ones who jump the lights ride up between the lanes, past everybody waiting. */
 export const isInSameLane = (a: Vehicle, b: Vehicle) => a.lane === b.lane && !jumpsLights(a) && !jumpsLights(b);
-/** Whether the green man is showing. */
-export const canWalk = (traffic: Traffic) => phaseOf(traffic) === "walk";
+/** Whether the green man is showing, for people going the same way as the High Street. */
+export const canWalk = (traffic: Traffic) => ["highStreet", "clear", "walk"].includes(phaseOf(traffic));
+/** The same, but they look first, in case a bus has been left halfway over the crossing. */
+export const isSafeToWalk = (traffic: Traffic) =>
+  phaseOf(traffic) === "walk" ||
+  (canWalk(traffic) &&
+    !traffic.vehicles.some(({ x, kind }) =>
+      traffic.road.crossings.some((crossing) => Math.abs(x - crossing.x) < crossing.halfWidth + SIZES[kind].length / 2)
+    ));
+/** How much of the cars' turn is still long enough to get over in, at the speed of the slowest. */
+const LONG_ENOUGH = 9;
+/** Whether people can set off over the High Street here, because the traffic is going the same way as them. */
+export const canCrossHighStreet = (traffic: Traffic, all: Traffic[]) =>
+  phaseOf(traffic) === "cars" &&
+  traffic.clock < LONG_ENOUGH &&
+  // The last bus through might still be on its way out.
+  !all.some(({ road, vehicles }) =>
+    road.crossings.some(
+      ({ x, halfWidth, junctionWith }) =>
+        junctionWith === traffic.road &&
+        vehicles.some((vehicle) => Math.abs(vehicle.x - x) < halfWidth + SIZES[vehicle.kind].length / 2 + 0.5)
+    )
+  );
 const canCarsGo = (traffic: Traffic, junctionWith: Road | undefined, all: Traffic[]) => {
   if (!junctionWith) return phaseOf(traffic) === "cars";
   const other = all.find(({ road }) => road === junctionWith);
@@ -223,7 +248,7 @@ const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, a
     const isBusy = people.some((person) => Math.abs(person.x - x) < halfWidth && person.z > minZ - 0.3 && person.z < maxZ + 0.3);
     // Caught in the middle, so it waits there until everybody is over.
     const isInMiddle = Math.abs(vehicle.x - x) < halfWidth + length / 2;
-    if (isInMiddle && vehicle.speed < 0.5 && (isBusy || (!junctionWith && !isJumper && canWalk(traffic)))) wanted = 0;
+    if (isInMiddle && vehicle.speed < 0.5 && (isBusy || (!junctionWith && !isJumper && phaseOf(traffic) === "walk"))) wanted = 0;
     // Green or not, it can't go while something on the other road is still clearing the junction.
     const isRed = !canCarsGo(traffic, junctionWith, all);
     const isTaken = crossing.some((block) => {
