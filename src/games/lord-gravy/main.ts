@@ -6,6 +6,7 @@ import {
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
+  PICNICS,
   PUDDLE_HOMES,
   SOLIDS,
   START,
@@ -30,6 +31,12 @@ import {
   eggFound,
   elonBeaten,
   FULLY_BOOKED,
+  GRAVY_ALL_GONE,
+  GRAVY_RUN_NAG,
+  gravyDelivered,
+  gravyRunOffer,
+  gravyRunStatus,
+  gravyRunWay,
   HECKLES,
   INTRO,
   jobDone,
@@ -42,6 +49,7 @@ import {
   PHOTO_TAKEN,
   POTATO_FOUND,
   PUB_WORDS,
+  picnicWaiting,
   punkOffer,
   QUIPS,
   ROAST_ON_ITS_WAY,
@@ -60,6 +68,7 @@ import {
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
+import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
 import { createOverheard, stepOverheard } from "./overheard";
 import { guessBonus, PUBS, type Pub } from "./pubs";
@@ -178,6 +187,9 @@ const start = () => {
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
   let shift: Shift | null = null;
+  /** The gravy he is carrying. Not saved: it would only have gone cold. */
+  let run: Run | null = null;
+  let runsDone = 0;
   /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
   let sundaysAhead = 0;
   let quipLeft = 0;
@@ -414,7 +426,44 @@ const start = () => {
     });
   };
 
+  const talkToCook = () => {
+    if (run) {
+      talk.open(GRAVY_RUN_NAG);
+      return;
+    }
+    const next = startRun(runsDone, game);
+    talk.open({
+      ...gravyRunOffer(next.to, FULL_PAY, HOT_TIP),
+      action: {
+        label: "Take the gravy",
+        run: () => {
+          run = next;
+        },
+      },
+    });
+  };
+
+  const reachPicnic = (id: string) => {
+    if (!run || PICNICS[run.to].id !== id) {
+      talk.open(picnicWaiting(run !== null));
+      return;
+    }
+    const { isHot, pay: earned } = payFor(run);
+    game.money += earned;
+    talk.open(gravyDelivered(run.gravy, isHot, earned));
+    run = null;
+    runsDone += 1;
+  };
+
   const interactOutside = (id: string) => {
+    if (id === "gravy-cook") {
+      talkToCook();
+      return;
+    }
+    if (id.startsWith("picnic-")) {
+      reachPicnic(id);
+      return;
+    }
     if (id.startsWith("bikes-")) {
       lookAtBikes();
       return;
@@ -442,6 +491,10 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    if (run) {
+      sayQuip("noPubsWithGravy");
+      return;
+    }
     // Dumped outside, blocking the door.
     game.bikeFor = 0;
     visit = startVisit(id);
@@ -492,12 +545,28 @@ const start = () => {
     else talk.open(daveAfter(quest.potatoAt, quest.hasPotato));
   };
 
+  const handleRun = (event: RunEvent) => {
+    if (event.type === "drip") renderer.splat(event.at, "#5b2c12");
+    if (event.type === "bump") sayQuip("gravyBump");
+    if (event.type !== "empty") return;
+    run = null;
+    // Unless it went because of something that already has him talking.
+    if (!talk.isOpen()) talk.open(GRAVY_ALL_GONE);
+  };
+
   const handle = (event: QuestEvent | EggEvent) => {
     switch (event.type) {
+      case "hurt":
+        if (run) {
+          getMugged(run);
+          renderer.splat(game.player, "#5b2c12");
+        }
+        break;
       case "talk":
         interactOutside(event.id);
         break;
       case "nightBus":
+        run = null;
         renderer.jumpToPlayer();
         talk.open(nightBus(event.fare, event.by));
         break;
@@ -599,9 +668,11 @@ const start = () => {
       granules: game.granules,
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
-    setText(find("objective"), next);
-    find("objective").hidden = shift !== null || next === "";
-    jobStatus.hidden = !shift;
+    const goal = run ? gravyRunWay(run.to) : next;
+    setText(find("objective"), goal);
+    find("objective").hidden = shift !== null || goal === "";
+    jobStatus.hidden = !shift && !run;
+    if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : game.nearby;
     useButton.hidden = shift !== null;
@@ -644,6 +715,7 @@ const start = () => {
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS);
+      if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
@@ -664,7 +736,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw(game, quest, [...crowd, ...standers], dt);
+      renderer.draw(game, quest, [...crowd, ...standers], run, dt);
     }
     updateBubble();
     frames += 1;

@@ -6,6 +6,8 @@ import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
+import type { Run } from "./gravy-run";
+import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { makeBike, makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
@@ -44,7 +46,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (game: Game, quest: Quest, crowd: Crowd, dt: number) => void;
+  draw: (game: Game, quest: Quest, crowd: Crowd, run: Run | null, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -80,6 +82,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const stack = makeStack();
   const potato = makeGoldenPotato();
   const bike = makeBike();
+  const boat = makeGravyBoat();
+  lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
   const people = makeQuestPeople();
   const tins = GRANULE_TINS.map((at) => {
@@ -157,7 +161,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -329,6 +333,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.arm.visible = visible;
     potato.visible = false;
     bike.visible = false;
+    boat.root.visible = false;
     for (const { mesh, left } of splats) mesh.visible = visible && left > 0;
   };
 
@@ -338,7 +343,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
   return {
-    draw: (game, quest, crowd, dt) => {
+    draw: (game, quest, crowd, run, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
@@ -347,6 +352,11 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lord.root.position.y = height;
       bike.visible = game.bikeFor > 0;
       if (bike.visible) lord.body.position.y += 0.2;
+      boat.root.visible = run !== null;
+      if (run) {
+        boat.gravy.position.y = 0.04 + (run.gravy / 100) * 0.1;
+        boat.root.rotation.z = calm ? 0 : Math.sin(time * 9) * run.wobble * 0.35;
+      }
       for (const thing of scenery) thing.visible = isInView(thing.position);
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);

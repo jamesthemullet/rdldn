@@ -659,9 +659,63 @@ export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Con
       : `It’s ${money(price)} to unlock one. The one that’s already clicking is free, but Lord Gravy has standards.`,
   ],
 });
+/** In the order of PICNICS. The short one stays on the screen while he walks. */
+const PICNIC_WORDS = [
+  { place: "the picnic below Primrose Hill", way: "Over the bridge, left at the second crossroads" },
+  { place: "the picnic by Dartmouth Park", way: "Right to the top of the High Street, then right" },
+];
+export const gravyRunOffer = (to: number, fullPay: number, tip: number): Conversation => ({
+  speaker: "A cook in a panic",
+  lines: [
+    "“There’s a picnic out there with a full roast and NO GRAVY. They’re eating it dry. There are children watching.”",
+    `“Take this to ${PICNIC_WORDS[to].place}. ${money(fullPay)} if it gets there full, and ${money(tip)} on top if it’s hot.”`,
+    "“I filled it right to the top, because I’m generous and I didn’t think. If it starts to wobble, stop and let it settle.”",
+  ],
+});
+export const GRAVY_RUN_NAG: Conversation = {
+  speaker: "A cook in a panic",
+  lines: ["“Why are you still HERE? It’s getting a skin!”"],
+};
+export const picnicWaiting = (isWrongPicnic: boolean): Conversation => ({
+  speaker: "A dry picnic",
+  lines: [
+    isWrongPicnic
+      ? "“Is that for us? It isn’t, is it. Go on, walk it past us. Slowly. You monster.”"
+      : "“We’ve got beef, we’ve got potatoes, we’ve got no gravy. I’ve been chewing this bit since noon.”",
+  ],
+});
+export const gravyDelivered = (gravy: number, isHot: boolean, pay: number): Conversation => {
+  const verdict =
+    gravy > 95
+      ? "“It’s FULL. It’s actually full. Nobody touch him, he’s a miracle.”"
+      : gravy > 60
+        ? "“Some of it’s on your shoes, but that’s most of a gravy boat. We’ll take it.”"
+        : gravy > 25
+          ? "“Where’s the rest? Actually, don’t tell me. I can see it. It goes all the way back down the road.”"
+          : "“That’s not a gravy boat. That’s a boat with a stain.”";
+  return {
+    speaker: "A much wetter picnic",
+    lines: [
+      verdict,
+      `“${isHot ? "And it’s still hot!" : "It’s stone cold, mind."}” Lord Gravy gets ${pay > 0 ? money(pay) : "a hard stare"}.`,
+    ],
+  };
+};
+export const GRAVY_ALL_GONE: Conversation = {
+  speaker: "An empty gravy boat",
+  lines: ["It’s all gone. Lord Gravy licks the boat, looks round to see who’s watching, and licks it again."],
+};
+export const gravyRunWay = (to: number) => PICNIC_WORDS[to].way;
+export const gravyRunStatus = (gravy: number, wobble: number, hotFor: number) => {
+  const wobbling = wobble > 1 ? "SPILLING!" : wobble > 0.7 ? "Slow down!" : wobble > 0.35 ? "Wobbly" : "Steady";
+  return `Gravy ${Math.ceil(gravy)}% · ${wobbling} · ${hotFor > 0 ? `Hot for ${Math.ceil(hotFor)}s` : "Gone cold"}`;
+};
+
 export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
 
 export const QUIPS = {
+  gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
