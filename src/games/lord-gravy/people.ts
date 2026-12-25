@@ -159,6 +159,42 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
       drink: "pint",
     },
   ],
+  "michael-nadra": [
+    // Wearing shorts, in his heart.
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.grey }, top: "#3a4a6a", bottom: "#c8b890", old: true },
+    {
+      skin: SKIN.deep,
+      hair: { style: "bun", colour: HAIR.black },
+      top: "#8a2f4a",
+      bottom: BLACK,
+      skirt: "long",
+      height: 1.04,
+    },
+  ],
+  guanabana: [
+    {
+      skin: SKIN.dark,
+      hair: { style: "afro", colour: HAIR.grey },
+      top: "#3aa05a",
+      bottom: "#3a4a6a",
+      glasses: true,
+      drink: "juice",
+    },
+    {
+      skin: SKIN.brown,
+      hair: { style: "short", colour: HAIR.black },
+      headwear: { style: "headscarf", colour: "#d86a4a" },
+      top: "#f0d060",
+      bottom: "#5a3a5a",
+      skirt: "long",
+      drink: "juice",
+    },
+  ],
+  // Here for the football.
+  "york-albany": [
+    { skin: SKIN.olive, hair: { style: "short", colour: HAIR.black }, top: "#f4f4f4", bottom: "#2f3a6a", build: 1.15, drink: "pint" },
+    { skin: SKIN.pale, hair: { style: "long", colour: HAIR.blonde }, top: "#f4f4f4", bottom: "#2f3a6a", aid: "wheelchair" },
+  ],
 };
 
 /** Dodged by anyone collecting glasses. They stagger, so nobody here has a stick, dog or wheelchair. */
@@ -314,6 +350,9 @@ export const BAR_STAFF: Record<string, Person> = {
     bottom: BLACK,
   },
   "bull-and-last": { skin: SKIN.dark, hair: { style: "braids", colour: HAIR.black }, top: "#e8e2d4", bottom: "#2c3d4f" },
+  "michael-nadra": { skin: SKIN.light, hair: { style: "bun", colour: HAIR.brown }, top: "#26262c", bottom: "#26262c" },
+  guanabana: { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, top: "#2a8a7a", bottom: DENIM },
+  "york-albany": { skin: SKIN.olive, hair: { style: "bald", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK, beard: true },
 };
 
 /** In the order of PUNKS. */

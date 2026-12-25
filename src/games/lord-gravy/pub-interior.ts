@@ -4,7 +4,7 @@ import { ball, box, copies, paint, part, type Vec } from "./models";
 import { BAR_STAFF, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { BAR, DOORMAT, ROOM, TABLES } from "./room";
-import { DINNER_TABLE, FORK_PUB, FORK_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
+import { DINNER_TABLE, EXTRA_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
 
 const glassShape = new THREE.CylinderGeometry(0.16, 0.12, 0.42, 8);
 const glassPaint = new THREE.MeshLambertMaterial({ color: "#f3c65a", emissive: "#4a3208" });
@@ -19,6 +19,11 @@ type Look = {
   wedges?: boolean;
   /** The Bull & Last served pork belly and greens, with small, sad potatoes, under a stag. */
   pork?: boolean;
+  /** York & Albany's roast potatoes were baked. */
+  baked?: boolean;
+  /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
+  meat?: string;
+  veg?: string;
 };
 const LOOKS: Record<string, Look> = {
   "spread-eagle": {
@@ -57,28 +62,59 @@ const LOOKS: Record<string, Look> = {
     picture: "#e8dcc0",
     gravy: "#8f5a30",
     pork: true,
+    meat: "#e6bd96",
+    veg: "#3f7a35",
+  },
+  "michael-nadra": {
+    wall: "#4a4250",
+    panel: "#2b2530",
+    floor: "#5a4636",
+    // The darkest corner in London.
+    picture: "#120e16",
+    gravy: "#4a1420",
+    meat: "#ecd3a4",
+  },
+  guanabana: {
+    wall: "#eba83e",
+    panel: "#2a8a7a",
+    floor: "#c98a52",
+    picture: "#3aa0d0",
+    gravy: "#8a3a12",
+    wedges: true,
+    meat: "#7a4030",
+    veg: "#ecc540",
+  },
+  "york-albany": {
+    wall: "#e4e6da",
+    panel: "#93a08f",
+    floor: "#a5825a",
+    // England are playing.
+    picture: "#3a9a45",
+    gravy: "#5a2420",
+    baked: true,
   },
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
     part(new THREE.CylinderGeometry(0.72, 0.6, 0.08, 16), paint("#f7f3ea"), [0, 0.04, 0]),
     part(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 16), paint(gravy), [0, 0.09, 0]),
-    part(box, paint(wedges ? "#7a6458" : pork ? "#e6bd96" : "#8b4a3a"), [0.2, 0.15, 0.2], [0.5, pork ? 0.18 : 0.1, 0.3]),
+    part(box, paint(meat ?? (wedges ? "#7a6458" : "#8b4a3a")), [0.2, 0.15, 0.2], [0.5, pork ? 0.18 : 0.1, 0.3]),
     part(new THREE.CylinderGeometry(0.26, 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22]),
     // Greens instead of a carrot, for anyone having the pork.
-    part(box, paint(pork ? "#3f7a35" : "#f08a2c"), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
+    part(box, paint(veg), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
   );
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
+  const potato: Vec = pork ? [0.11, 0.08, 0.1] : baked ? [0.21, 0.15, 0.17] : [0.16, 0.13, 0.14];
   const wedge = new THREE.ConeGeometry(0.14, 0.4, 3).rotateZ(Math.PI / 2);
   for (const [x, z] of [[-0.35, 0], [-0.25, -0.3], [-0.3, 0.25]]) {
     root.add(
       wedges
         ? part(wedge, paint("#e9dcb0"), [x, 0.18, z])
-        : part(ball, paint(pork ? "#b9904e" : "#e8a83a"), [x, 0.2, z], pork ? [0.11, 0.08, 0.1] : [0.16, 0.13, 0.14])
+        : part(ball, paint(pork || baked ? "#b9904e" : "#e8a83a"), [x, 0.2, z], potato)
     );
   }
   return root;
@@ -119,6 +155,36 @@ const makeFork = () => {
   return fork;
 };
 
+const makeProp = (...parts: THREE.Object3D[]) => new THREE.Group().add(...parts);
+/** What is on the table for each of EXTRAS. */
+const EXTRA_PROPS: Record<string, () => THREE.Group> = {
+  "bull-and-last": () => {
+    const fork = makeFork();
+    fork.scale.setScalar(0.6);
+    fork.position.set(0.75, 0.07, 0);
+    fork.rotation.y = -Math.PI / 2;
+    return makeProp(fork);
+  },
+  // Not very much of it, for £2.50.
+  "michael-nadra": () =>
+    makeProp(
+      part(ball, paint("#ffffff"), [0, 0.18, 0], [0.34, 0.18, 0.24]),
+      part(ball, paint("#5b2c12"), [0, 0.3, 0], [0.24, 0.04, 0.15])
+    ),
+  guanabana: () =>
+    makeProp(
+      part(box, paint("#d2372f"), [0, 0.07, 0], [0.7, 0.14, 0.5]),
+      part(box, paint("#2a6ad2"), [0.04, 0.21, 0.02], [0.62, 0.14, 0.46]),
+      part(box, paint("#f4efe4"), [-0.03, 0.35, 0], [0.56, 0.14, 0.42])
+    ),
+  "york-albany": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.45, 0], [1.1, 0.7, 0.1]),
+      part(box, paint("#3a9a45"), [0, 0.45, 0.06], [0.98, 0.58, 0.02]),
+      part(box, paint("#26262c"), [0, 0.05, 0], [0.4, 0.1, 0.3])
+    ),
+};
+
 const makePubDressing = (id: string, look: Look) => {
   const root = new THREE.Group();
   const wall = paint(look.wall);
@@ -141,12 +207,10 @@ const makePubDressing = (id: string, look: Look) => {
     return person;
   });
   if (look.pork) root.add(makeStag());
-  if (id === FORK_PUB) {
-    const fork = makeFork();
-    fork.scale.setScalar(0.6);
-    fork.position.set(FORK_TABLE.x + 0.75, 0.88, FORK_TABLE.z);
-    fork.rotation.y = -Math.PI / 2;
-    root.add(fork);
+  const extra = EXTRA_PROPS[id]?.();
+  if (extra) {
+    extra.position.set(EXTRA_TABLE.x, 0.81, EXTRA_TABLE.z);
+    root.add(extra);
   }
   // Standing in the back of the bar, which hides everything below the elbows.
   const { root: staff } = makePerson(BAR_STAFF[id]);

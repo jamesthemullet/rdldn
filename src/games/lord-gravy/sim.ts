@@ -8,6 +8,9 @@ export const SWING_SECONDS = 0.3;
 export const BIKE_PRICE = 1;
 export const BIKE_SECONDS = 30;
 const BIKE_BOOST = 1.9;
+/** What jerk gravy does to him. */
+export const FIERY_SECONDS = 30;
+const FIERY_BOOST = 1.35;
 /** Nobody can see a pea this far off, so it has a rest. */
 const PEA_NAPS_BEYOND = 50;
 
@@ -96,6 +99,8 @@ export type Game = {
   queasyFor: number;
   /** Seconds left on a hired bike. Not saved. */
   bikeFor: number;
+  /** Seconds until his mouth stops burning. Not saved. */
+  fieryFor: number;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -152,6 +157,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
+  fieryFor: 0,
   nearby: null,
 });
 
@@ -257,7 +263,8 @@ const movePlayer = (game: Game, wanted: Input, dt: number, solids: Block[]) => {
   const scale = push > 1 ? 1 / push : 1;
   player.moving = push > 0.1;
   if (player.moving) player.facing = Math.atan2(input.x, input.z);
-  const speed = PLAYER_SPEED * (game.bikeFor > 0 ? BIKE_BOOST : 1);
+  const speed = PLAYER_SPEED * (game.bikeFor > 0 ? BIKE_BOOST : 1) * (game.fieryFor > 0 ? FIERY_BOOST : 1);
+  game.fieryFor = Math.max(0, game.fieryFor - dt);
   const next = {
     x: player.x + (player.moving ? input.x * scale * speed * dt : 0) + player.push.x * dt,
     z: player.z + (player.moving ? input.z * scale * speed * dt : 0) + player.push.z * dt,

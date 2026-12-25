@@ -10,7 +10,7 @@ const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTO
 
 describe("the people of Camden", () => {
   it("puts somebody in every spot", () => {
-    for (const { id } of PUBS) {
+    for (const { id } of PUBS.filter(({ isStall }) => !isStall)) {
       expect(PUB_PEOPLE[id]).toHaveLength(PEOPLE_SPOTS.length);
       expect(BAR_STAFF[id]).toBeDefined();
     }

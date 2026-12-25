@@ -104,10 +104,10 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 
 ### Pubs
 - [x] The Bull & Last, Dartmouth Park (8.14). The thing to find there is a very long fork, which he puts back, because he prefers the ladle.
-- [ ] Michael Nadra, Primrose Hill (7.74)
-- [ ] Guanabana, Camden (7.22)
-- [ ] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
-- [ ] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
+- [x] Michael Nadra, Primrose Hill (7.74)
+- [x] Guanabana, Camden (7.22)
+- [x] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
+- [x] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
 
 ### Once there are enough pubs
 - [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.

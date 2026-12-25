@@ -8,7 +8,7 @@ import { TOO_WOBBLY } from "./gravy-run";
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
 
-const money = (pounds: number) => `£${pounds}`;
+export const money = (pounds: number) => `£${Number.isInteger(pounds) ? pounds : pounds.toFixed(2)}`;
 
 type RoastWords = {
   /** Clues about how good the roast is, shown before the guess. */
@@ -20,7 +20,10 @@ type PubWords = {
   name: string;
   /** What the people inside say, in the order they stand. */
   people: Conversation[];
-  wall: Conversation;
+  /** Stalls don't have walls. */
+  wall?: Conversation;
+  /** What is on the table, for pubs in EXTRAS. */
+  extra?: Conversation;
   roast?: RoastWords;
 };
 
@@ -155,18 +158,140 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
       verdict: "“With good roast potatoes it would have been in the mid to high 8’s.”",
     },
+    extra: {
+      speaker: "A forking long fork",
+      lines: [
+        "“And I just want to give a shout out to the size of the fork. Look at the length of those prongs.”",
+        "“FORKING HELL.”",
+        "Lord Gravy picks it up, has a swing and puts it back. It’s no use to a man of gravy. It’s got holes in it.",
+      ],
+    },
+  },
+  "michael-nadra": {
+    name: "Michael Nadra",
+    people: [
+      {
+        speaker: "A diner on their own",
+        lines: ["“Pretty sure I was the only person inside wearing shorts.”", "Lord Gravy is in tights and a cape. He says nothing."],
+      },
+      {
+        speaker: "A diner with principles",
+        lines: ["“But the gravy, sorry, jus is everywhere. It is the soul of roast dinner.”"],
+      },
+    ],
+    wall: {
+      speaker: "The darkest corner in London",
+      lines: [
+        "“Possibly the darkest corner I will ever sit in.”",
+        "Lord Gravy puts his hand in. Something in there shakes it.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“Soft inside with properly crispy outsides – this is pretty much how roast potatoes should be.” The Yorkshire pudding is excellent as well.",
+        "“You can feel the but, can’t you?”",
+        "“It was definitely a jus.” Lord Gravy has to sit down. He’s already sitting down. He sits further down.",
+      ],
+      verdict: "“Good gravy (to my personal tastes) and it would easily have been mid 8’s.”",
+    },
+    extra: {
+      speaker: "Extra gravy",
+      lines: [
+        "“I know, £2.50 for extra gravy. Yes, I did order extra gravy.”",
+        "It’s £2.50. For gravy. Lord Gravy has fought wars over less.",
+      ],
+    },
+  },
+  guanabana: {
+    name: "Guanabana",
+    people: [
+      {
+        speaker: "A diner with some plantain",
+        lines: [
+          "“Every time I eat plantain, I feel like telling everyone that it is the first time that I’ve eaten it.”",
+          "It’s the ninth time. Everyone has been very kind about it.",
+        ],
+      },
+      {
+        speaker: "A diner with logic",
+        lines: [
+          "“I wouldn’t want jerk gravy on my roast dinner every week, but unless I move to Jamaica, I won’t be having jerk gravy on my roast dinner every week.”",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A painting of the sea",
+      lines: [
+        "“These kind of small, independent (ish) restaurants, espousing different food cultures are the heartbeat of our wonderful capital city, at least in my stomach’s opinion.”",
+        "Lord Gravy’s stomach would like that on a plaque.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“This jerk gravy packed a punch.” Lord Gravy can feel his own eyebrows.",
+        "“The roast potatoes were edible but weren’t really roast potatoes.” There’s plantain, though.",
+        "“The Yorkshire pudding reminded me of the ones you get out of a packet.” His mouth is on fire. He may have to run for a bit.",
+      ],
+      verdict: "“It was enjoyable to have gravy with a kick to it.”",
+    },
+    extra: {
+      speaker: "Some books",
+      lines: [
+        "“I know…books in a restaurant. Whatever next?”",
+        "There’s a Baking Bible. Lord Gravy reads it from the start. In the beginning, there was batter.",
+      ],
+    },
+  },
+  "yorkshire-burrito": {
+    name: "Yorkshire Burrito",
+    people: [],
+    roast: {
+      plate: [
+        "A whole roast, rolled up in a Yorkshire pudding. Lord Gravy holds it like a newborn.",
+        "The potatoes are “actually crispy on the outside and fluffy on the inside”.",
+        "Then he dips it in the gravy. “It did seem unusually spicy for gravy though, without being hot.” Hmm.",
+      ],
+      verdict: "“It was enjoyable, and I’d happily go back for another one tomorrow…if I was in the area, though without the gravy.”",
+    },
+  },
+  "york-albany": {
+    name: "York & Albany",
+    people: [
+      {
+        speaker: "A co-commentator",
+        lines: ["“Baked potatoes instead of roast potatoes – soft, perhaps fluffy but absolutely not roast potatoes.”"],
+      },
+      {
+        speaker: "Another co-commentator",
+        lines: ["“It was southern wanky jus and I think the cream probably improved it.”", "Yes. Cream. On the broccoli. It got in the jus."],
+      },
+    ],
+    wall: {
+      speaker: "One solitary television",
+      lines: [
+        "“York & Albany isn’t really set up to watch the football.”",
+        "England are playing. So Lord Gravy is told, by a man standing in front of the screen.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“GOOOOOOAAAAALLLL – we had roast potatoes!” The referee isn’t sure. He’d better check that screen.",
+        "“The yorkie was kind of cardboardy.”",
+        "“It was juicy, but it wasn’t £25.00 roast dinner levels of good.” That’s the sirloin.",
+      ],
+      verdict: "“Broadly speaking, the roast dinner at York & Albany was decent.”",
+    },
+    extra: {
+      speaker: "The VAR screen",
+      lines: [
+        "“Hang on, we need to check VAR.”",
+        "“Ah, no. On closer inspection this has been ruled out as baked potatoes.”",
+        "NO POTATO. Lord Gravy runs at the screen drawing a rectangle in the air and gets a yellow card.",
+      ],
+    },
   },
 };
 
-/** The Bull & Last's own discovery. */
-export const FORK: Conversation = {
-  speaker: "A forking long fork",
-  lines: [
-    "“And I just want to give a shout out to the size of the fork. Look at the length of those prongs.”",
-    "“FORKING HELL.”",
-    "Lord Gravy picks it up, has a swing and puts it back. It’s no use to a man of gravy. It’s got holes in it.",
-  ],
-};
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines:
@@ -177,6 +302,21 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
           "He needs cash. The Enterprise, just north of the High Street bridge, pays him to collect glasses.",
         ],
 });
+
+/** York & Albany, once he has had its roast. It has closed in real life. */
+export const HAUNTED: Conversation = {
+  speaker: "The ghost of a baked potato",
+  lines: [
+    "It’s boarded up. It was open a minute ago. There’s a cold wind, and a smell of butter.",
+    "“OoooOOOoooh,” says the potato. “They said I was ROASTED.” Then a quieter voice: “Good baked potatoes. Not good roast potatoes.”",
+  ],
+};
+
+export const EXTRA_GRAVY_DRUNK = ["He drinks it straight from the jug.", "£2.50! It was worth £3!", "Gone in one gulp. No regrets."];
+
+/** For anyone who knows what a real one tastes like. */
+export const KNOCK_OFF_WRAP =
+  "Lord Gravy has had the real thing now. He holds this one up to the light, says “forgery” and hands it back. Then he wants it anyway.";
 
 export const ROAST_ON_ITS_WAY: Conversation = {
   speaker: "Paid for",
@@ -343,6 +483,17 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "“Please keep dogs on a lead, children on a lead, and opinions about house prices to yourself.”",
       "There’s a smell of roast beef on the wind. It’s either a pub or a barbecue that’s gone very well.",
+    ],
+  },
+  "burrito-bench": {
+    speaker: "A picnic bench",
+    lines: ["“I sat down at the nearby picnic bench with my burrito and cup of gravy, and reflected that I could be in some form of heaven.”"],
+  },
+  "burrito-bin": {
+    speaker: "A bin",
+    lines: [
+      "“I actually threw the rest of the gravy in the bin.”",
+      "Lord Gravy takes off his crown. A minute’s silence. A pigeon joins in, then leaves with a chip.",
     ],
   },
   canal: {
@@ -519,6 +670,18 @@ export const DAVE_REMINDER_ELON: Conversation = {
 
 /** Each clue points at something in the review of the pub where the potato is. */
 const CLUES: Record<string, { map: string; short: string }> = {
+  "michael-nadra": {
+    map: "The map shows a potato in a very, very dark corner, and a bill for some gravy.",
+    short: "Potato clue: eat at the place with the darkest corner in London",
+  },
+  guanabana: {
+    map: "The map shows a potato, a pile of books and a gravy boat that’s on fire.",
+    short: "Potato clue: eat at the place with the fiery gravy",
+  },
+  "yorkshire-burrito": {
+    map: "The map shows a potato that has been rolled up in something. There’s a bin next to it, looking sad.",
+    short: "Potato clue: eat the roast you can hold in one hand",
+  },
   "bull-and-last": {
     map: "The map shows a potato, a stag and a fork the size of a garden rake. It’s a long way north.",
     short: "Potato clue: eat at the pub with a stag on the wall and a massive fork",

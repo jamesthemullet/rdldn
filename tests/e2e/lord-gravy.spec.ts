@@ -225,6 +225,45 @@ test("he can order at The Bull & Last", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+for (const { name, x, z, price } of [
+  { name: "Michael Nadra", x: -11, z: -42, price: 25 },
+  { name: "Guanabana", x: 40, z: -8, price: 20 },
+  { name: "York & Albany", x: -11, z: -57, price: 25 },
+]) {
+  test(`he can order at ${name}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await startWith({ x, z, money: price })(page);
+    await page.goto("/games/lord-gravy");
+    await goToBar(page);
+    await page.getByRole("button", { name: `Buy it (£${price})` }).click();
+    await expect(page.locator("#money")).toHaveText("£0");
+    expect(errors).toEqual([]);
+  });
+}
+
+test("he can eat a Yorkshire burrito on the street", async ({ page }) => {
+  await startWith({ x: 40, z: 29, money: 10 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Order", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£1.50");
+  for (let line = 0; line < 3; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Score out of 10").fill("7.2");
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await expect(page.getByRole("heading", { name: "The real score: 7.15" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("York & Albany is haunted once he has eaten there", async ({ page }) => {
+  await startWith({ x: -11, z: -57, money: 30, eatenAt: ["york-albany"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#talk-line")).toContainText("boarded up");
+});
+
 test("he can carry the gravy to a picnic", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -18,9 +18,14 @@ const dinnerSpot = ({ x }: Point): Point => ({
   z: DINNER_TABLE.z,
 });
 
-/** The Bull & Last has a very long fork on one of its tables. */
-export const FORK_PUB = "bull-and-last";
-export const FORK_TABLE = TABLES[5];
+/** Something on a table that no other pub has. The words are in PUB_WORDS. */
+export const EXTRAS: Record<string, { label: string; verb: string }> = {
+  "bull-and-last": { label: "A forking long fork", verb: "Look" },
+  "michael-nadra": { label: "Extra gravy", verb: "Look" },
+  guanabana: { label: "Some books", verb: "Read" },
+  "york-albany": { label: "The VAR screen", verb: "Check" },
+};
+export const EXTRA_TABLE = TABLES[5];
 
 const SPEED = 6;
 const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
@@ -49,7 +54,7 @@ const spotsIn = ({ hasOrdered, player, pubId }: Visit): Interactable[] => [
   { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work" },
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
-  ...(pubId === FORK_PUB ? [{ id: "fork", x: FORK_TABLE.x, z: FORK_TABLE.z, label: "A forking long fork", verb: "Look" }] : []),
+  ...(EXTRAS[pubId] ? [{ id: "extra", x: EXTRA_TABLE.x, z: EXTRA_TABLE.z, ...EXTRAS[pubId] }] : []),
   ...(hasOrdered
     ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
     : []),

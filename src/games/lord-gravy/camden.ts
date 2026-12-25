@@ -58,16 +58,14 @@ export const BUILDINGS: Building[] = [
   { x: 11, z: -62, w: 10, d: 7, h: 5.5, wall: "#b5604a", roof: "#6b6e75" },
   { x: 24, z: -60, w: 9, d: 8, h: 5, wall: "#d8cba0", roof: "#62646b" },
   { x: 40, z: -60, w: 9, d: 8, h: 6, wall: "#2c3d4f", roof: "#55575d", sign: "The Bull & Last" },
+  { x: -11, z: -47, w: 10, d: 8, h: 5, wall: "#e4ddcf", roof: "#5b5d63", sign: "Michael Nadra" },
+  { x: -11, z: -62, w: 10, d: 8, h: 7, wall: "#f1e8d2", roof: "#6b6e75", sign: "York & Albany" },
+  { x: 40, z: -13, w: 9, d: 8, h: 4.5, wall: "#f0ae3a", roof: "#2a8a7a", sign: "Guanabana" },
 ];
 
-/** Boarded up until each pub is built, in this order: Michael Nadra, York & Albany, Guanabana
- *  and Yorkshire Burrito. To build one, move its block to BUILDINGS. */
-export const PLOTS: (Block & { sign: string })[] = [
-  { x: -11, z: -47, w: 10, d: 8, sign: "Not Flats, Honest" },
-  { x: -11, z: -62, w: 10, d: 8, sign: "Coming Soon: Gravy" },
-  { x: 40, z: -13, w: 9, d: 8, sign: "Mind The Hole" },
-  { x: 40, z: 28, w: 9, d: 7, sign: "Do Not Lick" },
-];
+export const BURRITO_STALL: Block = { x: 40, z: 27, w: 3.4, d: 1.6 };
+export const BURRITO_BENCH: Block = { x: 37, z: 29.4, w: 2.2, d: 1.2 };
+export const BURRITO_BIN: Block = { x: 43, z: 27, w: 0.8, d: 0.8 };
 
 export const ROUNDHOUSE = { x: 14, z: -28, r: 6 };
 
@@ -201,6 +199,12 @@ export const INTERACTABLES: Interactable[] = [
   { id: "enterprise", x: -11, z: -8, label: "The Enterprise", verb: "Go in" },
   { id: "lord-southampton", x: 12, z: -8, label: "The Lord Southampton", verb: "Go in" },
   { id: "bull-and-last", x: 40, z: -55, label: "The Bull & Last", verb: "Go in" },
+  { id: "michael-nadra", x: -11, z: -42, label: "Michael Nadra", verb: "Go in" },
+  { id: "york-albany", x: -11, z: -57, label: "York & Albany", verb: "Go in" },
+  { id: "guanabana", x: 40, z: -8, label: "Guanabana", verb: "Go in" },
+  { id: "yorkshire-burrito", x: BURRITO_STALL.x, z: BURRITO_STALL.z + 2, label: "Yorkshire Burrito", verb: "Order" },
+  { id: "burrito-bench", x: BURRITO_BENCH.x, z: BURRITO_BENCH.z + 1.6, label: "A picnic bench", verb: "Look" },
+  { id: "burrito-bin", x: 42.8, z: BURRITO_BIN.z + 1.4, label: "A bin", verb: "Look" },
   { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
@@ -231,7 +235,9 @@ const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((en
 
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
-  ...PLOTS,
+  BURRITO_STALL,
+  BURRITO_BENCH,
+  BURRITO_BIN,
   BENCH,
   COOK,
   ...PICNICS,

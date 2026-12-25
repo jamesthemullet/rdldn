@@ -28,9 +28,9 @@ import {
   daveAfter,
   daveWaiting,
   EVENT_MUTTERINGS,
+  EXTRA_GRAVY_DRUNK,
   eggFound,
   elonBeaten,
-  FORK,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
@@ -38,11 +38,14 @@ import {
   gravyRunOffer,
   gravyRunStatus,
   gravyRunWay,
+  HAUNTED,
   HECKLES,
   INTRO,
   jobDone,
   jobOffer,
+  KNOCK_OFF_WRAP,
   MOTHERS_DAY_TABLE,
+  money,
   mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
@@ -72,7 +75,7 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
 import { createOverheard, stepOverheard } from "./overheard";
-import { guessBonus, PUBS, type Pub } from "./pubs";
+import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
   ELON_HITS_NEEDED,
@@ -94,6 +97,7 @@ import { type Season, seasonOf } from "./seasons";
 import {
   BIKE_PRICE,
   createGame,
+  FIERY_SECONDS,
   hireBike,
   MAX_ENERGY,
   parseSave,
@@ -115,6 +119,7 @@ const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
 const PHOTO_PRICE = 1;
+const EXTRA_GRAVY_PRICE = 2.5;
 const WORLD: World = {
   start: START,
   solids: SOLIDS,
@@ -244,15 +249,27 @@ const start = () => {
   };
 
   /** The potato turns up at the end of the meal, if this is the right pub. */
-  const checkForPotato = (id: string, table: Visit) => {
+  const checkForPotato = (id: string, table: Visit | null) => {
     if (!findPotato(quest, id)) return;
-    table.isTriumphant = true;
+    if (table) table.isTriumphant = true;
     talk.open(POTATO_FOUND);
   };
 
-  const eat = ({ id, slug, roast }: Pub, table: Visit) => {
+  /** Shows the date that his latest roast has taken him to. */
+  const wakeUp = () => {
+    if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
+    sundaysAhead = 0;
+  };
+
+  /** Without a table, he is eating on the street. */
+  const eat = ({ id, slug, roast }: Pub, table: Visit | null) => {
     if (!roast) return;
-    table.hasOrdered = false;
+    if (table) table.hasOrdered = false;
+    if (id === "guanabana") game.fieryFor = FIERY_SECONDS;
+    const finish = () => {
+      checkForPotato(id, table);
+      if (!table) wakeUp();
+    };
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
     const slept = sundaysToSleepOff(game.sundays);
@@ -261,7 +278,7 @@ const start = () => {
     sundaysAhead += slept;
     // An old save can send him back for the potato. He knows the score by then, so there's no bonus.
     if (game.eatenAt.includes(id)) {
-      talk.open({ ...sameAgain(id), onDone: () => checkForPotato(id, table) });
+      talk.open({ ...sameAgain(id), onDone: finish });
       return;
     }
     // Before the guess, so closing the game halfway through can't get him a second one.
@@ -273,7 +290,7 @@ const start = () => {
         game.money += bonus;
         talk.open({
           ...roastVerdict(id, guess, roast.score, bonus, slug),
-          onDone: () => checkForPotato(id, table),
+          onDone: finish,
         });
       },
     });
@@ -320,7 +337,7 @@ const start = () => {
       action:
         game.money >= roast.price
           ? {
-              label: `Buy it (£${roast.price})`,
+              label: `Buy it (${money(roast.price)})`,
               run: () => {
                 if (!pay(game, roast.price)) return;
                 room.hasOrdered = true;
@@ -331,11 +348,55 @@ const start = () => {
     });
   };
 
+  const orderAtStall = (pub: Pub) => {
+    const { id, slug, roast } = pub;
+    if (!roast) return;
+    if (hasHadRoast(quest, game.eatenAt, id)) {
+      talk.open({ ...alreadyEaten(id), reviewSlug: slug });
+      return;
+    }
+    talk.open({
+      ...roastOffer(id, roast.price, game.money),
+      action:
+        game.money >= roast.price
+          ? {
+              label: `Buy it (${money(roast.price)})`,
+              run: () => {
+                if (pay(game, roast.price)) eat(pub, null);
+              },
+            }
+          : undefined,
+    });
+  };
+
+  /** Whatever this pub has on its table. */
+  const lookAtExtra = ({ id }: Pub) => {
+    const { extra } = PUB_WORDS[id];
+    if (!extra) return;
+    const isForSale = id === "michael-nadra" && game.money >= EXTRA_GRAVY_PRICE;
+    talk.open({
+      ...extra,
+      action: isForSale
+        ? {
+            label: `Buy it anyway (${money(EXTRA_GRAVY_PRICE)})`,
+            run: () => {
+              if (!pay(game, EXTRA_GRAVY_PRICE)) return;
+              game.energy = Math.min(MAX_ENERGY, game.energy + 1);
+              flash(EXTRA_GRAVY_DRUNK);
+            },
+          }
+        : undefined,
+    });
+  };
+
   const lookAtSnack = (snack: Snack) => {
     const { id, price } = snack;
     const isFull = isTooFullFor(game, snack);
+    const offer = snackOffer(id, price, game.money, isFull);
+    const isForgery = id === "wrap" && game.eatenAt.includes("yorkshire-burrito");
     talk.open({
-      ...snackOffer(id, price, game.money, isFull),
+      ...offer,
+      lines: isForgery ? [KNOCK_OFF_WRAP, ...offer.lines] : offer.lines,
       action:
         !isFull && game.money >= price
           ? {
@@ -493,6 +554,14 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    if (pub.isStall) {
+      orderAtStall(pub);
+      return;
+    }
+    if (isBoardedUp(pub, game.eatenAt)) {
+      talk.open(HAUNTED);
+      return;
+    }
     if (run) {
       sayQuip("noPubsWithGravy");
       return;
@@ -510,8 +579,7 @@ const start = () => {
     visit = null;
     const door = INTERACTABLES.find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
-    if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
-    sundaysAhead = 0;
+    wakeUp();
     controls.release();
     renderer.jumpToPlayer();
     saveNow();
@@ -531,8 +599,9 @@ const start = () => {
     const { people, wall } = PUB_WORDS[pub.id];
     if (event.id === "bar") goToBar(pub, room);
     else if (event.id === "dinner") eat(pub, room);
-    else if (event.id === "wall") talk.open(wall);
-    else if (event.id === "fork") talk.open(FORK);
+    else if (event.id === "wall") {
+      if (wall) talk.open(wall);
+    } else if (event.id === "extra") lookAtExtra(pub);
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 
@@ -661,7 +730,7 @@ const start = () => {
     updateDate();
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
-    setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);
+    setText(find("money"), money(game.money + (shift?.earned ?? 0)));
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
