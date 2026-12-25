@@ -1,3 +1,4 @@
+import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
 import {
   GRANULE_TINS,
   INTERACTABLES,
@@ -35,6 +36,7 @@ import {
   roastVerdict,
   SIGNS,
   sameAgain,
+  sundaysLater,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
@@ -144,6 +146,8 @@ const start = () => {
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
   let shift: Shift | null = null;
+  /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
+  let sundaysAhead = 0;
   let quipLeft = 0;
   let heckleIn = 0;
 
@@ -205,6 +209,10 @@ const start = () => {
     if (!roast) return;
     table.hasOrdered = false;
     game.energy = MAX_ENERGY;
+    // Counted straight away, so closing the game before he leaves can't undo it.
+    const slept = sundaysToSleepOff();
+    game.sundays += slept;
+    sundaysAhead += slept;
     // He already knows the score on a second visit, so there is no bonus to win.
     if (game.eatenAt.includes(id)) {
       talk.open({ ...sameAgain(id), onDone: () => checkForPotato(id, table) });
@@ -282,6 +290,8 @@ const start = () => {
     visit = null;
     const door = INTERACTABLES.find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
+    if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
+    sundaysAhead = 0;
     controls.release();
     renderer.jumpToPlayer();
     saveNow();
@@ -371,6 +381,7 @@ const start = () => {
   };
 
   const updateHud = () => {
+    setText(find("date"), showDate(sundayAfter(game.sundays - sundaysAhead)));
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
     setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);

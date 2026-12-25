@@ -404,6 +404,10 @@ export const CHATS: [string, string][] = [
   ["“I’ve gone gluten-free.”", "“Then whose Yorkshires are those?”"],
 ];
 
+/** Shown when he comes out of a pub, some Sundays after he went in. */
+export const sundaysLater = (sundays: number) =>
+  sundays === 1 ? "One Sunday later…" : `${sundays} Sundays later. It was a big roast.`;
+
 export const QUIPS = {
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
   tin: ["Granules! Go and thicken something."],

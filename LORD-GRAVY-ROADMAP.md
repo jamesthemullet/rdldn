@@ -56,7 +56,7 @@ Camden sets the standard that every other area copies.
 - [ ] Check that the crowd still runs smoothly on a phone, with fewer people on slower ones.
 
 ### The calendar
-- [ ] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
+- [x] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
 - [ ] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
 - [ ] Snacks restore a little energy, now that repeat roasts can't.
 - [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
