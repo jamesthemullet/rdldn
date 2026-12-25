@@ -42,8 +42,8 @@ Four pubs, glass collecting, Dripping Dave, King Elon and one golden potato.
 
 - [x] It runs smoothly on James's phone (60 fps).
 - [x] James can finish the King Elon quest without getting stuck.
-- [ ] 🛑 James finds the golden potato, and says whether he laughed out loud three times.
-- [ ] 🛑 James agrees to merge the game into `main`. The page is hidden from search engines, but anyone with the link could play it.
+- [x] 🛑 James finds the golden potato, and says whether he laughed out loud three times.
+- [x] 🛑 James agrees to merge the game into `main`. The page is hidden from search engines, but anyone with the link could play it.
 
 ## Chunk 1: a richer Camden (8 pubs)
 
