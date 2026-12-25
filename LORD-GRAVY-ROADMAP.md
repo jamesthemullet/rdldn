@@ -62,7 +62,8 @@ Camden sets the standard that every other area copies.
 - [x] A nap on a bench tops him up, so a skint player is never stuck. It doesn't move time on: only a roast does that.
 - [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in. Snow is rare: one Sunday a year at most, starting with the first.
 - [x] A list of dated events, and the first one: Christmas 2016, with mulled wine.
-- [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
+- [x] Yearly events on a Sunday: Mother's Day (every pub fully booked but one, so a player never gets stuck) and Easter (an egg hunt, with a pea in disguise). A two-Sunday jump never skips an event.
+- [ ] Yearly events on the nearest Sunday: Halloween (pumpkins, and half the crowd as ghosts) and Bonfire Night (fireworks, and a Guy that looks suspiciously like King Elon).
 
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.

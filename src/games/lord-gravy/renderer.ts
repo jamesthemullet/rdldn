@@ -13,6 +13,7 @@ import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
+import { makeEaster, makeMothersDay } from "./spring-models";
 import { DINNER_TABLE, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
@@ -93,7 +94,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     root.rotation.y = -Math.PI / 2;
     return root;
   });
-  const christmas = makeChristmas();
+  const easter = makeEaster();
+  const eventRoots: Record<EventId, THREE.Group> = {
+    christmas: makeChristmas(),
+    "mothers-day": makeMothersDay(),
+    easter: easter.root,
+  };
   const hats = punks.map((punk) => {
     // Balanced on the mohawk.
     const hat = makeSantaHat(2.42);
@@ -107,9 +113,17 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     hats.push(hat);
   });
   // The arrows over whatever an event brings with it.
-  const eventMarkers = EVENT_PLACES.christmas.interactables.map(({ id, x, z }) => makeMarker(id, x, z));
-  christmas.add(...eventMarkers);
-  street.add(christmas, snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  const eventSets = Object.entries(EVENT_PLACES).map(([event, { interactables }]) => {
+    const dressing = eventRoots[event as EventId];
+    // The arrows belong to the street, not to a stall that has been moved into place.
+    const root = new THREE.Group();
+    const arrows = interactables.map(({ id, x, z }) => makeMarker(id, x, z));
+    root.add(dressing, ...arrows);
+    root.visible = false;
+    return { event, root, arrows };
+  });
+  const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
+  street.add(...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -281,6 +295,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       people.draw(quest, time, calm);
       drawCrowd(crowd);
       drawSnow(game.player);
+      easter.draw(game);
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
@@ -381,7 +396,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       for (const nose of sunburns) nose.visible = season === "summer";
     },
     setEvent: (event) => {
-      christmas.visible = event === "christmas";
+      for (const set of eventSets) set.root.visible = set.event === event;
       for (const hat of hats) hat.visible = event === "christmas";
     },
     jumpToPlayer: () => {

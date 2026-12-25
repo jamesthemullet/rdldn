@@ -11,7 +11,7 @@ import {
   ELON_HOME,
   findPotato,
   hasHadRoast,
-  isBookedUp,
+  isBookedUp,mothersDayTable, 
   parseQuestSave,
   type Quest,
   type QuestEvent,
@@ -21,8 +21,7 @@ import {
   startDealing,
   startElon,
   stepQuest,
-  toQuestSave,
-} from "./quest";
+  toQuestSave } from "./quest";
 import { createGame, type Game, type Input, resolveCollisions, step, type World } from "./sim";
 
 const still: Input = { x: 0, z: 0, use: false, ladle: false };
@@ -221,5 +220,23 @@ describe("saving the story", () => {
     '{"stage":"new","served":[],"elonHits":0,"potatoAt":"lock-tavern"}',
   ])("starts again if the save is missing or damaged: %s", (raw) => {
     expect(parseQuestSave(raw)).toBeUndefined();
+  });
+});
+
+describe("Mother's Day", () => {
+  it("always leaves one table, at a pub he can still eat at", () => {
+    const quest = createQuest(undefined, () => 0);
+    quest.hasPotato = true;
+    expect(mothersDayTable(quest, [])).toBe("spread-eagle");
+    expect(mothersDayTable(quest, ["spread-eagle"])).toBe("lock-tavern");
+  });
+
+  it("leaves the booked-up pub to Dave", () => {
+    const quest = createQuest(undefined, () => 0);
+    quest.hasPotato = true;
+    const eaten = ["spread-eagle", "lock-tavern"];
+    expect(mothersDayTable(quest, eaten)).toBeUndefined();
+    quest.stage = "clue";
+    expect(mothersDayTable(quest, eaten)).toBe("lord-southampton");
   });
 });

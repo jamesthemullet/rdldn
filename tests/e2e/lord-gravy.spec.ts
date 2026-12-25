@@ -277,6 +277,22 @@ test("there is mulled wine at Christmas, and none in January", async ({ page }) 
   await expect(page.locator("#prompt")).toHaveText("");
 });
 
+test("Mother's Day leaves one table in Camden", async ({ page }) => {
+  await startWith({ x: 11, z: 16, money: 30 })(page);
+  await page.goto("/games/lord-gravy?date=2017-03-26");
+  await goToBar(page);
+  await expect(page.locator("#talk-line")).toContainText("Mother’s Day");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("The Spread Eagle has had a cancellation");
+  await expect(page.getByRole("button", { name: "Buy it (£23)" })).toBeHidden();
+});
+
+test("he finds an egg at Easter", async ({ page }) => {
+  await startWith({ x: 28, z: 18, money: 0, sundays: 0 })(page);
+  await page.goto("/games/lord-gravy?date=2017-04-16");
+  await expect(page.locator("#energy-text")).toHaveText("4 of 6", { timeout: 30_000 });
+});
+
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);
   await page.goto("/games/lord-gravy");

@@ -90,6 +90,5 @@ export const makeSantaHat = (y: number) => {
 export const makeChristmas = () => {
   const root = new THREE.Group();
   root.add(makeTree(), makeWineStall(), ...makeLights());
-  root.visible = false;
   return root;
 };

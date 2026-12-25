@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { eventOn } from "./events";
 
 describe("the calendar", () => {
   it("starts on Sunday 18 December 2016", () => {
@@ -23,7 +24,19 @@ describe("the calendar", () => {
   });
 
   it("usually takes one Sunday to sleep off a roast, and sometimes two", () => {
-    expect(sundaysToSleepOff(() => 0.5)).toBe(1);
-    expect(sundaysToSleepOff(() => 0.1)).toBe(2);
+    expect(sundaysToSleepOff(2, () => 0.5)).toBe(1);
+    expect(sundaysToSleepOff(2, () => 0.1)).toBe(2);
+  });
+
+  it("never sleeps through a whole event, however big the roasts", () => {
+    const seen = [];
+    for (let sundays = 0; sundays < 520; sundays += sundaysToSleepOff(sundays, () => 0)) {
+      const date = sundayAfter(sundays);
+      const event = eventOn(date);
+      if (event) seen.push(`${event} ${date.getUTCFullYear()}`);
+    }
+    for (let year = 2017; year <= 2025; year += 1) {
+      for (const event of ["mothers-day", "easter", "christmas"]) expect(seen).toContain(`${event} ${year}`);
+    }
   });
 });

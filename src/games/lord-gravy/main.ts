@@ -14,6 +14,7 @@ import { createControls } from "./controls";
 import { createCrowd, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
 import {
+  ALL_EGGS,
   ALREADY_ORDERED,
   alreadyEaten,
   BENCH_OFFER,
@@ -22,12 +23,15 @@ import {
   DAVE_REMINDER_ELON,
   daveAfter,
   daveWaiting,
+  eggFound,
   elonBeaten,
   FULLY_BOOKED,
   HECKLES,
   INTRO,
   jobDone,
   jobOffer,
+  MOTHERS_DAY_TABLE,
+  mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
   objective,
@@ -49,6 +53,7 @@ import {
   tattooOffer,
   wokenUp,
 } from "./dialogue";
+import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
@@ -60,6 +65,7 @@ import {
   findPotato,
   hasHadRoast,
   isBookedUp,
+  mothersDayTable,
   parseQuestSave,
   type QuestEvent,
   SALES_NEEDED,
@@ -229,8 +235,9 @@ const start = () => {
     table.hasOrdered = false;
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
-    const slept = sundaysToSleepOff();
+    const slept = sundaysToSleepOff(game.sundays);
     game.sundays += slept;
+    game.eggs = [];
     sundaysAhead += slept;
     // An old save can send him back for the potato. He knows the score by then, so there's no bonus.
     if (game.eatenAt.includes(id)) {
@@ -278,8 +285,16 @@ const start = () => {
       talk.open({ ...alreadyEaten(id), reviewSlug: slug });
       return;
     }
+    const isMothersDay = event === "mothers-day";
+    const tableAt = mothersDayTable(quest, game.eatenAt);
+    if (isMothersDay && id !== tableAt) {
+      talk.open(mothersDayFull(id, tableAt));
+      return;
+    }
+    const offer = roastOffer(id, roast.price, game.money);
     talk.open({
-      ...roastOffer(id, roast.price, game.money),
+      ...offer,
+      lines: isMothersDay ? [MOTHERS_DAY_TABLE, ...offer.lines] : offer.lines,
       // The review gives the score away, so it is only linked once he has eaten there.
       reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
       action:
@@ -448,7 +463,7 @@ const start = () => {
     else talk.open(daveAfter(quest.potatoAt, quest.hasPotato));
   };
 
-  const handle = (event: QuestEvent) => {
+  const handle = (event: QuestEvent | EggEvent) => {
     switch (event.type) {
       case "talk":
         interactOutside(event.id);
@@ -476,6 +491,13 @@ const start = () => {
         renderer.splat(event.at, "#5b2c12");
         talk.open(elonBeaten(quest.potatoAt, quest.hasPotato));
         break;
+      case "egg":
+        flash([eggFound(event.found, REAL_EGGS)]);
+        break;
+      case "allEggs":
+        talk.open(ALL_EGGS);
+        break;
+      case "peaEgg":
       case "sold":
       case "noGranules":
       case "caught":
@@ -588,6 +610,7 @@ const start = () => {
       stepCrowd(crowd, game, STEP_SECONDS);
       stepOverheard(overheard, crowd, game.player, STEP_SECONDS, event === "christmas");
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
+      if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
   };
 

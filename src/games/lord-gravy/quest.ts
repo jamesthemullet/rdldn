@@ -1,7 +1,7 @@
 // The Camden story: deal granules for Dave, beat King Elon, then find the golden potato.
 // No graphics, DOM or storage in here, so all of it can be tested.
 import type { Block, Interactable, Point } from "./camden";
-import { POTATO_PUBS } from "./pubs";
+import { POTATO_PUBS, PUBS } from "./pubs";
 import {
   type Game,
   type GameEvent,
@@ -130,6 +130,10 @@ export const isBookedUp = ({ stage }: Quest, pubId: string) => pubId === BOOKED_
  */
 export const hasHadRoast = ({ potatoAt, hasPotato }: Quest, eatenAt: string[], pubId: string) =>
   eatenAt.includes(pubId) && (hasPotato || pubId !== potatoAt);
+
+/** The one pub with a table on Mother's Day: the first he could still have a roast at, so he's never stuck. */
+export const mothersDayTable = (quest: Quest, eatenAt: string[]) =>
+  PUBS.find(({ id, roast }) => roast && !isBookedUp(quest, id) && !hasHadRoast(quest, eatenAt, id))?.id;
 
 export const startDealing = (quest: Quest, game: Game) => {
   quest.stage = "dealing";

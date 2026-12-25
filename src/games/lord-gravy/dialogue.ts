@@ -229,6 +229,20 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  flowers: {
+    speaker: "Mother’s Day flowers",
+    lines: [
+      "Carnations, £12 a bunch. Yesterday they were £4.",
+      "Lord Gravy’s mother doesn’t want flowers. She wants to know when he’s getting a proper job.",
+    ],
+  },
+  "egg-hunt": {
+    speaker: "Camden Easter Egg Hunt",
+    lines: [
+      "Five chocolate eggs are hidden around Camden. For ages 3 to 8. Lord Gravy is 8 in potato years.",
+      "Somebody has added in biro: “THERE ARE SIX. ONE OF THEM IS ANGRY.”",
+    ],
+  },
   tree: {
     speaker: "Camden’s Christmas tree",
     lines: [
@@ -460,6 +474,26 @@ export const FULLY_BOOKED: Conversation = {
   ],
 };
 
+export const mothersDayFull = (id: string, tableAt?: string): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    "Fully booked. It’s Mother’s Day. There’s a mum at every table and one on the fruit machine.",
+    tableAt
+      ? `Good news: ${PUB_WORDS[tableAt].name} has had a cancellation. Somebody forgot to tell their mum.`
+      : "Lord Gravy offers to be somebody’s mum. Nobody takes him up on it.",
+  ],
+});
+export const MOTHERS_DAY_TABLE = "One table left. It was for somebody’s mum, but they’ve had words.";
+
+export const ALL_EGGS: Conversation = {
+  speaker: "The Easter Egg Hunt",
+  lines: [
+    "All five eggs! Lord Gravy has beaten a field of toddlers, and he isn’t sorry.",
+    "He wins £10 and a certificate with a rabbit on it. He asks if the rabbit comes with gravy.",
+  ],
+};
+export const eggFound = (found: number, all: number) => `Egg! ${found} of ${all}. He ate the foil.`;
+
 export const POTATO_FOUND: Conversation = {
   speaker: "A Golden Roast Potato!",
   lines: [
@@ -544,6 +578,7 @@ export const sundaysLater = (sundays: number) =>
 
 export const QUIPS = {
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
+  peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],
   thickened: ["It’s thickening! Hit it again!"],
