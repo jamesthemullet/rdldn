@@ -11,7 +11,7 @@ import {
   SOLIDS,
   START,
 } from "./camden";
-import { PUB_WORDS, SIGNS } from "./dialogue";
+import { PUB_WORDS, SIGNS, SNACK_WORDS } from "./dialogue";
 import { PUBS } from "./pubs";
 import {
   createGame,
@@ -19,6 +19,7 @@ import {
   type Input,
   MAX_ENERGY,
   NIGHT_BUS_FARE,
+  PEA_SIGHT,
   PUDDLE_SIGHT,
   parseSave,
   pay,
@@ -28,6 +29,7 @@ import {
   toSave,
   type World,
 } from "./sim";
+import { SNACKS } from "./snacks";
 
 const still: Input = { x: 0, z: 0, use: false, ladle: false };
 const emptyWorld: World = {
@@ -263,7 +265,10 @@ describe("Camden", () => {
 
   it.each(INTERACTABLES)("has something to say at $label", ({ id }) => {
     const isPub = PUBS.some((pub) => pub.id === id);
-    expect(id in (isPub ? PUB_WORDS : SIGNS)).toBe(true);
+    const isSnack = SNACKS.some((snack) => snack.id === id);
+    // What these say depends on what he has already bought, so they aren't in a list.
+    if (id !== "punks" && id !== "tattoo") expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
+    expect(isSnack).toBe(id in SNACK_WORDS);
   });
 
   it.each([...NIGHT_BUS_STOPS, ...PEA_HOMES, ...PUDDLE_HOMES, ...GRANULE_TINS])("has nothing stuck at $x, $z", (point) => {
@@ -273,6 +278,12 @@ describe("Camden", () => {
   it.each(INTERACTABLES)("has no puddle lying in wait at $label", (thing) => {
     for (const home of PUDDLE_HOMES) {
       expect(Math.hypot(home.x - thing.x, home.z - thing.z)).toBeGreaterThan(PUDDLE_SIGHT);
+    }
+  });
+
+  it.each(INTERACTABLES.filter(({ id }) => id in SNACK_WORDS || id === "tattoo"))("has no pea watching him shop at $label", (thing) => {
+    for (const home of PEA_HOMES) {
+      expect(Math.hypot(home.x - thing.x, home.z - thing.z)).toBeGreaterThan(PEA_SIGHT);
     }
   });
 

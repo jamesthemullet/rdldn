@@ -19,7 +19,7 @@ export const BUILDINGS: Building[] = [
   { x: 12, z: -13, w: 11, d: 8, h: 5, wall: "#20503a", roof: "#4e5057", sign: "The Lord Southampton" },
   { x: 12, z: 28, w: 12, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Camden Town" },
   { x: -11, z: -28, w: 10, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Chalk Farm" },
-  { x: -24, z: 11, w: 9, d: 8, h: 4.5, wall: "#d9a08a", roof: "#6b6e75" },
+  { x: -24, z: 11, w: 9, d: 8, h: 4.5, wall: "#d9a08a", roof: "#6b6e75", sign: "Regrettable Ink" },
   { x: 24.5, z: -13, w: 9, d: 8, h: 4.5, wall: "#6a86a8", roof: "#6b6e75" },
   { x: -12, z: 28, w: 10, d: 7, h: 4.5, wall: "#d8b45f", roof: "#62646b" },
   { x: -24, z: 28, w: 9, d: 7, h: 5.5, wall: "#7f9a6a", roof: "#62646b" },
@@ -28,13 +28,14 @@ export const BUILDINGS: Building[] = [
 
 export const ROUNDHOUSE = { x: 14, z: -28, r: 6 };
 
-export const STALLS: Point[] = [
+/** Stalls with a sign sell something. */
+export const STALLS: (Point & { sign?: string })[] = [
   { x: 20, z: 8 },
   { x: 24, z: 8 },
   { x: 28, z: 8 },
-  { x: 20, z: 13 },
-  { x: 24, z: 13 },
-  { x: 28, z: 13 },
+  { x: 20, z: 13, sign: "Chips & Gravy" },
+  { x: 24, z: 13, sign: "Yorkshire Wraps" },
+  { x: 28, z: 13, sign: "Falafel £2" },
 ];
 
 export const TREES: Point[] = [
@@ -48,13 +49,14 @@ export const TREES: Point[] = [
   { x: -20, z: -9 },
 ];
 
+/** None of them can see the snack stalls or the tattoo shop from home, so nobody gets mugged while shopping. */
 export const PEA_HOMES: Point[] = [
-  { x: 22, z: 10.5 },
-  { x: 26, z: 10.5 },
-  { x: 22, z: 17 },
+  { x: 22, z: 5 },
+  { x: 26, z: 5 },
+  { x: 20, z: 23 },
   { x: -24, z: -22 },
   { x: -25, z: -13 },
-  { x: -20, z: 19 },
+  { x: -18, z: 24 },
   { x: 3, z: -22 },
   { x: 24, z: -21 },
 ];
@@ -80,6 +82,12 @@ export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: 21 },
 ];
 
+/** Two punks on the bridge, one either side of the spot where he talks to them. */
+export const PUNKS: Point[] = [
+  { x: 4.3, z: -0.6 },
+  { x: 4.3, z: 0.6 },
+];
+
 export const INTERACTABLES: Interactable[] = [
   { id: "spread-eagle", x: -12, z: 16, label: "The Spread Eagle", verb: "Go in" },
   { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
@@ -88,6 +96,11 @@ export const INTERACTABLES: Interactable[] = [
   { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
+  { id: "punks", x: 4.3, z: 0, label: "Two punks", verb: "Talk" },
+  { id: "tattoo", x: -24, z: 16, label: "Regrettable Ink", verb: "Look" },
+  { id: "chips", x: 20, z: 14.6, label: "Chips and gravy", verb: "Look" },
+  { id: "wrap", x: 24, z: 14.6, label: "Yorkshire wraps", verb: "Look" },
+  { id: "falafel", x: 28, z: 14.6, label: "Falafel", verb: "Look" },
 ];
 
 const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);

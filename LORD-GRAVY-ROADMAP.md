@@ -45,7 +45,7 @@ Four pubs, glass collecting, Dripping Dave, King Elon and one golden potato.
 - [x] 🛑 James finds the golden potato, and says whether he laughed out loud three times.
 - [x] 🛑 James agrees to merge the game into `main`. The page is hidden from search engines, but anyone with the link could play it.
 
-## Chunk 1: a richer Camden (8 pubs)
+## Chunk 1: a richer Camden (9 pubs)
 
 Camden sets the standard that every other area copies.
 
@@ -58,13 +58,15 @@ Camden sets the standard that every other area copies.
 ### The calendar
 - [x] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
 - [x] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
-- [ ] Snacks restore a little energy, now that repeat roasts can't.
+- [x] Snacks restore a little energy, now that repeat roasts can't.
 - [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
 - [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
 - [ ] A list of dated events, and the first one: Christmas 2016.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do
+- [x] Two punks on the bridge, who charge £1 for a photo.
+- [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [ ] A proper puzzle, with no fighting in it.
 - [ ] A second Camden job that pays better than collecting glasses.
 - [ ] Six things to find on the streets, each worth a joke or a few quid.
@@ -77,6 +79,7 @@ Camden sets the standard that every other area copies.
 - [ ] Michael Nadra, Primrose Hill (7.74)
 - [ ] Guanabana, Camden (7.22)
 - [ ] The Bull & Last, Dartmouth Park (8.14)
+- [ ] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
 - [ ] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
 
 ### Stop and play
@@ -84,7 +87,7 @@ Camden sets the standard that every other area copies.
 - [ ] Rewrite everything on the Meh list.
 - [ ] 🛑 James plays the chunk and agrees to carry on.
 
-## Chunk 2: Soho (16 pubs)
+## Chunk 2: Soho (17 pubs)
 
 ### Getting there
 - [ ] Split the world into areas that load as he reaches them.
@@ -127,22 +130,22 @@ Done before the other pubs, so they all get the new look from the start.
 - Funnier characters: proper arms and walks, faces, and a more ridiculous Lord Gravy.
 - 🛑 James checks it still runs smoothly on his phone.
 
-## Chunks 3 to 6: the rest of the first 45
+## Chunks 3 to 6: the rest of the first 46
 
 From here, main missions send him right across the city, not just round one area. Each chunk ends with James reading the words and playing it.
 
-### Chunk 3: King's Cross and Islington (24 pubs)
+### Chunk 3: King's Cross and Islington (25 pubs)
 - The Baring (8.42), Rotunda (8.25), The Tamil Crown (8.11), The Harrison (7.99), The Old Queen’s Head (7.07), Bar & Block † (8.34, then a catastrophic 3.90), Drake & Morgan (3.82) and The Islington Town House (1.60).
 - The first cross-city mission.
 
-### Chunk 4: Shoreditch and the City (31 pubs)
+### Chunk 4: Shoreditch and the City (32 pubs)
 - Blacklock, Shoreditch (9.29), The Old Red Cow (8.62, then 4.66), Duck & Waffle (8.21), Clutch † (8.10), The Princess of Shoreditch (7.94), Hawksmoor, Spitalfields (6.93) and Dirty Dicks (4.25).
 
-### Chunk 5: London Bridge and Borough (38 pubs)
+### Chunk 5: London Bridge and Borough (39 pubs)
 - Elliot’s (8.82), The Gladstone Arms (8.47), Oblix @ The Shard (8.11), The Laughing Gravy † (7.97), Roast (7.35), Swan At The Globe (6.16) and The Market Porter (6.07).
 - The Laughing Gravy is the star haunting. It is a real pub, and it had to be done.
 
-### Chunk 6: Westminster and Mayfair (45 pubs)
+### Chunk 6: Westminster and Mayfair (46 pubs)
 - The George, The Strand (9.02), Kerridge’s Bar & Grill (8.88), The Connaught Grill (8.22, £78), The Footman (8.15, then 4.99), The Grill At The Dorchester (7.80, £80), Tattershall Castle (5.07) and London Business School (2.30, £5.85).
 - Jobs that pay enough for an £80 roast, as a ridiculous life achievement.
 - The third golden potato, hidden at random somewhere in chunks 3 to 6, and won with a heist or a chase.
@@ -183,17 +186,17 @@ Dated events to use along the way:
 | Summer 2024 | Football's coming home. It isn't. |
 | Summer 2025 | The Lionesses do it again |
 
-### Expansion 1: reviewed December 2016 to July 2017 (60 pubs)
+### Expansion 1: reviewed December 2016 to July 2017 (61 pubs)
 The Duke Of Wellington, Notting Hill (8.40); The Castle, Harrow (6.80); The Oxford, Kentish Town (7.20) †; The Prince’s Head, Richmond (8.00); Buckingham Arms, Westminster (7.40); Bunch Of Grapes, London Bridge (7.50); The Hereford Arms, Gloucester Road (8.03); The Bedford, Balham (3.40); The Old Brewery, Greenwich (7.25); The Three Jolly Wheelers, Chigwell (4.79); The Red Lion, Westminster (4.38); The Crabtree, Fulham (7.32); The Elgin, Maida Vale (7.28); Prince Of Wales, Putney (7.04); Hanger, Fulham (7.86) †.
 
-### Expansion 2: reviewed August 2017 to January 2018 (75 pubs)
+### Expansion 2: reviewed August 2017 to January 2018 (76 pubs)
 The Dove, Hammersmith (8.51); Florentine, Lambeth (5.98); The Junction Tavern, Kentish Town (5.11); Crown And Anchor, Brixton (7.02); The Happy Man, Egham (7.37); The Clockhouse, Peckham (6.96); The Lamb, Bloomsbury (7.28); The Lighterman, King’s Cross (8.06); Ye Olde Rose And Crown Theatre Pub, Walthamstow (7.48); The Abbeville, Clapham (8.16); No 32 The Old Town, Clapham (4.82); The Cat & Mutton, Hackney (7.68); Rabbit, Chelsea (6.15); The Horseshoe, Hampstead (8.04); Pedler, Peckham (7.80) †.
 
-### Expansion 3: reviewed January 2018 to May 2018 (90 pubs)
+### Expansion 3: reviewed January 2018 to May 2018 (91 pubs)
 The Sun Inn, Barnes (7.01); The Prince Bonaparte, Notting Hill (7.09); The Distillers, Hammersmith (6.42); The Narrowboat, Islington (8.02); The Grove, Balham (6.44); The Selkirk, Tooting (8.24); The People’s Park Tavern, Hackney (5.52); The Pig & Butcher, Islington (7.63); The Ship Tavern, Holborn (7.75); The Northcote, Clapham Junction (4.96); Malt & Pepper @ Simon The Tanner, Bermondsey (7.71) †; The Woolpack, Bermondsey (7.12); Punch Tavern, City Of London (6.72); The Cow, Westbourne Park (7.76); Leman Street Tavern, Aldgate (8.18).
 
 ### Expansion 4: reviewed May 2018 to September 2018 (105 pubs)
-Lady Mildmay, Stoke Newington (7.64); Dessert Deli, Clapham Junction (8.43) †; The Duchess Of Kent, Islington (6.81); The Morpeth Arms, Pimlico (6.69); Heirloom, Crouch End (4.88) †; Yorkshire Burrito, Soho (Now in Camden) (7.15); Smokey Tails @ The Star Of Bethnal Green, Bethnal Green (8.08) †; Ben’s Canteen, Earlsfield (8.05) †; The Princess Victoria, Shepherd’s Bush (7.79); The Walmer Castle, Notting Hill (7.29) †; The Dartmouth Arms, Gospel Oak (7.61); The Avalon, Balham (5.60); Metro Garden, Clapham (6.31) †; The Green, Clerkenwell (7.18); The Conquering Hero, Upper Norwood (7.67).
+Lady Mildmay, Stoke Newington (7.64); Dessert Deli, Clapham Junction (8.43) †; The Duchess Of Kent, Islington (6.81); The Morpeth Arms, Pimlico (6.69); Heirloom, Crouch End (4.88) †; Smokey Tails @ The Star Of Bethnal Green, Bethnal Green (8.08) †; Ben’s Canteen, Earlsfield (8.05) †; The Princess Victoria, Shepherd’s Bush (7.79); The Walmer Castle, Notting Hill (7.29) †; The Dartmouth Arms, Gospel Oak (7.61); The Avalon, Balham (5.60); Metro Garden, Clapham (6.31) †; The Green, Clerkenwell (7.18); The Conquering Hero, Upper Norwood (7.67).
 
 ### Expansion 5: reviewed September 2018 to January 2019 (120 pubs)
 Smith’s Of Smithfield, Farringdon (8.50) †; The Hand Of Glory, Dalston (7.82); The Rose, Fulham (7.08); The Windmill, Clapham (7.47); Riverford @ The Duke Of Cambridge, Islington (7.70) †; The Dean Swift, Tower Bridge (7.78); East Dulwich Tavern, East Dulwich (5.05); The Foresters Arms, Hampton Wick (7.41); The Alexandra, Wimbledon (8.04); Gaucho, Tower Bridge (7.11); The Vine, Kentish Town (7.21); The Flask, Highgate (6.58); Nanny Bill’s @ The Abbey Tavern, Kentish Town (7.22) †; Coal Rooms, Peckham (8.01) †; The Little Blue Door, Fulham (8.72) †.

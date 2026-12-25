@@ -1,5 +1,5 @@
 // The people going up and down the High Street. No graphics in here, so all of it can be tested.
-import type { Point } from "./camden";
+import { type Point, PUNKS } from "./camden";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
@@ -97,12 +97,11 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
   const obstacle = others.find((other) => isInTheWay(walker, other));
   let across = 0;
   if (obstacle) {
-    // Round whichever side they are already on. Against the edge, only one way is left.
-    const isAtEdge = Math.abs(walker.x) >= FURTHEST_OUT - 0.05;
-    const isAtMiddle = Math.abs(walker.x) <= NEAREST_MIDDLE + 0.05;
+    // Round whichever side they are already on, unless there isn't room to squeeze past on it.
+    const out = obstacle.x * walker.side;
     let way = walker.x >= obstacle.x ? 1 : -1;
-    if (isAtEdge) way = -walker.side;
-    if (isAtMiddle) way = walker.side;
+    if (out > FURTHEST_OUT - PERSONAL_SPACE) way = -walker.side;
+    if (out < NEAREST_MIDDLE + PERSONAL_SPACE) way = walker.side;
     across = way * SIDESTEP_SPEED;
   } else if (Math.abs(walker.lane - walker.x) > 0.1) across = Math.sign(walker.lane - walker.x) * DRIFT_SPEED;
 
@@ -163,13 +162,15 @@ export const stepCrowd = (
   random: () => number = Math.random
 ) => {
   crowd.forEach((walker, i) => {
-    walk(walker, [player, ...crowd.filter((other) => other !== walker)], dt, random);
+    walk(walker, [player, ...PUNKS, ...crowd.filter((other) => other !== walker)], dt, random);
     for (const other of crowd.slice(i + 1)) {
       maybeChat(walker, other, random);
       separate(walker, other, 0.5);
     }
   });
   for (const walker of crowd) {
+    // A copy, because nobody shifts a punk.
+    for (const punk of PUNKS) separate(walker, { ...punk }, 1);
     separate(walker, player, player.moving ? 0.5 : 1);
     stayOnSide(walker);
   }

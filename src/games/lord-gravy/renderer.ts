@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { BOUNDS, GRANULE_TINS, type Point } from "./camden";
+import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
 import type { Crowd } from "./crowd";
 import type { Shift } from "./glasses";
 import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
-import { PASSERS_BY } from "./people";
+import { PASSERS_BY, PUNK_LOOKS } from "./people";
 import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
@@ -54,7 +54,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
   const passersBy = PASSERS_BY.map(makePerson);
-  street.add(town, people.root, ...tins, ...passersBy.map(({ root }) => root));
+  const punks = PUNKS.map(({ x, z }, i) => {
+    const { root } = makePerson(PUNK_LOOKS[i]);
+    root.position.set(x, 0, z);
+    root.rotation.y = -Math.PI / 2;
+    return root;
+  });
+  street.add(town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -205,6 +211,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       showStreet(true);
       stack.root.visible = false;
       drawLord(game.player, game.player.swing);
+      for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd);

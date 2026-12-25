@@ -26,18 +26,25 @@ import {
   INTRO,
   jobDone,
   jobOffer,
+  NO_ARMS_LEFT,
   nightBus,
   objective,
+  PHOTO_TAKEN,
   POTATO_FOUND,
   PUB_WORDS,
+  punkOffer,
   QUIPS,
   ROAST_ON_ITS_WAY,
   roastEaten,
   roastOffer,
   roastVerdict,
   SIGNS,
+  SNACK_WORDS,
   sameAgain,
+  snackOffer,
   sundaysLater,
+  tattooDone,
+  tattooOffer,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
@@ -68,7 +75,9 @@ import {
   toSave,
   type World,
 } from "./sim";
+import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
+import { getTattoo, TATTOOS } from "./tattoos";
 import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -78,6 +87,7 @@ const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
+const PHOTO_PRICE = 1;
 const WORLD: World = {
   start: START,
   solids: SOLIDS,
@@ -279,7 +289,81 @@ const start = () => {
     });
   };
 
+  const lookAtSnack = (snack: Snack) => {
+    const { id, price } = snack;
+    const isFull = isTooFullFor(game, snack);
+    talk.open({
+      ...snackOffer(id, price, game.money, isFull),
+      action:
+        !isFull && game.money >= price
+          ? {
+              label: `Buy it (£${price})`,
+              run: () => {
+                if (buySnack(game, snack)) flash(SNACK_WORDS[id].eaten);
+                saveNow();
+              },
+            }
+          : undefined,
+    });
+  };
+
+  const meetPunks = () => {
+    talk.open({
+      ...punkOffer(PHOTO_PRICE, game.money, quest.hasPotato, game.tattoos.length > 0),
+      action:
+        game.money >= PHOTO_PRICE
+          ? {
+              label: `Pose (£${PHOTO_PRICE})`,
+              run: () => {
+                if (!pay(game, PHOTO_PRICE)) return;
+                if (!calm) find("camera-flash").animate({ opacity: [0.8, 0] }, 500);
+                flash(PHOTO_TAKEN);
+                saveNow();
+              },
+            }
+          : undefined,
+    });
+  };
+
+  /** Shows each design he hasn't got. Turning one down brings out the next. */
+  const browseTattoos = (designs = TATTOOS.filter(({ id }) => !game.tattoos.includes(id))) => {
+    const [design, ...rest] = designs;
+    if (!design) {
+      talk.open(NO_ARMS_LEFT);
+      return;
+    }
+    const { id, price } = design;
+    talk.open({
+      ...tattooOffer(id, price, game.money),
+      action:
+        game.money >= price
+          ? {
+              label: `Get it (£${price})`,
+              run: () => {
+                if (getTattoo(game, id)) talk.open(tattooDone(id));
+              },
+            }
+          : undefined,
+      onDone: () => {
+        if (rest.length > 0) browseTattoos(rest);
+      },
+    });
+  };
+
   const interactOutside = (id: string) => {
+    if (id === "tattoo") {
+      browseTattoos();
+      return;
+    }
+    if (id === "punks") {
+      meetPunks();
+      return;
+    }
+    const snack = SNACKS.find((food) => food.id === id);
+    if (snack) {
+      lookAtSnack(snack);
+      return;
+    }
     if (SIGNS[id]) {
       talk.open(SIGNS[id]);
       return;

@@ -11,7 +11,7 @@ const PLAYER_RADIUS = 0.5;
 const PEA_RADIUS = 0.45;
 const PEA_WANDER_SPEED = 1.2;
 const PEA_CHASE_SPEED = 3.4;
-const PEA_SIGHT = 7;
+export const PEA_SIGHT = 7;
 const PEA_RESPAWN_SECONDS = 25;
 const RESPAWN_CLEARANCE = 14;
 const LADLE_REACH = 2.3;
@@ -83,6 +83,10 @@ export type Game = {
   shiftsWorked: number;
   /** How many Sundays have gone by since the game began. */
   sundays: number;
+  /** Ids of his tattoos. */
+  tattoos: string[];
+  /** Seconds until the falafel stops. Not saved: he has suffered enough. */
+  queasyFor: number;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -106,6 +110,7 @@ export type Save = {
   eatenAt: string[];
   shiftsWorked: number;
   sundays: number;
+  tattoos: string[];
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -132,10 +137,12 @@ export const createGame = (world: World, save?: Save): Game => ({
   eatenAt: save?.eatenAt ?? [],
   shiftsWorked: save?.shiftsWorked ?? 0,
   sundays: save?.sundays ?? 0,
+  tattoos: save?.tattoos ?? [],
+  queasyFor: 0,
   nearby: null,
 });
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, tattoos }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -145,6 +152,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   eatenAt,
   shiftsWorked,
   sundays,
+  tattoos,
 });
 
 /** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
@@ -161,8 +169,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
     }
     if (!isNumber(granules) || !isNumber(shiftsWorked) || !Array.isArray(eatenAt)) return undefined;
     // The calendar came later still, so give older saves a Sunday for each roast.
-    const { sundays = eatenAt.length } = data;
-    if (!isNumber(sundays)) return undefined;
+    const { sundays = eatenAt.length, tattoos = [] } = data;
+    if (!isNumber(sundays) || !Array.isArray(tattoos)) return undefined;
     return {
       x: clamp(x, BOUNDS.minX, BOUNDS.maxX),
       z: clamp(z, BOUNDS.minZ, BOUNDS.maxZ),
@@ -173,6 +181,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       shiftsWorked: Math.max(0, Math.round(shiftsWorked)),
       sundays: Math.max(0, Math.round(sundays)),
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
+      tattoos: tattoos.filter((id): id is string => typeof id === "string"),
     };
   } catch {
     return undefined;
@@ -219,8 +228,16 @@ export const isInLadleArc = (player: Game["player"], target: Point) => {
   return angleBetween(direction, player.facing) <= LADLE_HALF_ANGLE;
 };
 
-const movePlayer = (game: Game, input: Input, dt: number, solids: Block[]) => {
+/** Bends the way he is going from side to side, while he is queasy. */
+const swayed = ({ x, z }: Input, queasyFor: number): Point => {
+  const bend = queasyFor > 0 ? Math.sin(queasyFor * 3) * 0.7 : 0;
+  return { x: x * Math.cos(bend) - z * Math.sin(bend), z: x * Math.sin(bend) + z * Math.cos(bend) };
+};
+
+const movePlayer = (game: Game, wanted: Input, dt: number, solids: Block[]) => {
   const { player } = game;
+  const input = swayed(wanted, game.queasyFor);
+  game.queasyFor = Math.max(0, game.queasyFor - dt);
   const push = Math.hypot(input.x, input.z);
   const scale = push > 1 ? 1 / push : 1;
   player.moving = push > 0.1;

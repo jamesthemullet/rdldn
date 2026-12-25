@@ -1,7 +1,7 @@
 // Who is who, and what they look like. London as it is, and nobody is the punchline for who they are.
 // No graphics in here: person-model.ts turns these descriptions into something to look at.
 
-type Hair = "short" | "bob" | "long" | "braids" | "afro" | "bun" | "bald";
+type Hair = "short" | "bob" | "long" | "braids" | "afro" | "bun" | "bald" | "mohawk";
 
 export type Person = {
   skin: string;
@@ -279,6 +279,25 @@ export const BAR_STAFF: Record<string, Person> = {
     bottom: BLACK,
   },
 };
+
+/** In the order of PUNKS. */
+export const PUNK_LOOKS: Person[] = [
+  {
+    skin: SKIN.brown,
+    hair: { style: "mohawk", colour: "#e0308a" },
+    top: BLACK,
+    bottom: "#b3262e",
+    skirt: "short",
+  },
+  {
+    skin: SKIN.pale,
+    hair: { style: "mohawk", colour: "#4fc23a" },
+    top: BLACK,
+    bottom: "#b3262e",
+    height: 1.03,
+    build: 0.9,
+  },
+];
 
 const passerBy = (
   skin: string,

@@ -248,6 +248,95 @@ export const SIGNS: Record<string, Conversation> = {
   },
 };
 
+type SnackWords = {
+  speaker: string;
+  /** What he can see before he buys it. */
+  lines: string[];
+  /** Flashed up once he has eaten it. */
+  eaten: string[];
+};
+export const SNACK_WORDS: Record<string, SnackWords> = {
+  chips: {
+    speaker: "Chips and gravy",
+    lines: ["Chips. Gravy. Nobody has tried to improve it. Lord Gravy wipes away a tear."],
+    eaten: ["Beige perfection.", "He drank the last of the gravy. Naturally."],
+  },
+  wrap: {
+    speaker: "Yorkshire wraps",
+    lines: ["A roast dinner rolled up in a Yorkshire pudding, for people who find plates intimidating."],
+    eaten: ["Gravy up both sleeves. Worth it.", "It’s a roast you can run with."],
+  },
+  falafel: {
+    speaker: "Falafel, £2",
+    lines: [
+      "Two quid, in Camden. The sign says “freshish”.",
+      "A pigeon looks at the falafel, looks at Lord Gravy, and slowly shakes its head.",
+    ],
+    eaten: ["Oh no.", "The pigeon tried to tell him.", "Something has gone very wrong downstairs."],
+  },
+};
+
+export const snackOffer = (id: string, price: number, purse: number, isFull: boolean): Conversation => {
+  const { speaker, lines } = SNACK_WORDS[id];
+  if (isFull) return { speaker, lines: [...lines, "He couldn’t manage it. He’s full, and he hates it."] };
+  if (purse < price) {
+    return { speaker, lines: [...lines, `It’s ${money(price)}. He has ${money(purse)}. He sniffs it for free.`] };
+  }
+  return { speaker, lines };
+};
+
+type TattooWords = {
+  lines: string[];
+  /** What it turned out like. */
+  done: string;
+};
+export const TATTOO_WORDS: Record<string, TattooWords> = {
+  chicken: {
+    lines: ["In the window: a chicken. Majestic. Roastable. Lord Gravy has never felt so seen."],
+    done: "It’s a pigeon. He asked for a chicken and it is very clearly a pigeon. It’s permanent.",
+  },
+  "gravy-boat": {
+    lines: ["In the window: a gravy boat, in full sail. Lord Gravy has to sit down for a moment."],
+    done: "It looks like a slipper. A brown slipper. He has told everyone it’s a gravy boat, and nobody has argued, because of the crying.",
+  },
+};
+const TATTOO_SHOP = "Regrettable Ink";
+
+export const tattooOffer = (id: string, price: number, purse: number): Conversation => ({
+  speaker: TATTOO_SHOP,
+  lines: [
+    ...TATTOO_WORDS[id].lines,
+    purse >= price
+      ? `${money(price)}. No refunds. The sign says “no refunds” four times.`
+      : `${money(price)}. He has ${money(purse)}. They don’t do half a one. He asked.`,
+  ],
+});
+export const tattooDone = (id: string): Conversation => ({ speaker: TATTOO_SHOP, lines: [TATTOO_WORDS[id].done] });
+export const NO_ARMS_LEFT: Conversation = {
+  speaker: TATTOO_SHOP,
+  lines: ["He has run out of arms. The other options were discussed, and everybody agreed to stop."],
+};
+
+export const punkOffer = (price: number, purse: number, hasPotato: boolean, hasTattoo: boolean): Conversation => {
+  const speaker = "Two punks on the bridge";
+  if (purse < price) {
+    return { speaker, lines: ["“Photo with us, mate? Quid.”", "He hasn’t got a quid. “Anarchy’s free, mate. Photos aren’t.”"] };
+  }
+  if (hasPotato) {
+    return { speaker, lines: ["“Here, you’re the potato bloke! Can we get a photo with you?”", "“Still a quid, though.”"] };
+  }
+  if (hasTattoo) {
+    return { speaker, lines: ["“Nice ink, mate. What is it?” He doesn’t want to talk about it.", "“Photo? Quid.”"] };
+  }
+  return { speaker, lines: ["“Photo with us, mate? Quid.”", "It’s the only business in Camden that hasn’t become a phone shop."] };
+};
+export const PHOTO_TAKEN = [
+  "Click. He blinked.",
+  "Lovely. There’s a thumb over most of it.",
+  "“Nice crown. Very establishment.”",
+  "“Say peas!” He did not say peas.",
+];
+
 export const INTRO: Conversation = {
   speaker: "Sunday. Camden Town.",
   lines: [
