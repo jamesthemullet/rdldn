@@ -131,7 +131,7 @@ const stayOnSide = (walker: Walker) => {
 const KERB = 0.7;
 const isInRoad = ({ z }: Point) => ROADS.some(({ minZ, maxZ }) => z > minZ - KERB && z < maxZ + KERB);
 /** The road that the next step would take them into, or -1 if they aren't at a kerb. */
-const roadAhead = ({ z, direction }: Walker) =>
+export const roadAhead = ({ z, direction }: Pick<Walker, "z" | "direction">) =>
   ROADS.findIndex(({ minZ, maxZ }) => {
     const past = direction === 1 ? z - (minZ - KERB) : maxZ + KERB - z;
     return past > -0.05 && past < KERB;

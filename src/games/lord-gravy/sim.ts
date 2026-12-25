@@ -66,7 +66,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy" | "elon" | "traffic";
+export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist";
 export type Game = {
   player: Point & {
     /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */

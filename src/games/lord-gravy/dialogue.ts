@@ -724,6 +724,7 @@ const BEATEN_BY = {
     "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
+  cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
 };
 
 export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
@@ -1116,6 +1117,8 @@ export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! On
 export const QUIPS = {
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
+  bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],
+  cyclistHit: ["“You were in the PAVEMENT LANE!”", "“I’m saving the PLANET, mate!”", "“Watch where I’m GOING!”", "“That’s going on my YouTube!”"],
   runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],

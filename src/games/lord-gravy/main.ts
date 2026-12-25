@@ -82,6 +82,7 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
+import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -203,6 +204,7 @@ const start = () => {
   const crowd = createCrowd();
   const standers = createStanders();
   const traffic = createAllTraffic(WORLD);
+  const cyclists = createPavementCyclists();
   const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -702,6 +704,15 @@ const start = () => {
     if (event.type === "hurt") sayQuip("runOver");
   };
 
+  const handleCyclist = (event: CyclistEvent) => {
+    if (event.type === "bell") {
+      sayQuip("bell");
+      return;
+    }
+    handle(event);
+    if (event.type === "hurt") sayQuip("cyclistHit");
+  };
+
   const handle = (event: QuestEvent | EggEvent) => {
     switch (event.type) {
       case "hurt":
@@ -866,7 +877,10 @@ const start = () => {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
       if (!visit && !talk.isOpen()) {
-        const people = isOnBeat(quest) ? [...crowd, quest.officer] : crowd;
+        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, traffic.map(canWalk)).forEach(handleCyclist);
+      }
+      if (!visit && !talk.isOpen()) {
+        const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
       if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
@@ -890,7 +904,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, run }, dt);
+      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, cyclists, run }, dt);
     }
     updateBubble();
     frames += 1;

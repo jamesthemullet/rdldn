@@ -145,6 +145,15 @@ const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
   return { root, show };
 };
 
+/** One of the ones on the pavement, pointing south. */
+export const makePavementCyclist = () => {
+  const root = new THREE.Group();
+  const body = merge(BUILD.cyclist(0));
+  body.rotation.y = -Math.PI / 2;
+  root.add(shadow(0.7), body);
+  return root;
+};
+
 export const makeTraffic = (road: Road) => {
   const root = new THREE.Group();
   const crossings = makeCrossings(road);
