@@ -16,7 +16,7 @@ How much more trouble Lord Gravy can take from **Baddies**. Eating a roast resto
 _Avoid_: Health, HP, hunger
 
 **Roast Reputation**:
-Lord Gravy's standing in London, earned by completing quests and eating roasts.
+Lord Gravy's standing in London, earned by eating roasts, guessing their scores well, completing quests and, up to a point, squashing peas. Fussier pubs won't have him without enough of it.
 _Avoid_: XP, level, rep
 
 **Golden Roast Potato**:

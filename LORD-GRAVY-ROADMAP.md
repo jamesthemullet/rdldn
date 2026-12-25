@@ -122,7 +122,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
 - [x] Bring The Enterprise and The Lord Southampton up to the five-point standard. Every pub in Camden has its own frontage now as well.
 - [x] The Roast Passport: a stamp for every pub, with the date, the real score and what he scored it. A button on screen opens it.
-- [ ] Roast Reputation, and one pub that turns him away until he has some.
+- [x] Roast Reputation, and one pub that turns him away until he has some. It comes from roasts, good guesses, peas and quests, and Michael Nadra needs 30.
 
 ### The map
 - [x] Put the pubs where they really are, with Primrose Hill and Regent's Park to the west and Parliament Hill to the north.

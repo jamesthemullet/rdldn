@@ -164,6 +164,7 @@ test("his passport has a stamp for each roast he has eaten", async ({ page }) =>
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
   await expect(passport.getByRole("listitem")).toHaveCount(8);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
+  await expect(passport).toContainText("Roast Reputation: 15");
   await passport.getByRole("button", { name: "Back to the game" }).click();
   await expect(passport).toBeHidden();
 });

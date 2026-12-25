@@ -8,6 +8,8 @@ export type Pub = {
   isStall?: boolean;
   /** Gone in real life. It serves him once, and is boarded up and haunted after that. */
   hasClosed?: boolean;
+  /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
+  needs?: number;
 };
 
 export const PUBS: Pub[] = [
@@ -17,7 +19,7 @@ export const PUBS: Pub[] = [
   { id: "enterprise", slug: "enterprise-public-house-camden" },
   { id: "lord-southampton", slug: "the-lord-southampton-kentish-town", roast: { price: 24, score: 8.36 } },
   { id: "bull-and-last", slug: "the-bull-last-dartmouth-park", roast: { price: 20, score: 8.14 } },
-  { id: "michael-nadra", slug: "michael-nadra-primrose-hill", roast: { price: 25, score: 7.74 } },
+  { id: "michael-nadra", slug: "michael-nadra-primrose-hill", roast: { price: 25, score: 7.74 }, needs: 30 },
   { id: "guanabana", slug: "guanabana-camden", roast: { price: 20, score: 7.22 } },
   // It was in Soho when it was reviewed, and has moved to Camden since.
   { id: "yorkshire-burrito", slug: "yorkshire-burrito-soho", roast: { price: 8.5, score: 7.15 }, isStall: true },

@@ -824,6 +824,32 @@ export const FULLY_BOOKED: Conversation = {
   ],
 };
 
+const TITLES: [number, string][] = [
+  [90, "Lord of All Gravies"],
+  [60, "A Big Cheese Sauce"],
+  [30, "Somebody"],
+  [10, "That Bloke in the Crown"],
+];
+export const reputationTitle = (reputation: number) => TITLES.find(([from]) => reputation >= from)?.[1] ?? "Nobody, With a Ladle";
+export const reputationLine = (reputation: number) => `Roast Reputation: ${reputation} (${reputationTitle(reputation)})`;
+export const reputationUp = (reputation: number) => `Lord Gravy is now known as: ${reputationTitle(reputation)}`;
+export const passportNeeds = (needs: number) => `Needs a Roast Reputation of ${needs}`;
+
+const NEVER_HEARD = [
+  "“Lord WHO? Never heard of you. Is it a stag do?”",
+  "“You can’t just walk in here in a cape and expect a table, love. Who’ve you roasted?”",
+  "“Do people know you? No, I mean do they know you in a GOOD way?”",
+];
+/** Said by a customer, so that nothing is made up about the real place. */
+export const notHeardOfHim = (reputation: number, needs: number, random: () => number = Math.random): Conversation => ({
+  speaker: "Somebody with a table",
+  lines: [
+    NEVER_HEARD[Math.floor(random() * NEVER_HEARD.length)],
+    `“Come back when you’ve got a Roast Reputation of ${needs}. You’re on ${reputation}. My nan’s on ${needs + 11}.”`,
+    "“Eat some roasts. Score them properly. Batter a few peas. And do something about those tights.”",
+  ],
+});
+
 const NO_TABLE = [
   "“Do you seriously think you’ll get a table on Mother’s Day? Fool.”",
   "“A table? On Mother’s Day? I booked this in the womb, you muppet.”",
