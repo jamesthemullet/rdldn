@@ -4,6 +4,8 @@ import type { Conversation } from "./dialogue";
 export type Panel = Conversation & {
   action?: { label: string; run: () => void };
   onGuess?: (score: number) => void;
+  /** What the button that isn't the action says on the last line. */
+  nextLabel?: string;
   /** Runs once the last line has been read. */
   onDone?: () => void;
 };
@@ -47,6 +49,7 @@ export const createTalk = (
     guess.hidden = !isGuessing;
     if (!isLast) next.textContent = "Next";
     else if (isGuessing) next.textContent = "That’s my score";
+    else if (panel.nextLabel) next.textContent = panel.nextLabel;
     else next.textContent = panel.action ? "Not now" : "Right then";
     if (isGuessing) guessInput.focus({ preventScroll: true });
     else if (!action.hidden) action.focus({ preventScroll: true });

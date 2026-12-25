@@ -90,7 +90,7 @@ Camden sets the standard that every other area copies.
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
-- [ ] A proper puzzle, with no fighting in it.
+- [x] A proper puzzle, with no fighting in it: The Great Roast Mix-Up, where he works out who ordered which roast. James isn't sure about it, so bin it if it isn't fun.
 - [ ] A second Camden job that pays better than collecting glasses.
 - [ ] Six things to find on the streets, each worth a joke or a few quid.
 - [ ] The Roast Passport: a stamp for every pub.

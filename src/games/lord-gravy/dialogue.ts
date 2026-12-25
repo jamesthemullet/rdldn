@@ -2,6 +2,7 @@
 // touching game code. Lines in “curly quotes” about real pubs must be quotes from the review.
 // Don't invent anything about a pub.
 import type { EventId } from "./events";
+import type { Clue } from "./mix-up";
 
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
@@ -531,6 +532,60 @@ export const ALL_EGGS: Conversation = {
   ],
 };
 export const eggFound = (found: number, all: number) => `Egg! ${found} of ${all}. He ate the foil.`;
+
+/** What each customer at The Wrong Order will admit to. Left and right are as the player sees them. */
+export const clueLine = (clue: Clue): string => {
+  const { kind, dish } = clue;
+  switch (kind) {
+    case "not":
+      return `“All I’m sure of is that I didn’t order the ${dish}.”`;
+    case "either":
+      return `“I ordered the ${dish} or the ${clue.other}. I’d had a few.”`;
+    case "nextTo":
+      return `“The person right next to me ordered the ${dish}. I’ve been judging them for an hour.”`;
+    case "notNextTo":
+      return `“Nobody right next to me ordered the ${dish}. I checked before I sat down.”`;
+    case "atAnEnd":
+      return `“Whoever ordered the ${dish} is sat at one end of the table. They made a right fuss about it.”`;
+    case "leftOf":
+      return `“From where you’re stood, the ${dish} is somewhere to the left of the ${clue.other}.”`;
+  }
+};
+export const DINER_WAITING = "“We ordered an hour ago. I’ve eaten the candle.”";
+export const DINER_HAPPY = "“Right roast, right person. Two stars.”";
+const WAITER = "A waiter in trouble";
+export const mixUpOffer = (pay: number): Conversation => ({
+  speaker: WAITER,
+  lines: [
+    "“I’ve dropped the order slip in the gravy. Four plates, four customers, and no idea who’s having what.”",
+    `“They won’t just tell me, but what they do say is true. Work it out and there’s ${money(pay)} in it.”`,
+  ],
+});
+export const mixUpWaiting = (left: number): Conversation => ({
+  speaker: WAITER,
+  lines: [
+    `“${left} ${left === 1 ? "plate" : "plates"} to go. Ask them all what they know, then give each of them a roast. I’ll be here, sweating.”`,
+  ],
+});
+export const mixUpWrong = (right: number): Conversation => ({
+  speaker: "Everyone, at once",
+  lines: [
+    right === 0
+      ? "“THIS ISN’T MINE!” Not one of them has the right roast. It’s almost impressive."
+      : `“THIS ISN’T MINE!” Only ${right} of them ${right === 1 ? "has" : "have"} the right roast. Swap some plates and try again.`,
+  ],
+});
+export const mixUpSolved = (pay: number): Conversation => ({
+  speaker: "The Great Roast Mix-Up",
+  lines: [
+    "Silence. Then chewing. All four of them have the right roast.",
+    `The waiter hands over ${money(pay)}, crying slightly. Lord Gravy asks if anyone’s finishing that Yorkshire.`,
+  ],
+});
+export const MIX_UP_DONE: Conversation = {
+  speaker: "A waiter with a notepad",
+  lines: ["“I’ve bought a notepad. It’s changed my life.”"],
+};
 
 export const POTATO_FOUND: Conversation = {
   speaker: "A Golden Roast Potato!",
