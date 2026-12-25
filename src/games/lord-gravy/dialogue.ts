@@ -846,7 +846,7 @@ export const notHeardOfHim = (reputation: number, needs: number, random: () => n
   lines: [
     NEVER_HEARD[Math.floor(random() * NEVER_HEARD.length)],
     `“Come back when you’ve got a Roast Reputation of ${needs}. You’re on ${reputation}. My nan’s on ${needs + 11}.”`,
-    "“Eat some roasts. Score them properly. Batter a few peas. And do something about those tights.”",
+    "“Eat some roasts. Score them properly. Find something golden. And do something about those tights.”",
   ],
 });
 
@@ -1164,6 +1164,7 @@ export const QUIPS = {
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
+  peasEaten: ["Some went in his mouth. Energy up. Dignity down.", "Mushy peas count as food. Energy up. Tell nobody.", "He licked the ladle. Energy up. He feels sick."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],

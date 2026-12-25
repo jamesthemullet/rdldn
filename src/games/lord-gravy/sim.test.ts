@@ -21,14 +21,14 @@ import {
   createGame,
   HELPINGS_PER_TIN,
   type Input,
-  MAX_ENERGY,
+  MAX_ENERGY, 
   NIGHT_BUS_FARE,
-  PEA_SIGHT,
+  PEA_SIGHT,PEAS_PER_ENERGY, 
   PUDDLE_SIGHT,
   parseSave,
   pay,
   resolveCollisions,
-  STARTING_MONEY,
+  STARTING_MONEY,squashPea,
   step,
   toSave,
   type World,
@@ -241,6 +241,26 @@ describe("saving", () => {
       expect(parseSave(raw)).toBeUndefined();
     }
   );
+});
+
+describe("squashing peas", () => {
+  const pea = { x: 0, z: 0 };
+  const squash = (game: ReturnType<typeof createGame>, count: number) => Array.from({ length: count }, () => squashPea(game, pea));
+
+  it("gives him a little energy for every few", () => {
+    const game = createGame(emptyWorld);
+    game.energy = 2;
+    expect(squash(game, PEAS_PER_ENERGY - 1).some((event) => "fed" in event && event.fed)).toBe(false);
+    expect(game.energy).toBe(2);
+    expect(squash(game, 1)).toEqual([{ type: "peaSquashed", at: pea, fed: true }]);
+    expect(game.energy).toBe(3);
+  });
+
+  it("never fills him past full", () => {
+    const game = createGame(emptyWorld);
+    expect(squash(game, PEAS_PER_ENERGY).at(-1)).toMatchObject({ fed: false });
+    expect(game).toMatchObject({ energy: MAX_ENERGY, peasSquashed: PEAS_PER_ENERGY });
+  });
 });
 
 describe("Camden", () => {

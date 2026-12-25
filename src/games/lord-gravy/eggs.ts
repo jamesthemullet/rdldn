@@ -1,6 +1,6 @@
 // The Easter egg hunt. One of the eggs is a pea in disguise.
 import type { Point } from "./camden";
-import { type Game, type GameEvent, hurtPlayer, isInLadleArc, MAX_ENERGY, type World } from "./sim";
+import { type Game, type GameEvent, hurtPlayer, isInLadleArc, MAX_ENERGY, squashPea, type World } from "./sim";
 
 export const EGGS: Point[] = [
   { x: -18.2, z: 11 },
@@ -31,8 +31,7 @@ export const stepEggs = (game: Game, world: World, random: () => number = Math.r
       // Anyone suspicious enough to hit it first gets the credit.
       if (player.swing > 0 && isInLadleArc(player, egg)) {
         game.eggs.push(i);
-        game.peasSquashed += 1;
-        return [{ type: "peaSquashed", at: egg }];
+        return [squashPea(game, egg)];
       }
       if (!isTouching || player.safe > 0) continue;
       game.eggs.push(i);

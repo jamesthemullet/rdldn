@@ -764,7 +764,7 @@ const start = () => {
         break;
       case "peaSquashed":
         renderer.splat(event.at, "#5da02f");
-        sayQuip("peaSquashed");
+        sayQuip(event.fed ? "peasEaten" : "peaSquashed");
         break;
       case "gravyBeaten":
         renderer.splat(event.at, "#5b2c12");

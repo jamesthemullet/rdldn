@@ -4,28 +4,22 @@ import { PUBS } from "./pubs";
 import { createQuest, mothersDayTable } from "./quest";
 import { isLetIn, reputationOf } from "./reputation";
 
-const nobody = { eatenAt: [] as string[], stamps: {}, peasSquashed: 0 };
+const nobody = { eatenAt: [] as string[], stamps: {} };
 const quest = createQuest(undefined, () => 0);
 const fussy = PUBS.filter(({ needs }) => needs);
 
 describe("Roast Reputation", () => {
-  it("starts at nothing, and goes up for roasts, good guesses, peas and quests", () => {
+  it("starts at nothing, and goes up for roasts, good guesses and quests", () => {
     expect(reputationOf(nobody, quest)).toBe(0);
     expect(reputationOf({ ...nobody, eatenAt: ["lock-tavern"] }, quest)).toBe(10);
     const guessing = (guess: number) => reputationOf({ ...nobody, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess } } }, quest);
     expect([3.5, 4.5, 5.5, 9].map(guessing)).toEqual([15, 13, 11, 10]);
-    expect(reputationOf({ ...nobody, peasSquashed: 4 }, quest)).toBe(4);
     expect(reputationOf(nobody, { stage: "clue", hasPotato: true })).toBe(20);
-  });
-
-  it("can't be earned from peas alone", () => {
-    const squasher = reputationOf({ ...nobody, peasSquashed: 9999 }, quest);
-    for (const pub of fussy) expect(isLetIn(pub, squasher)).toBe(false);
   });
 
   it("keeps him out of one pub, until he has had roasts at the others", () => {
     expect(fussy.map(({ id }) => id)).toEqual(["michael-nadra"]);
-    // Even with terrible guesses, no peas and no help from Dave.
+    // Even with terrible guesses and no help from Dave.
     const easy = PUBS.filter(({ id, roast, needs }) => roast && !needs && id !== "lord-southampton").map(({ id }) => id);
     expect(isLetIn(fussy[0], reputationOf({ ...nobody, eatenAt: easy.slice(0, 1) }, quest))).toBe(false);
     expect(isLetIn(fussy[0], reputationOf({ ...nobody, eatenAt: easy.slice(0, 3) }, quest))).toBe(true);
