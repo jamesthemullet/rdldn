@@ -424,3 +424,20 @@ test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await expect(page.locator("#meh-list")).toBeHidden();
   await expect(page.locator("#meh-open")).toBeHidden();
 });
+
+test("he can get the party going at The Lock Tavern", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 11, z: 16, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#ladle")).toBeHidden();
+  await page.keyboard.down("ArrowRight");
+  await expect(page.locator("#prompt")).toHaveText("Some old decks");
+  await page.keyboard.up("ArrowRight");
+  await page.getByRole("button", { name: "Look", exact: true }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Play it" }).click();
+  await expect(page.getByRole("button", { name: "Play it" })).toBeHidden();
+  expect(errors).toEqual([]);
+});

@@ -22,6 +22,7 @@ import {
   STALLS,
   TREES,
 } from "./camden";
+import { makeFrontage } from "./frontage-models";
 import type { Season } from "./seasons";
 
 // Flat things on the ground each need their own height. Two at the same height flicker as the
@@ -137,6 +138,11 @@ const makeBuilding = (building: Building): BuildingModel => {
     part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9]),
     part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1])
   );
+  const frontage = makeFrontage(building);
+  if (frontage) {
+    materials.push(frontage.material);
+    group.add(frontage);
+  }
   const windowCount = Math.floor(w / 2.2);
   for (let i = 0; i < windowCount; i += 1) {
     const at = (i - (windowCount - 1) / 2) * 2.1;

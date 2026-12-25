@@ -21,10 +21,16 @@ import {
   alreadyEaten,
   BENCH_OFFER,
   BIKE_UNLOCKED,
+  BLACKBOARD_FACTS,
+  BOOK_HAS_HIM,
+  BOOK_SIGNED,
   bikeOffer,
+  CHIP_NICKED,
+  CHIPS_GUARDED,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
+  DECKS_ON,
   daveAfter,
   daveWaiting,
   EVENT_MUTTERINGS,
@@ -124,6 +130,7 @@ const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
 const PHOTO_PRICE = 1;
 const EXTRA_GRAVY_PRICE = 2.5;
+const PARTY_SECONDS = 12;
 /** For each helping. Less than Dave's customers pay, because nobody can catch him in there. */
 const SQUAT_PRICE = 2;
 const WORLD: World = {
@@ -199,6 +206,9 @@ const start = () => {
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
+  /** The Sunday he last nicked a chip, so that he can't live off them. */
+  let chipNickedOn = -1;
+  let hasSignedBook = false;
   let shift: Shift | null = null;
   /** The gravy he is carrying. Not saved: it would only have gone cold. */
   let run: Run | null = null;
@@ -396,20 +406,45 @@ const start = () => {
   const lookAtExtra = (id: string) => {
     const { extra } = PUB_WORDS[id];
     if (!extra) return;
-    const isForSale = id === "michael-nadra" && game.money >= EXTRA_GRAVY_PRICE;
-    talk.open({
-      ...extra,
-      action: isForSale
-        ? {
-            label: `Buy it anyway (${money(EXTRA_GRAVY_PRICE)})`,
-            run: () => {
-              if (!pay(game, EXTRA_GRAVY_PRICE)) return;
-              game.energy = Math.min(MAX_ENERGY, game.energy + 1);
-              flash(EXTRA_GRAVY_DRUNK);
-            },
-          }
-        : undefined,
-    });
+    const [first] = extra.lines;
+    const nibble = () => {
+      game.energy = Math.min(MAX_ENERGY, game.energy + 1);
+    };
+    if (id === "michael-nadra" && game.money >= EXTRA_GRAVY_PRICE) {
+      const run = () => {
+        if (!pay(game, EXTRA_GRAVY_PRICE)) return;
+        nibble();
+        flash(EXTRA_GRAVY_DRUNK);
+      };
+      talk.open({ ...extra, action: { label: `Buy it anyway (${money(EXTRA_GRAVY_PRICE)})`, run } });
+    } else if (id === "spread-eagle") {
+      talk.open({ ...extra, action: { label: "Write a fact", run: () => flash(BLACKBOARD_FACTS) } });
+    } else if (id === "lock-tavern") {
+      const run = () => {
+        if (visit) visit.partyFor = PARTY_SECONDS;
+        flash(DECKS_ON);
+      };
+      talk.open({ ...extra, action: { label: "Play it", run } });
+    } else if (id === "enterprise") {
+      if (chipNickedOn === game.sundays) {
+        talk.open({ ...extra, lines: [first, CHIPS_GUARDED] });
+        return;
+      }
+      const run = () => {
+        chipNickedOn = game.sundays;
+        nibble();
+        flash(CHIP_NICKED);
+      };
+      talk.open({ ...extra, action: { label: "Nick a chip", run } });
+    } else if (id === "lord-southampton" && hasSignedBook) {
+      talk.open({ ...extra, lines: [first, BOOK_HAS_HIM] });
+    } else if (id === "lord-southampton") {
+      const run = () => {
+        hasSignedBook = true;
+        flash(BOOK_SIGNED);
+      };
+      talk.open({ ...extra, action: { label: "Sign it in gravy", run } });
+    } else talk.open(extra);
   };
 
   const lookAtSnack = (snack: Snack) => {

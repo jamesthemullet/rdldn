@@ -23,6 +23,10 @@ export const SQUAT = "york-albany-squat";
 
 /** Something on a table that no other pub has. The words are in PUB_WORDS. */
 export const EXTRAS: Record<string, { label: string; verb: string }> = {
+  "spread-eagle": { label: "A blackboard", verb: "Read" },
+  "lock-tavern": { label: "Some old decks", verb: "Look" },
+  enterprise: { label: "Somebody else’s fish and chips", verb: "Look" },
+  "lord-southampton": { label: "The visitors’ book", verb: "Read" },
   "bull-and-last": { label: "A forking long fork", verb: "Look" },
   "michael-nadra": { label: "Extra gravy", verb: "Look" },
   guanabana: { label: "Some books", verb: "Read" },
@@ -43,6 +47,8 @@ export type Visit = {
   hasOrdered: boolean;
   /** Holding the golden potato aloft, having just found it here. */
   isTriumphant: boolean;
+  /** Seconds of dancing left, once somebody has got the decks going. */
+  partyFor: number;
   nearby: Interactable | null;
 };
 export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
@@ -53,6 +59,7 @@ export const startVisit = (pubId: string, isSquat = false): Visit => ({
   player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
   isTriumphant: false,
+  partyFor: 0,
   nearby: null,
 });
 
@@ -81,6 +88,7 @@ const spotsIn = (visit: Visit): Interactable[] => {
 
 export const stepVisit = (visit: Visit, input: Input, dt: number): VisitEvent[] => {
   const { player } = visit;
+  visit.partyFor = Math.max(0, visit.partyFor - dt);
   walkInRoom(player, input, SPEED, dt, SOLIDS);
   visit.nearby = nearestInReach(spotsIn(visit), player);
   if (input.use && visit.nearby) return [{ type: "use", id: visit.nearby.id }];
