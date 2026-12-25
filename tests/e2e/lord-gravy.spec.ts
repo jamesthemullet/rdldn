@@ -187,6 +187,24 @@ test("he is told where to earn money when he can't afford a roast", async ({ pag
   await expect(page.getByRole("button", { name: /Buy it/ })).toBeHidden();
 });
 
+test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
+  await startWith({ x: 20, z: 14.8, money: 10 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£3)" }).click();
+  await expect(page.locator("#money")).toHaveText("£7");
+  await expect(page.locator("#energy-text")).toHaveText("4 of 6");
+  // Along to the last stall.
+  await page.keyboard.down("ArrowRight");
+  await expect(page.locator("#prompt")).toHaveText("Falafel");
+  await page.keyboard.up("ArrowRight");
+  await page.getByRole("button", { name: "Look", exact: true }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Buy it (£2)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5");
+  await expect(page.locator("#energy-text")).toHaveText("3 of 6");
+});
+
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);
   await page.goto("/games/lord-gravy");

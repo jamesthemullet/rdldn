@@ -189,10 +189,19 @@ export const makeCamden = () => {
     ))
   );
   const awnings = ["#d2372f", "#2a6ad2", GOLD];
-  STALLS.forEach(({ x, z }, i) => {
+  STALLS.forEach(({ x, z, sign }, i) => {
     const awning = part(box, paint(awnings[i % awnings.length]), [x, 2.1, z - 0.3], [2.6, 0.12, 1.5]);
     awning.rotation.x = 0.25;
     town.add(awning);
+    if (!sign) return;
+    const board = part(
+      new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: signTexture(sign) }),
+      [x, 2.5, z + 0.5],
+      [2.6, 0.41, 1]
+    );
+    board.rotation.x = -0.5;
+    town.add(board);
   });
 
   const round = new THREE.Group();

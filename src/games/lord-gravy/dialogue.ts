@@ -248,6 +248,43 @@ export const SIGNS: Record<string, Conversation> = {
   },
 };
 
+type SnackWords = {
+  speaker: string;
+  /** What he can see before he buys it. */
+  lines: string[];
+  /** Flashed up once he has eaten it. */
+  eaten: string[];
+};
+export const SNACK_WORDS: Record<string, SnackWords> = {
+  chips: {
+    speaker: "Chips and gravy",
+    lines: ["Chips. Gravy. Nobody has tried to improve it. Lord Gravy wipes away a tear."],
+    eaten: ["Beige perfection.", "He drank the last of the gravy. Naturally."],
+  },
+  wrap: {
+    speaker: "Yorkshire wraps",
+    lines: ["A roast dinner rolled up in a Yorkshire pudding, for people who find plates intimidating."],
+    eaten: ["Gravy up both sleeves. Worth it.", "It’s a roast you can run with."],
+  },
+  falafel: {
+    speaker: "Falafel, £2",
+    lines: [
+      "Two quid, in Camden. The sign says “freshish”.",
+      "A pigeon looks at the falafel, looks at Lord Gravy, and slowly shakes its head.",
+    ],
+    eaten: ["Oh no.", "The pigeon tried to tell him.", "Something has gone very wrong downstairs."],
+  },
+};
+
+export const snackOffer = (id: string, price: number, purse: number, isFull: boolean): Conversation => {
+  const { speaker, lines } = SNACK_WORDS[id];
+  if (isFull) return { speaker, lines: [...lines, "He couldn’t manage it. He’s full, and he hates it."] };
+  if (purse < price) {
+    return { speaker, lines: [...lines, `It’s ${money(price)}. He has ${money(purse)}. He sniffs it for free.`] };
+  }
+  return { speaker, lines };
+};
+
 export const INTRO: Conversation = {
   speaker: "Sunday. Camden Town.",
   lines: [

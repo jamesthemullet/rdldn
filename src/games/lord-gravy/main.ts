@@ -36,7 +36,9 @@ import {
   roastOffer,
   roastVerdict,
   SIGNS,
+  SNACK_WORDS,
   sameAgain,
+  snackOffer,
   sundaysLater,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
@@ -68,6 +70,7 @@ import {
   toSave,
   type World,
 } from "./sim";
+import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
@@ -279,7 +282,30 @@ const start = () => {
     });
   };
 
+  const lookAtSnack = (snack: Snack) => {
+    const { id, price } = snack;
+    const isFull = isTooFullFor(game, snack);
+    talk.open({
+      ...snackOffer(id, price, game.money, isFull),
+      action:
+        !isFull && game.money >= price
+          ? {
+              label: `Buy it (£${price})`,
+              run: () => {
+                if (buySnack(game, snack)) flash(SNACK_WORDS[id].eaten);
+                saveNow();
+              },
+            }
+          : undefined,
+    });
+  };
+
   const interactOutside = (id: string) => {
+    const snack = SNACKS.find((food) => food.id === id);
+    if (snack) {
+      lookAtSnack(snack);
+      return;
+    }
     if (SIGNS[id]) {
       talk.open(SIGNS[id]);
       return;

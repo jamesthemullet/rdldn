@@ -39,7 +39,7 @@ Not included: hunger, XP, strict one roast a day, or choosing another main chara
 
 ## Real pubs
 
-- Every pub in the game is a real, reviewed one. No made-up pubs.
+- Every pub in the game is a real, reviewed one. No made-up pubs. Snack stalls are made up, and never named after a real one.
 - Jokes about a pub stick to what its review said. Nothing is invented about its staff, hygiene or crimes.
 - Jobs inside pubs are harmless slapstick.
 - Every pub links to its review.
@@ -51,7 +51,7 @@ Not included: hunger, XP, strict one roast a day, or choosing another main chara
 ## Releases
 
 1. **Camden test (private).** Built.
-2. **First release:** 45 pubs and 3 potatoes, in six areas that join up, played a chunk at a time.
+2. **First release:** 46 pubs and 3 potatoes, in six areas that join up, played a chunk at a time.
 3. **Expansions:** about 15 pubs and 1 potato at a time, in the order James reviewed them, up to all 394 places. Existing games carry on.
 
 ## The Camden test

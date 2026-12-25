@@ -11,7 +11,7 @@ const PLAYER_RADIUS = 0.5;
 const PEA_RADIUS = 0.45;
 const PEA_WANDER_SPEED = 1.2;
 const PEA_CHASE_SPEED = 3.4;
-const PEA_SIGHT = 7;
+export const PEA_SIGHT = 7;
 const PEA_RESPAWN_SECONDS = 25;
 const RESPAWN_CLEARANCE = 14;
 const LADLE_REACH = 2.3;
@@ -83,6 +83,8 @@ export type Game = {
   shiftsWorked: number;
   /** How many Sundays have gone by since the game began. */
   sundays: number;
+  /** Seconds until the falafel stops. Not saved: he has suffered enough. */
+  queasyFor: number;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -132,6 +134,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   eatenAt: save?.eatenAt ?? [],
   shiftsWorked: save?.shiftsWorked ?? 0,
   sundays: save?.sundays ?? 0,
+  queasyFor: 0,
   nearby: null,
 });
 
@@ -219,8 +222,16 @@ export const isInLadleArc = (player: Game["player"], target: Point) => {
   return angleBetween(direction, player.facing) <= LADLE_HALF_ANGLE;
 };
 
-const movePlayer = (game: Game, input: Input, dt: number, solids: Block[]) => {
+/** Bends the way he is going from side to side, while he is queasy. */
+const swayed = ({ x, z }: Input, queasyFor: number): Point => {
+  const bend = queasyFor > 0 ? Math.sin(queasyFor * 3) * 0.7 : 0;
+  return { x: x * Math.cos(bend) - z * Math.sin(bend), z: x * Math.sin(bend) + z * Math.cos(bend) };
+};
+
+const movePlayer = (game: Game, wanted: Input, dt: number, solids: Block[]) => {
   const { player } = game;
+  const input = swayed(wanted, game.queasyFor);
+  game.queasyFor = Math.max(0, game.queasyFor - dt);
   const push = Math.hypot(input.x, input.z);
   const scale = push > 1 ? 1 / push : 1;
   player.moving = push > 0.1;
