@@ -682,7 +682,7 @@ export const DAVE_OFFER: Conversation = {
   lines: [
     "“Psst. Your Lordship. Gravy granules. Uncut. You could stand a spoon in it.”",
     "“There’s people on this High Street who’ve been served watery gravy. They’re desperate. They’re licking Yorkshires.”",
-    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. Don’t let the Gravy Standards Officer see you. If you’re in the red bit, she can see you.”",
+    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. If the Gravy Standards Officer sees you with it, LEG IT. If you’re in the red bit, she can see you.”",
   ],
 };
 
@@ -976,6 +976,8 @@ export const QUIPS = {
   gravyBeaten: ["Now that’s a gravy.", "Reduced.", "Stick that in your boat."],
   sold: ["“You’ve saved my Sunday.”", "“Is it the thick stuff?”", "Sold. Act natural.", "“I can feel my Yorkshires again.”"],
   noGranules: ["No granules left. Find a tin."],
+  spotted: ["“OI! What’s in your POCKETS?”", "“STOP! In the name of GRAVY!”", "She’s seen you. LEG IT!"],
+  gotAway: ["Lost her. Look casual.", "“I’ll remember that CROWN!”", "Got away. Smells of beef, but free."],
   caught: ["NICKED! She’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
   elonCrashed: ["Full self-crashing! Ladle him!", "He’s hit something! Ladle him!"],
   elonShrugged: ["Bounced off. Wait for him to crash."],

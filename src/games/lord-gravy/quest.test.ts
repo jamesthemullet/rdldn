@@ -90,14 +90,48 @@ describe("dealing granules", () => {
   });
 
   it("can't be seen from behind or far away", () => {
-    const officer = { x: 0, z: 0, facing: 0, direction: 1 as const, clock: 0 };
+    const officer = { x: 0, z: 0, facing: 0 };
     expect(canSee(officer, { x: 0, z: 5 })).toBe(true);
     expect(canSee(officer, { x: 0, z: -5 })).toBe(false);
     expect(canSee(officer, { x: 0, z: 30 })).toBe(false);
   });
 
+  /** Four metres in front of her, in the middle of the road. */
+  const spotted = () => {
+    const scene = dealing();
+    Object.assign(scene.quest.officer, { z: 8, direction: 1, clock: 0 });
+    Object.assign(scene.game.player, { x: 0, z: 13 });
+    return scene;
+  };
+
+  it("sends the officer after him if she sees him with granules", () => {
+    const { game, quest } = spotted();
+    const events = Array.from({ length: 60 * 4 }, () => tick(game, quest)).flat();
+    expect(events).toEqual([{ type: "spotted" }, { type: "caught" }]);
+    expect(game.granules).toBe(0);
+    expect(quest.officer.chaseFor).toBe(0);
+  });
+
+  it("leaves him alone if his pockets are empty", () => {
+    const { game, quest } = spotted();
+    game.granules = 0;
+    expect(Array.from({ length: 60 * 4 }, () => tick(game, quest)).flat()).toEqual([]);
+  });
+
+  it("gives up once he is off the High Street, and then goes back to her beat", () => {
+    const away = spotted();
+    away.quest.officer.chaseFor = 3;
+    Object.assign(away.game.player, { x: 30, z: 13 });
+    const events = Array.from({ length: 60 * 12 }, () => tick(away.game, away.quest)).flat();
+    expect(events).toEqual([{ type: "gotAway" }]);
+    expect(away.game.granules).toBeGreaterThan(0);
+    expect(away.quest.officer.x).toBe(0);
+  });
+
   it("gives every customer a regular chance to buy unseen", () => {
     const { game, quest } = dealing();
+    // Watching from somewhere she never goes.
+    Object.assign(game.player, { x: 30, z: 13 });
     const unseen = CUSTOMERS.map(() => 0);
     for (let i = 0; i < 60 * 60; i += 1) {
       tick(game, quest);

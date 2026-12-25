@@ -32,20 +32,32 @@ const makeDave = () => {
 
 const makeOfficer = () => {
   const { root } = makePerson(OFFICER_LOOK);
+  const sight = new THREE.MeshBasicMaterial({ color: "#ff3b2f", transparent: true, opacity: 0.28, depthWrite: false });
+  // A big exclamation mark, for when she is after him.
+  const alarm = new THREE.Group();
+  alarm.add(
+    part(box, paint("#ff3b2f"), [0, 3.7, 0], [0.24, 0.8, 0.24]),
+    part(box, paint("#ff3b2f"), [0, 3.05, 0], [0.24, 0.24, 0.24])
+  );
   const cone = part(
     new THREE.CircleGeometry(OFFICER_SIGHT, 24, -Math.PI / 2 - OFFICER_HALF_ANGLE, OFFICER_HALF_ANGLE * 2).rotateX(
       -Math.PI / 2
     ),
-    new THREE.MeshBasicMaterial({ color: "#ff3b2f", transparent: true, opacity: 0.28, depthWrite: false }),
+    sight,
     [0, SIGHT_HEIGHT, 0]
   );
   root.add(
     cone,
+    alarm,
     part(new THREE.CylinderGeometry(0.49, 0.5, 0.16, 8), paint("#f4efe4"), [0, 0.8, 0]),
     part(new THREE.CylinderGeometry(0.4, 0.46, 0.35, 8), paint("#22262e"), [0, 2.2, 0]),
     part(box, paint("#f4efe4"), [-0.4, 1.15, 0.45], [0.4, 0.55, 0.06])
   );
-  return root;
+  const show = (isChasing: boolean) => {
+    alarm.visible = isChasing;
+    sight.opacity = isChasing ? 0.5 : 0.28;
+  };
+  return { root, show };
 };
 
 /** A slab with this side-on outline, given as [forwards, up] points. */
@@ -156,7 +168,7 @@ export const makeQuestPeople = () => {
   });
   const officer = makeOfficer();
   const elon = makeElon();
-  root.add(dave, ...customers.map((person) => person.root), officer, elon.root);
+  root.add(dave, ...customers.map((person) => person.root), officer.root, elon.root);
 
   const draw = (quest: Quest, time: number, calm: boolean) => {
     const { stage } = quest;
@@ -167,9 +179,10 @@ export const makeQuestPeople = () => {
       person.visible = isWaiting(quest, i);
       person.position.y = calm || !canHop ? 0 : Math.abs(Math.sin(time * 4 + i)) * 0.08;
     });
-    officer.visible = isOnBeat(quest);
-    officer.position.set(quest.officer.x, 0, quest.officer.z);
-    officer.rotation.y = quest.officer.facing;
+    officer.root.visible = isOnBeat(quest);
+    officer.root.position.set(quest.officer.x, 0, quest.officer.z);
+    officer.root.rotation.y = quest.officer.facing;
+    officer.show(quest.officer.chaseFor > 0);
 
     const { x, z, facing, state } = quest.elon;
     elon.root.visible = stage === "elon";

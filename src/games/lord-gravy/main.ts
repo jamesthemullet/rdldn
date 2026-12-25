@@ -710,6 +710,8 @@ const start = () => {
       case "sold":
       case "noGranules":
       case "caught":
+      case "spotted":
+      case "gotAway":
       case "elonCrashed":
       case "elonShrugged":
       case "tin":

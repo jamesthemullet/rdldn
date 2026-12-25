@@ -36,6 +36,15 @@ const BEAT = { minZ: -27, maxZ: 27 };
 const OFFICER_SPEED = 2.6;
 export const OFFICER_SIGHT = 11;
 export const OFFICER_HALF_ANGLE = 0.8;
+/** How long she has to see him with granules on him before she goes after him. */
+const OFFICER_NOTICE_SECONDS = 0.5;
+/** Just slower than him, so he can get away if he doesn't hang about. */
+const OFFICER_CHASE_SPEED = 5.8;
+const OFFICER_GIVES_UP_SECONDS = 3;
+const OFFICER_REACH = 1.2;
+const OFFICER_RADIUS = 0.5;
+/** She won't leave the High Street, so the back streets are safe. */
+const OFFICER_PATCH = 9;
 
 const ELON_RADIUS = 1.1;
 const ELON_NOTICES = 12;
@@ -47,7 +56,13 @@ const ELON_HOMING_SPEED = 4;
 
 const STAGES = ["new", "dealing", "elon", "clue"] as const;
 export type Stage = (typeof STAGES)[number];
-export type Officer = Point & { facing: number; direction: 1 | -1; clock: number };
+export type Officer = Point & { facing: number; direction: 1 | -1;
+  clock: number;
+  /** Seconds she has been looking at him and his pockets. */
+  suspicion: number;
+  /** Seconds until she gives up. She is after him if there are any left. */
+  chaseFor: number;
+};
 export type Elon = Point & {
   facing: number;
   state: "aiming" | "charging" | "stunned";
@@ -72,6 +87,8 @@ export type QuestEvent =
   | { type: "dave" }
   | { type: "sold" }
   | { type: "noGranules" }
+  | { type: "spotted" }
+  | { type: "gotAway" }
   | { type: "caught" }
   | { type: "elonCrashed" }
   | { type: "elonShrugged" }
@@ -81,7 +98,7 @@ export type QuestEvent =
 export const createQuest = (save?: QuestSave, random: () => number = Math.random): Quest => ({
   stage: save?.stage ?? "new",
   served: save?.served ?? CUSTOMERS.map(() => false),
-  officer: { x: 0, z: -10, facing: 0, direction: 1, clock: 0 },
+  officer: { x: 0, z: -10, facing: 0, direction: 1, clock: 0, suspicion: 0, chaseFor: 0 },
   elon: { ...ELON_HOME, facing: Math.PI / 2, state: "aiming", left: ELON_AIM_SECONDS, hitBySwing: 0 },
   elonHits: save?.elonHits ?? 0,
   potatoAt: save?.potatoAt ?? POTATO_PUBS[Math.floor(random() * POTATO_PUBS.length)],
@@ -149,14 +166,22 @@ export const findPotato = (quest: Quest, pubId: string): boolean => {
   return true;
 };
 
-export const canSee = (officer: Officer, at: Point): boolean => {
+export const canSee = (officer: Pick<Officer, "x" | "z" | "facing">, at: Point): boolean => {
   const gap = Math.hypot(at.x - officer.x, at.z - officer.z);
   if (gap > OFFICER_SIGHT) return false;
   const off = Math.atan2(at.x - officer.x, at.z - officer.z) - officer.facing;
   return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) <= OFFICER_HALF_ANGLE;
 };
 
-const stepOfficer = (officer: Officer, dt: number) => {
+const walkTheBeat = (officer: Officer, dt: number) => {
+  // Back to the middle of the road first, if she has been after somebody.
+  const step = OFFICER_SPEED * dt;
+  if (Math.abs(officer.x) > step) {
+    officer.x -= Math.sign(officer.x) * step;
+    officer.facing = officer.x > 0 ? -Math.PI / 2 : Math.PI / 2;
+    return;
+  }
+  officer.x = 0;
   officer.clock += dt;
   officer.z += officer.direction * OFFICER_SPEED * dt;
   if (officer.z > BEAT.maxZ) officer.direction = -1;
@@ -164,12 +189,46 @@ const stepOfficer = (officer: Officer, dt: number) => {
   officer.facing = (officer.direction === 1 ? 0 : Math.PI) + Math.sin(officer.clock * 1.1) * 0.6;
 };
 
+const confiscate = (officer: Officer, game: Game): QuestEvent => {
+  game.granules = 0;
+  Object.assign(officer, { suspicion: 0, chaseFor: 0 });
+  return { type: "caught" };
+};
+
+/** She goes after anybody she sees carrying granules, and takes the lot if she gets to him. */
+const stepOfficer = ({ officer }: Quest, game: Game, dt: number, world: World): QuestEvent[] => {
+  const { player } = game;
+  const isSeen =
+    game.granules > 0 && player.safe === 0 && Math.abs(player.x) < OFFICER_PATCH && canSee(officer, player);
+  if (officer.chaseFor === 0) {
+    walkTheBeat(officer, dt);
+    officer.suspicion = isSeen ? officer.suspicion + dt : 0;
+    if (officer.suspicion < OFFICER_NOTICE_SECONDS) return [];
+    officer.chaseFor = OFFICER_GIVES_UP_SECONDS;
+    return [{ type: "spotted" }];
+  }
+  officer.chaseFor = isSeen ? OFFICER_GIVES_UP_SECONDS : Math.max(0, officer.chaseFor - dt);
+  if (game.granules === 0 || officer.chaseFor === 0) {
+    const gotAway = game.granules > 0;
+    Object.assign(officer, { suspicion: 0, chaseFor: 0 });
+    return gotAway ? [{ type: "gotAway" }] : [];
+  }
+  const gap = Math.hypot(player.x - officer.x, player.z - officer.z);
+  if (gap < OFFICER_REACH) return player.safe === 0 ? [confiscate(officer, game)] : [];
+  officer.facing = Math.atan2(player.x - officer.x, player.z - officer.z);
+  const next = {
+    x: officer.x + Math.sin(officer.facing) * OFFICER_CHASE_SPEED * dt,
+    z: officer.z + Math.cos(officer.facing) * OFFICER_CHASE_SPEED * dt,
+  };
+  next.x = Math.min(OFFICER_PATCH, Math.max(-OFFICER_PATCH, next.x));
+  next.z = Math.min(BEAT.maxZ, Math.max(BEAT.minZ, next.z));
+  Object.assign(officer, resolveCollisions(next, OFFICER_RADIUS, world.solids));
+  return [];
+};
+
 const sell = (quest: Quest, game: Game, customer: number): QuestEvent => {
   if (game.granules === 0) return { type: "noGranules" };
-  if (canSee(quest.officer, game.player)) {
-    game.granules = 0;
-    return { type: "caught" };
-  }
+  if (canSee(quest.officer, game.player)) return confiscate(quest.officer, game);
   game.granules -= 1;
   game.money += SALE_PRICE;
   quest.served[customer] = true;
@@ -257,7 +316,7 @@ export const stepQuest = (
   random: () => number = Math.random
 ): QuestEvent[] => {
   const events: QuestEvent[] = [];
-  if (isOnBeat(quest)) stepOfficer(quest.officer, dt);
+  if (isOnBeat(quest)) events.push(...stepOfficer(quest, game, dt, world));
   if (quest.stage === "elon") events.push(...stepElon(quest, game, dt, world, random));
 
   const person = nearestInReach(peopleToMeet(quest), game.player);
