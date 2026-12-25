@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
-import { BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS, ROADS } from "./camden";
+import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
@@ -90,7 +90,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = BUILDINGS.find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
-  const roads = ROADS.map(makeTraffic);
+  const roads = ALL_ROADS.map(makeTraffic);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -123,7 +123,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   snow.visible = false;
   const punks = PUNKS.map(({ x, z }, i) => {
     const { root } = makePerson(PUNK_LOOKS[i]);
-    root.position.set(x, 0, z);
+    // Sitting on the wall, with their boots dangling.
+    root.position.set(x, 0.42, z);
+    root.children[0].position.y -= 0.42;
     root.rotation.y = -Math.PI / 2;
     return root;
   });

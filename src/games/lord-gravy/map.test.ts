@@ -73,8 +73,8 @@ describe("getting about", () => {
   });
 
   it("keeps walkers on the bridges", () => {
-    for (const { middle, side } of PATHS) {
-      const [a, b] = [middle + side * 0.95, middle + side * 4.4];
+    for (const { middle, side, nearest, furthest } of PATHS) {
+      const [a, b] = [middle + side * nearest, middle + side * furthest];
       expect(BRIDGES.some(({ minX, maxX }) => Math.min(a, b) >= minX && Math.max(a, b) <= maxX)).toBe(true);
     }
   });

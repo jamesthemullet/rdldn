@@ -3,26 +3,28 @@ import { type Point, PUNKS, ROADS, STANDERS } from "./camden";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
-/** They keep to the two sides, clear of the officer in the middle and the people waiting by the walls. */
-export const NEAREST_MIDDLE = 0.95;
-export const FURTHEST_OUT = 4.4;
 
 type Path = {
   /** The line down the middle of the street, which they keep to one side of. */
   middle: number;
   side: 1 | -1;
+  /** How close to that line they get, and how far from it. */
+  nearest: number;
+  furthest: number;
   /** Where they turn round, having seen enough roadworks. */
   minZ: number;
   maxZ: number;
 };
-const HIGH_STREET = { middle: 0, minZ: -67, maxZ: 33 };
+/** On the pavement, clear of the buses. */
+const HIGH_STREET = { middle: 0, nearest: 2.4, furthest: 4.4, minZ: -67, maxZ: 33 };
+const BACK_STREET = { nearest: 0.95, furthest: 4.4 };
 /** Both sides of the High Street, a back street each side of it, then the parks. All but the first are only wide enough for one path. */
 export const PATHS: Path[] = [
   { ...HIGH_STREET, side: 1 },
   { ...HIGH_STREET, side: -1 },
-  { middle: -30.32, side: -1, minZ: -36, maxZ: 33 },
-  { middle: 30.32, side: 1, minZ: -67, maxZ: 33 },
-  { middle: -55.32, side: -1, minZ: -33, maxZ: 33 },
+  { ...BACK_STREET, middle: -30.32, side: -1, minZ: -36, maxZ: 33 },
+  { ...BACK_STREET, middle: 30.32, side: 1, minZ: -67, maxZ: 33 },
+  { ...BACK_STREET, middle: -55.32, side: -1, minZ: -33, maxZ: 33 },
 ];
 /** Which path each person takes, over and over. Most of them are on the High Street. */
 const SHARE_OUT = [0, 1, 2, 0, 1, 3, 0, 4];
@@ -62,8 +64,8 @@ export type Crowd = Walker[];
 
 const facingTowards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
 const between = (min: number, max: number, random: () => number) => min + random() * (max - min);
-const pickLane = ({ middle, side }: Path, random: () => number) =>
-  middle + side * between(NEAREST_MIDDLE + 0.2, FURTHEST_OUT, random);
+const pickLane = ({ middle, side, nearest, furthest }: Path, random: () => number) =>
+  middle + side * between(nearest + 0.2, furthest, random);
 
 export const createCrowd = (random: () => number = Math.random): Crowd => {
   const pathOf = (i: number) => PATHS[SHARE_OUT[i % SHARE_OUT.length]];
@@ -118,8 +120,8 @@ export const createStanders = (): Crowd => {
 };
 
 const stayOnSide = (walker: Walker) => {
-  const { middle, side } = walker.path;
-  walker.x = middle + side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, (walker.x - middle) * side));
+  const { middle, side, nearest, furthest } = walker.path;
+  walker.x = middle + side * Math.min(furthest, Math.max(nearest, (walker.x - middle) * side));
 };
 
 /** How far back from the road they wait. */
@@ -138,7 +140,7 @@ const isInTheWay = (walker: Walker, other: Point) => {
 };
 
 const walk = (walker: Walker, others: Point[], dt: number, random: () => number, greens: boolean[]) => {
-  const { middle, side, minZ, maxZ } = walker.path;
+  const { middle, side, nearest, furthest, minZ, maxZ } = walker.path;
   walker.chatIn = Math.max(0, walker.chatIn - dt);
   if (walker.pauseFor > 0) {
     walker.pauseFor = Math.max(0, walker.pauseFor - dt);
@@ -166,8 +168,8 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number,
     // Round whichever side they are already on, unless there isn't room to squeeze past on it.
     const out = (obstacle.x - middle) * side;
     let way = walker.x >= obstacle.x ? 1 : -1;
-    if (out > FURTHEST_OUT - PERSONAL_SPACE) way = -side;
-    if (out < NEAREST_MIDDLE + PERSONAL_SPACE) way = side;
+    if (out > furthest - PERSONAL_SPACE) way = -side;
+    if (out < nearest + PERSONAL_SPACE) way = side;
     across = way * SIDESTEP_SPEED;
   } else if (Math.abs(walker.lane - walker.x) > 0.1) across = Math.sign(walker.lane - walker.x) * DRIFT_SPEED;
 

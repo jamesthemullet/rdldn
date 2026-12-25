@@ -1,9 +1,9 @@
 // What goes along the road, and the lights that stop it.
 import * as THREE from "three";
-import type { Road } from "./camden";
+import { HIGH_STREET, type Point, type Road } from "./camden";
 import { ball, box, copies, makeSign, paint, part, shadow, type Vec } from "./models";
 import { merge, type Piece } from "./person-model";
-import { canWalk, type Kind, SIZES, type Traffic, type Vehicle } from "./traffic";
+import { canWalk, type Kind, placeOf, SIZES, type Traffic, type Vehicle } from "./traffic";
 
 const tyre = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 10).rotateX(Math.PI / 2);
 const barrel = new THREE.CylinderGeometry(1, 1, 1, 12).rotateZ(Math.PI / 2);
@@ -87,7 +87,7 @@ const BUILD: Record<Kind, (id: number) => Piece[]> = {
   ],
 };
 
-const makeVehicle = ({ kind, id, direction }: Vehicle) => {
+const makeVehicle = ({ kind, id, direction }: Vehicle, { isNorthbound }: Road) => {
   const root = new THREE.Group();
   // One shape each, because there can be a lot of them about.
   const body = merge(BUILD[kind](id));
@@ -96,6 +96,11 @@ const makeVehicle = ({ kind, id, direction }: Vehicle) => {
   const under = shadow(1);
   under.scale.set(length / 2 + 0.2, 1, width / 2 + 0.25);
   root.add(under, body);
+  // Always going north, and nothing with a sign on it goes that way.
+  if (isNorthbound) {
+    body.rotation.y = Math.PI / 2;
+    under.rotation.y = Math.PI / 2;
+  }
   if (kind === "tanker") {
     // Always on the side that faces the camera.
     const sign = makeSign("GRAVY", 3.4);
@@ -106,15 +111,19 @@ const makeVehicle = ({ kind, id, direction }: Vehicle) => {
 };
 
 /** Black and white, with a light at each end. */
-const makeCrossings = ({ minZ, maxZ, crossings }: Road) => {
+const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
   const root = new THREE.Group();
+  // The lights are already there, on the roads it crosses.
+  if (isNorthbound) return { root, show: () => {} };
   const stripes = crossings.flatMap(({ x, halfWidth }) => {
     const across = halfWidth - 0.6;
     const count = Math.floor((across * 2) / 1);
     return Array.from({ length: count }, (_, i) => ({
       at: [x - across + (i + 0.5) * ((across * 2) / count), 0.042, (minZ + maxZ) / 2] as Vec,
       size: [0.5, 0.02, maxZ - minZ - 0.3] as Vec,
-    }));
+    }))
+      // The buses go through the middle of the ones on the High Street.
+      .filter(({ at }) => Math.abs(at[0]) > HIGH_STREET.maxZ + 0.3);
   });
   const red = new THREE.MeshBasicMaterial({ color: "#ff3b2f" });
   const green = new THREE.MeshBasicMaterial({ color: "#35e06a" });
@@ -141,7 +150,7 @@ export const makeTraffic = (road: Road) => {
   const crossings = makeCrossings(road);
   root.add(crossings.root);
   const models = new Map<number, ReturnType<typeof makeVehicle>>();
-  const draw = (traffic: Traffic, isInView: (vehicle: Vehicle) => boolean) => {
+  const draw = (traffic: Traffic, isInView: (at: Point) => boolean) => {
     crossings.show(canWalk(traffic));
     const here = new Set(traffic.vehicles.map(({ id }) => id));
     for (const [id, model] of models) {
@@ -153,12 +162,13 @@ export const makeTraffic = (road: Road) => {
     for (const vehicle of traffic.vehicles) {
       let model = models.get(vehicle.id);
       if (!model) {
-        model = makeVehicle(vehicle);
+        model = makeVehicle(vehicle, road);
         models.set(vehicle.id, model);
         root.add(model.root);
       }
-      model.root.visible = isInView(vehicle);
-      model.root.position.set(vehicle.x, 0, vehicle.z);
+      const at = placeOf(traffic, vehicle);
+      model.root.visible = isInView(at);
+      model.root.position.set(at.x, 0, at.z);
     }
   };
   return { root, draw };

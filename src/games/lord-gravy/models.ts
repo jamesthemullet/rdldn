@@ -12,6 +12,7 @@ import {
   BURRITO_STALL,
   type Building,
   CANAL,
+  HIGH_STREET,
   HILLS,
   heightAt,
   INTERACTABLES,
@@ -24,6 +25,7 @@ import {
 } from "./camden";
 import { makeFrontage } from "./frontage-models";
 import type { Season } from "./seasons";
+import { makeRailwayBridge, makeStuckOn } from "./shop-models";
 
 // Flat things on the ground each need their own height. Two at the same height flicker as the
 // camera moves, because the graphics card can't tell which is on top.
@@ -123,7 +125,7 @@ export type BuildingModel = {
 };
 
 const makeBuilding = (building: Building): BuildingModel => {
-  const { x, z, w, d, h, sign } = building;
+  const { x, z, w, d, h, sign, stuckOn } = building;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const wall = paint(building.wall);
@@ -157,6 +159,11 @@ const makeBuilding = (building: Building): BuildingModel => {
     // Tipped back towards the camera so that it can be read from above.
     mesh.rotation.x = -0.5;
     group.add(mesh);
+  }
+  if (stuckOn) {
+    const thing = makeStuckOn(stuckOn, [0, h - 0.9, front + 0.4]);
+    materials.push(...thing.materials);
+    group.add(thing.root);
   }
   return { building, group, materials, roof };
 };
@@ -340,8 +347,10 @@ export const makeCamden = () => {
     flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, minZ - BEYOND, CANAL.minZ, 0, 1),
   ];
   const roads = [
-    flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
-    flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
+    // The High Street, then the bit that goes over the bridge.
+    flat("#5a5a62", HIGH_STREET.minZ, HIGH_STREET.maxZ, CANAL.maxZ, maxZ + BEYOND, ROAD),
+    flat("#5a5a62", HIGH_STREET.minZ, HIGH_STREET.maxZ, minZ - BEYOND, CANAL.minZ, ROAD),
+    flat("#5a5a62", HIGH_STREET.minZ, HIGH_STREET.maxZ, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK + 0.01),
     ...ROADS.map((road) => flat("#5a5a62", minX - BEYOND, maxX + BEYOND, road.minZ, road.maxZ, CROSS_ROAD)),
     // The back streets. The west one stops at the edge of the Heath.
     flat("#5a5a62", -35, -31, CANAL.maxZ, maxZ + BEYOND, ROAD),
@@ -441,7 +450,7 @@ export const makeCamden = () => {
     );
   }
 
-  const buildings = BUILDINGS.map(makeBuilding);
+  const buildings: BuildingModel[] = [...BUILDINGS.map(makeBuilding), makeRailwayBridge()];
   /** Everything big enough to be worth not drawing when he is nowhere near it. */
   const scenery = [...buildings.map(({ group }) => group), makeBurritoStall(), round];
   const bikePiles = BIKE_PILES.map(makeBikePile);

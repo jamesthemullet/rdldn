@@ -96,11 +96,11 @@ describe("dealing granules", () => {
     expect(canSee(officer, { x: 0, z: 30 })).toBe(false);
   });
 
-  /** Four metres in front of her, in the middle of the road. */
+  /** Five metres in front of her, on her side of the road. */
   const spotted = () => {
     const scene = dealing();
     Object.assign(scene.quest.officer, { z: 8, direction: 1, clock: 0 });
-    Object.assign(scene.game.player, { x: 0, z: 13 });
+    Object.assign(scene.game.player, { x: 3.2, z: 13 });
     return scene;
   };
 
@@ -125,7 +125,7 @@ describe("dealing granules", () => {
     const events = Array.from({ length: 60 * 12 }, () => tick(away.game, away.quest)).flat();
     expect(events).toEqual([{ type: "gotAway" }]);
     expect(away.game.granules).toBeGreaterThan(0);
-    expect(away.quest.officer.x).toBe(0);
+    expect(away.quest.officer.x).toBe(3.2);
   });
 
   it("gives every customer a regular chance to buy unseen", () => {

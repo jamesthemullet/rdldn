@@ -358,7 +358,7 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          "He needs cash. The Enterprise, just north of the High Street bridge, pays him to collect glasses.",
+          "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
 });
 
@@ -763,7 +763,7 @@ export const DAVE_ON_ELON: Conversation = {
 
 export const DAVE_REMINDER_ELON: Conversation = {
   speaker: "Dripping Dave",
-  lines: ["“The park behind The Enterprise. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+  lines: ["“The park behind the market. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
 };
 
 /** Each clue points at something in the review of the pub where the potato is. */
@@ -1020,7 +1020,7 @@ export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! On
 
 export const QUIPS = {
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
-  beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, your majesty!”", "“Is that crown a HELMET? No? MOVE!”"],
+  beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
   runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],

@@ -31,8 +31,8 @@ export const CUSTOMERS: Point[] = [
 ];
 export const ELON_HOME: Point = { x: -24, z: -19 };
 
-/** The officer walks up and down the High Street, looking from side to side. */
-const BEAT = { minZ: -27, maxZ: 27 };
+/** The officer walks up and down one side of the High Street, looking from side to side. */
+const BEAT = { x: 3.2, minZ: -27, maxZ: 27 };
 const OFFICER_SPEED = 2.6;
 export const OFFICER_SIGHT = 11;
 export const OFFICER_HALF_ANGLE = 0.8;
@@ -98,7 +98,7 @@ export type QuestEvent =
 export const createQuest = (save?: QuestSave, random: () => number = Math.random): Quest => ({
   stage: save?.stage ?? "new",
   served: save?.served ?? CUSTOMERS.map(() => false),
-  officer: { x: 0, z: -10, facing: 0, direction: 1, clock: 0, suspicion: 0, chaseFor: 0 },
+  officer: { x: BEAT.x, z: -10, facing: 0, direction: 1, clock: 0, suspicion: 0, chaseFor: 0 },
   elon: { ...ELON_HOME, facing: Math.PI / 2, state: "aiming", left: ELON_AIM_SECONDS, hitBySwing: 0 },
   elonHits: save?.elonHits ?? 0,
   potatoAt: save?.potatoAt ?? POTATO_PUBS[Math.floor(random() * POTATO_PUBS.length)],
@@ -174,14 +174,15 @@ export const canSee = (officer: Pick<Officer, "x" | "z" | "facing">, at: Point):
 };
 
 const walkTheBeat = (officer: Officer, dt: number) => {
-  // Back to the middle of the road first, if she has been after somebody.
+  // Back to her side of the road first, if she has been after somebody.
   const step = OFFICER_SPEED * dt;
-  if (Math.abs(officer.x) > step) {
-    officer.x -= Math.sign(officer.x) * step;
-    officer.facing = officer.x > 0 ? -Math.PI / 2 : Math.PI / 2;
+  const off = officer.x - BEAT.x;
+  if (Math.abs(off) > step) {
+    officer.x -= Math.sign(off) * step;
+    officer.facing = off > 0 ? -Math.PI / 2 : Math.PI / 2;
     return;
   }
-  officer.x = 0;
+  officer.x = BEAT.x;
   officer.clock += dt;
   officer.z += officer.direction * OFFICER_SPEED * dt;
   if (officer.z > BEAT.maxZ) officer.direction = -1;

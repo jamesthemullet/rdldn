@@ -8,7 +8,6 @@ import {
   PEA_HOMES,
   PICNICS,
   PUDDLE_HOMES,
-  ROADS,
   SOLIDS,
   START,
 } from "./camden";
@@ -119,7 +118,7 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canWalk, createTraffic, stepTraffic, type TrafficEvent } from "./traffic";
+import { canWalk, createAllTraffic, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -202,7 +201,7 @@ const start = () => {
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
-  const traffic = ROADS.map(createTraffic);
+  const traffic = createAllTraffic(WORLD);
   const overheard = createOverheard();
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -866,7 +865,7 @@ const start = () => {
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
       if (!visit && !talk.isOpen()) {
         const people = isOnBeat(quest) ? [...crowd, quest.officer] : crowd;
-        for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS).forEach(handleTraffic);
+        for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
       if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));

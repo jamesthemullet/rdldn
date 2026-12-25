@@ -81,7 +81,7 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
 test("he can work a shift collecting glasses", async ({ page }) => {
   // A shift lasts 45 seconds.
   test.setTimeout(90_000);
-  await startWith({ x: -11, z: -8, money: 0 })(page);
+  await startWith({ x: 11, z: -23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   // The job is offered at the door, so nobody has to find the bar first.
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
@@ -94,7 +94,7 @@ test("he can work a shift collecting glasses", async ({ page }) => {
 });
 
 test("the zoom buttons, wheel and saved zoom work", async ({ page }) => {
-  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
   const zoom = () => page.evaluate(() => Number(localStorage.getItem("lord-gravy-zoom")));
@@ -111,7 +111,7 @@ test("the zoom buttons, wheel and saved zoom work", async ({ page }) => {
 });
 
 test("dragging looks around without moving him or breaking the zoom", async ({ page }) => {
-  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
   const view = page.locator("#view");
@@ -127,7 +127,7 @@ test("dragging looks around without moving him or breaking the zoom", async ({ p
     window.dispatchEvent(new Event("pagehide"));
     return { ...JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}"), zoom: localStorage.getItem("lord-gravy-zoom") };
   });
-  expect(save).toMatchObject({ x: 0, z: 22, zoom: "1" });
+  expect(save).toMatchObject({ x: 3.5, z: 23, zoom: "1" });
 });
 
 const withQuest = (quest: object) => (page: Page) =>
@@ -187,7 +187,7 @@ test("he is told where to earn money when he can't afford a roast", async ({ pag
 });
 
 test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
-  await startWith({ x: 20, z: 14.8, money: 10 })(page);
+  await startWith({ x: -7.5, z: -10.2, money: 10 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Buy it (£3)" }).click();
@@ -359,7 +359,7 @@ for (const [date, shown] of [
   test(`the streets can be drawn on ${shown}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await startWith({ x: 0, z: 22, money: 0 })(page);
+    await startWith({ x: 3.5, z: 23, money: 0 })(page);
     await page.goto(`/games/lord-gravy?date=${date}`);
     await expect(page.locator("#date")).toHaveText(shown, { timeout: 30_000 });
     await page.waitForTimeout(500);
