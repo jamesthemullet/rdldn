@@ -22,6 +22,8 @@ export type Renderer = {
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
+  /** Where a spot just above somebody's head is on the screen, in pixels. */
+  toScreen: (at: Point) => { x: number; y: number };
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -93,15 +95,17 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   const drawCrowd = (crowd: Crowd) => {
-    crowd.forEach(({ x, z, facing, speed, pauseFor }, i) => {
-      const { root, canHop } = passersBy[i];
-      const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + i);
+    for (const { root } of passersBy) root.visible = false;
+    for (const { look, x, z, facing, speed, pauseFor } of crowd) {
+      const { root, canHop } = passersBy[look];
+      root.visible = true;
+      const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
       root.position.set(x, Math.abs(stride) * 0.07, z);
       // Turning takes a moment, the short way round.
       const turn = Math.atan2(Math.sin(facing - root.rotation.y), Math.cos(facing - root.rotation.y));
       root.rotation.y += turn * 0.15;
       root.rotation.z = stride * 0.04;
-    });
+    }
   };
 
   const drawBaddies = (game: Game) => {
@@ -288,6 +292,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     },
     setZoom: (next) => {
       zoomTarget = next;
+    },
+    toScreen: ({ x, z }) => {
+      const spot = new THREE.Vector3(x, 2.5, z).project(camera);
+      return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight };
     },
     jumpToPlayer: () => {
       shouldJump = true;

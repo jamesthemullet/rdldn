@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MAX_CARRIED } from "./glasses";
 import { ball, box, copies, paint, part, type Vec } from "./models";
-import { PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
+import { BAR_STAFF, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { BAR, DOORMAT, ROOM, TABLES } from "./room";
 import { DINNER_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
@@ -93,6 +93,10 @@ const makePubDressing = (id: string, look: Look) => {
     root.add(person.root);
     return person;
   });
+  // Standing in the back of the bar, which hides everything below the elbows.
+  const { root: staff } = makePerson(BAR_STAFF[id]);
+  staff.position.set(2, 0, BAR.z - 0.35);
+  root.add(staff);
   const roast = makeRoast(look);
   root.add(roast);
   return { root, people, roast };

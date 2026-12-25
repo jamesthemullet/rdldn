@@ -8,6 +8,7 @@ import {
   PERSONAL_SPACE,
   stepCrowd,
   TURN_AT,
+  thinOut,
 } from "./crowd";
 import { PASSERS_BY } from "./people";
 import { createGame, type Game, type Input, step, type World } from "./sim";
@@ -107,6 +108,16 @@ describe("the High Street crowd", () => {
       run(createCrowd(random), game, { ...still, z: -1 }, 16, random);
       expect(game.player.z).toBeLessThan(-30);
     }
+  });
+
+  it("only sends people home while they are out of sight", () => {
+    const crowd = createCrowd(seeded(1));
+    const nearby = crowd.filter(({ z }) => Math.abs(z - 22) <= 30);
+    thinOut(crowd, 6, START);
+    expect(crowd.length).toBeLessThan(PASSERS_BY.length);
+    expect(crowd).toEqual(expect.arrayContaining(nearby));
+    thinOut(crowd, 6, { x: 0, z: 200 });
+    expect(crowd).toHaveLength(6);
   });
 
   it("slows him down when somebody is in front of him", () => {

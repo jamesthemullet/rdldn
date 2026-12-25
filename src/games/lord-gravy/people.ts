@@ -254,10 +254,30 @@ export const DAVE_LOOK: Person = {
 
 export const OFFICER_LOOK: Person = {
   skin: SKIN.dark,
-  hair: { style: "short", colour: HAIR.grey },
+  hair: { style: "bob", colour: HAIR.black },
   top: "#d5f02e",
   bottom: "#22262e",
   glasses: true,
+};
+
+/** Whoever is behind the bar in each pub. Made up, and only a face: real pubs' staff are off limits. */
+export const BAR_STAFF: Record<string, Person> = {
+  "spread-eagle": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#2f5a6b", bottom: BLACK },
+  "lock-tavern": {
+    skin: SKIN.pale,
+    hair: { style: "bob", colour: "#d0589a" },
+    top: "#e8e2d4",
+    bottom: BLACK,
+    glasses: true,
+  },
+  enterprise: { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#e8e2d4", bottom: DENIM, beard: true },
+  "lord-southampton": {
+    skin: SKIN.olive,
+    hair: { style: "short", colour: HAIR.black },
+    headwear: { style: "headscarf", colour: "#8a3a5a" },
+    top: "#e8e2d4",
+    bottom: BLACK,
+  },
 };
 
 const passerBy = (

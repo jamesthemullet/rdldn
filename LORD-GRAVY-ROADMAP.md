@@ -52,7 +52,7 @@ Camden sets the standard that every other area copies.
 ### People
 - [x] A person builder with varied skin tones, hair, ages, builds and clothes, for men and women alike. Include headscarves and turbans, wheelchair users, and people with canes or guide dogs. Use it for everyone already in the game.
 - [x] A busy High Street: people walking about, stopping, chatting and getting in the way.
-- [ ] Things to overhear as he passes, and a mix of people in the parts that matter: quest givers, bar staff and experts, never the punchline for who they are.
+- [x] Things to overhear as he passes, and a mix of people in the parts that matter: quest givers, bar staff and experts, never the punchline for who they are.
 - [ ] Check that the crowd still runs smoothly on a phone, with fewer people on slower ones.
 
 ### The calendar

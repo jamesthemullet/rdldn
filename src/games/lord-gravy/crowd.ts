@@ -19,7 +19,9 @@ const CHAT_CHANCE = 0.35;
 const CHAT_AGAIN_SECONDS = 20;
 const PASSED_SECONDS = 3;
 
-type Walker = Point & {
+export type Walker = Point & {
+  /** Which of PASSERS_BY this is. */
+  look: number;
   /** Which half of the street: -1 is west, 1 is east. They never cross over. */
   side: 1 | -1;
   direction: 1 | -1;
@@ -30,6 +32,8 @@ type Walker = Point & {
   /** Seconds left of standing still, or 0 when walking. */
   pauseFor: number;
   nextStop: number;
+  /** Who they have stopped to talk to. */
+  friend: Walker | null;
   /** Seconds until they would stop for another chat. */
   chatIn: number;
 };
@@ -44,6 +48,7 @@ export const createCrowd = (random: () => number = Math.random): Crowd =>
     const direction = i % 4 < 2 ? 1 : -1;
     const lane = pickLane(side, random);
     return {
+      look: i,
       x: lane,
       z: -TURN_AT + 1 + (i / (PASSERS_BY.length - 1)) * (TURN_AT - 1) * 2,
       side,
@@ -53,6 +58,7 @@ export const createCrowd = (random: () => number = Math.random): Crowd =>
       facing: direction === 1 ? 0 : Math.PI,
       pauseFor: 0,
       nextStop: between(3, 20, random),
+      friend: null,
       chatIn: 0,
     };
   });
@@ -72,6 +78,7 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
   walker.chatIn = Math.max(0, walker.chatIn - dt);
   if (walker.pauseFor > 0) {
     walker.pauseFor = Math.max(0, walker.pauseFor - dt);
+    if (walker.pauseFor === 0) walker.friend = null;
     return;
   }
   walker.nextStop -= dt;
@@ -117,7 +124,19 @@ const maybeChat = (a: Walker, b: Walker, random: () => number) => {
   for (const [walker, friend] of [[a, b], [b, a]]) {
     walker.chatIn = isChatting ? CHAT_AGAIN_SECONDS : PASSED_SECONDS;
     walker.pauseFor = seconds;
-    if (isChatting) walker.facing = facingTowards(walker, friend);
+    if (!isChatting) continue;
+    walker.friend = friend;
+    walker.facing = facingTowards(walker, friend);
+  }
+};
+
+/** Far enough away that nobody sees them go, even zoomed out. */
+const OUT_OF_SIGHT = 30;
+
+/** Sends people home until there are this many, but only while he can't see them leave. */
+export const thinOut = (crowd: Crowd, size: number, player: Point) => {
+  for (let i = crowd.length - 1; i >= 0 && crowd.length > size; i -= 1) {
+    if (Math.abs(crowd[i].z - player.z) > OUT_OF_SIGHT && !crowd[i].friend) crowd.splice(i, 1);
   }
 };
 
