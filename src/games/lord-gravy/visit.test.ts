@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { INTERACTABLES } from "./camden";
+import { PUB_WORDS } from "./dialogue";
+import { PUBS } from "./pubs";
+import { DOORMAT } from "./room";
+import type { Input } from "./sim";
+import { DINNER_TABLE, PEOPLE_SPOTS, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
+
+const still: Input = { x: 0, z: 0, use: false, ladle: false };
+const frame = 1 / 60;
+const walk = (visit: Visit, input: Partial<Input>, frames: number) =>
+  Array.from({ length: frames }, () => stepVisit(visit, { ...still, ...input }, frame)).flat();
+
+describe("visiting a pub", () => {
+  it("starts away from the door, so he doesn't fall straight back out", () => {
+    expect(walk(startVisit("lock-tavern"), {}, 60)).toEqual([]);
+  });
+
+  it("lets him out by the door", () => {
+    expect(walk(startVisit("lock-tavern"), { z: 1 }, 120)).toContainEqual({ type: "leave" });
+  });
+
+  it("won't let him leave a roast he has paid for", () => {
+    const visit = startVisit("lock-tavern");
+    visit.hasOrdered = true;
+    const events = walk(visit, { z: 1 }, 120);
+    expect(events).toContainEqual({ type: "forgotDinner" });
+    expect(events).not.toContainEqual({ type: "leave" });
+  });
+
+  it.each([
+    ["bar", { x: 0, z: -3.6 }],
+    ["wall", { x: WALL_SPOT.x, z: WALL_SPOT.z }],
+    ["person-0", { x: PEOPLE_SPOTS[0].x, z: PEOPLE_SPOTS[0].z + 1 }],
+    ["person-1", { x: PEOPLE_SPOTS[1].x, z: PEOPLE_SPOTS[1].z + 1 }],
+  ])("lets him use the %s", (id, at) => {
+    const visit = startVisit("lock-tavern");
+    Object.assign(visit.player, at);
+    expect(walk(visit, { use: true }, 1)).toEqual([{ type: "use", id }]);
+  });
+
+  it("only serves dinner once he has ordered", () => {
+    const visit = startVisit("lock-tavern");
+    Object.assign(visit.player, { x: DINNER_TABLE.x, z: DINNER_TABLE.z - 1.4 });
+    expect(walk(visit, { use: true }, 1)).toEqual([]);
+    visit.hasOrdered = true;
+    expect(walk(visit, { use: true }, 1)).toEqual([{ type: "use", id: "dinner" }]);
+  });
+
+  it("can walk from the door to the bar without getting stuck", () => {
+    const visit = startVisit("lock-tavern");
+    walk(visit, { z: -1 }, 180);
+    expect(visit.nearby?.id).toBe("bar");
+    expect(visit.player.z).toBeLessThan(DOORMAT.z - 5);
+  });
+
+  it.each(PUBS)("has people and a wall worth reading in $id", ({ id }) => {
+    expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
+    expect(PUB_WORDS[id].wall.lines.length).toBeGreaterThan(0);
+    expect(INTERACTABLES.find((thing) => thing.id === id)?.verb).toBe("Go in");
+  });
+});
+
+describe("reaching his dinner", () => {
+  it.each([
+    ["the wall", -7.5],
+    ["the middle aisle", -2.9],
+  ])("works from %s", (_, x) => {
+    const visit = startVisit("lock-tavern");
+    visit.hasOrdered = true;
+    Object.assign(visit.player, { x, z: 3.4 });
+    stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
+    expect(visit.nearby?.id).toBe("dinner");
+  });
+});

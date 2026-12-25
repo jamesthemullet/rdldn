@@ -1,0 +1,184 @@
+import { expect, type Page, test } from "@playwright/test";
+
+test("Lord Gravy can start the game, walk about and keep his progress", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/games/lord-gravy");
+
+  const talk = page.locator("#talk");
+  await expect(talk).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(talk).toBeHidden();
+
+  const savedX = () =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+      return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").x as number;
+    });
+  const before = await savedX();
+  await page.keyboard.down("ArrowRight");
+  await expect.poll(savedX).toBeGreaterThan(before + 1);
+  await page.keyboard.up("ArrowRight");
+
+  await page.reload();
+  await expect(page.locator("#money")).toHaveText("£10", { timeout: 30_000 });
+  await expect(talk).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+const startWith = (save: object) => (page: Page) =>
+  page.addInitScript((value) => {
+    localStorage.setItem("lord-gravy-save-v1", value);
+  }, JSON.stringify({ energy: 3, peasSquashed: 0, granules: 0, eatenAt: [], ...save }));
+
+/** Goes through the door he is standing at, then up to the bar. */
+const goToBar = async (page: Page) => {
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#ladle")).toBeHidden();
+  await page.keyboard.down("ArrowUp");
+  await expect(page.locator("#prompt")).toHaveText("The bar");
+  await page.keyboard.up("ArrowUp");
+  await page.getByRole("button", { name: "Order" }).click();
+};
+
+test("he can buy a roast and win money for guessing its score", async ({ page }) => {
+  await startWith({ x: 11, z: 16, money: 30 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await expect(page.locator("#talk-review")).toBeHidden();
+  await page.getByRole("button", { name: "Buy it (£23)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#money")).toHaveText("£7");
+  // Across to the left-hand aisle, then down to the table by the door.
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("Score out of 10").fill("3.5");
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await expect(page.getByRole("heading", { name: "The real score: 3.50" })).toBeVisible();
+  await expect(page.locator("#money")).toHaveText("£15");
+  await expect(page.locator("#energy-text")).toHaveText("6 of 6");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-review")).toHaveAttribute("href", "/the-lock-tavern-camden/");
+});
+
+test("he can work a shift collecting glasses", async ({ page }) => {
+  // A shift lasts 45 seconds.
+  test.setTimeout(90_000);
+  await startWith({ x: -11, z: -8, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  // The job is offered at the door, so nobody has to find the bar first.
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Start a shift" }).click();
+  await expect(page.locator("#job")).toContainText("Carrying 0");
+  await expect(page.getByRole("heading", { name: "Time, please" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("#job")).toBeHidden();
+});
+
+test("the zoom buttons, wheel and saved zoom work", async ({ page }) => {
+  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  const zoom = () => page.evaluate(() => Number(localStorage.getItem("lord-gravy-zoom")));
+  expect(await zoom()).toBe(1);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  expect(await zoom()).toBeGreaterThan(1);
+  await page.mouse.move(400, 300);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(zoom).toBeLessThan(1.2);
+  const chosen = await zoom();
+  await page.reload();
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  expect(await zoom()).toBe(chosen);
+});
+
+test("dragging looks around without moving him or breaking the zoom", async ({ page }) => {
+  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  const view = page.locator("#view");
+  await page.waitForTimeout(500);
+  const before = await view.screenshot();
+  await page.mouse.move(600, 300);
+  await page.mouse.down();
+  await page.mouse.move(300, 400, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect((await view.screenshot()).equals(before)).toBe(false);
+  const save = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return { ...JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}"), zoom: localStorage.getItem("lord-gravy-zoom") };
+  });
+  expect(save).toMatchObject({ x: 0, z: 22, zoom: "1" });
+});
+
+const withQuest = (quest: object) => (page: Page) =>
+  page.addInitScript((value) => {
+    localStorage.setItem("lord-gravy-quest-v1", value);
+  }, JSON.stringify({ served: [], elonHits: 0, potatoAt: "spread-eagle", hasPotato: false, ...quest }));
+
+test("he can take a job from Dave and sell some granules", async ({ page }) => {
+  await startWith({ x: -4, z: 6, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "I’m in" }).click();
+  await expect(page.locator("#objective")).toHaveText("Sell granules, unseen · Sold 0/5");
+  await expect(page.locator("#granules")).toHaveText("3");
+});
+
+test("eating at the right pub wins the golden potato, and the game remembers", async ({ page }) => {
+  await startWith({ x: -12, z: 16, money: 30, eatenAt: ["spread-eagle"] })(page);
+  await withQuest({ stage: "clue" })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£16)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.getByRole("heading", { name: "A Golden Roast Potato!" })).toBeVisible();
+  await expect(page.locator("#potatoes")).toHaveText("1");
+  const saved = await page.evaluate(() => localStorage.getItem("lord-gravy-quest-v1") ?? "");
+  expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
+});
+
+test("he is told where to earn money when he can't afford a roast", async ({ page }) => {
+  await startWith({ x: -12, z: 16, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("The Enterprise");
+  await expect(page.getByRole("button", { name: /Buy it/ })).toBeHidden();
+});
+
+test("lines can be marked as meh, listed and cleared", async ({ page }) => {
+  await startWith({ x: 6.5, z: 5, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#meh-open")).toBeHidden();
+  await page.getByRole("button", { name: "Read", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Meh", exact: true }).click();
+  await expect(page.locator("#talk-meh")).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.getByRole("button", { name: "Meh list (1)" }).click();
+  await expect(page.locator("#meh-lines")).toHaveValue(/^Regent’s Canal: “I would say/);
+  await page.getByRole("button", { name: "Clear the list" }).click();
+  await expect(page.locator("#meh-list")).toBeHidden();
+  await expect(page.locator("#meh-open")).toBeHidden();
+});

@@ -1,0 +1,340 @@
+// Everything on screen is built from simple shapes, so there are no models or images to download.
+import * as THREE from "three";
+import {
+  BOUNDS,
+  BRIDGE,
+  BUILDINGS,
+  type Building,
+  CANAL,
+  INTERACTABLES,
+  ROUNDHOUSE,
+  STALLS,
+  TREES,
+} from "./camden";
+
+// Flat things on the ground each need their own height. Two at the same height flicker as the
+// camera moves, because the graphics card can't tell which is on top.
+const CROSS_ROAD = 0.01;
+const ROAD = 0.02;
+const BRIDGE_DECK = 0.05;
+const SHADOW = 0.07;
+export const SPLAT = 0.09;
+
+const GOLD = "#f0b13e";
+const DARK = "#2a1508";
+export const box = new THREE.BoxGeometry(1, 1, 1);
+export const ball = new THREE.IcosahedronGeometry(1, 1);
+const disc = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2);
+
+export const paint = (color: string) => new THREE.MeshLambertMaterial({ color, flatShading: true });
+const shadowPaint = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.22 });
+
+export type Vec = [number, number, number];
+export const part = <M extends THREE.Material>(
+  geometry: THREE.BufferGeometry,
+  material: M,
+  at: Vec,
+  size: Vec = [1, 1, 1]
+) => {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...at);
+  mesh.scale.set(...size);
+  return mesh;
+};
+export const shadow = (radius: number) => part(disc, shadowPaint, [0, SHADOW, 0], [radius, 1, radius]);
+
+/** One draw call for many copies of a shape. */
+export const copies = (geometry: THREE.BufferGeometry, color: string, places: { at: Vec; size: Vec }[]) => {
+  const mesh = new THREE.InstancedMesh(geometry, paint(color), places.length);
+  const matrix = new THREE.Matrix4();
+  places.forEach(({ at, size }, i) => {
+    matrix.makeScale(...size).setPosition(...at);
+    mesh.setMatrixAt(i, matrix);
+  });
+  mesh.computeBoundingSphere();
+  return mesh;
+};
+
+const signTexture = (text: string) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 80;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = DARK;
+    context.fillRect(0, 0, 512, 80);
+    context.strokeStyle = GOLD;
+    context.lineWidth = 6;
+    context.strokeRect(5, 5, 502, 70);
+    context.fillStyle = GOLD;
+    context.font = "bold 44px Georgia, serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(text, 256, 43, 470);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+};
+
+export type BuildingModel = { building: Building; group: THREE.Group; materials: THREE.Material[] };
+
+const makeBuilding = (building: Building): BuildingModel => {
+  const { x, z, w, d, h, sign } = building;
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+  const wall = paint(building.wall);
+  const roof = paint(building.roof);
+  const window = new THREE.MeshLambertMaterial({ color: "#ffe9a8", emissive: "#6b4a10" });
+  const wood = paint(DARK);
+  const materials: THREE.Material[] = [wall, roof, window, wood];
+  const front = d / 2;
+  group.add(
+    part(box, wall, [0, h / 2, 0], [w, h, d]),
+    part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
+    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9]),
+    part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1])
+  );
+  const windowCount = Math.floor(w / 2.2);
+  for (let i = 0; i < windowCount; i += 1) {
+    const at = (i - (windowCount - 1) / 2) * 2.1;
+    if (Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
+    group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
+  }
+  if (sign) {
+    const board = new THREE.MeshBasicMaterial({ map: signTexture(sign) });
+    materials.push(board);
+    const width = Math.min(w - 0.5, 8);
+    const mesh = part(new THREE.PlaneGeometry(1, 1), board, [0, 2.95, front + 0.35], [width, width * 0.156, 1]);
+    // Tipped back towards the camera so that it can be read from above.
+    mesh.rotation.x = -0.5;
+    group.add(mesh);
+  }
+  return { building, group, materials };
+};
+
+/** How far the scenery carries on past the roadworks, so the edge of the world stays out of sight. */
+const BEYOND = 40;
+
+const flat = (color: string, minX: number, maxX: number, minZ: number, maxZ: number, y: number, depth = 0.1) =>
+  part(
+    box,
+    paint(color),
+    [(minX + maxX) / 2, y - depth / 2, (minZ + maxZ) / 2],
+    [maxX - minX, depth, maxZ - minZ]
+  );
+
+/** Camden is ringed by roadworks. Nobody is working on them. */
+const makeRoadworks = () => {
+  const { minX, maxX, minZ, maxZ } = BOUNDS;
+  const spots: { x: number; z: number; alongX: boolean }[] = [];
+  for (let x = minX + 1; x < maxX; x += 2) {
+    spots.push({ x, z: minZ, alongX: true }, { x, z: maxZ, alongX: true });
+  }
+  for (let z = minZ + 1; z < maxZ; z += 2) {
+    if (z > CANAL.minZ - 1 && z < CANAL.maxZ + 1) continue;
+    spots.push({ x: minX, z, alongX: false }, { x: maxX, z, alongX: false });
+  }
+  const barriers = (color: string, keep: (i: number) => boolean) =>
+    copies(
+      box,
+      color,
+      spots
+        .filter((_, i) => keep(Math.floor(i / 2)))
+        .map(({ x, z, alongX }) => ({ at: [x, 0.5, z], size: alongX ? [1.9, 1, 0.25] : [0.25, 1, 1.9] }))
+    );
+  return [barriers("#d2372f", (i) => i % 2 === 0), barriers("#f4efe4", (i) => i % 2 === 1)];
+};
+
+export const makeCamden = () => {
+  const town = new THREE.Group();
+  const { minX, maxX, minZ, maxZ } = BOUNDS;
+  town.add(
+    flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, CANAL.maxZ, maxZ + BEYOND, 0, 1),
+    flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, minZ - BEYOND, CANAL.minZ, 0, 1),
+    flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
+    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
+    flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
+    flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
+    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
+    ...makeRoadworks(),
+    flat("#6aa84f", minX, -18, minZ, -6, 0.02),
+    part(box, paint("#3a3a42"), [BRIDGE.minX, 0.5, 0], [0.3, 1, 6.6]),
+    part(box, paint("#3a3a42"), [BRIDGE.maxX, 0.5, 0], [0.3, 1, 6.6])
+  );
+  const dashes = [];
+  for (let z = minZ + 1; z < maxZ; z += 3) {
+    if (Math.abs(z) > 4) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
+  }
+  town.add(copies(box, "#e9d26a", dashes));
+
+  const boats = [
+    { x: -17, color: "#b5342c" },
+    { x: 18, color: "#2f6b45" },
+  ];
+  for (const { x, color } of boats) {
+    town.add(
+      part(box, paint("#33251c"), [x, -0.35, -0.8], [9, 0.7, 2]),
+      part(box, paint(color), [x + 0.6, 0.35, -0.8], [6.5, 0.8, 1.5])
+    );
+  }
+
+  const trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 6);
+  town.add(
+    copies(trunk, "#6b4526", TREES.map(({ x, z }) => ({ at: [x, 0.8, z], size: [1, 1.6, 1] }))),
+    copies(ball, "#3d7a32", TREES.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] }))),
+    copies(box, "#8a5a30", STALLS.map(({ x, z }) => ({ at: [x, 0.45, z], size: [2.4, 0.9, 1.4] }))),
+    copies(ball, "#78c544", STALLS.flatMap(({ x, z }) =>
+      [-0.7, 0, 0.7].map((dx) => ({ at: [x + dx, 1, z + 0.3] as Vec, size: [0.28, 0.28, 0.28] as Vec }))
+    ))
+  );
+  const awnings = ["#d2372f", "#2a6ad2", GOLD];
+  STALLS.forEach(({ x, z }, i) => {
+    const awning = part(box, paint(awnings[i % awnings.length]), [x, 2.1, z - 0.3], [2.6, 0.12, 1.5]);
+    awning.rotation.x = 0.25;
+    town.add(awning);
+  });
+
+  const round = new THREE.Group();
+  round.position.set(ROUNDHOUSE.x, 0, ROUNDHOUSE.z);
+  round.add(
+    part(new THREE.CylinderGeometry(ROUNDHOUSE.r, ROUNDHOUSE.r, 3, 20), paint("#9a7252"), [0, 1.5, 0]),
+    part(new THREE.ConeGeometry(ROUNDHOUSE.r + 0.4, 2.4, 20), paint("#8a8d94"), [0, 4.2, 0])
+  );
+  town.add(round);
+
+  // A bobbing gold arrow over everything that has something to say.
+  const markers = INTERACTABLES.map(({ id, x, z }) => {
+    const marker = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint(GOLD), [x, 2.2, z]);
+    marker.name = id;
+    return marker;
+  });
+  const canal = INTERACTABLES.find(({ id }) => id === "canal");
+  if (canal) {
+    town.add(
+      part(box, paint("#5a3016"), [canal.x, 0.6, canal.z - 0.6], [0.15, 1.2, 0.15]),
+      part(box, paint("#f4efe4"), [canal.x, 1.2, canal.z - 0.6], [1.4, 0.8, 0.12])
+    );
+  }
+  town.add(...markers);
+
+  const buildings = BUILDINGS.map(makeBuilding);
+  town.add(...buildings.map(({ group }) => group));
+  return { town, buildings, markers };
+};
+
+export type LordGravyModel = {
+  root: THREE.Group;
+  body: THREE.Group;
+  arm: THREE.Group;
+  legs: THREE.Mesh[];
+};
+
+export const makeLordGravy = (): LordGravyModel => {
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  const coat = paint("#d9a441");
+  const gravy = paint("#7a3e1d");
+  const skin = paint("#ecc095");
+  const hair = paint("#4a2a12");
+  const dark = paint(DARK);
+  const gold = paint(GOLD);
+  const steel = paint("#dfe3ea");
+
+  const legs = [-0.22, 0.22].map((x) => part(box, dark, [x, 0.28, 0], [0.24, 0.56, 0.28]));
+  const cape = part(new THREE.CylinderGeometry(0.4, 0.75, 1.15, 6, 1, true, Math.PI / 2, Math.PI), gravy, [0, 1, -0.12]);
+  (cape.material as THREE.Material).side = THREE.DoubleSide;
+  body.add(
+    part(new THREE.CylinderGeometry(0.38, 0.55, 1, 8), coat, [0, 1, 0]),
+    part(new THREE.CylinderGeometry(0.52, 0.54, 0.15, 8), gravy, [0, 0.85, 0]),
+    cape,
+    part(ball, skin, [0, 1.85, 0], [0.45, 0.45, 0.43]),
+    part(ball, hair, [0, 1.98, -0.12], [0.46, 0.38, 0.42]),
+    part(ball, dark, [-0.16, 1.88, 0.4], [0.06, 0.08, 0.05]),
+    part(ball, dark, [0.16, 1.88, 0.4], [0.06, 0.08, 0.05]),
+    part(ball, skin, [0, 1.78, 0.44], [0.09, 0.08, 0.1]),
+    part(box, hair, [0, 1.66, 0.42], [0.36, 0.08, 0.08]),
+    part(new THREE.CylinderGeometry(0.42, 0.36, 0.2, 8), gold, [0, 2.3, 0])
+  );
+  const spike = new THREE.ConeGeometry(0.11, 0.3, 4);
+  for (let i = 0; i < 6; i += 1) {
+    const angle = (i / 6) * Math.PI * 2;
+    body.add(part(spike, gold, [Math.sin(angle) * 0.34, 2.5, Math.cos(angle) * 0.34]));
+  }
+
+  const arm = new THREE.Group();
+  arm.position.set(0, 1.15, 0);
+  arm.add(
+    part(box, coat, [-0.5, 0, 0.2], [0.2, 0.2, 0.6]),
+    part(box, steel, [-0.5, 0, 0.95], [0.09, 0.09, 1.1]),
+    part(ball, steel, [-0.5, -0.03, 1.6], [0.3, 0.22, 0.3]),
+    part(ball, gravy, [-0.5, 0.08, 1.6], [0.22, 0.14, 0.22])
+  );
+  body.add(arm);
+  root.add(shadow(0.7), body, ...legs);
+  return { root, body, arm, legs };
+};
+
+const peaSkin = paint("#78c544");
+const peaWhite = paint("#ffffff");
+const peaDark = paint("#1c330c");
+
+export const makePea = () => {
+  const root = new THREE.Group();
+  const bouncer = new THREE.Group();
+  const brows = [-1, 1].map((side) => {
+    const brow = part(box, peaDark, [side * 0.18, 0.75, 0.42], [0.28, 0.07, 0.08]);
+    brow.rotation.z = side * 0.5;
+    return brow;
+  });
+  bouncer.add(
+    part(ball, peaSkin, [0, 0.5, 0], [0.5, 0.5, 0.5]),
+    ...[-1, 1].flatMap((side) => [
+      part(ball, peaWhite, [side * 0.18, 0.58, 0.4], [0.12, 0.14, 0.08]),
+      part(ball, peaDark, [side * 0.16, 0.56, 0.47], [0.06, 0.08, 0.05]),
+    ]),
+    ...brows,
+    part(box, peaDark, [0, 0.32, 0.45], [0.26, 0.06, 0.06])
+  );
+  root.add(shadow(0.5), bouncer);
+  return { root, bouncer };
+};
+
+/** Watery gravy: a flat, see-through puddle with a face, which turns brown and lumpy when thickened. */
+export const makePuddle = () => {
+  const root = new THREE.Group();
+  const watery = new THREE.MeshLambertMaterial({ color: "#a9977c", transparent: true, opacity: 0.75 });
+  const body = part(ball, watery, [0, 0.1, 0], [1, 0.25, 0.8]);
+  const face = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const brow = part(box, peaDark, [side * 0.26, 0.62, 0.34], [0.34, 0.08, 0.08]);
+    brow.rotation.z = side * 0.45;
+    face.add(
+      part(ball, peaWhite, [side * 0.26, 0.4, 0.3], [0.18, 0.2, 0.14]),
+      part(ball, peaDark, [side * 0.24, 0.4, 0.42], [0.08, 0.1, 0.06]),
+      brow
+    );
+  }
+  root.add(body, face);
+  return { root, body, face, watery };
+};
+
+export const makeTin = ({ x, z }: { x: number; z: number }) => {
+  const root = new THREE.Group();
+  root.position.set(x, 0, z);
+  const tin = new THREE.CylinderGeometry(0.32, 0.32, 0.8, 10);
+  root.add(
+    shadow(0.45),
+    part(tin, paint("#d2372f"), [0, 0.6, 0]),
+    part(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 10), paint("#f4efe4"), [0, 0.6, 0]),
+    part(new THREE.CylinderGeometry(0.34, 0.34, 0.1, 10), paint(GOLD), [0, 1.03, 0])
+  );
+  return root;
+};
+
+export const makeSplat = () =>
+  part(
+    disc,
+    new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    [0, SPLAT, 0]
+  );

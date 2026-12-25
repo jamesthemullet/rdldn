@@ -1,0 +1,264 @@
+# The Adventures of Lord Gravy: roadmap
+
+The game's own roadmap, from the Camden test to every pub on the site. What the game *is* lives in
+the [game plan](./docs/ideas/lord-gravy-game-plan.md), and its words are defined in
+[GLOSSARY.md](./GLOSSARY.md). The website's roadmap is [ROADMAP.md](./ROADMAP.md).
+
+**The aim:** something daft that people love and share. Visits to the reviews are a bonus.
+
+## How to read this
+
+- Every checkbox is **one pull request** that takes about 15 minutes to review. Boxes are in build order.
+- 🛑 marks a stop. **Only James can tick it.** Nothing below it starts until he does.
+- Chunks 1 and 2 are broken into steps. Later chunks are outlines, and get their steps when the chunk before them is being played.
+- Lists of pubs come from the [League of Roasts](https://rdldn.co.uk/league-of-roasts/) on 24 December 2026. † means closed or no longer doing roasts.
+
+### Rules for whoever, or whatever, picks up the next step
+
+1. Take the first unticked box that isn't below an unticked 🛑. If there isn't one, stop and say what is waiting.
+2. Do that one box and nothing else. If it is too big for one pull request, split it here first.
+3. Never merge. Open a pull request, with a screenshot if anything looks different.
+4. Lines in “curly quotes” about a real pub must be real quotes from its review. Never invent anything about its staff, hygiene or crimes.
+5. Keep all words in `dialogue.ts`, or files like it, so James can read them.
+6. Before opening the pull request, run the unit tests, the game's browser tests, the type check, lint and knip.
+
+## Every pub is made by hand
+
+A pub isn't done until it has all five:
+
+1. A building and interior based on the real place.
+2. Its real price and score, and a plate that matches the review.
+3. Three or more real quotes.
+4. One joke or character found nowhere else.
+5. One small thing to do or discover there.
+
+Bigger quests and jobs come on top. Every area gets at least one new job, one new quest and one new baddie.
+
+---
+
+## Chunk 0: Camden test (built)
+
+Four pubs, glass collecting, Dripping Dave, King Elon and one golden potato.
+
+- [x] It runs smoothly on James's phone (60 fps).
+- [x] James can finish the King Elon quest without getting stuck.
+- [x] 🛑 James finds the golden potato, and says whether he laughed out loud three times.
+- [x] 🛑 James agrees to merge the game into `main`. The page is hidden from search engines, but anyone with the link could play it.
+
+## Chunk 1: a richer Camden (8 pubs)
+
+Camden sets the standard that every other area copies.
+
+### People
+- [ ] A person builder with varied skin tones, hair, ages, builds and clothes, for men and women alike. Include headscarves and turbans, wheelchair users, and people with canes or guide dogs. Use it for everyone already in the game.
+- [ ] A busy High Street: people walking about, stopping, chatting and getting in the way.
+- [ ] Things to overhear as he passes, and a mix of people in the parts that matter: quest givers, bar staff and experts, never the punchline for who they are.
+- [ ] Check that the crowd still runs smoothly on a phone, with fewer people on slower ones.
+
+### The calendar
+- [ ] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
+- [ ] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
+- [ ] Snacks restore a little energy, now that repeat roasts can't.
+- [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
+- [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
+- [ ] A list of dated events, and the first one: Christmas 2016.
+- [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
+
+### Things to do
+- [ ] A proper puzzle, with no fighting in it.
+- [ ] A second Camden job that pays better than collecting glasses.
+- [ ] Six things to find on the streets, each worth a joke or a few quid.
+- [ ] The Roast Passport: a stamp for every pub.
+- [ ] Roast Reputation, and one pub that turns him away until he has some.
+
+### Pubs
+- [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
+- [ ] Bring The Enterprise and The Lord Southampton up to the five-point standard.
+- [ ] Michael Nadra, Primrose Hill (7.74)
+- [ ] Guanabana, Camden (7.22)
+- [ ] The Bull & Last, Dartmouth Park (8.14)
+- [ ] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
+
+### Stop and play
+- [ ] 🛑 James reads the new words, using the Meh button, about five pubs at a time.
+- [ ] Rewrite everything on the Meh list.
+- [ ] 🛑 James plays the chunk and agrees to carry on.
+
+## Chunk 2: Soho (16 pubs)
+
+### Getting there
+- [ ] Split the world into areas that load as he reaches them.
+- [ ] The walk from Camden to Soho.
+- [ ] Soho's streets and crowds.
+- [ ] Trains between areas he has already walked to, for a small fare.
+
+### Things to do
+- [ ] New baddie: burnt Yorkshire puddings.
+- [ ] New baddie: Donald Grump.
+- [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
+- [ ] Bookings: Blacklock says “three weeks”, and Lord Gravy sleeps through three Sundays.
+- [ ] A Soho quest.
+- [ ] The second golden potato, found by solving a puzzle.
+- [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
+
+### Pubs
+- [ ] The Devonshire, Soho (8.64)
+- [ ] Blacklock, Soho (8.48)
+- [ ] Sussex Bar & Restaurant, Soho (8.86)
+- [ ] Ember Yard, Soho (8.40)
+- [ ] L’Escargot, Soho (8.27)
+- [ ] Temper, Soho (8.21, then 8.12 on a second visit)
+- [ ] The Ganton Arms, Soho (5.51)
+- [ ] Café Kitty, Soho (6.25) †
+
+### Stop and play
+- [ ] 🛑 James reads the new words, using the Meh button.
+- [ ] Rewrite everything on the Meh list.
+- [ ] 🛑 James plays the chunk and agrees to carry on.
+- [ ] 🛑 Friends test: about five people who haven't seen it play from the start with no help. Write down where they get stuck and what makes them laugh.
+- [ ] Fix what the friends test finds.
+
+## Better graphics
+
+Done before the other pubs, so they all get the new look from the start.
+
+- Shadows and warmer light, with a setting to turn them off on slow phones.
+- Street details: lamp posts, bins, pigeons, chimney smoke and rippling water.
+- Funnier characters: proper arms and walks, faces, and a more ridiculous Lord Gravy.
+- 🛑 James checks it still runs smoothly on his phone.
+
+## Chunks 3 to 6: the rest of the first 45
+
+From here, main missions send him right across the city, not just round one area. Each chunk ends with James reading the words and playing it.
+
+### Chunk 3: King's Cross and Islington (24 pubs)
+- The Baring (8.42), Rotunda (8.25), The Tamil Crown (8.11), The Harrison (7.99), The Old Queen’s Head (7.07), Bar & Block † (8.34, then a catastrophic 3.90), Drake & Morgan (3.82) and The Islington Town House (1.60).
+- The first cross-city mission.
+
+### Chunk 4: Shoreditch and the City (31 pubs)
+- Blacklock, Shoreditch (9.29), The Old Red Cow (8.62, then 4.66), Duck & Waffle (8.21), Clutch † (8.10), The Princess of Shoreditch (7.94), Hawksmoor, Spitalfields (6.93) and Dirty Dicks (4.25).
+
+### Chunk 5: London Bridge and Borough (38 pubs)
+- Elliot’s (8.82), The Gladstone Arms (8.47), Oblix @ The Shard (8.11), The Laughing Gravy † (7.97), Roast (7.35), Swan At The Globe (6.16) and The Market Porter (6.07).
+- The Laughing Gravy is the star haunting. It is a real pub, and it had to be done.
+
+### Chunk 6: Westminster and Mayfair (45 pubs)
+- The George, The Strand (9.02), Kerridge’s Bar & Grill (8.88), The Connaught Grill (8.22, £78), The Footman (8.15, then 4.99), The Grill At The Dorchester (7.80, £80), Tattershall Castle (5.07) and London Business School (2.30, £5.85).
+- Jobs that pay enough for an £80 roast, as a ridiculous life achievement.
+- The third golden potato, hidden at random somewhere in chunks 3 to 6, and won with a heist or a chase.
+- A near miss in the wife hunt, to end the first release.
+
+### Events the first release can reach
+Christmas 2016, the snap election (June 2017), the Beast from the East (early 2018), the royal wedding (May 2018), the heatwave, and **football's coming home** (June and July 2018).
+
+## Public release
+
+- Sound, off until switched on.
+- Saves that follow the player between devices when signed in.
+- A picture to share when a golden potato is found.
+- Playable by keyboard alone, with reduced motion respected and words that work with a screen reader.
+- Remove the Meh button and the frame rate display.
+- Let search engines find the page, and link to it from the site.
+- 🛑 James has read every word, checked which pubs are still open, and says go.
+
+## Expansions: the rest of London, in the order he reviewed it
+
+Fifteen pubs and one golden potato at a time. Each expansion also brings a new job, quest, baddie and stretch of the city, and ends with James playing it. Only the next two are ever broken into steps.
+
+That makes 394 places and 26 golden potatoes. At one or two Sundays a roast, eating at all of them takes
+Lord Gravy from December 2016 to about December 2026, which is how long it really took.
+
+Players carry on with the same game, and the new potato is hidden in the new batch if a pub there scores 8 or more, or anywhere in London if not.
+
+Dated events to use along the way:
+
+| When | What |
+|---|---|
+| 2019 | Brexit day, repeatedly |
+| January 2020 | One odd person on the Tube in a mask |
+| March 2020 | **The pandemic, around Expansion 6.** Everyone panics: masks, empty shelves, shut pubs, takeaway roasts, one-way systems and the Scotch egg as a “substantial meal”. The jokes are about the rules and the hoarding, never about people being ill. Details to be agreed with James. |
+| Summer 2021 | Football's coming home, again |
+| 2022 | The Jubilee, 40°C, the Lionesses actually bringing it home, and a prime minister outlasted by a lettuce |
+| 2023 | The Coronation |
+| Summer 2024 | Football's coming home. It isn't. |
+| Summer 2025 | The Lionesses do it again |
+
+### Expansion 1: reviewed December 2016 to July 2017 (60 pubs)
+The Duke Of Wellington, Notting Hill (8.40); The Castle, Harrow (6.80); The Oxford, Kentish Town (7.20) †; The Prince’s Head, Richmond (8.00); Buckingham Arms, Westminster (7.40); Bunch Of Grapes, London Bridge (7.50); The Hereford Arms, Gloucester Road (8.03); The Bedford, Balham (3.40); The Old Brewery, Greenwich (7.25); The Three Jolly Wheelers, Chigwell (4.79); The Red Lion, Westminster (4.38); The Crabtree, Fulham (7.32); The Elgin, Maida Vale (7.28); Prince Of Wales, Putney (7.04); Hanger, Fulham (7.86) †.
+
+### Expansion 2: reviewed August 2017 to January 2018 (75 pubs)
+The Dove, Hammersmith (8.51); Florentine, Lambeth (5.98); The Junction Tavern, Kentish Town (5.11); Crown And Anchor, Brixton (7.02); The Happy Man, Egham (7.37); The Clockhouse, Peckham (6.96); The Lamb, Bloomsbury (7.28); The Lighterman, King’s Cross (8.06); Ye Olde Rose And Crown Theatre Pub, Walthamstow (7.48); The Abbeville, Clapham (8.16); No 32 The Old Town, Clapham (4.82); The Cat & Mutton, Hackney (7.68); Rabbit, Chelsea (6.15); The Horseshoe, Hampstead (8.04); Pedler, Peckham (7.80) †.
+
+### Expansion 3: reviewed January 2018 to May 2018 (90 pubs)
+The Sun Inn, Barnes (7.01); The Prince Bonaparte, Notting Hill (7.09); The Distillers, Hammersmith (6.42); The Narrowboat, Islington (8.02); The Grove, Balham (6.44); The Selkirk, Tooting (8.24); The People’s Park Tavern, Hackney (5.52); The Pig & Butcher, Islington (7.63); The Ship Tavern, Holborn (7.75); The Northcote, Clapham Junction (4.96); Malt & Pepper @ Simon The Tanner, Bermondsey (7.71) †; The Woolpack, Bermondsey (7.12); Punch Tavern, City Of London (6.72); The Cow, Westbourne Park (7.76); Leman Street Tavern, Aldgate (8.18).
+
+### Expansion 4: reviewed May 2018 to September 2018 (105 pubs)
+Lady Mildmay, Stoke Newington (7.64); Dessert Deli, Clapham Junction (8.43) †; The Duchess Of Kent, Islington (6.81); The Morpeth Arms, Pimlico (6.69); Heirloom, Crouch End (4.88) †; Yorkshire Burrito, Soho (Now in Camden) (7.15); Smokey Tails @ The Star Of Bethnal Green, Bethnal Green (8.08) †; Ben’s Canteen, Earlsfield (8.05) †; The Princess Victoria, Shepherd’s Bush (7.79); The Walmer Castle, Notting Hill (7.29) †; The Dartmouth Arms, Gospel Oak (7.61); The Avalon, Balham (5.60); Metro Garden, Clapham (6.31) †; The Green, Clerkenwell (7.18); The Conquering Hero, Upper Norwood (7.67).
+
+### Expansion 5: reviewed September 2018 to January 2019 (120 pubs)
+Smith’s Of Smithfield, Farringdon (8.50) †; The Hand Of Glory, Dalston (7.82); The Rose, Fulham (7.08); The Windmill, Clapham (7.47); Riverford @ The Duke Of Cambridge, Islington (7.70) †; The Dean Swift, Tower Bridge (7.78); East Dulwich Tavern, East Dulwich (5.05); The Foresters Arms, Hampton Wick (7.41); The Alexandra, Wimbledon (8.04); Gaucho, Tower Bridge (7.11); The Vine, Kentish Town (7.21); The Flask, Highgate (6.58); Nanny Bill’s @ The Abbey Tavern, Kentish Town (7.22) †; Coal Rooms, Peckham (8.01) †; The Little Blue Door, Fulham (8.72) †.
+
+### Expansion 6: reviewed January 2019 to June 2019 (135 pubs)
+Hatched, Battersea (7.91) †; The Chelsea Pig, Chelsea (5.93) †; The Orange, Belgravia (6.85); The Marlborough, Richmond (6.37); The Gipsy Queen, Kentish Town (8.68) †; The Greyhound, Kew (6.65); The Gun, Docklands (8.00); Hack & Hop, City (7.14) †; Eat Lagom @ Hackney Church Brew Co, Hackney (6.01) †; The Three Crowns, Shoreditch (7.58); The Ivy House, Nunhead (6.76); The Grocer, Spitalfields (4.94); Black Star Kitchen @ The Star by Hackney Downs, Hackney (7.30) †; Fox And Anchor, Barbican (7.72); Osteria Wolf, Stoke Newington (8.45) †.
+
+### Expansion 7: reviewed June 2019 to October 2019 (150 pubs)
+Paradise by way of Kensal Green (6.22); Treehouse, Croydon (4.50); The Honor Oak, Honor Oak (5.23); The Brown Dog, Barnes (5.99); Paternoster Chop House, St Pauls (5.66); Percy & Founders, Fitzrovia (6.90) †; The Ship, Wandsworth (6.73); Boxcar, Marylebone (7.26) †; The Star, Belgravia (7.27); The Hand In Hand, Wimbledon (4.98); The Holly Bush, Hampstead (7.77); Bull & Gate, Kentish Town (6.03); The White Bear, Ruislip (5.08); The Narrow, Limehouse (6.48) †; Mr Fogg’s Tavern, Covent Garden (7.52).
+
+### Expansion 8: reviewed October 2019 to January 2020 (165 pubs)
+Knife, Clapham (7.85); Skewd Kitchen, Cockfosters (8.05); The Eagle, Ladbroke Grove (7.03); Madame Pigg, Dalston (9.14) †; The Mall Tavern, Notting Hill (7.99); Balham Bowls Club, Balham (5.88); The Hoxton, Holborn (6.88); Stoke House, Victoria (5.15) †; Oslo, Hackney (7.69) †; The Royal Oak, Harlesden (7.35) †; The Anglesea Arms, South Kensington (6.85); Wheatsheaf, Borough (8.03); Palmer’s Restaurant, Bethnal Green (6.89); The Carpenters Arms, Shoreditch (6.70); The Gun, Spitalfields (6.51).
+
+### Expansion 9: reviewed February 2020 to November 2020 (180 pubs)
+Poplar Cafe, Poplar (3.85); Mac & Wild, Fitzrovia (8.53) †; The Herne Tavern, East Dulwich (6.18); 24 The Oval, Oval (6.24); The Case Is Altered, Eastcote (7.17); Brasserie Blanc, Southbank (6.94); The Spaniard’s Inn, Hampstead (7.05); The Bridge Hotel, Greenford (7.20); The Express Tavern, Brentford (6.82); The Flask, Hampstead (7.88); The Grazing Goat, Marylebone (7.98); Wood Street Bar & Restaurant, Barbican (8.65) †; The Drapers Arms, Islington (7.23); The Hunter S, Dalston (7.01); The Albion, Islington (7.44).
+
+### Expansion 10: reviewed December 2020 to August 2021 (195 pubs)
+The Alma, Canonbury (8.30); The Beast of Brixton, Brixton (8.26) †; The Red Lion, Barnes (7.10); The Stag, Belsize Park (6.63); The Woodman, Highgate (6.47); The Albert Arms, Elephant & Castle (7.95); The Guinea Grill, Mayfair (7.03); The Quality Chop House, Farringdon (7.57); The Albany, Twickenham (8.38); Black Dog Beerhouse, Brentford (7.36); Thatched House, Hammersmith (7.13); The Jugged Hare, Barbican (7.96); The Fox & Pheasant, Chelsea (8.75); Heidi, Balham (8.05) †; The Culpeper, Whitechapel (6.95).
+
+### Expansion 11: reviewed August 2021 to December 2021 (210 pubs)
+The Blue Boar, Westminster (8.46); The Royal Oak, Marylebone (7.66); The Farrier, Camden (6.61) †; The Bridge, Barnes (7.33); The Devonshire, Balham (6.78); The Duchy Arms, Kennington (5.75); The Snooty Fox, Canonbury (7.87); Parlour, Kensal (6.55); The Colonel Fawcett, Camden (7.62); Toby Carvery, Snaresbrook (6.20); The Jolly Gardeners, Putney (5.20); Dean Street Townhouse, Soho (7.04); The Swan Inn, Isleworth (6.91); Fed & Watered, Acton (8.07) †; The Coal Shed, Tower Bridge (8.20).
+
+### Expansion 12: reviewed December 2021 to April 2022 (225 pubs)
+The Florence, Herne Hill (7.00); The Bobbin, Clapham (8.12); Job Centre, Deptford (2.81); The Broadcaster, White City (7.53); The Alpaca, Islington (7.24); Eat 17, Walthamstow (7.38) †; Perry Hill Pub, Perry Hill (7.16); The Old Bull & Bush, Hampstead (6.11); The Lion And Unicorn, Kentish Town (7.81); Jones & Sons, Dalston (6.70) †; Tila, Deptford (8.10) †; Cow & Pig, Bromley (7.65); 12:51, Highbury (8.44) †; The Bird In Hand, Brook Green (7.95); Grow, Hackney Wick (4.95).
+
+### Expansion 13: reviewed May 2022 to August 2022 (240 pubs)
+Lore Of The Land, Fitzrovia (8.19); The Mayflower Pub, Rotherhithe (6.86); Oak And Pastor, Archway (7.63); The Duke Of Hamilton, Hampstead (8.35); The Duke, Wanstead (7.62); Smokehouse, Islington (7.15) †; The Londesborough, Stoke Newington (7.34); The New Inn, Ealing (3.11); Hereford Road, Notting Hill Gate (7.09) †; The Ladbroke Arms, Holland Park (9.05); The Crown, Islington (6.04); The Leytonstone Tavern, Leytonstone (7.77); Number 90, Hackney Wick (6.36); The Kennington, Oval (6.71); The Scolt Head, Dalston (7.06).
+
+### Expansion 14: reviewed September 2022 to January 2023 (255 pubs)
+The Royal Oak, Bethnal Green (6.84); Lord Napier Star, Hackney Wick (6.12); The Clissold Arms, East Finchley (7.16); The Trafalgar Arms, Tooting (7.31); Little Bay, Croydon (6.71); Café Van Gogh, Brixton (4.55) †; The Well’s Tavern, Hampstead (7.42); The Duke Of Wellington, Marylebone (7.43); The Cumberland Arms, Olympia (7.67); The Black Lion, Kilburn (8.55); Adam And Eve, Oxford Street (5.90); Popup With Kieran @ The Haven Arms, Ealing (7.51); The Peasant, Clerkenwell (7.73) †; The Duchess, Marylebone (8.13); Blacklock, Covent Garden (8.17).
+
+### Expansion 15: reviewed February 2023 to May 2023 (270 pubs)
+Ganley’s Irish Bar, Morden (6.50); Cue Point @ Orbit Beers, Walworth (7.12); The Grapes, Limehouse (4.85); The Barley Mow, Mayfair (7.25); Whole Beast @ The Fat Walrus, New Cross (8.22) †; The Prince, Stoke Newington (8.29); The Roebuck, Chiswick (6.87); The Wilton Arms, Belgravia (7.45); The Holland, Kensington (7.75); Bistro Union, Clapham (6.74); Barge East, Hackney Wick (7.93); Fallow, St James’s (8.01); Browns, Covent Garden (6.01); Cora Pearl, Covent Garden (8.49); Ladywell Tavern, Ladywell (6.67).
+
+### Expansion 16: reviewed June 2023 to October 2023 (285 pubs)
+The Crooked Billet, Clapton (7.17); The Star Of The East, Poplar (8.14); The Old Nun’s Head, Nunhead (7.21); The Cock & Bottle, Notting Hill (7.11); The Green Goose, Bow (4.44); The Talbot, Dalston (7.82); The Harwood Arms, Fulham (9.10); Dog & Fox, Wimbledon (6.38); The Apollo Arms, Clapham (6.19) †; The Antelope, Belgravia (6.45); Goodman, Canary Wharf (8.09) †; Clapton Country Club, Clapton (8.15); The Queens, Crouch End (7.29); Trafalgar Tavern, Greenwich (6.08); The Red Lion & Sun, Highgate (8.70).
+
+### Expansion 17: reviewed October 2023 to April 2024 (300 pubs)
+The White Horse, Harrow (8.23); Ponte Nuovo, Croydon (6.77); Mr Fox, Croydon (7.39) †; Renegade Urban Winery, Walthamstow (7.70); Old Fountain, Shoreditch (5.55); The Nelson’s, Bethnal Green (8.08); Rose And Crown, Wimbledon (4.60); The Parakeet, Kentish Town (7.00); Langan’s Brasserie, Mayfair (7.06); The Cleveland Arms, Paddington (7.07); The Boot, King’s Cross (7.26); The WB Yeats, Finsbury Park (8.28); The Leyton Star, Leyton (7.66); The Rose & Crown, Enfield (8.19); St John’s Tavern, Archway (7.83).
+
+### Expansion 18: reviewed April 2024 to August 2024 (315 pubs)
+The Claddagh Ring, Hendon (7.38); Mondo Sando @ The Grove Tavern, Camberwell (6.82); Shinner And Sudtone, Sutton (6.05); Kix Bar & Kitchen, East Dulwich (7.14); Booking Office 1869, King’s Cross (6.98); Clink Restaurant, Brixton (6.60); The Cadogan Arms, Chelsea (7.73); The Sekforde, Clerkenwell (7.05); The Laundry, Brixton (5.31); Ffiona’s, Kensington (4.53); Old Compton Brasserie, Soho (7.44); The Great Chase, Islington (7.59); Kudu Grill, Nunhead (7.04) †; The Angel Of Bow, Bow (5.22); The Old Bank Of England, Fleet Street (5.69).
+
+### Expansion 19: reviewed September 2024 to February 2025 (330 pubs)
+The Magdala Tavern, Hampstead (7.08); The Store, Croydon (5.85) †; The Hillgate, Notting Hill (7.06); Roe, Canary Wharf (8.13); Annie’s, Chiswick (7.90); The Larrik, Marylebone (6.92); Blacklock, Canary Wharf (8.71); The Rose And Crown, Clapham (5.30); The Collab, Walthamstow (7.27) †; Albert’s Schloss, Soho (7.32); Mare Street Market, King’s Cross (7.02) †; The Victoria Inn, Peckham (7.79); The Hare & Billet, Blackheath (5.01); The Wilmington, Clerkenwell (7.56); The Westbourne, Westbourne Park (7.86).
+
+### Expansion 20: reviewed February 2025 to July 2025 (345 pubs)
+The White Horse, Brixton (5.94); The Prince, Wood Green (5.81); The Railway, Teddington (8.58); FOWL, Piccadilly Circus (7.84); The Rose, Battersea (7.97); Origin, Farringdon (8.25); The Camberwell Arms, Camberwell (7.30); The Rosy Hue, Elephant & Castle (6.52); INIS, Hackney Wick (8.16); The Raglan, Walthamstow (8.40); The Larkshall, Chingford (8.72); Tulse Hill Hotel, Tulse Hill (6.06); The Anglesea Arms, Hammersmith (7.55); William IV, Shoreditch (4.75); The Dragon Flame BBQ @ Orbit Beers, Walworth (7.05).
+
+### Expansion 21: reviewed July 2025 to December 2025 (360 pubs)
+The Duke Of Greenwich, Greenwich (7.40) †; The Libertine, Bank (7.89); The Whippet Inn, Kensal Rise (6.09); The Old Red Lion, Kennington (6.28); Alice House, West Hampstead (6.30); Ruff’s Bistro, Walthamstow (7.10); The Marksman, Bethnal Green (7.54); The Candlemaker – SMOK’D, Battersea (5.75); The Audley Public House, Mayfair (7.83); The Blue Stoops, Notting Hill (7.26); Meli-Melo, Brick Lane (8.12); Out-Back @ The Hawke Pub, Hackney (8.10) †; The Clement Attlee, Limehouse (7.61); The Old Ship, Hackney (7.28); The Salusbury, Queen’s Park (7.01).
+
+### Expansion 22: reviewed January 2026 to June 2026 (375 pubs)
+Hat & Feathers, Clerkenwell (6.97); The Gardeners, Southfields (7.39); Brook House, Fulham (6.27); The Black Eel, Dalston (7.00); The Red Setter, Clapham (5.92); 1 Lombard Street Bar & Restaurant, Bank (7.22); Ekstedt, Westminster (7.28); The Royal Oak, Watford (7.71); The Duke Of Sussex, Chiswick (6.75); The Prince Arthur, London Fields (7.27); The Morgan Arms, Bow (6.21); The Hanbury, Islington (6.23); The Telegraph, Putney Heath (6.94); The Pig’s Head, Clapham (7.46); The Guildford Arms, Greenwich (8.02).
+
+### Expansion 23: reviewed June 2026 to December 2026 (394 pubs)
+The George, Fitzrovia (8.31); Simon’s Kitchen @ The Flowerpot, Wood Street (7.31); Gengelly’s @ Earl Of Derby, Nunhead (8.41); The Union Tavern, Clerkenwell (5.91); The Marquis Cornwallis, Bloomsbury (4.10); The Hunter’s Moon, Chelsea (7.80); Maggie Jones, Kensington (8.08); The Pig’s Ear, Chelsea (6.39); The Tavern On The Hill, Walthamstow (3.25); The Naughty Neighbour @ The Lawrence Arms, Brockley (7.38); The Portland Arms, Norwood Junction (5.39); The Prince Of Wales Feathers, Warren Street (7.75); The Prospect Of Whitby, Wapping (4.20); The Wigmore, Regent Street (8.70); The Chalk, Chelsea (7.85); The Garrison, Bermondsey (7.78); The European, Leyton (6.00); BRIX LDN, Bankside (7.59); Blacklock, City (8.52).
+
+## The end
+
+Every golden potato found, about ten years after he started. Lord Gravy finally meets her, cooks the perfect roast dinner, and waits for her score.
+
+## Assumed, so shout if any of these are wrong
+
+- **Second visits:** the only places he eats at twice are the seven you really did review twice, because it isn't the same roast.
+- **Pop-ups:** they appear on a street for a while, then vanish and turn up somewhere else, so nobody can miss one for good.
+- **The calendar's limit:** each release covers events up to a certain date. When a player gets there, it stays that Sunday until the next release.
+- **Potato pubs:** outside Camden, a pub needs 8 or more to hide a golden potato.

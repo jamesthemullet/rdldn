@@ -1,0 +1,398 @@
+// The rules of the game. No graphics, DOM or storage in here, so all of it can be tested.
+import { type Block, BOUNDS, type Interactable, type Point } from "./camden";
+
+export const MAX_ENERGY = 6;
+export const STARTING_MONEY = 10;
+export const NIGHT_BUS_FARE = 3;
+export const SWING_SECONDS = 0.3;
+
+const PLAYER_SPEED = 6.5;
+const PLAYER_RADIUS = 0.5;
+const PEA_RADIUS = 0.45;
+const PEA_WANDER_SPEED = 1.2;
+const PEA_CHASE_SPEED = 3.4;
+const PEA_SIGHT = 7;
+const PEA_RESPAWN_SECONDS = 25;
+const RESPAWN_CLEARANCE = 14;
+const LADLE_REACH = 2.3;
+const LADLE_HALF_ANGLE = 1.2;
+const SAFE_SECONDS = 1.2;
+const TALK_DISTANCE = 2.4;
+const KNOCKBACK_SPEED = 11;
+const PUDDLE_RADIUS = 0.7;
+const PUDDLE_SPEED = 2.3;
+const THICK_PUDDLE_SPEED = 0.7;
+export const PUDDLE_SIGHT = 5.5;
+/** Puddles give up the chase this far from home, so they stay near the pub. */
+const PUDDLE_LEASH = 11;
+const PUDDLE_RESPAWN_SECONDS = 30;
+const THICK_SECONDS = 6;
+const TIN_DISTANCE = 1;
+const TIN_RESPAWN_SECONDS = 30;
+export const HELPINGS_PER_TIN = 3;
+const MAX_GRANULES = 9;
+
+export type World = {
+  start: Point;
+  solids: Block[];
+  peaHomes: Point[];
+  puddleHomes: Point[];
+  tins: Point[];
+  busStops: Point[];
+  interactables: Interactable[];
+};
+export type Pea = Point & {
+  home: Point;
+  heading: number;
+  turnIn: number;
+  /** Seconds until it comes back, or 0 when it is alive. */
+  squashedFor: number;
+};
+/** A puddle of watery gravy. The ladle goes straight through it until granules thicken it. */
+export type Puddle = Point & {
+  home: Point;
+  /** Seconds left of being thick enough to hit, or 0 when it is watery. */
+  thickFor: number;
+  goneFor: number;
+  /** The swing that last touched it, so that one swing can't thicken and finish it. */
+  hitBySwing: number;
+};
+export type Tin = Point & { goneFor: number };
+export type Culprit = "peas" | "gravy" | "elon";
+export type Game = {
+  player: Point & {
+    /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */
+    facing: number;
+    moving: boolean;
+    swing: number;
+    swingCount: number;
+    safe: number;
+    push: Point;
+  };
+  energy: number;
+  money: number;
+  peasSquashed: number;
+  peas: Pea[];
+  puddles: Puddle[];
+  tins: Tin[];
+  /** Helpings of gravy granules in his pocket. */
+  granules: number;
+  /** Ids of the pubs where he has had the roast. */
+  eatenAt: string[];
+  /** How rowdy the next glass collecting shift is: up after a good one, down after a poor one. */
+  shiftsWorked: number;
+  nearby: Interactable | null;
+};
+export type Input = { x: number; z: number; use: boolean; ladle: boolean };
+export type GameEvent =
+  | { type: "talk"; id: string }
+  | { type: "swing" }
+  | { type: "peaSquashed"; at: Point }
+  | { type: "hurt" }
+  | { type: "tin" }
+  | { type: "tooWatery" }
+  | { type: "thickened" }
+  | { type: "gravyBeaten"; at: Point }
+  | { type: "nightBus"; fare: number; by: Culprit };
+export type Save = {
+  x: number;
+  z: number;
+  energy: number;
+  money: number;
+  peasSquashed: number;
+  granules: number;
+  eatenAt: string[];
+  shiftsWorked: number;
+};
+
+const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
+
+export const createGame = (world: World, save?: Save): Game => ({
+  player: {
+    x: save?.x ?? world.start.x,
+    z: save?.z ?? world.start.z,
+    facing: Math.PI,
+    moving: false,
+    swing: 0,
+    swingCount: 0,
+    safe: 0,
+    push: { x: 0, z: 0 },
+  },
+  energy: save?.energy ?? MAX_ENERGY,
+  money: save?.money ?? STARTING_MONEY,
+  peasSquashed: save?.peasSquashed ?? 0,
+  peas: world.peaHomes.map((home) => ({ ...home, home, heading: 0, turnIn: 0, squashedFor: 0 })),
+  puddles: world.puddleHomes.map((home) => ({ ...home, home, thickFor: 0, goneFor: 0, hitBySwing: 0 })),
+  tins: world.tins.map((at) => ({ ...at, goneFor: 0 })),
+  granules: save?.granules ?? 0,
+  eatenAt: save?.eatenAt ?? [],
+  shiftsWorked: save?.shiftsWorked ?? 0,
+  nearby: null,
+});
+
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked }: Game): Save => ({
+  x: player.x,
+  z: player.z,
+  energy,
+  money,
+  peasSquashed,
+  granules,
+  eatenAt,
+  shiftsWorked,
+});
+
+/** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
+export const parseSave = (raw: string | null): Save | undefined => {
+  if (!raw) return undefined;
+  try {
+    const data = JSON.parse(raw) as Partial<Record<keyof Save, unknown>> | null;
+    if (!data) return undefined;
+    // Granules, roasts and shifts came later, so older saves don't have them.
+    const { x, z, energy, money, peasSquashed, granules = 0, eatenAt = [], shiftsWorked = 0 } = data;
+    const isNumber = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+    if (!isNumber(x) || !isNumber(z) || !isNumber(energy) || !isNumber(money) || !isNumber(peasSquashed)) {
+      return undefined;
+    }
+    if (!isNumber(granules) || !isNumber(shiftsWorked) || !Array.isArray(eatenAt)) return undefined;
+    return {
+      x: clamp(x, BOUNDS.minX, BOUNDS.maxX),
+      z: clamp(z, BOUNDS.minZ, BOUNDS.maxZ),
+      energy: clamp(Math.round(energy), 1, MAX_ENERGY),
+      money: Math.max(0, money),
+      peasSquashed: Math.max(0, Math.round(peasSquashed)),
+      granules: clamp(Math.round(granules), 0, MAX_GRANULES),
+      shiftsWorked: Math.max(0, Math.round(shiftsWorked)),
+      eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
+    };
+  } catch {
+    return undefined;
+  }
+};
+
+/** Moves a circle out of anything solid and keeps it on the map. */
+export const resolveCollisions = (at: Point, radius: number, solids: Block[]): Point => {
+  let { x, z } = at;
+  for (const block of solids) {
+    const halfW = block.w / 2;
+    const halfD = block.d / 2;
+    const nearestX = clamp(x, block.x - halfW, block.x + halfW);
+    const nearestZ = clamp(z, block.z - halfD, block.z + halfD);
+    const dx = x - nearestX;
+    const dz = z - nearestZ;
+    const gap = Math.hypot(dx, dz);
+    if (gap >= radius) continue;
+    if (gap > 0) {
+      x = nearestX + (dx / gap) * radius;
+      z = nearestZ + (dz / gap) * radius;
+      continue;
+    }
+    // The centre is inside the block, so leave by the closest side.
+    const outX = halfW + radius - Math.abs(x - block.x);
+    const outZ = halfD + radius - Math.abs(z - block.z);
+    if (outX < outZ) x += x < block.x ? -outX : outX;
+    else z += z < block.z ? -outZ : outZ;
+  }
+  return {
+    x: clamp(x, BOUNDS.minX + radius, BOUNDS.maxX - radius),
+    z: clamp(z, BOUNDS.minZ + radius, BOUNDS.maxZ - radius),
+  };
+};
+
+const angleBetween = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+export const isInLadleArc = (player: Game["player"], target: Point) => {
+  const gap = distance(player, target);
+  if (gap > LADLE_REACH) return false;
+  // Something right on top of him always counts, whichever way he faces.
+  if (gap < 0.9) return true;
+  const direction = Math.atan2(target.x - player.x, target.z - player.z);
+  return angleBetween(direction, player.facing) <= LADLE_HALF_ANGLE;
+};
+
+const movePlayer = (game: Game, input: Input, dt: number, solids: Block[]) => {
+  const { player } = game;
+  const push = Math.hypot(input.x, input.z);
+  const scale = push > 1 ? 1 / push : 1;
+  player.moving = push > 0.1;
+  if (player.moving) player.facing = Math.atan2(input.x, input.z);
+  const next = {
+    x: player.x + (player.moving ? input.x * scale * PLAYER_SPEED * dt : 0) + player.push.x * dt,
+    z: player.z + (player.moving ? input.z * scale * PLAYER_SPEED * dt : 0) + player.push.z * dt,
+  };
+  Object.assign(player, resolveCollisions(next, PLAYER_RADIUS, solids));
+  const fade = Math.exp(-8 * dt);
+  player.push = { x: player.push.x * fade, z: player.push.z * fade };
+  player.swing = Math.max(0, player.swing - dt);
+  player.safe = Math.max(0, player.safe - dt);
+};
+
+const movePea = (pea: Pea, player: Point, dt: number, solids: Block[], random: () => number) => {
+  const gap = distance(pea, player);
+  const chasing = gap < PEA_SIGHT;
+  if (chasing) {
+    pea.heading = Math.atan2(player.x - pea.x, player.z - pea.z);
+    pea.turnIn = 0;
+  } else {
+    pea.turnIn -= dt;
+    if (pea.turnIn <= 0) {
+      pea.turnIn = 1 + random() * 2;
+      const wandered = distance(pea, pea.home) > 5;
+      pea.heading = wandered
+        ? Math.atan2(pea.home.x - pea.x, pea.home.z - pea.z)
+        : random() * Math.PI * 2;
+    }
+  }
+  const speed = chasing ? PEA_CHASE_SPEED : PEA_WANDER_SPEED;
+  const next = {
+    x: pea.x + Math.sin(pea.heading) * speed * dt,
+    z: pea.z + Math.cos(pea.heading) * speed * dt,
+  };
+  Object.assign(pea, resolveCollisions(next, PEA_RADIUS, solids));
+};
+
+const catchNightBus = (game: Game, world: World, random: () => number, by: Culprit): GameEvent => {
+  const stop = world.busStops[Math.floor(random() * world.busStops.length)] ?? world.start;
+  const fare = Math.min(NIGHT_BUS_FARE, game.money);
+  game.money -= fare;
+  game.energy = MAX_ENERGY;
+  Object.assign(game.player, { x: stop.x, z: stop.z, push: { x: 0, z: 0 }, safe: SAFE_SECONDS * 2 });
+  return { type: "nightBus", fare, by };
+};
+
+/** Costs him some energy and knocks him back, or puts him on the night bus if that was the last of it. */
+export const hurtPlayer = (game: Game, from: Point, by: Culprit, world: World, random: () => number): GameEvent => {
+  const { player } = game;
+  game.energy -= 1;
+  if (game.energy <= 0) return catchNightBus(game, world, random, by);
+  const gap = distance(from, player);
+  const away = gap > 0 ? { x: (player.x - from.x) / gap, z: (player.z - from.z) / gap } : { x: 0, z: 1 };
+  player.safe = SAFE_SECONDS;
+  player.push = { x: away.x * KNOCKBACK_SPEED, z: away.z * KNOCKBACK_SPEED };
+  return { type: "hurt" };
+};
+
+const stepPuddle = (
+  game: Game,
+  puddle: Puddle,
+  dt: number,
+  world: World,
+  random: () => number
+): GameEvent[] => {
+  const { player } = game;
+  if (puddle.goneFor > 0) {
+    puddle.goneFor = Math.max(0, puddle.goneFor - dt);
+    if (puddle.goneFor > 0) return [];
+    if (distance(puddle.home, player) < RESPAWN_CLEARANCE) {
+      puddle.goneFor = 1;
+      return [];
+    }
+    Object.assign(puddle, { x: puddle.home.x, z: puddle.home.z, thickFor: 0 });
+  }
+  puddle.thickFor = Math.max(0, puddle.thickFor - dt);
+
+  const chasing = distance(puddle, player) < PUDDLE_SIGHT && distance(player, puddle.home) < PUDDLE_LEASH;
+  const target = chasing ? player : puddle.home;
+  const gapToTarget = distance(puddle, target);
+  if (gapToTarget > 0.1) {
+    const speed = Math.min(puddle.thickFor > 0 ? THICK_PUDDLE_SPEED : PUDDLE_SPEED, gapToTarget / dt);
+    const next = {
+      x: puddle.x + ((target.x - puddle.x) / gapToTarget) * speed * dt,
+      z: puddle.z + ((target.z - puddle.z) / gapToTarget) * speed * dt,
+    };
+    Object.assign(puddle, resolveCollisions(next, PUDDLE_RADIUS, world.solids));
+  }
+
+  if (player.swing > 0 && puddle.hitBySwing !== player.swingCount && isInLadleArc(player, puddle)) {
+    puddle.hitBySwing = player.swingCount;
+    if (puddle.thickFor > 0) {
+      puddle.goneFor = PUDDLE_RESPAWN_SECONDS;
+      return [{ type: "gravyBeaten", at: { x: puddle.x, z: puddle.z } }];
+    }
+    if (game.granules === 0) return [{ type: "tooWatery" }];
+    game.granules -= 1;
+    puddle.thickFor = THICK_SECONDS;
+    return [{ type: "thickened" }];
+  }
+  // Once it's thick it is too busy setting to hurt anyone.
+  const touching = distance(puddle, player) <= PLAYER_RADIUS + PUDDLE_RADIUS;
+  if (!touching || player.safe > 0 || puddle.thickFor > 0) return [];
+  return [hurtPlayer(game, puddle, "gravy", world, random)];
+};
+
+const stepTin = (game: Game, tin: Tin, dt: number): GameEvent[] => {
+  tin.goneFor = Math.max(0, tin.goneFor - dt);
+  if (tin.goneFor > 0 || game.granules >= MAX_GRANULES) return [];
+  if (distance(tin, game.player) > TIN_DISTANCE) return [];
+  tin.goneFor = TIN_RESPAWN_SECONDS;
+  game.granules = Math.min(MAX_GRANULES, game.granules + HELPINGS_PER_TIN);
+  return [{ type: "tin" }];
+};
+
+/** Takes the money if he has it. Returns false if he can't afford it. */
+export const pay = (game: Game, price: number): boolean => {
+  if (game.money < price) return false;
+  game.money -= price;
+  return true;
+};
+
+export const nearestInReach = (things: Interactable[], from: Point): Interactable | null =>
+  things
+    .filter((thing) => distance(thing, from) <= TALK_DISTANCE)
+    .sort((a, b) => distance(a, from) - distance(b, from))[0] ?? null;
+
+/** True when he walks up against a pub door, which is always on the south side. */
+const isWalkingIn = ({ player, nearby }: Game, input: Input) =>
+  nearby?.verb === "Go in" &&
+  input.z < -0.3 &&
+  Math.abs(player.x - nearby.x) < 0.8 &&
+  player.z < nearby.z - 0.4;
+
+/** Moves the game on by dt seconds and reports what happened. */
+export const step = (
+  game: Game,
+  input: Input,
+  dt: number,
+  world: World,
+  random: () => number = Math.random
+): GameEvent[] => {
+  const events: GameEvent[] = [];
+  const { player } = game;
+  movePlayer(game, input, dt, world.solids);
+
+  if (input.ladle && player.swing === 0) {
+    player.swing = SWING_SECONDS;
+    player.swingCount += 1;
+    events.push({ type: "swing" });
+  }
+
+  for (const pea of game.peas) {
+    if (pea.squashedFor > 0) {
+      pea.squashedFor = Math.max(0, pea.squashedFor - dt);
+      if (pea.squashedFor > 0) continue;
+      // Don't let one appear in front of the player: try again in a moment.
+      if (distance(pea.home, player) < RESPAWN_CLEARANCE) {
+        pea.squashedFor = 1;
+        continue;
+      }
+      Object.assign(pea, { x: pea.home.x, z: pea.home.z });
+    }
+    movePea(pea, player, dt, world.solids, random);
+
+    if (player.swing > 0 && isInLadleArc(player, pea)) {
+      pea.squashedFor = PEA_RESPAWN_SECONDS;
+      game.peasSquashed += 1;
+      events.push({ type: "peaSquashed", at: { x: pea.x, z: pea.z } });
+      continue;
+    }
+    const gap = distance(pea, player);
+    if (player.safe > 0 || gap > PLAYER_RADIUS + PEA_RADIUS) continue;
+    events.push(hurtPlayer(game, pea, "peas", world, random));
+  }
+  for (const puddle of game.puddles) events.push(...stepPuddle(game, puddle, dt, world, random));
+  for (const tin of game.tins) events.push(...stepTin(game, tin, dt));
+
+  game.nearby = nearestInReach(world.interactables, player);
+  if (game.nearby && (input.use || isWalkingIn(game, input))) events.push({ type: "talk", id: game.nearby.id });
+  return events;
+};

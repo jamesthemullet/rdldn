@@ -1,0 +1,63 @@
+// Going into a pub: talk to people, order at the bar, sit down and eat.
+import type { Block, Interactable, Point } from "./camden";
+import { PUBS } from "./pubs";
+import { BAR, DOORMAT, ROOM_SOLIDS, type RoomWalker, TABLES, walkInRoom } from "./room";
+import { type Input, nearestInReach } from "./sim";
+
+/** Where people stand. Each pub decides who is there and what they say. */
+export const PEOPLE_SPOTS: Point[] = [
+  { x: 6.6, z: -1 },
+  { x: -2.4, z: 1.2 },
+];
+/** Something worth reading on the left-hand wall. */
+export const WALL_SPOT: Point = { x: -7.2, z: -2.4 };
+export const DINNER_TABLE = TABLES[3];
+/** The nearest edge of the table, so he can reach his roast from either aisle. */
+const dinnerSpot = ({ x }: Point): Point => ({
+  x: Math.min(DINNER_TABLE.x + DINNER_TABLE.w / 2, Math.max(DINNER_TABLE.x - DINNER_TABLE.w / 2, x)),
+  z: DINNER_TABLE.z,
+});
+
+const SPEED = 6;
+const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
+
+export type Visit = {
+  pubId: string;
+  player: RoomWalker;
+  /** True from paying for a roast until it has been eaten. */
+  hasOrdered: boolean;
+  /** Holding the golden potato aloft, having just found it here. */
+  isTriumphant: boolean;
+  nearby: Interactable | null;
+};
+export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
+
+export const startVisit = (pubId: string): Visit => ({
+  pubId,
+  player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
+  hasOrdered: false,
+  isTriumphant: false,
+  nearby: null,
+});
+
+const spotsIn = ({ hasOrdered, player, pubId }: Visit): Interactable[] => [
+  // He can order from anywhere along the bar.
+  { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work" },
+  { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
+  ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
+  ...(hasOrdered
+    ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
+    : []),
+];
+
+export const stepVisit = (visit: Visit, input: Input, dt: number): VisitEvent[] => {
+  const { player } = visit;
+  walkInRoom(player, input, SPEED, dt, SOLIDS);
+  visit.nearby = nearestInReach(spotsIn(visit), player);
+  if (input.use && visit.nearby) return [{ type: "use", id: visit.nearby.id }];
+
+  const onMat = Math.abs(player.x - DOORMAT.x) < 1 && player.z > DOORMAT.z - 0.4;
+  if (!onMat || input.z < 0.3) return [];
+  // Nobody walks out on a roast they have paid for.
+  return [{ type: visit.hasOrdered ? "forgotDinner" : "leave" }];
+};

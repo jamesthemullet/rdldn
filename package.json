@@ -49,6 +49,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanitize-html": "^2.17.2",
+    "three": "0.188.0",
     "typescript": "6.0.3"
   },
   "devDependencies": {
@@ -58,6 +59,7 @@
     "@types/leaflet": "^1.9.18",
     "@types/node": "^24.10.0",
     "@types/sanitize-html": "^2.16.1",
+    "@types/three": "0.188.0",
     "@vitest/coverage-istanbul": "5.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "^0.31.10",

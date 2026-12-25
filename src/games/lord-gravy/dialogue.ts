@@ -1,0 +1,387 @@
+// Every word the player reads in a conversation lives here, so jokes can change without
+// touching game code. Lines in “curly quotes” about real pubs must be quotes from the review.
+// Don't invent anything about a pub.
+
+export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
+
+const money = (pounds: number) => `£${pounds}`;
+
+type RoastWords = {
+  /** Clues about how good the roast is, shown before the guess. */
+  plate: string[];
+  /** Shown with the real score. */
+  verdict: string;
+};
+type PubWords = {
+  name: string;
+  /** What the people inside say, in the order they stand. */
+  people: Conversation[];
+  wall: Conversation;
+  roast?: RoastWords;
+};
+
+export const PUB_WORDS: Record<string, PubWords> = {
+  "spread-eagle": {
+    name: "The Spread Eagle",
+    people: [
+      {
+        speaker: "A punter with opinions",
+        lines: [
+          "“There were also peas but thankfully I spotted them on the menu so we avoided any kind of diplomatic incident.”",
+        ],
+      },
+      {
+        speaker: "A punter with a drink",
+        lines: ["“An apple juice for me, a Hells for him.”", "“Yeah, fucking apple juice again.”"],
+      },
+    ],
+    wall: {
+      speaker: "A poster of Marx and Engels",
+      lines: [
+        "“They had a poster of Engels and Marx on the wall towards the toilets, I approve of neither communism or fascism.”",
+        "Lord Gravy supports the redistribution of gravy, but only towards himself.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The gravy was a good consistency and an appealing flavour, but it did kind of overshadow everything else on the plate.”",
+        "“This wasn’t the world’s most inspiring Sunday roast.”",
+      ],
+      verdict: "“Solid, reliable but not one to travel from outer space to.”",
+    },
+  },
+  "lock-tavern": {
+    name: "The Lock Tavern",
+    people: [
+      {
+        speaker: "An Arsenal fan",
+        lines: ["“It was quiet, just us and a scattering of Arsenal fans.”", "He is the scattering."],
+      },
+      {
+        speaker: "Another Arsenal fan",
+        lines: ["“The meat was quite tough and lacking any real discernible flavour.”", "He means the beef. Probably."],
+      },
+    ],
+    wall: {
+      speaker: "A faded gig poster",
+      lines: [
+        "“The Lock Tavern once was arguably the coolest pub in Britain, renowned for its hedonistic Sundays a good 20 or so years ago.”",
+        "“And no, I wasn’t cool enough to go back then.”",
+      ],
+    },
+    roast: {
+      plate: [
+        "“I was rolling my eyes at the generosity of the gravy, but when I poured it, it was simply water.”",
+        "“The Lock Tavern didn’t even bother to try to make roast potatoes. We had potato wedges instead.”",
+      ],
+      verdict: "“23 fucking pounds this was.”",
+    },
+  },
+  enterprise: {
+    name: "The Enterprise",
+    people: [
+      {
+        speaker: "A punter who understands",
+        lines: ["“I tried to explain my phobia of peas, and that it could result in some kind of violent reaction.”"],
+      },
+      {
+        speaker: "A punter with nice hair",
+        lines: ["“Roasted carrots are the best.”", "Finally, some sense."],
+      },
+    ],
+    wall: {
+      speaker: "The way to the toilets",
+      lines: ["“Oh yeah, the toilets were pretty good. How stylish are these?”"],
+    },
+  },
+  "lord-southampton": {
+    name: "The Lord Southampton",
+    people: [
+      {
+        speaker: "A diner",
+        lines: [
+          "“Red cabbage annoys the redacted out of me, as it gets everywhere on the plate, and steals the gravy.”",
+        ],
+      },
+      {
+        speaker: "A diner with a wellington",
+        lines: ["“I’m told the vegan wellington was an 11/10 (yeah, and she’s an accountant).”"],
+      },
+    ],
+    wall: {
+      speaker: "Very nice panelling",
+      lines: [
+        "“It’s a newly refurbished pub, and looks rather gorgeous inside – all wood panelling and dark green wallpaper, proper tables and chairs.”",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The gravy was delicious. It came in a large boat, and there was absolutely no quibble when we asked for extra.”",
+        "“The roast potatoes were on their way to being perfect, but just needed a bit longer in the oven.”",
+      ],
+      verdict:
+        "“When you combine the beef, yorkie and gravy to get that magical trifecta of redacted roast dinner joy – yowsers. It banged.”",
+    },
+  },
+};
+
+export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines:
+    purse >= price
+      ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
+      : [
+          `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
+          "He needs cash. The Enterprise, over the bridge on the left, pays him to collect glasses.",
+        ],
+});
+
+export const ROAST_ON_ITS_WAY: Conversation = {
+  speaker: "Paid for",
+  lines: ["Lord Gravy’s roast is on the table by the door. He is walking towards it with purpose."],
+};
+
+export const ALREADY_ORDERED: Conversation = {
+  speaker: "Steady on",
+  lines: ["There is already a roast on the table by the door. One thing at a time."],
+};
+
+export const roastEaten = (id: string): Conversation => ({
+  speaker: "Lord Gravy tucks in",
+  lines: [...(PUB_WORDS[id].roast?.plate ?? []), "What would Lord Gravy score it?"],
+});
+
+export const sameAgain = (id: string): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: ["Same again. Lord Gravy is full of roast and ready to be unpleasant to vegetables."],
+});
+
+const reaction = (bonus: number) => {
+  if (bonus >= 8) return "Uncanny. Someone hands him";
+  if (bonus >= 4) return "Not bad at all. Someone hands him";
+  if (bonus > 0) return "In the right postcode. Someone hands him";
+  return "Miles off. Hand the crown back. Nobody gives him anything";
+};
+
+export const roastVerdict = (
+  id: string,
+  guess: number,
+  score: number,
+  bonus: number,
+  reviewSlug: string
+): Conversation => ({
+  speaker: `The real score: ${score.toFixed(2)}`,
+  lines: [
+    `He guessed ${guess.toFixed(1)}. ${reaction(bonus)}${bonus > 0 ? ` ${money(bonus)}` : ""}.`,
+    PUB_WORDS[id].roast?.verdict ?? "",
+  ],
+  reviewSlug,
+});
+
+/** The mood in the pub, from quietest to rowdiest. */
+const MOODS = [
+  "It’s quiet. Everyone is upright and using full sentences.",
+  "It’s a bit busier. Somebody has started a story with “no offence, but”.",
+  "It’s filling up. A man is explaining cryptocurrency to a coat stand.",
+  "It’s lairy. Two people are crying and one of them is happy.",
+  "It’s carnage. There is a conga line, and nobody is sure who’s leading it.",
+  "It’s feral. They’re singing Angels, and none of them know the verses.",
+];
+
+/** Shouted across the room mid-shift. Later shifts unlock the later, drunker ones. */
+export const HECKLES = [
+  "“Is that a real crown?”",
+  "“’Scuse me mate, do you work here?”",
+  "“Oi, Gravy! I wasn’t finished with that!”",
+  "“I’m not even drunk. YOU’RE drunk.”",
+  "“I bloody love you, Gravy.”",
+  "“AND THROUGH IT AAAAALL…”",
+];
+
+export const jobOffer = (shiftsWorked: number, payPerGlass: number): Conversation => ({
+  speaker: "A shift at The Enterprise",
+  lines: [
+    ...(shiftsWorked === 0
+      ? [
+          "“I have been advised that they no longer do roast dinners.” Devastating. But the empties won’t collect themselves.",
+          "Walk past a table to grab its glasses, then take them to the bar. Bump into anyone and you drop the lot.",
+        ]
+      : []),
+    `${MOODS[Math.min(shiftsWorked, MOODS.length - 1)]} The pay is ${money(payPerGlass)} a glass.`,
+  ],
+  reviewSlug: "enterprise-public-house-camden",
+});
+
+export const jobDone = (earned: number, wasGood: boolean): Conversation => {
+  const pay = earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing whatsoever.";
+  const next = wasGood
+    ? "Word gets round. The next shift will be rowdier."
+    : "Mostly, he wore the drinks. A few people have gone home to change, so the next shift will be quieter.";
+  return { speaker: "Time, please", lines: [`${pay} ${next}`] };
+};
+
+export const SIGNS: Record<string, Conversation> = {
+  "camden-town": {
+    speaker: "Camden Town station",
+    lines: [
+      "Northern line: severe delays, because it is Sunday. It is always Sunday.",
+      "Customers are advised to walk, or to lower their expectations of life generally.",
+    ],
+  },
+  "chalk-farm": {
+    speaker: "Chalk Farm station",
+    lines: ["No chalk. No farm. No sodding trains."],
+  },
+  canal: {
+    speaker: "Regent’s Canal",
+    lines: [
+      "“I would say I enjoyed the walk along the canal from King’s Cross but it was full of aggressive joggers.”",
+    ],
+  },
+};
+
+export const INTRO: Conversation = {
+  speaker: "Sunday. Camden Town.",
+  lines: [
+    "Lord Gravy wants a roast. Between him and lunch: a dead Northern line, a load of evil peas and £10 to his name.",
+    "That won’t buy a roast round here. Over the bridge, The Enterprise needs its empties collecting.",
+    "Peas have no business on a roast dinner. You have a ladle. You know what to do.",
+  ],
+};
+
+const BEATEN_BY = {
+  peas: "Beaten up by peas. Actual peas. Lord Gravy wakes on the top deck with a stranger’s kebab on his knee.",
+  gravy:
+    "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
+  elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
+};
+
+export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
+  speaker: "The night bus",
+  lines: [
+    BEATEN_BY[by],
+    fare > 0
+      ? `The bus has dumped him somewhere inconvenient. He is ${money(fare)} lighter and refuses to discuss it.`
+      : "The bus has dumped him somewhere inconvenient. He was already skint, so there was nothing to take.",
+  ],
+});
+
+export const DAVE_OFFER: Conversation = {
+  speaker: "Dripping Dave",
+  lines: [
+    "“Psst. Your Lordship. Gravy granules. Uncut. You could stand a spoon in it.”",
+    "“There’s people on this High Street who’ve been served watery gravy. They’re desperate. They’re licking Yorkshires.”",
+    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. Don’t let the Gravy Standards Officer see you. If you’re in the red bit, he can see you.”",
+  ],
+};
+
+export const daveWaiting = (left: number): Conversation => ({
+  speaker: "Dripping Dave",
+  lines: [
+    `“${left} more to shift. If you run out, there’s tins all over Camden. Don’t ask why. I’m not well.”`,
+  ],
+});
+
+export const DAVE_ON_ELON: Conversation = {
+  speaker: "Dripping Dave",
+  lines: [
+    "“Beautiful work. The whole street’s thickened. Now, the Golden Roast Potato. I had a map.”",
+    "“King Elon’s nicked it. He’s bought Primrose Hill, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
+    "“Over the bridge, turn left, the big green bit. His truck drives itself, which is the good news. Let it crash, then ladle the smug git.”",
+  ],
+};
+
+export const DAVE_REMINDER_ELON: Conversation = {
+  speaker: "Dripping Dave",
+  lines: ["“Primrose Hill. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+};
+
+/** Each clue points at something in the review of the pub where the potato is. */
+const CLUES: Record<string, { map: string; short: string }> = {
+  "spread-eagle": {
+    map: "The map shows a potato, a pub, and two men with enormous beards seizing the means of roast production.",
+    short: "Potato clue: eat at the pub with bearded communists on the wall",
+  },
+  "lord-southampton": {
+    map: "The map shows a potato, surrounded by wood panelling and dark green wallpaper.",
+    short: "Potato clue: eat at the pub with dark green wallpaper",
+  },
+};
+
+export const elonBeaten = (potatoAt: string, hasPotato: boolean): Conversation => ({
+  speaker: "King Elon has been gravied",
+  lines: [
+    "He is dripping. He says it was a joke, that he actually won, and that gravy is a woke mind virus. Then he bans himself.",
+    hasPotato
+      ? "Dave’s map is on the seat. It leads to the potato that Lord Gravy already has. Marvellous. All that for nothing."
+      : CLUES[potatoAt].map,
+    "Dave texts: “Had a word with the Lord Southampton. They’ve got a table for you now. Don’t mention my name.”",
+  ],
+});
+
+export const daveAfter = (potatoAt: string, hasPotato: boolean): Conversation => ({
+  speaker: "Dripping Dave",
+  lines: hasPotato
+    ? ["“You found it! Can I touch it? No? Can I smell it?”"]
+    : [
+        CLUES[potatoAt].map,
+        "“So have a nose round the pubs till one matches. Then buy the roast and check the spuds. I’d come, but I’m barred from potatoes.”",
+      ],
+});
+
+export const FULLY_BOOKED: Conversation = {
+  speaker: "The Lord Southampton",
+  lines: [
+    "Fully booked. Lord Gravy points at his crown. Still fully booked.",
+    "He needs somebody who knows somebody. Possibly somebody in a big coat, by the canal.",
+  ],
+};
+
+export const POTATO_FOUND: Conversation = {
+  speaker: "A Golden Roast Potato!",
+  lines: [
+    "There, under the last bit of Yorkshire. Crispy. Golden. Fluffy in the middle. Lord Gravy makes a noise that clears the next table.",
+    "He weeps. He proposes to it. He is asked to keep it down.",
+    "That’s Camden’s golden potato. The rest are out there, somewhere in London, going cold.",
+  ],
+};
+
+type Progress = {
+  stage: "new" | "dealing" | "elon" | "clue";
+  sales: number;
+  salesNeeded: number;
+  granules: number;
+  elonHits: number;
+  elonHitsNeeded: number;
+  potatoAt: string;
+  hasPotato: boolean;
+};
+/** The one-line reminder of what to do next. */
+export const objective = (p: Progress): string => {
+  if (p.stage === "new") return p.hasPotato ? "" : "See the man by the canal";
+  if (p.stage === "dealing") {
+    if (p.sales >= p.salesNeeded) return "Go back to Dave by the canal";
+    if (p.granules === 0) return `Find a tin of granules · Sold ${p.sales}/${p.salesNeeded}`;
+    return `Sell granules, unseen · Sold ${p.sales}/${p.salesNeeded}`;
+  }
+  if (p.stage === "elon") return `Ladle King Elon on Primrose Hill · ${p.elonHits}/${p.elonHitsNeeded}`;
+  return p.hasPotato ? "" : CLUES[p.potatoAt].short;
+};
+
+/** Short lines that flash up mid-action. One is picked at random. */
+export const QUIPS = {
+  peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
+  tin: ["Granules! Go and thicken something."],
+  tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],
+  thickened: ["It’s thickening! Hit it again!"],
+  gravyBeaten: ["Now that’s a gravy.", "Reduced.", "Stick that in your boat."],
+  sold: ["“You’ve saved my Sunday.”", "“Is it the thick stuff?”", "Sold. Act natural.", "“I can feel my Yorkshires again.”"],
+  noGranules: ["No granules left. Find a tin."],
+  caught: ["NICKED! He’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
+  elonCrashed: ["Full self-crashing! Ladle him!", "He’s hit something! Ladle him!"],
+  elonShrugged: ["Bounced off. Wait for him to crash."],
+  elonHit: ["Straight in the crown!", "He’s posting about it.", "That’s going to stain."],
+  delivered: ["Kerching.", "Lovely stuff."],
+  forgotDinner: ["Not without that roast."],
+  smashed: ["WAHEEEEY!", "Smash. The whole pub cheers."],
+};

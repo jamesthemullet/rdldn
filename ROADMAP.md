@@ -13,6 +13,9 @@ is scored against four jobs:
 - **Fun** — no metric, just delight
 - **Revenue** — turns existing traffic into income
 
+**The Adventures of Lord Gravy** has its own roadmap: [LORD-GRAVY-ROADMAP.md](./LORD-GRAVY-ROADMAP.md).
+Its steps don't belong in this file.
+
 ## How to read this
 
 Every checkbox is **one pull request** a human can review in about 15 minutes — tick it when that
