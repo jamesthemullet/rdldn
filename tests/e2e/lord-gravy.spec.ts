@@ -60,8 +60,7 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Eat" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
+  for (let line = 0; line < 3; line += 1) await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Score out of 10").fill("3.5");
   await page.getByRole("button", { name: "That’s my score" }).click();
   await expect(page.getByRole("heading", { name: "The real score: 3.50" })).toBeVisible();
@@ -326,7 +325,9 @@ test("he can get a tattoo, and it is permanent", async ({ page }) => {
   await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Next" }).click();
   // Turning down the chicken brings out the gravy boat.
-  await page.getByRole("button", { name: "Not now" }).click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("button", { name: "Not now" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.locator("#talk-line")).toContainText("gravy boat");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Get it (£12)" }).click();
