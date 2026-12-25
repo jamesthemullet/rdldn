@@ -1,6 +1,7 @@
 import { napOnBench } from "./bench";
-import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
+  BIKE_PLACES,
   GRANULE_TINS,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
@@ -18,6 +19,8 @@ import {
   ALREADY_ORDERED,
   alreadyEaten,
   BENCH_OFFER,
+  BIKE_UNLOCKED,
+  bikeOffer,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -79,7 +82,9 @@ import {
 import { createRenderer } from "./renderer";
 import { type Season, seasonOf } from "./seasons";
 import {
+  BIKE_PRICE,
   createGame,
+  hireBike,
   MAX_ENERGY,
   parseSave,
   pay,
@@ -162,7 +167,7 @@ const start = () => {
     }
   );
   const save = parseSave(read(SAVE_KEY));
-  /** Camden, plus whatever today's event has put in it. */
+  /** Camden, plus whatever today's date has put in it. */
   let world = WORLD;
   const game = createGame(world, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
@@ -393,7 +398,27 @@ const start = () => {
     });
   };
 
+  const lookAtBikes = () => {
+    talk.open({
+      ...bikeOffer(BIKE_PRICE, game.money, game.bikeFor > 0),
+      action:
+        game.money >= BIKE_PRICE
+          ? {
+              label: `Ride one (£${BIKE_PRICE})`,
+              run: () => {
+                if (hireBike(game)) flash(BIKE_UNLOCKED);
+                saveNow();
+              },
+            }
+          : undefined,
+    });
+  };
+
   const interactOutside = (id: string) => {
+    if (id.startsWith("bikes-")) {
+      lookAtBikes();
+      return;
+    }
     if (id === "bench") {
       sitOnBench();
       return;
@@ -417,6 +442,8 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    // Dumped outside, blocking the door.
+    game.bikeFor = 0;
     visit = startVisit(id);
     controls.release();
     renderer.jumpToPlayer();
@@ -506,6 +533,7 @@ const start = () => {
       case "elonCrashed":
       case "elonShrugged":
       case "tin":
+      case "bikeDumped":
       case "tooWatery":
       case "thickened":
         sayQuip(event.type);
@@ -531,20 +559,26 @@ const start = () => {
   let event: EventId | null = null;
   const holdEvent = (next: EventId | null) => {
     event = next;
-    const places = next && EVENT_PLACES[next];
-    world = places
-      ? {
-          ...WORLD,
-          solids: [...WORLD.solids, ...places.solids],
-          interactables: [...WORLD.interactables, ...places.interactables],
-        }
-      : WORLD;
     renderer.setEvent(next);
+  };
+  let hasBikes: boolean | null = null;
+  const fillStreets = () => {
+    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : [])];
+    world = {
+      ...WORLD,
+      solids: [...WORLD.solids, ...extras.flatMap(({ solids }) => solids)],
+      interactables: [...WORLD.interactables, ...extras.flatMap(({ interactables }) => interactables)],
+    };
   };
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
-    if (event !== eventOn(today)) holdEvent(eventOn(today));
+    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today)) {
+      hasBikes = hasLimeBikes(today);
+      holdEvent(eventOn(today));
+      renderer.setBikes(hasBikes);
+      fillStreets();
+    }
     if (season === seasonOf(today)) return;
     season = seasonOf(today);
     renderer.setSeason(season);

@@ -7,10 +7,31 @@ export type Building = Block & { h: number; wall: string; roof: string; sign?: s
 export type Interactable = { id: string; x: number; z: number; label: string; verb: string };
 export type Point = { x: number; z: number };
 
-export const BOUNDS = { minX: -30, maxX: 30, minZ: -36, maxZ: 36 };
+export const BOUNDS = { minX: -44, maxX: 44, minZ: -70, maxZ: 36 };
 export const START: Point = { x: 0, z: 22 };
 export const CANAL = { minZ: -3, maxZ: 3 };
-export const BRIDGE = { minX: -5, maxX: 5 };
+/** From west to east. The High Street goes over the middle one. */
+export const BRIDGES = [
+  { minX: -35, maxX: -31 },
+  { minX: -5, maxX: 5 },
+  { minX: 31, maxX: 35 },
+];
+
+/** Primrose Hill. The only place in Camden that isn't flat. */
+export const HILL = { x: -30, z: -56, r: 13, h: 3 };
+/** How high the ground is. The rules are flat, so only the drawing needs to know. */
+export const heightAt = ({ x, z }: Point) => {
+  const out = Math.hypot(x - HILL.x, z - HILL.z) / HILL.r;
+  return out >= 1 ? 0 : (HILL.h * (Math.cos(out * Math.PI) + 1)) / 2;
+};
+
+/** Grass, from corner to corner. */
+export const PARKS = [
+  { minX: -30, maxX: -18, minZ: -36, maxZ: -6 },
+  { minX: -44, maxX: -17, minZ: -70, maxZ: -43 },
+  { minX: 5, maxX: 30.5, minZ: -70, maxZ: -65.7 },
+  { minX: 35.5, maxX: 44, minZ: -70, maxZ: -64.2 },
+];
 
 export const BUILDINGS: Building[] = [
   { x: -12, z: 11, w: 10, d: 8, h: 5, wall: "#8a2f2a", roof: "#55575d", sign: "The Spread Eagle" },
@@ -24,6 +45,28 @@ export const BUILDINGS: Building[] = [
   { x: -12, z: 28, w: 10, d: 7, h: 4.5, wall: "#d8b45f", roof: "#62646b" },
   { x: -24, z: 28, w: 9, d: 7, h: 5.5, wall: "#7f9a6a", roof: "#62646b" },
   { x: 25, z: 28, w: 9, d: 7, h: 5, wall: "#7a5a9a", roof: "#5b5d63" },
+  // The back streets. The ones at the edges poke through the roadworks, so nobody can squeeze round.
+  { x: -40, z: 28, w: 9, d: 7, h: 5, wall: "#c96f5a", roof: "#62646b" },
+  { x: -40, z: 11, w: 9, d: 8, h: 5.5, wall: "#6fa3a0", roof: "#5b5d63" },
+  { x: -40, z: -13, w: 9, d: 8, h: 4.5, wall: "#e0c27a", roof: "#62646b" },
+  { x: -40, z: -29, w: 9, d: 7, h: 5, wall: "#8a6f9e", roof: "#6b6e75" },
+  { x: 40, z: -29, w: 9, d: 7, h: 5.5, wall: "#d98f6a", roof: "#5b5d63" },
+  // The way up to Dartmouth Park.
+  { x: 11, z: -47, w: 10, d: 8, h: 5, wall: "#5f86a8", roof: "#62646b" },
+  { x: 24, z: -47, w: 9, d: 8, h: 4.5, wall: "#e3b7a0", roof: "#6b6e75" },
+  { x: 40, z: -47, w: 9, d: 8, h: 5, wall: "#7f9a6a", roof: "#5b5d63" },
+  { x: 11, z: -62, w: 10, d: 7, h: 5.5, wall: "#b5604a", roof: "#6b6e75" },
+  { x: 24, z: -60, w: 9, d: 8, h: 5, wall: "#d8cba0", roof: "#62646b" },
+];
+
+/** Boarded up until each pub is built, in this order: Michael Nadra, York & Albany, The Bull & Last,
+ *  Guanabana and Yorkshire Burrito. To build one, move its block to BUILDINGS. */
+export const PLOTS: (Block & { sign: string })[] = [
+  { x: -11, z: -47, w: 10, d: 8, sign: "Not Flats, Honest" },
+  { x: -11, z: -62, w: 10, d: 8, sign: "Coming Soon: Gravy" },
+  { x: 40, z: -60, w: 9, d: 8, sign: "Roasts Pending" },
+  { x: 40, z: -13, w: 9, d: 8, sign: "Mind The Hole" },
+  { x: 40, z: 28, w: 9, d: 7, sign: "Do Not Lick" },
 ];
 
 export const ROUNDHOUSE = { x: 14, z: -28, r: 6 };
@@ -36,6 +79,10 @@ export const STALLS: (Point & { sign?: string })[] = [
   { x: 20, z: 13, sign: "Chips & Gravy" },
   { x: 24, z: 13, sign: "Yorkshire Wraps" },
   { x: 28, z: 13, sign: "Falafel £2" },
+  { x: 37, z: 8 },
+  { x: 41, z: 8 },
+  { x: 37, z: 13 },
+  { x: 41, z: 13 },
 ];
 
 export const TREES: Point[] = [
@@ -47,6 +94,16 @@ export const TREES: Point[] = [
   { x: -23, z: -15 },
   { x: -28, z: -10 },
   { x: -20, z: -9 },
+  { x: -42, z: -44.5 },
+  { x: -18.5, z: -44.5 },
+  { x: -42, z: -68 },
+  { x: -18.5, z: -68 },
+  { x: 8, z: -68.5 },
+  { x: 13, z: -68 },
+  { x: 21, z: -68.5 },
+  { x: 29.5, z: -67.5 },
+  { x: 38, z: -67.5 },
+  { x: 42, z: -67 },
 ];
 
 /** None of them can see the snack stalls or the tattoo shop from home, so nobody gets mugged while shopping. */
@@ -59,6 +116,12 @@ export const PEA_HOMES: Point[] = [
   { x: -18, z: 24 },
   { x: 3, z: -22 },
   { x: 24, z: -21 },
+  { x: 40, z: -21.5 },
+  { x: -40, z: -21 },
+  { x: 12, z: -54.5 },
+  { x: 33, z: -66 },
+  { x: -36, z: -63 },
+  { x: -22, z: -67 },
 ];
 
 /** Watery gravy hangs around The Lock Tavern, because of what the review said about it.
@@ -74,12 +137,18 @@ export const GRANULE_TINS: Point[] = [
   { x: 5, z: 24 },
   { x: -8, z: 6 },
   { x: 4.5, z: -10 },
+  { x: -39.5, z: 20 },
+  { x: 40, z: -36.5 },
+  { x: 17.7, z: -54 },
+  { x: -30, z: -66 },
 ];
 
 export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: -33 },
   { x: -27, z: 21 },
   { x: 27, z: 21 },
+  { x: 39, z: -39 },
+  { x: -39, z: -39 },
 ];
 
 export const BENCH: Block = { x: -12, z: 3.9, w: 2.4, d: 0.7 };
@@ -88,6 +157,14 @@ export const BENCH: Block = { x: -12, z: 3.9, w: 2.4, d: 0.7 };
 export const PUNKS: Point[] = [
   { x: 4.3, z: -0.6 },
   { x: 4.3, z: 0.6 },
+];
+
+/** Hire bikes, dumped all over the pavement once they reach London. */
+export const BIKE_PILES: (Block & { id: string })[] = [
+  { id: "bikes-high-street", x: -5.7, z: 26.5, w: 1.6, d: 1.2 },
+  { id: "bikes-north", x: 5.9, z: -35.6, w: 1.6, d: 1.2 },
+  { id: "bikes-market", x: 38.5, z: 17, w: 1.6, d: 1.2 },
+  { id: "bikes-hill", x: -24.6, z: -59, w: 1.6, d: 1.2 },
 ];
 
 /** People stood about chatting in pairs, away from the High Street. */
@@ -100,6 +177,14 @@ export const STANDERS: Point[] = [
   { x: 8.6, z: -5 },
   { x: -9, z: -20.6 },
   { x: -7.8, z: -20.6 },
+  { x: -32, z: -59.4 },
+  { x: -30.8, z: -59.4 },
+  { x: 16.4, z: -67 },
+  { x: 17.6, z: -67 },
+  { x: 38, z: -5 },
+  { x: 39.2, z: -5 },
+  { x: -39.2, z: 5 },
+  { x: -38, z: 5 },
 ];
 
 export const INTERACTABLES: Interactable[] = [
@@ -116,27 +201,30 @@ export const INTERACTABLES: Interactable[] = [
   { id: "chips", x: 20, z: 14.6, label: "Chips and gravy", verb: "Look" },
   { id: "wrap", x: 24, z: 14.6, label: "Yorkshire wraps", verb: "Look" },
   { id: "falafel", x: 28, z: 14.6, label: "Falafel", verb: "Look" },
+  { id: "hill", x: HILL.x, z: HILL.z, label: "The top of Primrose Hill", verb: "Look" },
+  { id: "heath", x: 25.5, z: -66.2, label: "Dartmouth Park", verb: "Read" },
 ];
 
-const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);
+/** Extra things to bump into and talk to, which aren't always there. */
+export type Places = { solids: Block[]; interactables: Interactable[] };
+export const BIKE_PLACES: Places = {
+  solids: BIKE_PILES,
+  interactables: BIKE_PILES.map(({ id, x, z }) => ({ id, x, z: z + 1.4, label: "A heap of Lime bikes", verb: "Look" })),
+};
+
+/** The water either side of each bridge. */
+const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((end, i) => {
+  const from = i === 0 ? BOUNDS.minX : BRIDGES[i - 1].maxX;
+  return { x: (from + end) / 2, z: 0, w: end - from, d: CANAL.maxZ - CANAL.minZ };
+});
 
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
+  ...PLOTS,
   BENCH,
   ...STANDERS.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
   ...STALLS.map(({ x, z }) => ({ x, z, w: 2.4, d: 1.4 })),
   ...TREES.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
-  {
-    x: (BOUNDS.minX + BRIDGE.minX) / 2,
-    z: 0,
-    w: canalWidth(BOUNDS.minX, BRIDGE.minX),
-    d: CANAL.maxZ - CANAL.minZ,
-  },
-  {
-    x: (BOUNDS.maxX + BRIDGE.maxX) / 2,
-    z: 0,
-    w: canalWidth(BOUNDS.maxX, BRIDGE.maxX),
-    d: CANAL.maxZ - CANAL.minZ,
-  },
+  ...WATER,
 ];

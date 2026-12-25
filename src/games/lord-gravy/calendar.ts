@@ -23,6 +23,10 @@ export const sundaysToSleepOff = (sundays: number, random: () => number = Math.r
   return random() < LIE_IN_CHANCE && !wouldMissIt ? 2 : 1;
 };
 
+/** The real ones turned up in December 2018. */
+const BIKES_ARRIVE = Date.UTC(2018, 11, 16);
+export const hasLimeBikes = (date: Date) => date.getTime() >= BIKES_ARRIVE;
+
 // Always London's date, wherever the player is.
 const format = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",

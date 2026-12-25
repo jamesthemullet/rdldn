@@ -1,4 +1,4 @@
-// The people going up and down the High Street. No graphics in here, so all of it can be tested.
+// The people going up and down the High Street and the back streets. No graphics in here, so all of it can be tested.
 import { type Point, PUNKS, STANDERS } from "./camden";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
@@ -6,12 +6,32 @@ import type { Game } from "./sim";
 /** They keep to the two sides, clear of the officer in the middle and the people waiting by the walls. */
 export const NEAREST_MIDDLE = 0.95;
 export const FURTHEST_OUT = 4.4;
-/** Where they turn round, having seen enough roadworks. */
-export const TURN_AT = 33;
+
+type Path = {
+  /** The line down the middle of the street, which they keep to one side of. */
+  middle: number;
+  side: 1 | -1;
+  /** Where they turn round, having seen enough roadworks. */
+  minZ: number;
+  maxZ: number;
+};
+const HIGH_STREET = { middle: 0, minZ: -67, maxZ: 33 };
+/** Both sides of the High Street, then a back street each side of it. Those are only wide enough for one path. */
+export const PATHS: Path[] = [
+  { ...HIGH_STREET, side: 1 },
+  { ...HIGH_STREET, side: -1 },
+  { middle: -30.32, side: -1, minZ: -39, maxZ: 33 },
+  { middle: 30.32, side: 1, minZ: -67, maxZ: 33 },
+];
+/** Which path each person takes, over and over. Most of them are on the High Street. */
+const SHARE_OUT = [0, 1, 2, 0, 1, 3, 0, 1];
+
 /** How close two people can get, middle to middle. */
 export const PERSONAL_SPACE = 0.9;
 
 const LOOKS_AHEAD = 1.8;
+/** Anyone further up or down the street than this can be ignored. */
+const NEARBY = 2.5;
 const SIDESTEP_SPEED = 1.6;
 const DRIFT_SPEED = 0.5;
 const CHAT_DISTANCE = 1.6;
@@ -22,8 +42,8 @@ const PASSED_SECONDS = 3;
 export type Walker = Point & {
   /** Which of PASSERS_BY this is, or which of STANDER_PEOPLE once those run out. */
   look: number;
-  /** Which half of the street: -1 is west, 1 is east. They never cross over. */
-  side: 1 | -1;
+  /** They never leave it, or cross over to the other side of the street. */
+  path: Path;
   direction: 1 | -1;
   /** Where across the street they would like to be walking. */
   lane: number;
@@ -41,18 +61,23 @@ export type Crowd = Walker[];
 
 const facingTowards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
 const between = (min: number, max: number, random: () => number) => min + random() * (max - min);
-const pickLane = (side: number, random: () => number) => side * between(NEAREST_MIDDLE + 0.2, FURTHEST_OUT, random);
+const pickLane = ({ middle, side }: Path, random: () => number) =>
+  middle + side * between(NEAREST_MIDDLE + 0.2, FURTHEST_OUT, random);
 
-export const createCrowd = (random: () => number = Math.random): Crowd =>
-  PASSERS_BY.map(({ old }, i) => {
-    const side = i % 2 === 0 ? 1 : -1;
-    const direction = i % 4 < 2 ? 1 : -1;
-    const lane = pickLane(side, random);
+export const createCrowd = (random: () => number = Math.random): Crowd => {
+  const pathOf = (i: number) => PATHS[SHARE_OUT[i % SHARE_OUT.length]];
+  return PASSERS_BY.map(({ old }, i) => {
+    const path = pathOf(i);
+    const sharing = PASSERS_BY.map((_, other) => other).filter((other) => pathOf(other) === path);
+    const place = sharing.indexOf(i);
+    const direction = place % 2 === 0 ? 1 : -1;
+    const lane = pickLane(path, random);
     return {
       look: i,
       x: lane,
-      z: -TURN_AT + 1 + (i / (PASSERS_BY.length - 1)) * (TURN_AT - 1) * 2,
-      side,
+      // Spread out evenly to start with.
+      z: path.minZ + ((place + 0.5) / sharing.length) * (path.maxZ - path.minZ),
+      path,
       direction,
       lane,
       speed: old ? 1.1 : between(1.5, 2.3, random),
@@ -63,6 +88,7 @@ export const createCrowd = (random: () => number = Math.random): Crowd =>
       chatIn: 0,
     };
   });
+};
 
 /** The ones who never go anywhere. They're drawn and overheard like the rest, but not moved. */
 export const createStanders = (): Crowd => {
@@ -71,7 +97,7 @@ export const createStanders = (): Crowd => {
       look: PASSERS_BY.length + i,
       x,
       z,
-      side: 1,
+      path: PATHS[0],
       direction: 1,
       lane: x,
       speed: 0,
@@ -91,7 +117,8 @@ export const createStanders = (): Crowd => {
 };
 
 const stayOnSide = (walker: Walker) => {
-  walker.x = walker.side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, walker.x * walker.side));
+  const { middle, side } = walker.path;
+  walker.x = middle + side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, (walker.x - middle) * side));
 };
 
 const isInTheWay = (walker: Walker, other: Point) => {
@@ -100,6 +127,7 @@ const isInTheWay = (walker: Walker, other: Point) => {
 };
 
 const walk = (walker: Walker, others: Point[], dt: number, random: () => number) => {
+  const { middle, side, minZ, maxZ } = walker.path;
   walker.chatIn = Math.max(0, walker.chatIn - dt);
   if (walker.pauseFor > 0) {
     walker.pauseFor = Math.max(0, walker.pauseFor - dt);
@@ -111,22 +139,22 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
     walker.nextStop = between(10, 30, random);
     walker.pauseFor = between(2, 5, random);
     // Something in a window has caught their eye.
-    walker.facing = (walker.side * Math.PI) / 2;
+    walker.facing = (side * Math.PI) / 2;
     return;
   }
-  if (walker.z * walker.direction > TURN_AT) {
+  if (walker.direction === 1 ? walker.z > maxZ : walker.z < minZ) {
     walker.direction = walker.direction === 1 ? -1 : 1;
-    walker.lane = pickLane(walker.side, random);
+    walker.lane = pickLane(walker.path, random);
   }
 
   const obstacle = others.find((other) => isInTheWay(walker, other));
   let across = 0;
   if (obstacle) {
     // Round whichever side they are already on, unless there isn't room to squeeze past on it.
-    const out = obstacle.x * walker.side;
+    const out = (obstacle.x - middle) * side;
     let way = walker.x >= obstacle.x ? 1 : -1;
-    if (out > FURTHEST_OUT - PERSONAL_SPACE) way = -walker.side;
-    if (out < NEAREST_MIDDLE + PERSONAL_SPACE) way = walker.side;
+    if (out > FURTHEST_OUT - PERSONAL_SPACE) way = -side;
+    if (out < NEAREST_MIDDLE + PERSONAL_SPACE) way = side;
     across = way * SIDESTEP_SPEED;
   } else if (Math.abs(walker.lane - walker.x) > 0.1) across = Math.sign(walker.lane - walker.x) * DRIFT_SPEED;
 
@@ -139,7 +167,7 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
 
 /** Two people who pass each other may stop for a natter. */
 const maybeChat = (a: Walker, b: Walker, random: () => number) => {
-  if (a.side !== b.side || a.direction === b.direction) return;
+  if (a.path !== b.path || a.direction === b.direction) return;
   if (a.pauseFor > 0 || b.pauseFor > 0 || a.chatIn > 0 || b.chatIn > 0) return;
   const gap = Math.hypot(a.x - b.x, a.z - b.z);
   if (gap > CHAT_DISTANCE || gap < PERSONAL_SPACE) return;
@@ -155,12 +183,13 @@ const maybeChat = (a: Walker, b: Walker, random: () => number) => {
 };
 
 /** Far enough away that nobody sees them go, even zoomed out. */
-const OUT_OF_SIGHT = 30;
+const OUT_OF_SIGHT = 45;
 
 /** Sends people home until there are this many, but only while he can't see them leave. */
 export const thinOut = (crowd: Crowd, size: number, player: Point) => {
   for (let i = crowd.length - 1; i >= 0 && crowd.length > size; i -= 1) {
-    if (Math.abs(crowd[i].z - player.z) > OUT_OF_SIGHT && !crowd[i].friend) crowd.splice(i, 1);
+    const away = Math.hypot(crowd[i].x - player.x, crowd[i].z - player.z);
+    if (away > OUT_OF_SIGHT && !crowd[i].friend) crowd.splice(i, 1);
   }
 };
 
@@ -187,8 +216,11 @@ export const stepCrowd = (
   random: () => number = Math.random
 ) => {
   crowd.forEach((walker, i) => {
-    walk(walker, [player, ...PUNKS, ...crowd.filter((other) => other !== walker)], dt, random);
-    for (const other of crowd.slice(i + 1)) {
+    const others = crowd.filter((other) => other !== walker && Math.abs(other.z - walker.z) < NEARBY);
+    walk(walker, [player, ...PUNKS, ...others], dt, random);
+    for (const other of others) {
+      // The ones before this in the list have already had a look at each other.
+      if (crowd.indexOf(other) < i) continue;
       maybeChat(walker, other, random);
       separate(walker, other, 0.5);
     }

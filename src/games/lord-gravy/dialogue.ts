@@ -291,6 +291,20 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Chalk Farm station",
     lines: ["No chalk. No farm. No sodding trains."],
   },
+  hill: {
+    speaker: "The top of Primrose Hill",
+    lines: [
+      "You can see all of London from up here. Somewhere out there, somebody is microwaving a Yorkshire pudding.",
+      "A man in a £900 coat asks Lord Gravy to move, because he’s in his sunset. It’s two in the afternoon.",
+    ],
+  },
+  heath: {
+    speaker: "Dartmouth Park",
+    lines: [
+      "“Please keep dogs on a lead, children on a lead, and opinions about house prices to yourself.”",
+      "There’s a smell of roast beef on the wind. It’s either a pub or a barbecue that’s gone very well.",
+    ],
+  },
   canal: {
     speaker: "Regent’s Canal",
     lines: [
@@ -453,14 +467,14 @@ export const DAVE_ON_ELON: Conversation = {
   speaker: "Dripping Dave",
   lines: [
     "“Beautiful work. The whole street’s thickened. Now, the Golden Roast Potato. I had a map.”",
-    "“King Elon’s nicked it. He’s bought Primrose Hill, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
+    "“King Elon’s nicked it. He’s bought the park, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
     "“Over the bridge, turn left, the big green bit. His truck drives itself, which is the good news. Let it crash, then ladle the smug git.”",
   ],
 };
 
 export const DAVE_REMINDER_ELON: Conversation = {
   speaker: "Dripping Dave",
-  lines: ["“Primrose Hill. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+  lines: ["“The park behind The Enterprise. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
 };
 
 /** Each clue points at something in the review of the pub where the potato is. */
@@ -559,7 +573,7 @@ export const objective = (p: Progress): string => {
     if (p.granules === 0) return `Find a tin of granules · Sold ${p.sales}/${p.salesNeeded}`;
     return `Sell granules, unseen · Sold ${p.sales}/${p.salesNeeded}`;
   }
-  if (p.stage === "elon") return `Ladle King Elon on Primrose Hill · ${p.elonHits}/${p.elonHitsNeeded}`;
+  if (p.stage === "elon") return `Ladle King Elon in the park, over the bridge and left · ${p.elonHits}/${p.elonHitsNeeded}`;
   return p.hasPotato ? "" : CLUES[p.potatoAt].short;
 };
 
@@ -634,7 +648,21 @@ export const CHATS: [string, string][] = [
 export const sundaysLater = (sundays: number) =>
   sundays === 1 ? "One Sunday later…" : `${sundays} Sundays later. It was a big roast.`;
 
+export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Conversation => ({
+  speaker: "A heap of Lime bikes",
+  lines: [
+    isRiding
+      ? "Lord Gravy, on a Lime bike, looks at some other Lime bikes. He could have a longer go."
+      : "Lime bikes have reached London. Nobody has ever seen one parked. They just lie down when they’re tired.",
+    wallet < price
+      ? `It’s ${money(price)} to unlock one. Lord Gravy hasn’t got ${money(price)}. He gives one a kick and it calls the police.`
+      : `It’s ${money(price)} to unlock one. The one that’s already clicking is free, but Lord Gravy has standards.`,
+  ],
+});
+export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
+
 export const QUIPS = {
+  bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],

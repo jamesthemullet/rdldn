@@ -205,6 +205,25 @@ test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
   await expect(page.locator("#energy-text")).toHaveText("3 of 6");
 });
 
+test("he can hire a Lime bike", async ({ page }) => {
+  await startWith({ x: -5.7, z: 28.2, money: 1 })(page);
+  await page.goto("/games/lord-gravy?date=2018-12-16");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Ride one (£1)" }).click();
+  await expect(page.locator("#money")).toHaveText("£0");
+});
+
+test("he can take in the view from Primrose Hill", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: -30, z: -55.5, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await expect(page.locator("#talk-line")).toContainText("all of London");
+  expect(errors).toEqual([]);
+});
+
 test("he can pay the punks for a photo", async ({ page }) => {
   await startWith({ x: 3, z: 0, money: 1 })(page);
   await page.goto("/games/lord-gravy");

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  BIKE_PLACES,
   BOUNDS,
-  BRIDGE,
+  BRIDGES,
   GRANULE_TINS,
+  HILL,
+  heightAt,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
@@ -248,7 +251,7 @@ describe("Camden", () => {
     for (let at = queue.pop(); at; at = queue.pop()) {
       for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
         const next = { x: at.x + dx, z: at.z + dz };
-        const free = resolveCollisions(next, 0.5, SOLIDS);
+        const free = resolveCollisions(next, 0.5, [...SOLIDS, ...BIKE_PLACES.solids]);
         if (seen.has(key(next)) || Math.hypot(free.x - next.x, free.z - next.z) > 0.01) continue;
         seen.add(key(next));
         queue.push(next);
@@ -259,7 +262,7 @@ describe("Camden", () => {
   const canReach = (point: Point, within: number) =>
     reachable.some(([x, z]) => Math.hypot(x - point.x, z - point.z) <= within);
 
-  it.each(INTERACTABLES)("lets him walk up to $label", (thing) => {
+  it.each([...INTERACTABLES, ...BIKE_PLACES.interactables])("lets him walk up to $label", (thing) => {
     expect(canReach(thing, 1)).toBe(true);
   });
 
@@ -287,11 +290,17 @@ describe("Camden", () => {
     }
   });
 
-  it("only lets him cross the canal by the bridge", () => {
+  it("only lets him cross the canal by a bridge, and lets him use all of them", () => {
     const crossings = reachable.filter(([, z]) => z === 0).map(([x]) => x);
-    expect(crossings.length).toBeGreaterThan(0);
-    expect(Math.min(...crossings)).toBeGreaterThanOrEqual(BRIDGE.minX);
-    expect(Math.max(...crossings)).toBeLessThanOrEqual(BRIDGE.maxX);
+    const isOn = ({ minX, maxX }: (typeof BRIDGES)[number]) => (x: number) => x >= minX && x <= maxX;
+    for (const bridge of BRIDGES) expect(crossings.some(isOn(bridge))).toBe(true);
+    for (const x of crossings) expect(BRIDGES.some((bridge) => isOn(bridge)(x))).toBe(true);
+  });
+
+  it("only has one hill, with a flat bottom", () => {
+    expect(heightAt(HILL)).toBe(HILL.h);
+    expect(heightAt(START)).toBe(0);
+    expect(heightAt({ x: HILL.x + HILL.r, z: HILL.z })).toBe(0);
   });
 
   it("lets him into a pub by walking into its door", () => {

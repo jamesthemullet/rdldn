@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { PUNKS, START } from "./camden";
+import { BIKE_PLACES, PUNKS, SOLIDS, STANDERS, START } from "./camden";
 import {
   type Crowd,
   createCrowd,
   FURTHEST_OUT,
   NEAREST_MIDDLE,
+  PATHS,
   PERSONAL_SPACE,
   stepCrowd,
-  TURN_AT,
   thinOut,
 } from "./crowd";
 import { PASSERS_BY } from "./people";
-import { createGame, type Game, type Input, step, type World } from "./sim";
+import { createGame, type Game, type Input, resolveCollisions, step, type World } from "./sim";
 
 const frame = 1 / 60;
 const world: World = {
@@ -50,17 +50,35 @@ describe("the High Street crowd", () => {
   it("keeps to the pavement and the street for five minutes", () => {
     const random = seeded(7);
     const crowd = createCrowd(random);
-    const seen = { nearest: FURTHEST_OUT, furthest: 0, end: 0 };
+    const seen = { nearest: FURTHEST_OUT, furthest: 0, past: 0 };
     run(crowd, createGame(world), still, 300, random, () => {
-      for (const { x, z } of crowd) {
-        seen.nearest = Math.min(seen.nearest, Math.abs(x));
-        seen.furthest = Math.max(seen.furthest, Math.abs(x));
-        seen.end = Math.max(seen.end, Math.abs(z));
+      for (const { x, z, path } of crowd) {
+        const out = (x - path.middle) * path.side;
+        seen.nearest = Math.min(seen.nearest, out);
+        seen.furthest = Math.max(seen.furthest, out);
+        seen.past = Math.max(seen.past, z - path.maxZ, path.minZ - z);
       }
     });
-    expect(seen.nearest).toBeGreaterThanOrEqual(NEAREST_MIDDLE);
-    expect(seen.furthest).toBeLessThanOrEqual(FURTHEST_OUT);
-    expect(seen.end).toBeLessThan(TURN_AT + 1);
+    expect(seen.nearest).toBeGreaterThanOrEqual(NEAREST_MIDDLE - 0.001);
+    expect(seen.furthest).toBeLessThanOrEqual(FURTHEST_OUT + 0.001);
+    expect(seen.past).toBeLessThan(1);
+  });
+
+  it("keeps every path clear of walls and water", () => {
+    const people = STANDERS.map(({ x, z }) => `${x},${z}`);
+    const solids = [...SOLIDS, ...BIKE_PLACES.solids].filter(({ x, z }) => !people.includes(`${x},${z}`));
+    for (const { middle, side, minZ, maxZ } of PATHS) {
+      for (const out of [NEAREST_MIDDLE, FURTHEST_OUT]) {
+        for (let z = minZ; z <= maxZ; z += 0.5) {
+          const at = { x: middle + side * out, z };
+          expect(resolveCollisions(at, 0.2, solids)).toEqual(at);
+        }
+      }
+    }
+  });
+
+  it("puts somebody on every path", () => {
+    expect(new Set(createCrowd().map(({ path }) => path))).toEqual(new Set(PATHS));
   });
 
   it("walks, turns round, stops and chats without anyone getting stuck", () => {
@@ -107,7 +125,7 @@ describe("the High Street crowd", () => {
     for (const direction of [1, -1] as const) {
       const random = seeded(2);
       const [walker] = createCrowd(random);
-      Object.assign(walker, { x, z: -5 * direction, side: 1, direction, lane: 4.4, nextStop: 60 });
+      Object.assign(walker, { x, z: -5 * direction, path: PATHS[0], direction, lane: 4.4, nextStop: 60 });
       run([walker], createGame({ ...world, start: { x: 0, z: 20 } }), still, 12, random);
       expect(walker.z * direction).toBeGreaterThan(3);
     }
@@ -132,7 +150,7 @@ describe("the High Street crowd", () => {
 
   it("only sends people home while they are out of sight", () => {
     const crowd = createCrowd(seeded(1));
-    const nearby = crowd.filter(({ z }) => Math.abs(z - 22) <= 30);
+    const nearby = crowd.filter((walker) => gap(walker, START) <= 45);
     thinOut(crowd, 6, START);
     expect(crowd.length).toBeLessThan(PASSERS_BY.length);
     expect(crowd).toEqual(expect.arrayContaining(nearby));

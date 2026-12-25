@@ -365,6 +365,33 @@ export const PASSERS_BY: Person[] = [
   passerBy(SKIN.brown, ["braids", HAIR.black], "#c24a4a", DENIM, { glasses: true, height: 0.95 }),
   passerBy(SKIN.olive, ["long", HAIR.brown], "#f0d8c0", "#5a7a5a", { skirt: "long" }),
   passerBy(SKIN.dark, ["bald", HAIR.black], "#5a4a8a", "#4a4a5a", { beard: true, build: 1.2, height: 1.05 }),
+  passerBy(SKIN.pale, ["bun", HAIR.ginger], "#2f7a8a", BLACK, { glasses: true }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#e07a4a", "#4a4a3a", { build: 1.18 }),
+  passerBy(SKIN.light, ["short", HAIR.grey], "#7a8a5a", "#5a4a3a", { old: true, beard: true }),
+  passerBy(SKIN.deep, ["bun", HAIR.black], "#f2c4d0", DENIM, { height: 1.03 }),
+  passerBy(SKIN.olive, ["long", HAIR.black], "#7a2f5a", BLACK, { skirt: "long", glasses: true }),
+  passerBy(SKIN.pale, ["short", "#5ab04a"], "#26262c", "#7a7466", { height: 1.07, build: 0.88 }),
+  passerBy(SKIN.dark, ["afro", HAIR.black], "#d84a3a", "#2f3a5a", { height: 0.98 }),
+  passerBy(SKIN.brown, ["bob", HAIR.brown], "#8ac0a0", "#5a3a5a", { skirt: "short" }),
+  passerBy(SKIN.light, ["short", HAIR.brown], "#e8e2d4", BLACK, { beard: true, height: 1.09 }),
+  passerBy(SKIN.olive, ["bald", HAIR.grey], "#3a6a9a", "#7a7466", { old: true, build: 1.2, height: 0.96 }),
+  passerBy(SKIN.deep, ["short", HAIR.black], "#f0a030", BLACK, { glasses: true, build: 0.9 }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#4a3a6a", "#3a3a42", {
+    headwear: { style: "headscarf", colour: "#5ab0b8" },
+    skirt: "long",
+    height: 0.95,
+  }),
+  passerBy(SKIN.pale, ["long", HAIR.brown], "#d0703f", DENIM, { height: 1.02 }),
+  passerBy(SKIN.dark, ["short", HAIR.black], "#5a9a5a", "#34343c", {
+    headwear: { style: "cap", colour: "#c0392f" },
+    height: 1.04,
+  }),
+  passerBy(SKIN.light, ["bun", HAIR.blonde], "#9a7ac0", "#e8e2d4", { build: 1.15 }),
+  passerBy(SKIN.olive, ["short", HAIR.brown], "#b0b8c0", DENIM, { glasses: true, aid: "wheelchair" }),
+  passerBy(SKIN.deep, ["braids", HAIR.black], "#3ab07a", BLACK, { skirt: "short", height: 1.05 }),
+  passerBy(SKIN.pale, ["bob", HAIR.white], "#c85a7a", "#5a5a6a", { old: true, glasses: true, height: 0.92 }),
+  passerBy(SKIN.brown, ["long", HAIR.black], "#f4d35a", "#3a5a8a", { build: 1.1 }),
+  passerBy(SKIN.light, ["short", HAIR.black], "#2f3a5a", "#7a5a3a", { beard: true, build: 1.12, height: 0.97 }),
 ];
 
 /** Everybody stood about elsewhere, in the order of STANDERS. */
@@ -377,6 +404,14 @@ export const STANDER_PEOPLE: Person[] = [
   passerBy(SKIN.dark, ["long", HAIR.black], "#f08a8a", BLACK, { height: 0.97 }),
   passerBy(SKIN.pale, ["long", HAIR.ginger], "#4a8a6a", "#34343c"),
   passerBy(SKIN.brown, ["short", HAIR.black], "#9a4a2a", "#5a5a4a", { build: 1.15 }),
+  passerBy(SKIN.dark, ["short", HAIR.grey], "#4a7a9a", "#4a4a3a", { beard: true, glasses: true }),
+  passerBy(SKIN.pale, ["bun", HAIR.blonde], "#e0a0b8", DENIM, { height: 0.96 }),
+  passerBy(SKIN.olive, ["short", HAIR.white], "#6a4a3a", "#34343c", { old: true }),
+  passerBy(SKIN.light, ["bob", HAIR.brown], "#5aa05a", "#4a3a5a", { glasses: true, build: 1.12 }),
+  passerBy(SKIN.deep, ["bald", HAIR.black], "#d8b03a", BLACK, { height: 1.06 }),
+  passerBy(SKIN.brown, ["bun", HAIR.black], "#b04a8a", "#e8e2d4", { build: 0.92 }),
+  passerBy(SKIN.pale, ["short", HAIR.black], "#8a2f2f", DENIM, { beard: true, height: 1.03 }),
+  passerBy(SKIN.dark, ["long", HAIR.brown], "#5a6ad0", "#3a3a42", { skirt: "long" }),
 ];
 
 /** Trick-or-treaters, in two gangs of three. */

@@ -87,10 +87,19 @@ Camden sets the standard that every other area copies.
 - [x] Yearly events on a Sunday: Mother's Day (every pub fully booked but one, so a player never gets stuck) and Easter (an egg hunt, with a pea in disguise). A two-Sunday jump never skips an event.
 - [x] Yearly events that need a nearby Sunday, the last in October and the first in November: Halloween (pumpkins, and half the crowd as ghosts) and Bonfire Night (fireworks, and a Guy that looks suspiciously like King Elon).
 
+### A bigger Camden
+About twice the size, so that the new pubs, jobs and finds have somewhere to go. Do this before the rest of "Things to do".
+- [x] Only draw what is near him, so a bigger map doesn't slow phones down.
+- [x] North: a road up to Primrose Hill, with a hill to stand on and a view. Leave room for Michael Nadra and York & Albany.
+- [x] East and west: back streets, a longer canal path and a bigger market. Leave room for Guanabana and Yorkshire Burrito.
+- [x] North-east: the way up to Dartmouth Park. Leave room for The Bull & Last.
+- [x] Spread people over all of it, not just the High Street, and add night bus stops, tins and baddies to match.
+- [x] Lime bikes, dumped all over the pavement: £1 for 30 fast seconds, then he dumps it as well. They turn up in December 2018, like the real ones.
+
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
-- [ ] A proper puzzle, with no fighting in it.
+- [ ] The Gravy Run, a job with no fighting in it: he carries a full, wobbly gravy boat from one end of Camden to the other. Going too fast, bumping into people or being mugged by a pea spills some, and he is paid for what is left. Build it after the bigger Camden, so it has a proper route. (It replaces a logic puzzle about who ordered which roast, which was built and binned for not being fun.)
 - [ ] A second Camden job that pays better than collecting glasses.
 - [ ] Six things to find on the streets, each worth a joke or a few quid.
 - [ ] The Roast Passport: a stamp for every pub.

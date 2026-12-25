@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
-import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
+import { BOUNDS, GRANULE_TINS, HILL, heightAt, type Point, PUNKS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
-import { makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { makeBike, makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
@@ -21,6 +21,10 @@ import { DINNER_TABLE, type Visit } from "./visit";
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE];
+/** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
+const FURTHEST_SEEN = 45;
+/** How much further back the camera goes for the view from the top of Primrose Hill. */
+const HILL_VIEW = 0.6;
 const SPLAT_SECONDS = 6;
 const SKY = new THREE.Color("#bcd9e4");
 const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = {
@@ -48,6 +52,8 @@ export type Renderer = {
   toScreen: (at: Point) => { x: number; y: number };
   setSeason: (season: Season) => void;
   setEvent: (event: EventId | null) => void;
+  /** Whether the Lime bikes have reached London yet. */
+  setBikes: (haveArrived: boolean) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -68,14 +74,19 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   sun.position.set(-8, 16, 10);
   scene.add(new THREE.HemisphereLight("#e8f4ff", "#8a7355", 1.9), sun);
 
-  const { town, buildings, markers, setSeason: dressTown } = makeCamden();
+  const { town, scenery, bikePiles, buildings, markers, setSeason: dressTown } = makeCamden();
   const lord = makeLordGravy();
   const pub = makePubInterior();
   const stack = makeStack();
   const potato = makeGoldenPotato();
-  lord.root.add(stack.root, potato);
+  const bike = makeBike();
+  lord.root.add(stack.root, potato, bike);
   const people = makeQuestPeople();
-  const tins = GRANULE_TINS.map(makeTin);
+  const tins = GRANULE_TINS.map((at) => {
+    const tin = makeTin(at);
+    tin.position.y = heightAt(at);
+    return tin;
+  });
   const street = new THREE.Group();
   const passersBy = CROWD_LOOKS.map(makePerson);
   const sunburns = [lord.sunburn];
@@ -107,6 +118,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const bonfireNight = makeBonfireNight();
   const halloween = makeHalloween();
   let eventNow: EventId | null = null;
+  let hasBikes = false;
   let seasonNow: Season = "winter";
   const eventRoots: Record<EventId, THREE.Group> = {
     christmas: makeChristmas(),
@@ -155,6 +167,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   let shouldJump = true;
   let zoom = 1;
   let zoomTarget = 1;
+  /** The zoom, plus whatever the hill adds. */
+  let reach = 1;
   const pan = { x: 0, z: 0 };
   const target = new THREE.Vector3();
   const lookAt = new THREE.Vector3();
@@ -209,13 +223,18 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     sun.intensity = strength;
   };
 
+  /** Whether it could be in view, going by where the camera was looking a moment ago. */
+  const isInView = ({ x, z }: Point) =>
+    shouldJump || Math.hypot(x - centre.x, z - centre.z) < FURTHEST_SEEN * Math.max(1, reach);
+
   const drawCrowd = (crowd: Crowd) => {
     for (const { root } of passersBy) root.visible = false;
     for (const { look, x, z, facing, speed, pauseFor } of crowd) {
+      if (!isInView({ x, z })) continue;
       const { root, canHop } = passersBy[look];
       root.visible = true;
       const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
-      root.position.set(x, Math.abs(stride) * 0.07, z);
+      root.position.set(x, heightAt({ x, z }) + Math.abs(stride) * 0.07, z);
       // Turning takes a moment, the short way round.
       const turn = Math.atan2(Math.sin(facing - root.rotation.y), Math.cos(facing - root.rotation.y));
       root.rotation.y += turn * 0.15;
@@ -230,8 +249,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         street.add(peas[i].root);
       }
       const { root, bouncer } = peas[i];
-      root.visible = pea.squashedFor === 0;
-      root.position.set(pea.x, 0, pea.z);
+      root.visible = pea.squashedFor === 0 && isInView(pea);
+      root.position.set(pea.x, heightAt(pea), pea.z);
       root.rotation.y = pea.heading;
       bouncer.position.y = Math.abs(Math.sin(time * 7 + i)) * 0.35;
     });
@@ -278,26 +297,28 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
-  type View = { halfW: number; halfD: number; moving: boolean };
-  const follow = (x: number, z: number, { halfW, halfD, moving }: View, dt: number) => {
+  type View = { edges: typeof BOUNDS; moving: boolean; height?: number };
+  const follow = (x: number, z: number, { edges, moving, height = 0 }: View, dt: number) => {
     if (shouldJump) Object.assign(pan, { x: 0, z: 0 });
     if (moving) {
       pan.x = THREE.MathUtils.damp(pan.x, 0, 6, dt);
       pan.z = THREE.MathUtils.damp(pan.z, 0, 6, dt);
     }
     // Never look past the edge of the map or the room.
-    pan.x = THREE.MathUtils.clamp(pan.x, -halfW - x, halfW - x);
-    pan.z = THREE.MathUtils.clamp(pan.z, -halfD - z, halfD - z);
-    target.set(x, 1, z);
+    pan.x = THREE.MathUtils.clamp(pan.x, edges.minX - x, edges.maxX - x);
+    pan.z = THREE.MathUtils.clamp(pan.z, edges.minZ - z, edges.maxZ - z);
+    target.set(x, 1 + height, z);
     if (shouldJump) lookAt.copy(target);
     else lookAt.lerp(target, 1 - Math.exp(-7 * dt));
     zoom = shouldJump ? zoomTarget : THREE.MathUtils.damp(zoom, zoomTarget, 12, dt);
     shouldJump = false;
+    // Follows the height the camera has got to, so it eases back as he climbs.
+    reach = zoom * (1 + (HILL_VIEW * (lookAt.y - 1)) / HILL.h);
     centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
-    camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, zoom);
+    camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, reach);
     // The mist moves back as the camera does, or zooming out would just show fog.
-    fog.near = 34 * Math.max(1, zoom);
-    fog.far = 62 * Math.max(1, zoom);
+    fog.near = 34 * Math.max(1, reach);
+    fog.far = 62 * Math.max(1, reach);
     camera.lookAt(centre);
     renderer.render(scene, camera);
   };
@@ -307,19 +328,27 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     pub.root.visible = !visible;
     lord.arm.visible = visible;
     potato.visible = false;
+    bike.visible = false;
     for (const { mesh, left } of splats) mesh.visible = visible && left > 0;
   };
 
+  const ROOM_EDGES = { minX: -ROOM.w / 2, maxX: ROOM.w / 2, minZ: -ROOM.d / 2, maxZ: ROOM.d / 2 };
   // The room is small, so the camera only drifts after him.
   const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
-    follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
+    follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
   return {
     draw: (game, quest, crowd, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
+      const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
+      lord.root.position.y = height;
+      bike.visible = game.bikeFor > 0;
+      if (bike.visible) lord.body.position.y += 0.2;
+      for (const thing of scenery) thing.visible = isInView(thing.position);
+      for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       drawBaddies(game);
       people.draw(quest, time, calm);
@@ -331,15 +360,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
-        marker.visible = game.nearby?.id !== marker.name;
-        marker.position.y = 2.3 + (calm ? 0 : Math.sin(time * 3) * 0.15);
+        const isHere = hasBikes || !marker.name.startsWith("bikes-");
+        marker.visible = isHere && game.nearby?.id !== marker.name && isInView(marker.position);
+        marker.position.y = 2.3 + heightAt(marker.position) + (calm ? 0 : Math.sin(time * 3) * 0.15);
       }
       for (const splat of splats) {
         splat.left = Math.max(0, splat.left - dt);
         splat.mesh.material.opacity = Math.min(1, splat.left / 2) * 0.8;
       }
       const { x, z, moving } = game.player;
-      follow(x, z, { halfW: BOUNDS.maxX, halfD: BOUNDS.maxZ, moving }, dt);
+      follow(x, z, { edges: BOUNDS, moving, height }, dt);
     },
     drawVisit: (visit, dt) => {
       time += dt;
@@ -399,11 +429,11 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       splat.left = SPLAT_SECONDS;
       splat.mesh.material.color.set(color);
-      splat.mesh.position.set(x, SPLAT, z);
+      splat.mesh.position.set(x, SPLAT + heightAt({ x, z }), z);
       splat.mesh.scale.set(0.9 + Math.random() * 0.4, 1, 0.7 + Math.random() * 0.4);
     },
     panBy: (dx, dy) => {
-      const away = CAMERA_OFFSET.length() * zoom;
+      const away = CAMERA_OFFSET.length() * reach;
       const metresPerPixel =
         (2 * away * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / Math.max(1, canvas.clientHeight);
       pan.x -= dx * metresPerPixel;
@@ -414,7 +444,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       zoomTarget = next;
     },
     toScreen: ({ x, z }) => {
-      const spot = new THREE.Vector3(x, 2.5, z).project(camera);
+      const spot = new THREE.Vector3(x, 2.5 + heightAt({ x, z }), z).project(camera);
       return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight };
     },
     setSeason: (season) => {
@@ -423,6 +453,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
+    },
+    setBikes: (haveArrived) => {
+      hasBikes = haveArrived;
     },
     setEvent: (event) => {
       eventNow = event;
