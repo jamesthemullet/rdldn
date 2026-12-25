@@ -67,6 +67,8 @@ export type Puddle = Point & {
 };
 export type Tin = Point & { goneFor: number };
 export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist";
+/** When he ate a roast, and what he scored it. */
+export type Stamp = { sundays: number; guess?: number };
 export type Game = {
   player: Point & {
     /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */
@@ -91,6 +93,8 @@ export type Game = {
   shiftsWorked: number;
   /** How many Sundays have gone by since the game began. */
   sundays: number;
+  /** For his Roast Passport, by pub. */
+  stamps: Record<string, Stamp>;
   /** Ids of his tattoos. */
   tattoos: string[];
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
@@ -125,6 +129,7 @@ export type Save = {
   eatenAt: string[];
   shiftsWorked: number;
   sundays: number;
+  stamps: Record<string, Stamp>;
   tattoos: string[];
   eggs: number[];
 };
@@ -153,6 +158,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   eatenAt: save?.eatenAt ?? [],
   shiftsWorked: save?.shiftsWorked ?? 0,
   sundays: save?.sundays ?? 0,
+  stamps: save?.stamps ?? {},
   tattoos: save?.tattoos ?? [],
   eggs: save?.eggs ?? [],
   queasyFor: 0,
@@ -169,7 +175,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, tattoos, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -179,9 +185,20 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   eatenAt,
   shiftsWorked,
   sundays,
+  stamps,
   tattoos,
   eggs,
 });
+
+const parseStamps = (data: unknown): Record<string, Stamp> => {
+  const stamps: Record<string, Stamp> = {};
+  if (typeof data !== "object" || data === null) return stamps;
+  for (const [id, stamp] of Object.entries(data)) {
+    if (!Number.isFinite(stamp?.sundays)) continue;
+    stamps[id] = { sundays: stamp.sundays, ...(Number.isFinite(stamp.guess) ? { guess: stamp.guess } : {}) };
+  }
+  return stamps;
+};
 
 /** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
 export const parseSave = (raw: string | null): Save | undefined => {
@@ -209,6 +226,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       shiftsWorked: Math.max(0, Math.round(shiftsWorked)),
       sundays: Math.max(0, Math.round(sundays)),
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
+      stamps: parseStamps(data.stamps),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       eggs: eggs.filter(isNumber),
     };

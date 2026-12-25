@@ -121,7 +121,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 ### Once there are enough pubs
 - [x] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
 - [x] Bring The Enterprise and The Lord Southampton up to the five-point standard. Every pub in Camden has its own frontage now as well.
-- [ ] The Roast Passport: a stamp for every pub.
+- [x] The Roast Passport: a stamp for every pub, with the date, the real score and what he scored it. A button on screen opens it.
 - [ ] Roast Reputation, and one pub that turns him away until he has some.
 
 ### The map

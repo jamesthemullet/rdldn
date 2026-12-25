@@ -1114,7 +1114,17 @@ export const gravyRunStatus = (gravy: number, wobble: number, hotFor: number) =>
 
 export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
 
+export const PASSPORT_EMPTY = "Not eaten yet";
+/** What the front of the passport says about him. */
+export const passportRank = (stamped: number, total: number) => {
+  if (stamped === 0) return "No stamps. Border control has some questions about the ladle.";
+  if (stamped === total) return "FULL. Every roast in Camden. His belt has asked for asylum.";
+  if (stamped >= total / 2) return "Frequent Fryer. Gets waved through the good queue at the gravy counter.";
+  return "Occasional diner. Purpose of visit: potatoes. Anything to declare: crackling.";
+};
+
 export const QUIPS = {
+  stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
   bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],

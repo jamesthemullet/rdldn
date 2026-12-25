@@ -167,6 +167,17 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
 });
 
+test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Passport 1/8" }).click({ timeout: 30_000 });
+  const passport = page.getByRole("dialog", { name: "Roast Passport" });
+  await expect(passport.getByRole("listitem")).toHaveCount(8);
+  await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
+  await passport.getByRole("button", { name: "Back to the game" }).click();
+  await expect(passport).toBeHidden();
+});
+
 test("he never has the same roast twice", async ({ page }) => {
   await startWith({ x: 12, z: -8, money: 50, eatenAt: ["lock-tavern"] })(page);
   await withQuest({ stage: "new" })(page);

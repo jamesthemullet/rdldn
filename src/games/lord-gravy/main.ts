@@ -82,6 +82,7 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
+import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
@@ -257,6 +258,18 @@ const start = () => {
     },
     meh.showLine
   );
+  const passport = createPassport(
+    {
+      button: find<HTMLButtonElement>("passport-open"),
+      dialog: find<HTMLDialogElement>("passport"),
+      rank: find("passport-rank"),
+      list: find("passport-pages"),
+    },
+    game,
+    // A shift is against the clock, so it can wait.
+    () => !talk.isOpen() && !meh.isOpen() && !shift,
+    () => controls.release()
+  );
   const flash = (lines: string[]) => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
     quipLeft = QUIP_SECONDS;
@@ -293,6 +306,7 @@ const start = () => {
     };
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
+    const eatenOn = game.sundays;
     const slept = sundaysToSleepOff(game.sundays);
     game.sundays += slept;
     game.eggs = [];
@@ -304,14 +318,19 @@ const start = () => {
     }
     // Before the guess, so closing the game halfway through can't get him a second one.
     game.eatenAt.push(id);
+    game.stamps[id] = { sundays: eatenOn };
     talk.open({
       ...roastEaten(id),
       onGuess: (guess) => {
         const bonus = guessBonus(guess, roast.score);
         game.money += bonus;
+        game.stamps[id].guess = guess;
         talk.open({
           ...roastVerdict(id, guess, roast.score, bonus, slug),
-          onDone: finish,
+          onDone: () => {
+            sayQuip("stamped");
+            finish();
+          },
         });
       },
     });
@@ -821,6 +840,7 @@ const start = () => {
     setText(find("money"), money(game.money + (shift?.earned ?? 0)));
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
+    setText(find("passport-open"), passport.label());
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
     const next = objective({
       ...quest,
@@ -864,7 +884,7 @@ const start = () => {
   fps.hidden = !showFps;
 
   const tick = () => {
-    if (talk.isOpen() || meh.isOpen()) return;
+    if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
     const input = controls.read();
     if (shift) {
       const current = shift;
