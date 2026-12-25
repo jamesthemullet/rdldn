@@ -1,20 +1,18 @@
 import * as THREE from "three";
 import { MAX_CARRIED } from "./glasses";
-import { ball, box, copies, paint, part, shadow, type Vec } from "./models";
+import { ball, box, copies, paint, part, type Vec } from "./models";
+import { PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
+import { makePerson } from "./person-model";
 import { BAR, DOORMAT, ROOM, TABLES } from "./room";
 import { DINNER_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
 
 const glassShape = new THREE.CylinderGeometry(0.16, 0.12, 0.42, 8);
 const glassPaint = new THREE.MeshLambertMaterial({ color: "#f3c65a", emissive: "#4a3208" });
-const PUNTER_COLOURS = ["#3f6fa8", "#a8433f", "#5a8a4a", "#7a5a9a", "#d08a2f", "#2f8a8a", "#c05a8a", "#8a8d94", "#c6d02a"];
 
 type Look = {
   wall: string;
   panel: string;
   floor: string;
-  /** Shirts of the people standing about, in the order of PEOPLE_SPOTS. */
-  shirts: string[];
-  sleeves?: string;
   picture: string;
   gravy: string;
   /** The Lock Tavern served wedges. */
@@ -25,7 +23,6 @@ const LOOKS: Record<string, Look> = {
     wall: "#7a3a34",
     panel: "#5a2a20",
     floor: "#9c6b3e",
-    shirts: ["#5a8a4a", "#3f6fa8"],
     picture: "#d2372f",
     gravy: "#8a3f1c",
   },
@@ -33,8 +30,6 @@ const LOOKS: Record<string, Look> = {
     wall: "#3a3a46",
     panel: "#24242c",
     floor: "#6b5240",
-    shirts: ["#d2272f", "#d2272f"],
-    sleeves: "#f4efe4",
     picture: "#e95fa8",
     gravy: "#b9a58a",
     wedges: true,
@@ -43,7 +38,6 @@ const LOOKS: Record<string, Look> = {
     wall: "#b58a4a",
     panel: "#6b3e1f",
     floor: "#a8784a",
-    shirts: ["#7a5a9a", "#3f6fa8"],
     picture: "#f4efe4",
     gravy: "#5b2c12",
   },
@@ -51,30 +45,9 @@ const LOOKS: Record<string, Look> = {
     wall: "#1f5a40",
     panel: "#6b3e1f",
     floor: "#8a5c33",
-    shirts: ["#3f6fa8", "#a8433f"],
     picture: "#8a5530",
     gravy: "#5b2c12",
   },
-};
-
-export const makePunter = (color: string, sleeves?: string) => {
-  const root = new THREE.Group();
-  root.add(
-    shadow(0.6),
-    part(new THREE.CylinderGeometry(0.36, 0.48, 1.3, 8), paint(color), [0, 0.75, 0]),
-    part(ball, paint("#d9a37a"), [0, 1.75, 0], [0.4, 0.42, 0.4]),
-    part(ball, paint("#3a2a1a"), [0, 1.88, -0.08], [0.42, 0.34, 0.4]),
-    part(ball, paint("#2a1508"), [-0.14, 1.78, 0.37], [0.05, 0.07, 0.05]),
-    part(ball, paint("#2a1508"), [0.14, 1.78, 0.37], [0.05, 0.07, 0.05]),
-    part(glassShape, glassPaint, [0.4, 1.15, 0.4])
-  );
-  if (sleeves) {
-    root.add(
-      part(box, paint(sleeves), [-0.45, 1, 0.1], [0.2, 0.6, 0.25]),
-      part(box, paint(sleeves), [0.45, 1, 0.1], [0.2, 0.6, 0.25])
-    );
-  }
-  return root;
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
@@ -99,7 +72,7 @@ const makeRoast = ({ gravy, wedges }: Look) => {
   return root;
 };
 
-const makePubDressing = (look: Look) => {
+const makePubDressing = (id: string, look: Look) => {
   const root = new THREE.Group();
   const wall = paint(look.wall);
   const panel = paint(look.panel);
@@ -115,9 +88,9 @@ const makePubDressing = (look: Look) => {
     part(box, paint(look.picture), [-ROOM.w / 2 + 0.08, 1.7, WALL_SPOT.z], [0.08, 1.3, 1.1])
   );
   const people = PEOPLE_SPOTS.map(({ x, z }, i) => {
-    const person = makePunter(look.shirts[i], look.sleeves);
-    person.position.set(x, 0, z);
-    root.add(person);
+    const person = makePerson(PUB_PEOPLE[id][i]);
+    person.root.position.set(x, 0, z);
+    root.add(person.root);
     return person;
   });
   const roast = makeRoast(look);
@@ -153,12 +126,12 @@ export const makePubInterior = () => {
       return glass;
     })
   );
-  const punters = PUNTER_COLOURS.map((color) => makePunter(color));
+  const punters = SHIFT_PEOPLE.map((person) => makePerson(person).root);
   // Points at whatever he should go to next: the bar, or his dinner.
   const pointer = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint("#f0b13e"), [0, 2.4, 0]);
   root.add(...punters, pointer);
 
-  const pubs = Object.entries(LOOKS).map(([id, look]) => ({ id, ...makePubDressing(look) }));
+  const pubs = Object.entries(LOOKS).map(([id, look]) => ({ id, ...makePubDressing(id, look) }));
   root.add(...pubs.map((pub) => pub.root));
   /** Shows one pub's decor and hides the rest. */
   const dress = (id: string) => {
