@@ -23,6 +23,7 @@ import {
   DAVE_REMINDER_ELON,
   daveAfter,
   daveWaiting,
+  EVENT_MUTTERINGS,
   eggFound,
   elonBeaten,
   FULLY_BOOKED,
@@ -608,7 +609,7 @@ const start = () => {
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS);
-      stepOverheard(overheard, crowd, game.player, STEP_SECONDS, event === "christmas");
+      stepOverheard(overheard, crowd, game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }

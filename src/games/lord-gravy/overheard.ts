@@ -1,7 +1,7 @@
 // Snatches of conversation from the people he passes. No graphics in here, so all of it can be tested.
 import type { Point } from "./camden";
 import type { Crowd, Walker } from "./crowd";
-import { CHATS, FESTIVE_MUTTERINGS, MUTTERINGS } from "./dialogue";
+import { CHATS, MUTTERINGS } from "./dialogue";
 
 const EARSHOT = 5;
 /** Once somebody is talking he can hear them from a little further off. */
@@ -19,10 +19,12 @@ export type Overheard = {
   /** Lines still to come, so that nothing repeats until everything has been said. */
   mutterings: string[];
   festive: string[];
+  /** Which event's lines those are. */
+  festiveFrom: string[] | null;
   chats: [string, string][];
 };
 
-export const createOverheard = (): Overheard => ({ now: null, reply: null, quietFor: 3, mutterings: [], festive: [], chats: [] });
+export const createOverheard = (): Overheard => ({ now: null, reply: null, quietFor: 3, mutterings: [], festive: [], festiveFrom: null, chats: [] });
 
 const draw = <T>(left: T[], all: T[], random: () => number): T => {
   if (left.length === 0) left.push(...all);
@@ -36,7 +38,8 @@ export const stepOverheard = (
   crowd: Crowd,
   player: Point,
   dt: number,
-  isChristmas: boolean,
+  /** What people are saying about today's event, if there is one. */
+  eventLines: string[] | null,
   random: () => number = Math.random
 ) => {
   if (heard.now) {
@@ -61,9 +64,10 @@ export const stepOverheard = (
     heard.reply = { speaker: speaker.friend, line: answer };
     return;
   }
+  if (heard.festiveFrom !== eventLines) Object.assign(heard, { festive: [], festiveFrom: eventLines });
   const line =
-    isChristmas && random() < FESTIVE_CHANCE
-      ? draw(heard.festive, FESTIVE_MUTTERINGS, random)
+    eventLines && random() < FESTIVE_CHANCE
+      ? draw(heard.festive, eventLines, random)
       : draw(heard.mutterings, MUTTERINGS, random);
   heard.now = { speaker, line, left: LINE_SECONDS };
 };

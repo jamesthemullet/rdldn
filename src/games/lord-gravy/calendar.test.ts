@@ -36,7 +36,7 @@ describe("the calendar", () => {
       if (event) seen.push(`${event} ${date.getUTCFullYear()}`);
     }
     for (let year = 2017; year <= 2025; year += 1) {
-      for (const event of ["mothers-day", "easter", "christmas"]) expect(seen).toContain(`${event} ${year}`);
+      for (const event of ["mothers-day", "easter", "halloween", "bonfire-night", "christmas"]) expect(seen).toContain(`${event} ${year}`);
     }
   });
 });

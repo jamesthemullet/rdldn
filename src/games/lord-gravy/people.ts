@@ -47,6 +47,19 @@ const ARSENAL = { top: "#d2272f", sleeves: "#f4efe4" };
 /** Forgets the sun cream every summer. */
 export const isSunburnt = ({ skin }: Person) => skin === SKIN.pale;
 
+/** They come out for Halloween, and are the only ones not dressed up. */
+export const GOTH_LOOKS: Person[] = [
+  {
+    skin: SKIN.pale,
+    hair: { style: "long", colour: "#5a2a7a" },
+    top: BLACK,
+    bottom: BLACK,
+    skirt: "long",
+    height: 1.02,
+  },
+  { skin: SKIN.deep, hair: { style: "braids", colour: HAIR.black }, top: "#1b1b20", bottom: BLACK, glasses: true, height: 1.06 },
+];
+
 /** The people inside each pub, in the order of PEOPLE_SPOTS. */
 export const PUB_PEOPLE: Record<string, Person[]> = {
   "spread-eagle": [

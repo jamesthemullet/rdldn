@@ -1,6 +1,8 @@
 // Every word the player reads in a conversation lives here, so jokes can change without
 // touching game code. Lines in “curly quotes” about real pubs must be quotes from the review.
 // Don't invent anything about a pub.
+import type { EventId } from "./events";
+
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
 
@@ -229,6 +231,34 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  goths: {
+    speaker: "Two goths",
+    lines: [
+      "“It’s the one day of the year we blend in. We hate it.”",
+      "“Someone said ‘nice costume’. I’m a solicitor. These are my work clothes.”",
+    ],
+  },
+  pumpkin: {
+    speaker: "Camden’s Biggest Pumpkin",
+    lines: [
+      "First prize: a smaller pumpkin.",
+      "Lord Gravy works out that it would need nine hours at 180 and a much bigger tray.",
+    ],
+  },
+  bonfire: {
+    speaker: "The bonfire",
+    lines: [
+      "There’s a potato in there, wrapped in foil. In foil! No fat, no crunch, no respect.",
+      "“Stand well back,” says a man with no eyebrows.",
+    ],
+  },
+  guy: {
+    speaker: "Penny for the Guy",
+    lines: [
+      "A Guy made of old clothes and straw. The crown looks familiar. So does the smugness.",
+      "It says “Penny for the Guy”, but somebody has crossed out “Penny” and written “£44 billion”.",
+    ],
+  },
   flowers: {
     speaker: "Mother’s Day flowers",
     lines: [
@@ -555,8 +585,9 @@ export const MUTTERINGS = [
   "“I’m not drunk, I’m just emotionally horizontal.”",
   "“He’s a DJ. Well, he’s got a laptop.”",
 ];
-/** Mixed in with the others in December. */
-export const FESTIVE_MUTTERINGS = [
+/** Mixed in with the others while an event is on. */
+export const EVENT_MUTTERINGS: Partial<Record<EventId, string[]>> = {
+  christmas: [
   "“I’ve done all my shopping. Everyone’s getting socks.”",
   "“We said presents under a fiver. It’s not going well.”",
   "“My nan’s put sprouts in the trifle.”",
@@ -565,7 +596,24 @@ export const FESTIVE_MUTTERINGS = [
   "“I asked for bread sauce and he asked me why.”",
   "“That’s my third mince pie. This hour.”",
   "“If I hear Wham! again I’m moving to Spain.”",
-];
+  ],
+  halloween: [
+    "“I can’t see a thing in this sheet.”",
+    "“It’s a fitted sheet. It was all we had.”",
+    "“I’m not a ghost. I’m a mattress.”",
+    "“Somebody gave me a satsuma. A satsuma!”",
+    "“We ate all the sweets, so we’re hiding with the lights off.”",
+    "“Woo. Sorry. Woo.”",
+  ],
+  "bonfire-night": [
+    "“That’s forty quid gone up, and it went ‘pfft’.”",
+    "“The dog’s been under the bed since Tuesday.”",
+    "“Ooooh. Aaaah. Can we go home now?”",
+    "“I wrote my name with a sparkler. Nobody saw. I’m called Bartholomew.”",
+    "“Is it dark already? It’s lunchtime.”",
+    "“He’s never let anyone else light them. That’s why he’s got no fence.”",
+  ],
+};
 /** Said by two people who have stopped for a chat: a line, and what comes back. */
 export const CHATS: [string, string][] = [
   ["“I’ve started a podcast.”", "“I’m so sorry.”"],

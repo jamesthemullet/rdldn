@@ -100,13 +100,11 @@ const makeTruck = () => {
 };
 
 /** King Elon: a crown, a black T-shirt and far too much confidence in his truck. */
-const makeElon = () => {
-  const root = makeTruck();
+export const makeDriver = () => {
   const dark = paint("#17181c");
   const gold = paint(GOLD);
   const skin = paint("#f0cdb0");
   const driver = new THREE.Group();
-  driver.position.set(0, 1.7, -0.2);
   driver.add(
     part(new THREE.CylinderGeometry(0.36, 0.5, 0.7, 8), dark, [0, 0.3, 0]),
     part(ball, skin, [0, 1, 0], [0.5, 0.48, 0.46]),
@@ -116,6 +114,14 @@ const makeElon = () => {
     part(box, dark, [0.05, 0.8, 0.43], [0.28, 0.05, 0.06]),
     part(new THREE.CylinderGeometry(0.44, 0.38, 0.22, 8), gold, [0, 1.5, 0])
   );
+  return driver;
+};
+
+const makeElon = () => {
+  const root = makeTruck();
+  const gold = paint(GOLD);
+  const driver = makeDriver();
+  driver.position.set(0, 1.7, -0.2);
   const stars = new THREE.Group();
   stars.position.y = 3.6;
   for (let i = 0; i < 4; i += 1) {

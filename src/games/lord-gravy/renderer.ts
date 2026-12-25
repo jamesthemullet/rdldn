@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { makeBonfireNight, makeGhost, makeHalloween } from "./autumn-models";
 import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import type { Crowd } from "./crowd";
@@ -25,6 +26,11 @@ const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = 
   spring: { sky: "#bcd9e4", sun: "#fff1d6", strength: 2.4 },
   summer: { sky: "#93d0f0", sun: "#ffedb8", strength: 3 },
   autumn: { sky: "#c9cfd0", sun: "#ffd9a6", strength: 2 },
+};
+/** Some events bring their own light, whatever the season. It gets dark early in November. */
+const EVENT_WEATHER: Partial<Record<EventId, (typeof WEATHER)[Season]>> = {
+  halloween: { sky: "#6d5a78", sun: "#ffb27a", strength: 1.5 },
+  "bonfire-night": { sky: "#2c3654", sun: "#aab8ff", strength: 1 },
 };
 /** Falling snow fills a box this big around him, and starts again at the top. */
 const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
@@ -95,10 +101,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return root;
   });
   const easter = makeEaster();
+  const bonfireNight = makeBonfireNight();
+  let eventNow: EventId | null = null;
+  let seasonNow: Season = "winter";
   const eventRoots: Record<EventId, THREE.Group> = {
     christmas: makeChristmas(),
     "mothers-day": makeMothersDay(),
     easter: easter.root,
+    halloween: makeHalloween(),
+    "bonfire-night": bonfireNight.root,
   };
   const hats = punks.map((punk) => {
     // Balanced on the mohawk.
@@ -112,6 +123,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     passersBy[i].root.add(hat);
     hats.push(hat);
   });
+  // Sheets go over anyone whose hair or wheelchair wouldn't poke out.
+  const ghosts = PASSERS_BY.flatMap(({ headwear, hair, aid, height = 1 }, i) => {
+    if (headwear || aid === "wheelchair" || ["afro", "bun", "mohawk"].includes(hair.style)) return [];
+    const ghost = makeGhost(height);
+    passersBy[i].root.add(ghost);
+    return [ghost];
+  }).slice(0, PASSERS_BY.length / 2);
   // The arrows over whatever an event brings with it.
   const eventSets = Object.entries(EVENT_PLACES).map(([event, { interactables }]) => {
     const dressing = eventRoots[event as EventId];
@@ -177,6 +195,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       );
     }
     flakePlaces.needsUpdate = true;
+  };
+
+  const setLight = () => {
+    const { sky, sun: sunlight, strength } = (eventNow && EVENT_WEATHER[eventNow]) ?? WEATHER[seasonNow];
+    SKY.set(sky);
+    fog.color.set(sky);
+    sun.color.set(sunlight);
+    sun.intensity = strength;
   };
 
   const drawCrowd = (crowd: Crowd) => {
@@ -296,6 +322,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawCrowd(crowd);
       drawSnow(game.player);
       easter.draw(game);
+      if (eventNow === "bonfire-night") bonfireNight.draw(time, game.player, calm);
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
@@ -386,16 +413,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight };
     },
     setSeason: (season) => {
-      const { sky, sun: sunlight, strength } = WEATHER[season];
+      seasonNow = season;
       dressTown(season);
-      SKY.set(sky);
-      fog.color.set(sky);
-      sun.color.set(sunlight);
-      sun.intensity = strength;
+      setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
     },
     setEvent: (event) => {
+      eventNow = event;
+      setLight();
+      for (const ghost of ghosts) ghost.visible = event === "halloween";
       for (const set of eventSets) set.root.visible = set.event === event;
       for (const hat of hats) hat.visible = event === "christmas";
     },
