@@ -1,5 +1,4 @@
 import { expect, type Page, test } from "@playwright/test";
-import { makePuzzle } from "../../src/games/lord-gravy/mix-up";
 
 test("Lord Gravy can start the game, walk about and keep his progress", async ({ page }) => {
   const errors: string[] = [];
@@ -308,34 +307,6 @@ for (const { event, date, x, button, line } of [
     expect(errors).toEqual([]);
   });
 }
-
-test("he can take on the roast mix-up and serve a plate", async ({ page }) => {
-  await startWith({ x: 18.9, z: -5.4, money: 0 })(page);
-  await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Go on then" }).click();
-  // Along the table to the first customer.
-  await page.keyboard.down("ArrowRight");
-  await expect(page.locator("#prompt")).toHaveText("Marjorie");
-  await page.keyboard.up("ArrowRight");
-  await page.getByRole("button", { name: "Talk", exact: true }).click();
-  await page.getByRole("button", { name: "Another plate" }).click();
-  await page.getByRole("button", { name: "Serve the lamb" }).click();
-  const saved = await page.evaluate(() => localStorage.getItem("lord-gravy-mix-up-v1") ?? "");
-  expect(JSON.parse(saved)).toMatchObject({ stage: "on", served: ["lamb", null, null, null] });
-});
-
-test("he gets paid when everyone has the right roast", async ({ page }) => {
-  const { order } = makePuzzle(3);
-  await startWith({ x: 18.9, z: -5.4, money: 0 })(page);
-  await page.addInitScript((value) => {
-    localStorage.setItem("lord-gravy-mix-up-v1", value);
-  }, JSON.stringify({ seed: 3, stage: "on", served: order }));
-  await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
-  await expect(page.locator("#money")).toHaveText("£12");
-});
 
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);

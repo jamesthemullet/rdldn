@@ -379,15 +379,6 @@ export const STANDER_PEOPLE: Person[] = [
   passerBy(SKIN.brown, ["short", HAIR.black], "#9a4a2a", "#5a5a4a", { build: 1.15 }),
 ];
 
-/** Waiting for their roasts at The Wrong Order, in the order of DINERS. */
-export const DINER_PEOPLE: Person[] = [
-  passerBy(SKIN.pale, ["bun", HAIR.white], "#8a4a8a", "#3a3a4a", { old: true, glasses: true }),
-  passerBy(SKIN.deep, ["short", HAIR.black], "#e8b830", "#3a3a4a", { build: 1.1 }),
-  passerBy(SKIN.brown, ["long", HAIR.black], "#2f8a8a", "#3a3a4a"),
-  passerBy(SKIN.light, ["bald", HAIR.grey], "#b84a3a", "#3a3a4a", { beard: true, build: 1.2 }),
-];
-export const WAITER_LOOK = passerBy(SKIN.olive, ["short", HAIR.brown], "#f7f3ea", BLACK, { sleeves: "#f7f3ea", height: 1.02 });
-
 /** Trick-or-treaters, in two gangs of three. */
 export const KID_LOOKS: Person[] = [
   passerBy(SKIN.pale, ["short", HAIR.brown], "#4a8aa8", DENIM, { height: 0.62 }),

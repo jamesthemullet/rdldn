@@ -1,7 +1,6 @@
 import { napOnBench } from "./bench";
 import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
-  DINERS,
   GRANULE_TINS,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
@@ -19,12 +18,9 @@ import {
   ALREADY_ORDERED,
   alreadyEaten,
   BENCH_OFFER,
-  clueLine,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
-  DINER_HAPPY,
-  DINER_WAITING,
   daveAfter,
   daveWaiting,
   EVENT_MUTTERINGS,
@@ -35,12 +31,7 @@ import {
   INTRO,
   jobDone,
   jobOffer,
-  MIX_UP_DONE,
   MOTHERS_DAY_TABLE,
-  mixUpOffer,
-  mixUpSolved,
-  mixUpWaiting,
-  mixUpWrong,
   mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
@@ -67,17 +58,6 @@ import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
-import {
-  createMixUp,
-  DISHES,
-  type Dish,
-  MIX_UP_PAY,
-  parseMixUpSave,
-  platesLeft,
-  platesRight,
-  serve,
-  toMixUpSave,
-} from "./mix-up";
 import { createOverheard, stepOverheard } from "./overheard";
 import { guessBonus, PUBS, type Pub } from "./pubs";
 import {
@@ -114,7 +94,6 @@ import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
-const MIX_UP_KEY = "lord-gravy-mix-up-v1";
 const MEH_KEY = "lord-gravy-meh-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
@@ -187,7 +166,6 @@ const start = () => {
   let world = WORLD;
   const game = createGame(world, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
-  const mixUp = createMixUp(parseMixUpSave(read(MIX_UP_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
   const overheard = createOverheard();
@@ -206,7 +184,6 @@ const start = () => {
     const refund = visit?.hasOrdered ? (pubNow()?.roast?.price ?? 0) : 0;
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
     write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
-    write(MIX_UP_KEY, JSON.stringify(toMixUpSave(mixUp)));
   };
   const meh = createMeh(
     {
@@ -372,59 +349,6 @@ const start = () => {
     });
   };
 
-  const talkToWaiter = () => {
-    const left = platesLeft(mixUp);
-    if (mixUp.stage === "done") talk.open(MIX_UP_DONE);
-    else if (mixUp.stage === "new") {
-      talk.open({
-        ...mixUpOffer(MIX_UP_PAY),
-        action: {
-          label: "Go on then",
-          run: () => {
-            mixUp.stage = "on";
-            saveNow();
-          },
-        },
-      });
-    } else if (left > 0) talk.open(mixUpWaiting(left));
-    else if (platesRight(mixUp) < DISHES.length) talk.open(mixUpWrong(platesRight(mixUp)));
-    else {
-      mixUp.stage = "done";
-      game.money += MIX_UP_PAY;
-      talk.open(mixUpSolved(MIX_UP_PAY));
-    }
-  };
-
-  /** Repeats the clue while he goes through the plates, so there's nothing to memorise. */
-  const talkToDiner = (seat: number, [dish, ...rest]: readonly Dish[] = DISHES) => {
-    const { name } = DINERS[seat];
-    if (mixUp.stage !== "on") {
-      talk.open({ speaker: name, lines: [mixUp.stage === "done" ? DINER_HAPPY : DINER_WAITING] });
-      return;
-    }
-    const has = mixUp.served[seat];
-    if (dish === has) {
-      if (rest.length > 0) talkToDiner(seat, rest);
-      return;
-    }
-    const others = rest.filter((other) => other !== has);
-    talk.open({
-      speaker: has ? `${name}, who has the ${has}` : name,
-      lines: [clueLine(mixUp.clues[seat])],
-      action: {
-        label: `Serve the ${dish}`,
-        run: () => {
-          serve(mixUp, seat, dish);
-          saveNow();
-        },
-      },
-      nextLabel: others.length > 0 ? "Another plate" : "Leave it",
-      onDone: () => {
-        if (others.length > 0) talkToDiner(seat, others);
-      },
-    });
-  };
-
   /** Shows each design he hasn't got. Turning one down brings out the next. */
   const browseTattoos = (designs = TATTOOS.filter(({ id }) => !game.tattoos.includes(id))) => {
     const [design, ...rest] = designs;
@@ -472,14 +396,6 @@ const start = () => {
   const interactOutside = (id: string) => {
     if (id === "bench") {
       sitOnBench();
-      return;
-    }
-    if (id === "waiter") {
-      talkToWaiter();
-      return;
-    }
-    if (id.startsWith("seat-")) {
-      talkToDiner(Number(id.replace("seat-", "")));
       return;
     }
     if (id === "tattoo") {
@@ -714,7 +630,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw({ game, quest, mixUp, crowd: [...crowd, ...standers] }, dt);
+      renderer.draw(game, quest, [...crowd, ...standers], dt);
     }
     updateBubble();
     frames += 1;

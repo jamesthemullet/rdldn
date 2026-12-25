@@ -6,8 +6,6 @@ import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
-import type { MixUp } from "./mix-up";
-import { makeMixUp } from "./mix-up-model";
 import { makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
@@ -42,7 +40,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (outside: { game: Game; quest: Quest; mixUp: MixUp; crowd: Crowd }, dt: number) => void;
+  draw: (game: Game, quest: Quest, crowd: Crowd, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -108,7 +106,6 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const easter = makeEaster();
   const bonfireNight = makeBonfireNight();
   const halloween = makeHalloween();
-  const diners = makeMixUp();
   let eventNow: EventId | null = null;
   let seasonNow: Season = "winter";
   const eventRoots: Record<EventId, THREE.Group> = {
@@ -148,7 +145,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(...eventSets.map(({ root }) => root), snow, town, diners.root, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -318,7 +315,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
 
   return {
-    draw: ({ game, quest, mixUp, crowd }, dt) => {
+    draw: (game, quest, crowd, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
@@ -326,7 +323,6 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       drawBaddies(game);
       people.draw(quest, time, calm);
-      diners.draw(mixUp, time, calm);
       drawCrowd(crowd);
       drawSnow(game.player);
       easter.draw(game);
@@ -335,8 +331,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
-        const isIdleDiner = marker.name.startsWith("seat-") && mixUp.stage !== "on";
-        marker.visible = game.nearby?.id !== marker.name && !isIdleDiner;
+        marker.visible = game.nearby?.id !== marker.name;
         marker.position.y = 2.3 + (calm ? 0 : Math.sin(time * 3) * 0.15);
       }
       for (const splat of splats) {

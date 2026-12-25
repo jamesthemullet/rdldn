@@ -20,7 +20,7 @@ export const BUILDINGS: Building[] = [
   { x: 12, z: 28, w: 12, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Camden Town" },
   { x: -11, z: -28, w: 10, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Chalk Farm" },
   { x: -24, z: 11, w: 9, d: 8, h: 4.5, wall: "#d9a08a", roof: "#6b6e75", sign: "Regrettable Ink" },
-  { x: 24.5, z: -13, w: 9, d: 8, h: 4.5, wall: "#6a86a8", roof: "#6b6e75", sign: "The Wrong Order" },
+  { x: 24.5, z: -13, w: 9, d: 8, h: 4.5, wall: "#6a86a8", roof: "#6b6e75" },
   { x: -12, z: 28, w: 10, d: 7, h: 4.5, wall: "#d8b45f", roof: "#62646b" },
   { x: -24, z: 28, w: 9, d: 7, h: 5.5, wall: "#7f9a6a", roof: "#62646b" },
   { x: 25, z: 28, w: 9, d: 7, h: 5, wall: "#7a5a9a", roof: "#5b5d63" },
@@ -102,17 +102,6 @@ export const STANDERS: Point[] = [
   { x: -7.8, z: -20.6 },
 ];
 
-/** A made-up pop-up with one long table. The block covers the table and everybody sat behind it. */
-export const DINING_TABLE: Block = { x: 24.7, z: -7.2, w: 8.4, d: 2 };
-export const WAITER: Point = { x: 18.9, z: -6.6 };
-/** Where he stands to talk to each customer, from the left. */
-export const DINERS: (Point & { name: string })[] = [
-  { name: "Marjorie", x: 21.4, z: -5.3 },
-  { name: "Femi", x: 23.6, z: -5.3 },
-  { name: "Priya", x: 25.8, z: -5.3 },
-  { name: "Keith", x: 28, z: -5.3 },
-];
-
 export const INTERACTABLES: Interactable[] = [
   { id: "spread-eagle", x: -12, z: 16, label: "The Spread Eagle", verb: "Go in" },
   { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
@@ -122,8 +111,6 @@ export const INTERACTABLES: Interactable[] = [
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
   { id: "punks", x: 4.3, z: 0, label: "Two punks", verb: "Talk" },
-  { id: "waiter", x: WAITER.x, z: WAITER.z + 1.2, label: "A waiter in trouble", verb: "Talk" },
-  ...DINERS.map(({ name, x, z }, seat) => ({ id: `seat-${seat}`, x, z, label: name, verb: "Talk" })),
   { id: "bench", x: BENCH.x, z: BENCH.z + 1, label: "A bench by the canal", verb: "Sit" },
   { id: "tattoo", x: -24, z: 16, label: "Regrettable Ink", verb: "Look" },
   { id: "chips", x: 20, z: 14.6, label: "Chips and gravy", verb: "Look" },
@@ -136,8 +123,6 @@ const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
   BENCH,
-  DINING_TABLE,
-  { ...WAITER, w: 0.8, d: 0.8 },
   ...STANDERS.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
   ...STALLS.map(({ x, z }) => ({ x, z, w: 2.4, d: 1.4 })),
