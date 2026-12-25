@@ -214,6 +214,17 @@ test("he can hire a Lime bike", async ({ page }) => {
   await expect(page.locator("#money")).toHaveText("£0");
 });
 
+test("he can order at The Bull & Last", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 40, z: -55, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£20)" }).click();
+  await expect(page.locator("#money")).toHaveText("£0");
+  expect(errors).toEqual([]);
+});
+
 test("he can carry the gravy to a picnic", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

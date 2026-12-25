@@ -127,6 +127,49 @@ export const PUB_WORDS: Record<string, PubWords> = {
         "“When you combine the beef, yorkie and gravy to get that magical trifecta of redacted roast dinner joy – yowsers. It banged.”",
     },
   },
+  "bull-and-last": {
+    name: "The Bull & Last",
+    people: [
+      {
+        speaker: "A punter staring at somebody else’s dinner",
+        lines: ["“Put me in a fucking gulag, I might have had the fish and chips on a Sunday were it not for you lot.”"],
+      },
+      {
+        speaker: "A punter with wet eyes",
+        lines: ["“Good beer, albeit at £6.80 a pint it did make my eyes water.”", "It’s a big glass. It’s mostly tears."],
+      },
+    ],
+    wall: {
+      speaker: "A stag",
+      lines: [
+        "“It is quite magnificent inside. Not in an overtly posh way, but definitely in a relaxed yet somewhat upmarket kind of way.”",
+        "The stag looks down at Lord Gravy’s crown. The stag’s is bigger. Nobody mentions it.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“I could have eaten this forever.” That’s the pork belly.",
+        "“Roast potatoes were predictably repugnante.”",
+        "“It was quite thin and watery.” That’s the gravy. “Yet it was very flavoursome in a meat stock kinda way.”",
+        "There’s also sauerkraut with bits of sausage in it. “Imagination on a roast dinner is almost as rare as good roast potatoes.”",
+      ],
+      verdict: "“With good roast potatoes it would have been in the mid to high 8’s.”",
+    },
+  },
+};
+
+/** The Bull & Last's own discovery. */
+export const FORK_OFFER: Conversation = {
+  speaker: "A forking long fork",
+  lines: [
+    "“And I just want to give a shout out to the size of the fork. Look at the length of those prongs.”",
+    "“FORKING HELL.”",
+    "Lord Gravy could reach a pea from the far side of the road with this. He has a big coat and no morals.",
+  ],
+};
+export const FORK_TAKEN: Conversation = {
+  speaker: "The forking long fork",
+  lines: ["It’s borrowing if you say it is. It goes further than the ladle, and it’s a lot less good at soup."],
 };
 
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
@@ -136,7 +179,7 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          "He needs cash. The Enterprise, over the bridge on the left, pays him to collect glasses.",
+          "He needs cash. The Enterprise, just north of the High Street bridge, pays him to collect glasses.",
         ],
 });
 
@@ -481,6 +524,10 @@ export const DAVE_REMINDER_ELON: Conversation = {
 
 /** Each clue points at something in the review of the pub where the potato is. */
 const CLUES: Record<string, { map: string; short: string }> = {
+  "bull-and-last": {
+    map: "The map shows a potato, a stag and a fork the size of a garden rake. It’s a long way north.",
+    short: "Potato clue: eat at the pub with a stag on the wall and a massive fork",
+  },
   "spread-eagle": {
     map: "The map shows a potato, a pub, and two men with enormous beards seizing the means of roast production.",
     short: "Potato clue: eat at the pub with bearded communists on the wall",

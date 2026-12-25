@@ -11,7 +11,7 @@ import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { makeBike, makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
-import { makePubInterior, makeStack } from "./pub-interior";
+import { makeFork, makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { BAR, ROOM } from "./room";
@@ -82,6 +82,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const stack = makeStack();
   const potato = makeGoldenPotato();
   const bike = makeBike();
+  const fork = makeFork();
+  fork.position.set(-0.5, 0, 0.4);
+  lord.arm.add(fork);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -349,6 +352,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       stack.root.visible = false;
       const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
+      fork.visible = game.player.hasFork;
+      lord.ladle.visible = !game.player.hasFork;
       lord.root.position.y = height;
       bike.visible = game.bikeFor > 0;
       if (bike.visible) lord.body.position.y += 0.2;
@@ -395,6 +400,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
         person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
       });
+      pub.fork.visible = visit.hasSpareFork;
       potato.visible = visit.isTriumphant;
       if (!calm) potato.rotation.y = time * 2;
       roast.visible = visit.hasOrdered;
@@ -408,6 +414,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       showStreet(false);
       stack.root.visible = true;
       pub.pointer.visible = false;
+      pub.fork.visible = false;
       const { people, roast } = pub.dress(pubId);
       for (const extra of [...people.map((person) => person.root), roast]) extra.visible = false;
       drawLord(shift.player, 0);

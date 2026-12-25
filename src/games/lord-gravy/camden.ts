@@ -57,14 +57,14 @@ export const BUILDINGS: Building[] = [
   { x: 40, z: -47, w: 9, d: 8, h: 5, wall: "#7f9a6a", roof: "#5b5d63" },
   { x: 11, z: -62, w: 10, d: 7, h: 5.5, wall: "#b5604a", roof: "#6b6e75" },
   { x: 24, z: -60, w: 9, d: 8, h: 5, wall: "#d8cba0", roof: "#62646b" },
+  { x: 40, z: -60, w: 9, d: 8, h: 6, wall: "#2c3d4f", roof: "#55575d", sign: "The Bull & Last" },
 ];
 
-/** Boarded up until each pub is built, in this order: Michael Nadra, York & Albany, The Bull & Last,
- *  Guanabana and Yorkshire Burrito. To build one, move its block to BUILDINGS. */
+/** Boarded up until each pub is built, in this order: Michael Nadra, York & Albany, Guanabana
+ *  and Yorkshire Burrito. To build one, move its block to BUILDINGS. */
 export const PLOTS: (Block & { sign: string })[] = [
   { x: -11, z: -47, w: 10, d: 8, sign: "Not Flats, Honest" },
   { x: -11, z: -62, w: 10, d: 8, sign: "Coming Soon: Gravy" },
-  { x: 40, z: -60, w: 9, d: 8, sign: "Roasts Pending" },
   { x: 40, z: -13, w: 9, d: 8, sign: "Mind The Hole" },
   { x: 40, z: 28, w: 9, d: 7, sign: "Do Not Lick" },
 ];
@@ -200,6 +200,7 @@ export const INTERACTABLES: Interactable[] = [
   { id: "lock-tavern", x: 11, z: 16, label: "The Lock Tavern", verb: "Go in" },
   { id: "enterprise", x: -11, z: -8, label: "The Enterprise", verb: "Go in" },
   { id: "lord-southampton", x: 12, z: -8, label: "The Lord Southampton", verb: "Go in" },
+  { id: "bull-and-last", x: 40, z: -55, label: "The Bull & Last", verb: "Go in" },
   { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },

@@ -101,18 +101,19 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [x] The Gravy Run, a job with no fighting in it: he carries a full, wobbly gravy boat from one end of Camden to the other. Going too fast, bumping into people or being mugged by a pea spills some, and he is paid for what is left. (It replaces a logic puzzle about who ordered which roast, which was built and binned for not being fun.)
 - [x] A second Camden job that pays better than collecting glasses. (The Gravy Run is it: up to £14 a go.)
-- [ ] Six things to find on the streets, each worth a joke or a few quid.
-- [ ] The Roast Passport: a stamp for every pub.
-- [ ] Roast Reputation, and one pub that turns him away until he has some.
 
 ### Pubs
-- [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
-- [ ] Bring The Enterprise and The Lord Southampton up to the five-point standard.
+- [x] The Bull & Last, Dartmouth Park (8.14). His own find there is a very long fork, which reaches further than the ladle.
 - [ ] Michael Nadra, Primrose Hill (7.74)
 - [ ] Guanabana, Camden (7.22)
-- [ ] The Bull & Last, Dartmouth Park (8.14)
 - [ ] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
 - [ ] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
+
+### Once there are enough pubs
+- [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
+- [ ] Bring The Enterprise and The Lord Southampton up to the five-point standard.
+- [ ] The Roast Passport: a stamp for every pub.
+- [ ] Roast Reputation, and one pub that turns him away until he has some.
 
 ### Traffic
 - [ ] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Move Dave's customers out of the road.

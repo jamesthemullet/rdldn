@@ -167,7 +167,7 @@ describe("the golden potato", () => {
   it("can be in any suitable pub", () => {
     expect(createQuest(undefined, () => 0).potatoAt).toBe(POTATO_PUBS[0]);
     expect(createQuest(undefined, () => 0.99).potatoAt).toBe(POTATO_PUBS.at(-1));
-    expect(POTATO_PUBS).toEqual(["spread-eagle", "lord-southampton"]);
+    expect(POTATO_PUBS).toEqual(["spread-eagle", "lord-southampton", "bull-and-last"]);
   });
 
   it("is found once, and only in the right pub", () => {
@@ -234,7 +234,7 @@ describe("Mother's Day", () => {
   it("leaves the booked-up pub to Dave", () => {
     const quest = createQuest(undefined, () => 0);
     quest.hasPotato = true;
-    const eaten = ["spread-eagle", "lock-tavern"];
+    const eaten = ["spread-eagle", "lock-tavern", "bull-and-last"];
     expect(mothersDayTable(quest, eaten)).toBeUndefined();
     quest.stage = "clue";
     expect(mothersDayTable(quest, eaten)).toBe("lord-southampton");

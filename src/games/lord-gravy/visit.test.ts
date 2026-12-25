@@ -4,7 +4,7 @@ import { PUB_WORDS } from "./dialogue";
 import { PUBS } from "./pubs";
 import { DOORMAT } from "./room";
 import type { Input } from "./sim";
-import { DINNER_TABLE, PEOPLE_SPOTS, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
+import { DINNER_TABLE, FORK_TABLE, PEOPLE_SPOTS, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
 
 const still: Input = { x: 0, z: 0, use: false, ladle: false };
 const frame = 1 / 60;
@@ -58,6 +58,20 @@ describe("visiting a pub", () => {
     expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
     expect(PUB_WORDS[id].wall.lines.length).toBeGreaterThan(0);
     expect(INTERACTABLES.find((thing) => thing.id === id)?.verb).toBe("Go in");
+  });
+});
+
+describe("the forking long fork", () => {
+  const lookAtTable = (visit: ReturnType<typeof startVisit>) => {
+    Object.assign(visit.player, { x: FORK_TABLE.x, z: FORK_TABLE.z - 1.4 });
+    stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
+    return visit.nearby?.id;
+  };
+
+  it("is only at The Bull & Last, and only until he has it", () => {
+    expect(lookAtTable(startVisit("bull-and-last"))).toBe("fork");
+    expect(lookAtTable(startVisit("bull-and-last", true))).not.toBe("fork");
+    expect(lookAtTable(startVisit("lock-tavern"))).not.toBe("fork");
   });
 });
 

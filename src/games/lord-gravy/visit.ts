@@ -18,6 +18,10 @@ const dinnerSpot = ({ x }: Point): Point => ({
   z: DINNER_TABLE.z,
 });
 
+/** What's left lying about at The Bull & Last. */
+const FORK_PUB = "bull-and-last";
+export const FORK_TABLE = TABLES[5];
+
 const SPEED = 6;
 const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
 
@@ -28,23 +32,27 @@ export type Visit = {
   hasOrdered: boolean;
   /** Holding the golden potato aloft, having just found it here. */
   isTriumphant: boolean;
+  /** Whether there is a very long fork to be borrowed. */
+  hasSpareFork: boolean;
   nearby: Interactable | null;
 };
 export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
 
-export const startVisit = (pubId: string): Visit => ({
+export const startVisit = (pubId: string, hasFork = false): Visit => ({
   pubId,
   player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
   isTriumphant: false,
+  hasSpareFork: pubId === FORK_PUB && !hasFork,
   nearby: null,
 });
 
-const spotsIn = ({ hasOrdered, player, pubId }: Visit): Interactable[] => [
+const spotsIn = ({ hasOrdered, hasSpareFork, player, pubId }: Visit): Interactable[] => [
   // He can order from anywhere along the bar.
   { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work" },
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
+  ...(hasSpareFork ? [{ id: "fork", x: FORK_TABLE.x, z: FORK_TABLE.z, label: "A forking long fork", verb: "Look" }] : []),
   ...(hasOrdered
     ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
     : []),

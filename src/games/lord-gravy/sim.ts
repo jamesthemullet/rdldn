@@ -20,6 +20,8 @@ export const PEA_SIGHT = 7;
 const PEA_RESPAWN_SECONDS = 25;
 const RESPAWN_CLEARANCE = 14;
 const LADLE_REACH = 2.3;
+/** The one he borrows from The Bull & Last. */
+const FORK_REACH = 3.4;
 const LADLE_HALF_ANGLE = 1.2;
 const SAFE_SECONDS = 1.2;
 const TALK_DISTANCE = 2.4;
@@ -73,6 +75,8 @@ export type Game = {
     swingCount: number;
     safe: number;
     push: Point;
+    /** Swings the forking long fork instead of the ladle. */
+    hasFork: boolean;
   };
   energy: number;
   money: number;
@@ -122,6 +126,7 @@ export type Save = {
   sundays: number;
   tattoos: string[];
   eggs: number[];
+  hasFork: boolean;
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -137,6 +142,7 @@ export const createGame = (world: World, save?: Save): Game => ({
     swingCount: 0,
     safe: 0,
     push: { x: 0, z: 0 },
+    hasFork: save?.hasFork ?? false,
   },
   energy: save?.energy ?? MAX_ENERGY,
   money: save?.money ?? STARTING_MONEY,
@@ -167,6 +173,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   sundays,
   tattoos,
   eggs,
+  hasFork: player.hasFork,
 });
 
 /** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
@@ -197,6 +204,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       eggs: eggs.filter(isNumber),
+      hasFork: data.hasFork === true,
     };
   } catch {
     return undefined;
@@ -236,7 +244,7 @@ const angleBetween = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - 
 
 export const isInLadleArc = (player: Game["player"], target: Point) => {
   const gap = distance(player, target);
-  if (gap > LADLE_REACH) return false;
+  if (gap > (player.hasFork ? FORK_REACH : LADLE_REACH)) return false;
   // Something right on top of him always counts, whichever way he faces.
   if (gap < 0.9) return true;
   const direction = Math.atan2(target.x - player.x, target.z - player.z);

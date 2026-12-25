@@ -140,6 +140,25 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
       aid: "guideDog",
     },
   ],
+  "bull-and-last": [
+    {
+      skin: SKIN.dark,
+      hair: { style: "bob", colour: HAIR.black },
+      top: "#c9a23a",
+      bottom: "#3a4a5a",
+      skirt: "long",
+      glasses: true,
+    },
+    {
+      skin: SKIN.light,
+      hair: { style: "bald", colour: HAIR.grey },
+      top: "#4a6a4a",
+      bottom: "#5a4a3a",
+      beard: true,
+      build: 1.15,
+      drink: "pint",
+    },
+  ],
 };
 
 /** Dodged by anyone collecting glasses. They stagger, so nobody here has a stick, dog or wheelchair. */
@@ -294,6 +313,7 @@ export const BAR_STAFF: Record<string, Person> = {
     top: "#e8e2d4",
     bottom: BLACK,
   },
+  "bull-and-last": { skin: SKIN.dark, hair: { style: "braids", colour: HAIR.black }, top: "#e8e2d4", bottom: "#2c3d4f" },
 };
 
 /** In the order of PUNKS. */

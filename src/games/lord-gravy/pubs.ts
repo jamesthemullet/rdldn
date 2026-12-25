@@ -8,6 +8,7 @@ export const PUBS: Pub[] = [
   // The review says it stopped doing roasts in 2018, so this is where he works instead.
   { id: "enterprise", slug: "enterprise-public-house-camden" },
   { id: "lord-southampton", slug: "the-lord-southampton-kentish-town", roast: { price: 24, score: 8.36 } },
+  { id: "bull-and-last", slug: "the-bull-last-dartmouth-park", roast: { price: 20, score: 8.14 } },
 ];
 
 /** Only highly rated pubs with a roast can hide a golden potato. */
