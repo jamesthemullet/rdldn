@@ -257,11 +257,29 @@ test("he can eat a Yorkshire burrito on the street", async ({ page }) => {
   await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
 });
 
-test("York & Albany is haunted once he has eaten there", async ({ page }) => {
-  await startWith({ x: -11, z: -57, money: 30, eatenAt: ["york-albany"] })(page);
+test("York & Albany is haunted once he has eaten there, and the squatters buy granules", async ({ page }) => {
+  await startWith({ x: -11, z: -57, money: 0, granules: 3, eatenAt: ["york-albany"] })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#talk-line")).toContainText("boarded up");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Climb in" }).click();
+  await page.keyboard.down("ArrowUp");
+  await expect(page.locator("#prompt")).toHaveText("The bar");
+  await page.keyboard.up("ArrowUp");
+  await page.getByRole("button", { name: "Deal", exact: true }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Hand them over" }).click();
+  await expect(page.locator("#money")).toHaveText("£6");
+});
+
+test("the traffic doesn't put up with him standing in the road", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 10, z: 18, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#energy-text")).toHaveText("2 of 6", { timeout: 60_000 });
+  expect(errors).toEqual([]);
 });
 
 test("he can carry the gravy to a picnic", async ({ page }) => {
@@ -372,7 +390,7 @@ test("Mother's Day leaves one table in Camden", async ({ page }) => {
 });
 
 test("he finds an egg at Easter", async ({ page }) => {
-  await startWith({ x: 28, z: 18, money: 0, sundays: 0 })(page);
+  await startWith({ x: 29, z: 23.4, money: 0, sundays: 0 })(page);
   await page.goto("/games/lord-gravy?date=2017-04-16");
   await expect(page.locator("#energy-text")).toHaveText("4 of 6", { timeout: 30_000 });
 });

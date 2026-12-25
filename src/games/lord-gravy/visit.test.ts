@@ -4,7 +4,7 @@ import { PUB_WORDS } from "./dialogue";
 import { PUBS } from "./pubs";
 import { DOORMAT } from "./room";
 import type { Input } from "./sim";
-import { DINNER_TABLE, EXTRA_TABLE, EXTRAS, PEOPLE_SPOTS, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
+import { DINNER_TABLE, EXTRA_TABLE, EXTRAS, PEOPLE_SPOTS, SQUAT, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
 
 const still: Input = { x: 0, z: 0, use: false, ladle: false };
 const frame = 1 / 60;
@@ -62,8 +62,8 @@ describe("visiting a pub", () => {
 });
 
 describe("what's on the table", () => {
-  const lookAtTable = (pubId: string) => {
-    const visit = startVisit(pubId);
+  const lookAtTable = (room: string) => {
+    const visit = room === SQUAT ? startVisit("york-albany", true) : startVisit(room);
     Object.assign(visit.player, { x: EXTRA_TABLE.x, z: EXTRA_TABLE.z - 1.4 });
     stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
     return visit.nearby?.id;

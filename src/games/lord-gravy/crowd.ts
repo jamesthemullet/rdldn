@@ -1,5 +1,5 @@
 // The people going up and down the High Street and the back streets. No graphics in here, so all of it can be tested.
-import { type Point, PUNKS, STANDERS } from "./camden";
+import { MAIN_ROAD, type Point, PUNKS, STANDERS } from "./camden";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
@@ -121,12 +121,21 @@ const stayOnSide = (walker: Walker) => {
   walker.x = middle + side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, (walker.x - middle) * side));
 };
 
+/** How far back from the road they wait. */
+const KERB = 0.7;
+const isInRoad = ({ z }: Point) => z > MAIN_ROAD.minZ - KERB && z < MAIN_ROAD.maxZ + KERB;
+/** Whether the next step would take them off the pavement and into the road. */
+const isAtKerb = ({ z, direction }: Walker) => {
+  const past = direction === 1 ? z - (MAIN_ROAD.minZ - KERB) : MAIN_ROAD.maxZ + KERB - z;
+  return past > -0.05 && past < KERB;
+};
+
 const isInTheWay = (walker: Walker, other: Point) => {
   const ahead = (other.z - walker.z) * walker.direction;
   return ahead > 0 && ahead < LOOKS_AHEAD && Math.abs(other.x - walker.x) < PERSONAL_SPACE;
 };
 
-const walk = (walker: Walker, others: Point[], dt: number, random: () => number) => {
+const walk = (walker: Walker, others: Point[], dt: number, random: () => number, isGreen: boolean) => {
   const { middle, side, minZ, maxZ } = walker.path;
   walker.chatIn = Math.max(0, walker.chatIn - dt);
   if (walker.pauseFor > 0) {
@@ -134,8 +143,10 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
     if (walker.pauseFor === 0) walker.friend = null;
     return;
   }
+  if (!isGreen && isAtKerb(walker)) return;
   walker.nextStop -= dt;
-  if (walker.nextStop <= 0) {
+  // Nobody stops to look in a window halfway over the road.
+  if (walker.nextStop <= 0 && !isInRoad(walker)) {
     walker.nextStop = between(10, 30, random);
     walker.pauseFor = between(2, 5, random);
     // Something in a window has caught their eye.
@@ -168,6 +179,7 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number)
 /** Two people who pass each other may stop for a natter. */
 const maybeChat = (a: Walker, b: Walker, random: () => number) => {
   if (a.path !== b.path || a.direction === b.direction) return;
+  if (isInRoad(a) || isInRoad(b)) return;
   if (a.pauseFor > 0 || b.pauseFor > 0 || a.chatIn > 0 || b.chatIn > 0) return;
   const gap = Math.hypot(a.x - b.x, a.z - b.z);
   if (gap > CHAT_DISTANCE || gap < PERSONAL_SPACE) return;
@@ -213,11 +225,13 @@ export const stepCrowd = (
   crowd: Crowd,
   { player }: Pick<Game, "player">,
   dt: number,
-  random: () => number = Math.random
+  random: () => number = Math.random,
+  /** Whether the green man is showing at the crossings. */
+  isGreen = true
 ) => {
   crowd.forEach((walker, i) => {
     const others = crowd.filter((other) => other !== walker && Math.abs(other.z - walker.z) < NEARBY);
-    walk(walker, [player, ...PUNKS, ...others], dt, random);
+    walk(walker, [player, ...PUNKS, ...others], dt, random, isGreen);
     for (const other of others) {
       // The ones before this in the list have already had a look at each other.
       if (crowd.indexOf(other) < i) continue;

@@ -20,7 +20,7 @@ const PEA_RADIUS = 0.45;
 const PEA_WANDER_SPEED = 1.2;
 const PEA_CHASE_SPEED = 3.4;
 export const PEA_SIGHT = 7;
-const PEA_RESPAWN_SECONDS = 25;
+export const PEA_RESPAWN_SECONDS = 25;
 const RESPAWN_CLEARANCE = 14;
 const LADLE_REACH = 2.3;
 const LADLE_HALF_ANGLE = 1.2;
@@ -66,7 +66,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy" | "elon";
+export type Culprit = "peas" | "gravy" | "elon" | "traffic";
 export type Game = {
   player: Point & {
     /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */
@@ -160,6 +160,14 @@ export const createGame = (world: World, save?: Save): Game => ({
   fieryFor: 0,
   nearby: null,
 });
+
+/** Hands over every helping in his pocket. Returns what he was paid. */
+export const sellGranules = (game: Game, price: number) => {
+  const paid = game.granules * price;
+  game.money += paid;
+  game.granules = 0;
+  return paid;
+};
 
 export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, tattoos, eggs }: Game): Save => ({
   x: player.x,

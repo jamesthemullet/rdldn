@@ -64,6 +64,7 @@ import {
   SNACK_WORDS,
   sameAgain,
   snackOffer,
+  squatDeal,
   sundaysLater,
   tattooDone,
   tattooOffer,
@@ -82,6 +83,7 @@ import {
   findPotato,
   hasHadRoast,
   isBookedUp,
+  isOnBeat,
   mothersDayTable,
   parseQuestSave,
   type QuestEvent,
@@ -102,6 +104,7 @@ import {
   MAX_ENERGY,
   parseSave,
   pay,
+  sellGranules,
   step,
   toSave,
   type World,
@@ -109,7 +112,8 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
+import { canWalk, createTraffic, stepTraffic, type TrafficEvent } from "./traffic";
+import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
@@ -120,6 +124,8 @@ const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
 const PHOTO_PRICE = 1;
 const EXTRA_GRAVY_PRICE = 2.5;
+/** For each helping. Less than Dave's customers pay, because nobody can catch him in there. */
+const SQUAT_PRICE = 2;
 const WORLD: World = {
   start: START,
   solids: SOLIDS,
@@ -188,6 +194,7 @@ const start = () => {
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
+  const traffic = createTraffic();
   const overheard = createOverheard();
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -369,8 +376,24 @@ const start = () => {
     });
   };
 
-  /** Whatever this pub has on its table. */
-  const lookAtExtra = ({ id }: Pub) => {
+  const dealWithSquatters = () => {
+    talk.open({
+      ...squatDeal(game.granules, game.granules * SQUAT_PRICE),
+      action:
+        game.granules > 0
+          ? {
+              label: "Hand them over",
+              run: () => {
+                sellGranules(game, SQUAT_PRICE);
+                sayQuip("squatDeal");
+              },
+            }
+          : undefined,
+    });
+  };
+
+  /** Whatever this room has on its table. */
+  const lookAtExtra = (id: string) => {
     const { extra } = PUB_WORDS[id];
     if (!extra) return;
     const isForSale = id === "michael-nadra" && game.money >= EXTRA_GRAVY_PRICE;
@@ -500,7 +523,6 @@ const start = () => {
         label: "Take the gravy",
         run: () => {
           run = next;
-          sayQuip("gravyTaken");
         },
       },
     });
@@ -558,21 +580,25 @@ const start = () => {
       orderAtStall(pub);
       return;
     }
-    if (isBoardedUp(pub, game.eatenAt)) {
-      talk.open(HAUNTED);
-      return;
-    }
     if (run) {
       sayQuip("noPubsWithGravy");
       return;
     }
-    // Dumped outside, blocking the door.
-    game.bikeFor = 0;
-    visit = startVisit(id);
-    controls.release();
-    renderer.jumpToPlayer();
+    const enter = (isSquat: boolean) => {
+      // Dumped outside, blocking the door.
+      game.bikeFor = 0;
+      visit = startVisit(id, isSquat);
+      controls.release();
+      renderer.jumpToPlayer();
+      return visit;
+    };
+    if (isBoardedUp(pub, game.eatenAt)) {
+      talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
+      return;
+    }
+    const room = enter(false);
     // Where there's no roast there's a job, so offer it straight away.
-    if (!pub.roast) goToBar(pub, visit);
+    if (!pub.roast) goToBar(pub, room);
   };
 
   const leavePub = (id: string) => {
@@ -596,12 +622,13 @@ const start = () => {
     }
     const pub = pubNow();
     if (!pub) return;
-    const { people, wall } = PUB_WORDS[pub.id];
-    if (event.id === "bar") goToBar(pub, room);
+    const { people, wall } = PUB_WORDS[roomOf(room)];
+    if (event.id === "bar" && room.isSquat) dealWithSquatters();
+    else if (event.id === "bar") goToBar(pub, room);
     else if (event.id === "dinner") eat(pub, room);
     else if (event.id === "wall") {
       if (wall) talk.open(wall);
-    } else if (event.id === "extra") lookAtExtra(pub);
+    } else if (event.id === "extra") lookAtExtra(roomOf(room));
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 
@@ -620,11 +647,22 @@ const start = () => {
   const handleRun = (event: RunEvent) => {
     if (event.type === "drip") renderer.splat(event.at, "#5b2c12");
     if (event.type === "bump") sayQuip("gravyBump");
-    if (event.type === "tooFast") sayQuip("gravyTooFast");
     if (event.type !== "empty") return;
     run = null;
     // Unless it went because of something that already has him talking.
     if (!talk.isOpen()) talk.open(GRAVY_ALL_GONE);
+  };
+
+  const handleTraffic = (event: TrafficEvent) => {
+    if (event.type === "peaRunOver") renderer.splat(event.at, "#5da02f");
+    if (event.type === "beep" || event.type === "peaRunOver" || event.type === "tanker") {
+      // Not worth interrupting anything for a pea on the far side of Camden.
+      const isNearby = event.type !== "peaRunOver" || Math.abs(event.at.x - game.player.x) < 12;
+      if (isNearby) sayQuip(event.type);
+      return;
+    }
+    handle(event);
+    if (event.type === "hurt") sayQuip("runOver");
   };
 
   const handle = (event: QuestEvent | EggEvent) => {
@@ -787,7 +825,11 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
-      stepCrowd(crowd, game, STEP_SECONDS);
+      stepCrowd(crowd, game, STEP_SECONDS, Math.random, canWalk(traffic));
+      if (!visit && !talk.isOpen()) {
+        const people = isOnBeat(quest) ? [...crowd, quest.officer] : crowd;
+        stepTraffic(traffic, game, people, world, STEP_SECONDS).forEach(handleTraffic);
+      }
       if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
@@ -809,7 +851,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw(game, quest, [...crowd, ...standers], run, dt);
+      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, run }, dt);
     }
     updateBubble();
     frames += 1;

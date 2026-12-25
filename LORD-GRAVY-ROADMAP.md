@@ -107,7 +107,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Michael Nadra, Primrose Hill (7.74)
 - [x] Guanabana, Camden (7.22)
 - [x] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
-- [x] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
+- [x] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back. As in real life, squatters move in, and they buy granules off him.
 
 ### Once there are enough pubs
 - [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
@@ -116,7 +116,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] Roast Reputation, and one pub that turns him away until he has some.
 
 ### Traffic
-- [ ] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Move Dave's customers out of the road.
+- [x] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Traffic lights let people across, and a gravy tanker turns up now and then.
 
 ### Stop and play
 - [ ] 🛑 James reads the new words, using the Meh button, about five pubs at a time.

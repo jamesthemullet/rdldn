@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COOK, INTERACTABLES, PEA_HOMES, PICNICS, SOLIDS } from "./camden";
 import type { Crowd } from "./crowd";
 import { createCrowd } from "./crowd";
-import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
+import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun, TOO_WOBBLY } from "./gravy-run";
 import { createGame, type Game, hireBike, type Input, PEA_SIGHT, resolveCollisions, step, type World } from "./sim";
 
 const frame = 1 / 60;
@@ -42,13 +42,11 @@ describe("carrying the gravy", () => {
     expect(events.some(({ type }) => type === "drip")).toBe(true);
   });
 
-  it("tells him to slow down once, before any of it spills", () => {
+  it("shows that it's very wobbly before any of it spills, without nagging him", () => {
     const { run, events } = go(3.5, () => north);
-    expect(events).toEqual([{ type: "tooFast" }]);
+    expect(run.wobble).toBeGreaterThan(TOO_WOBBLY);
     expect(run.gravy).toBe(100);
-    // Again if he lets it settle and then doesn't learn.
-    const again = go(9, (second) => (second > 3.5 && second < 5.5 ? still : north));
-    expect(again.events.filter(({ type }) => type === "tooFast")).toHaveLength(2);
+    expect(events).toEqual([]);
   });
 
   it("lets anyone on a keyboard get it there full, by stopping now and then", () => {

@@ -4,13 +4,13 @@ import { LEVELS } from "./glasses";
 import { BAR_STAFF, COOK_LOOK, CUSTOMER_PEOPLE, DAVE_LOOK, KID_LOOKS, OFFICER_LOOK, PASSERS_BY, PICNIC_PEOPLE, PUB_PEOPLE, PUNK_LOOKS, SHIFT_PEOPLE, STANDER_PEOPLE } from "./people";
 import { PUBS } from "./pubs";
 import { CUSTOMERS } from "./quest";
-import { PEOPLE_SPOTS } from "./visit";
+import { PEOPLE_SPOTS, SQUAT } from "./visit";
 
 const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, ...STANDER_PEOPLE, ...KID_LOOKS, ...PUNK_LOOKS, ...Object.values(BAR_STAFF), DAVE_LOOK, OFFICER_LOOK, COOK_LOOK, ...PICNIC_PEOPLE];
 
 describe("the people of Camden", () => {
   it("puts somebody in every spot", () => {
-    for (const { id } of PUBS.filter(({ isStall }) => !isStall)) {
+    for (const id of [...PUBS.filter(({ isStall }) => !isStall).map((pub) => pub.id), SQUAT]) {
       expect(PUB_PEOPLE[id]).toHaveLength(PEOPLE_SPOTS.length);
       expect(BAR_STAFF[id]).toBeDefined();
     }

@@ -17,6 +17,15 @@ export const BRIDGES = [
   { minX: 31, maxX: 35 },
 ];
 
+/** The one with traffic on it, running right across Camden. */
+export const MAIN_ROAD = { minZ: 17, maxZ: 20.6 };
+/** Where the streets people walk along meet it. The cars stop here when the lights change. */
+export const CROSSINGS = [
+  { x: -33, halfWidth: 2.4 },
+  { x: 0, halfWidth: 5 },
+  { x: 33, halfWidth: 2.4 },
+];
+
 /** Primrose Hill. The only place in Camden that isn't flat. */
 export const HILL = { x: -30, z: -56, r: 13, h: 3 };
 /** How high the ground is. The rules are flat, so only the drawing needs to know. */
@@ -125,7 +134,7 @@ export const PEA_HOMES: Point[] = [
 /** Watery gravy hangs around The Lock Tavern, because of what the review said about it.
  *  The homes are out of sight of its door, so nobody gets mugged while ordering. */
 export const PUDDLE_HOMES: Point[] = [
-  { x: 17.5, z: 20.5 },
+  { x: 17.5, z: 22.6 },
   { x: 17.5, z: 6 },
   { x: 13, z: 5.2 },
 ];
@@ -135,7 +144,7 @@ export const GRANULE_TINS: Point[] = [
   { x: 5, z: 24 },
   { x: -8, z: 6 },
   { x: 4.5, z: -10 },
-  { x: -39.5, z: 20 },
+  { x: -39.5, z: 22.4 },
   { x: 40, z: -36.5 },
   { x: 17.7, z: -54 },
   { x: -30, z: -66 },
@@ -143,8 +152,8 @@ export const GRANULE_TINS: Point[] = [
 
 export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: -33 },
-  { x: -27, z: 21 },
-  { x: 27, z: 21 },
+  { x: -27, z: 22.4 },
+  { x: 27, z: 22.4 },
   { x: 39, z: -39 },
   { x: -39, z: -39 },
 ];
@@ -169,14 +178,14 @@ export const PUNKS: Point[] = [
 export const BIKE_PILES: (Block & { id: string })[] = [
   { id: "bikes-high-street", x: -5.7, z: 26.5, w: 1.6, d: 1.2 },
   { id: "bikes-north", x: 5.9, z: -35.6, w: 1.6, d: 1.2 },
-  { id: "bikes-market", x: 38.5, z: 17, w: 1.6, d: 1.2 },
+  { id: "bikes-market", x: 38.5, z: 15, w: 1.6, d: 1.2 },
   { id: "bikes-hill", x: -24.6, z: -59, w: 1.6, d: 1.2 },
 ];
 
 /** People stood about chatting in pairs, away from the High Street. */
 export const STANDERS: Point[] = [
-  { x: 23.4, z: 17.4 },
-  { x: 24.6, z: 17.4 },
+  { x: 21.4, z: 16.3 },
+  { x: 22.6, z: 16.3 },
   { x: -20, z: 5 },
   { x: -18.8, z: 5 },
   { x: 9.8, z: -5 },

@@ -254,6 +254,33 @@ export const PUB_WORDS: Record<string, PubWords> = {
       verdict: "“It was enjoyable, and I’d happily go back for another one tomorrow…if I was in the area, though without the gravy.”",
     },
   },
+  "york-albany-squat": {
+    name: "York & Albany, under new management",
+    people: [
+      {
+        speaker: "A squatter with a clipboard",
+        lines: [
+          "“Welcome. We make every decision together here. We’ve been choosing a lampshade since March.”",
+          "“You can stay for the vote. It’s only nine hours.”",
+        ],
+      },
+      {
+        speaker: "A squatter with a plan",
+        lines: ["“It’s going to be a community arts café. Or a library. Or a skate ramp. We’ve got a blackboard.”", "The blackboard says BUY CHALK."],
+      },
+    ],
+    wall: {
+      speaker: "A bedsheet with a message on it",
+      lines: ["GRAVY IS A RIGHT, NOT A £2.50 EXTRA.", "Lord Gravy reads it twice. He has never felt so seen."],
+    },
+    extra: {
+      speaker: "The washing-up rota",
+      lines: [
+        "Monday: Moss. Tuesday: Moss. Wednesday: Moss (sorry). Thursday: THE GHOST.",
+        "The ghost hasn’t done it either.",
+      ],
+    },
+  },
   "york-albany": {
     name: "York & Albany",
     people: [
@@ -303,14 +330,25 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
         ],
 });
 
-/** York & Albany, once he has had its roast. It has closed in real life. */
+/** York & Albany, once he has had its roast. It has closed in real life, and really did have squatters. */
 export const HAUNTED: Conversation = {
   speaker: "The ghost of a baked potato",
   lines: [
     "It’s boarded up. It was open a minute ago. There’s a cold wind, and a smell of butter.",
-    "“OoooOOOoooh,” says the potato. “They said I was ROASTED.” Then a quieter voice: “Good baked potatoes. Not good roast potatoes.”",
+    "“OoooOOOoooh,” says the potato. “They said I was ROASTED. And now there’s squatters. They’re lovely, actually. The window’s open.”",
   ],
 };
+
+export const squatDeal = (granules: number, pay: number): Conversation => ({
+  speaker: "A squatter with a kettle",
+  lines:
+    granules > 0
+      ? [
+          "“We’ve got forty lentil bakes and not one drop of gravy. Morale is on the FLOOR.”",
+          `She looks at his pockets. “Is that granules? ${money(pay)} for the lot. No officers in here. She’s not on the rota.”`,
+        ]
+      : ["“You’ve got no granules on you. This is a house meeting, then. Item one: whose is that cheese?”", "Lord Gravy backs away. Come back with a tin."],
+});
 
 export const EXTRA_GRAVY_DRUNK = ["He drinks it straight from the jug.", "£2.50! It was worth £3!", "Gone in one gulp. No regrets."];
 
@@ -626,6 +664,7 @@ const BEATEN_BY = {
   gravy:
     "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
+  traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
 };
 
 export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
@@ -876,7 +915,7 @@ export const gravyRunOffer = (to: number, fullPay: number, tip: number): Convers
   lines: [
     "“There’s a picnic out there with a full roast and NO GRAVY. They’re eating it dry. There are children watching.”",
     `“Take this to ${PICNIC_WORDS[to].place}. ${money(fullPay)} if it gets there full, and ${money(tip)} on top if it’s hot.”`,
-    "“I filled it right to the top, so go SLOWLY. A few steps, stop, let it settle, a few more. If you run, you’ll be delivering a smell.”",
+    "“I filled it right to the top, so go slowly. If you run, you’ll be delivering a smell.”",
   ],
 });
 export const GRAVY_RUN_NAG: Conversation = {
@@ -914,16 +953,19 @@ export const GRAVY_ALL_GONE: Conversation = {
 };
 export const gravyRunWay = (to: number) => PICNIC_WORDS[to].way;
 export const gravyRunStatus = (gravy: number, wobble: number, hotFor: number) => {
-  const wobbling = wobble > 1 ? "SPILLING!" : wobble > TOO_WOBBLY ? "Slow down!" : wobble > 0.3 ? "Wobbly" : "Steady";
+  const wobbling = wobble > 1 ? "SPILLING!" : wobble > TOO_WOBBLY ? "Very wobbly" : wobble > 0.3 ? "Wobbly" : "Steady";
   return `Gravy ${Math.ceil(gravy)}% · ${wobbling} · ${hotFor > 0 ? `Hot for ${Math.ceil(hotFor)}s` : "Gone cold"}`;
 };
 
 export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
 
 export const QUIPS = {
+  squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
+  beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, your majesty!”", "“Is that crown a HELMET? No? MOVE!”"],
+  runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
+  peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
+  tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
-  gravyTaken: ["Slowly does it…"],
-  gravyTooFast: ["TOO FAST! Stop and let it settle!", "SLOW DOWN! It’s wobbling!", "Whoa! Stop a second!"],
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],

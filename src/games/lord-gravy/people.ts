@@ -60,7 +60,7 @@ export const GOTH_LOOKS: Person[] = [
   { skin: SKIN.deep, hair: { style: "braids", colour: HAIR.black }, top: "#1b1b20", bottom: BLACK, glasses: true, height: 1.06 },
 ];
 
-/** The people inside each pub, in the order of PEOPLE_SPOTS. */
+/** The people inside each pub, in the order of PEOPLE_SPOTS. The last lot are squatters. */
 export const PUB_PEOPLE: Record<string, Person[]> = {
   "spread-eagle": [
     {
@@ -194,6 +194,10 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
   "york-albany": [
     { skin: SKIN.olive, hair: { style: "short", colour: HAIR.black }, top: "#f4f4f4", bottom: "#2f3a6a", build: 1.15, drink: "pint" },
     { skin: SKIN.pale, hair: { style: "long", colour: HAIR.blonde }, top: "#f4f4f4", bottom: "#2f3a6a", aid: "wheelchair" },
+  ],
+  "york-albany-squat": [
+    { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
+    { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
   ],
 };
 
@@ -353,6 +357,7 @@ export const BAR_STAFF: Record<string, Person> = {
   "michael-nadra": { skin: SKIN.light, hair: { style: "bun", colour: HAIR.brown }, top: "#26262c", bottom: "#26262c" },
   guanabana: { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, top: "#2a8a7a", bottom: DENIM },
   "york-albany": { skin: SKIN.olive, hair: { style: "bald", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK, beard: true },
+  "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 
 /** In the order of PUNKS. */

@@ -93,6 +93,14 @@ const LOOKS: Record<string, Look> = {
     gravy: "#5a2420",
     baked: true,
   },
+  // The same room after a few months of house meetings.
+  "york-albany-squat": {
+    wall: "#b9a6d0",
+    panel: "#d9822f",
+    floor: "#8a6f52",
+    picture: "#f4efe4",
+    gravy: "#5a2420",
+  },
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
@@ -182,6 +190,12 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(box, paint("#26262c"), [0, 0.45, 0], [1.1, 0.7, 0.1]),
       part(box, paint("#3a9a45"), [0, 0.45, 0.06], [0.98, 0.58, 0.02]),
       part(box, paint("#26262c"), [0, 0.05, 0], [0.4, 0.1, 0.3])
+    ),
+  // The rota, and a week of what it says nobody has done.
+  "york-albany-squat": () =>
+    makeProp(
+      part(box, paint("#f4efe4"), [-0.45, 0.35, 0], [0.6, 0.7, 0.04]),
+      ...[0, 1, 2, 3, 4].map((i) => part(ball, paint(i % 2 ? "#ffffff" : "#c9d8e0"), [0.4 + (i % 2) * 0.06, 0.08 + i * 0.12, 0], [0.34, 0.07, 0.34]))
     ),
 };
 

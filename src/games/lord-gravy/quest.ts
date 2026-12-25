@@ -22,8 +22,8 @@ export const BOOKED_PUB = "lord-southampton";
 
 export const DAVE: Point = { x: -5.6, z: 5.2 };
 export const CUSTOMERS: Point[] = [
-  { x: 5.4, z: 20.5 },
-  { x: -5.5, z: 19.5 },
+  { x: 5.4, z: 15.8 },
+  { x: -5.5, z: 15.8 },
   { x: 5.3, z: -5.8 },
   { x: -5.3, z: -6 },
   { x: 5.3, z: -20.5 },

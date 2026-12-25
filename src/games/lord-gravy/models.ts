@@ -15,6 +15,7 @@ import {
   HILL,
   heightAt,
   INTERACTABLES,
+  MAIN_ROAD,
   PARKS,
   type Point,
   ROUNDHOUSE,
@@ -335,7 +336,7 @@ export const makeCamden = () => {
   const roads = [
     flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
-    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
+    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, MAIN_ROAD.minZ, MAIN_ROAD.maxZ, CROSS_ROAD),
     flat("#5a5a62", minX - BEYOND, maxX + BEYOND, -42, -38, CROSS_ROAD),
     // The back streets. The west one stops at the bottom of the hill.
     flat("#5a5a62", -35, -31, CANAL.maxZ, maxZ + BEYOND, ROAD),
@@ -362,7 +363,8 @@ export const makeCamden = () => {
   );
   const dashes = [];
   for (let z = minZ + 1; z < maxZ; z += 3) {
-    if (Math.abs(z) > 4) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
+    const isOnCrossing = z > MAIN_ROAD.minZ - 1 && z < MAIN_ROAD.maxZ + 1;
+    if (Math.abs(z) > 4 && !isOnCrossing) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
   }
   town.add(copies(box, "#e9d26a", dashes));
 

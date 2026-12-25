@@ -19,7 +19,9 @@ import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
 import { makeEaster, makeMothersDay } from "./spring-models";
-import { DINNER_TABLE, type Visit } from "./visit";
+import type { Traffic } from "./traffic";
+import { makeTraffic } from "./traffic-models";
+import { DINNER_TABLE, roomOf, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
@@ -47,7 +49,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (game: Game, quest: Quest, crowd: Crowd, run: Run | null, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Crowd; traffic: Traffic; run: Run | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -88,6 +90,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = BUILDINGS.find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
+  const road = makeTraffic();
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -167,7 +170,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(road.root, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -349,7 +352,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
   return {
-    draw: (game, quest, crowd, run, dt) => {
+    draw: ({ game, quest, crowd, traffic, run }, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
@@ -373,6 +376,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd);
+      road.draw(traffic, isInView);
       drawSnow(game.player);
       easter.draw(game);
       if (eventNow === "halloween") halloween.draw(time, calm);
@@ -398,7 +402,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;
       for (const glass of pub.empties.flat()) glass.visible = false;
-      const { people, roast } = pub.dress(visit.pubId);
+      const { people, roast } = pub.dress(roomOf(visit));
       people.forEach(({ root: person, canHop }, i) => {
         person.visible = true;
         // They turn to look at him.
