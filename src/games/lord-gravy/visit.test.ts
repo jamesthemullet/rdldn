@@ -74,8 +74,17 @@ describe("what's on the table", () => {
     expect(PUB_WORDS[id].extra?.lines.length).toBeGreaterThan(0);
   });
 
-  it("is only there in some pubs", () => {
-    expect(lookAtTable("lock-tavern")).not.toBe("extra");
+  it("is there in every pub with an inside", () => {
+    for (const { id } of PUBS.filter(({ isStall }) => !isStall)) expect(EXTRAS[id]).toBeDefined();
+  });
+
+  it("stops the party when the record ends", () => {
+    const visit = startVisit("lock-tavern");
+    visit.partyFor = 1;
+    walk(visit, {}, 30);
+    expect(visit.partyFor).toBeGreaterThan(0);
+    walk(visit, {}, 40);
+    expect(visit.partyFor).toBe(0);
   });
 });
 

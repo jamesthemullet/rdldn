@@ -52,9 +52,18 @@ export const PUB_WORDS: Record<string, PubWords> = {
     roast: {
       plate: [
         "“The gravy was a good consistency and an appealing flavour, but it did kind of overshadow everything else on the plate.”",
+        "“I think there were actually 4 roast potatoes. I must write to the Queen.”",
         "“This wasn’t the world’s most inspiring Sunday roast.”",
       ],
       verdict: "“Solid, reliable but not one to travel from outer space to.”",
+    },
+    extra: {
+      speaker: "A blackboard",
+      lines: [
+        "“According to the blackboard outside the pub, The Spread Eagle do the best roast dinners in Camden.”",
+        "“I mean, who needs bloggers when you have pub blackboards, perhaps the second-most important source of facts after memes?”",
+        "There’s a spare one here, and some chalk. If Lord Gravy writes something on it, it’ll be true.",
+      ],
     },
   },
   "lock-tavern": {
@@ -80,8 +89,16 @@ export const PUB_WORDS: Record<string, PubWords> = {
       plate: [
         "“I was rolling my eyes at the generosity of the gravy, but when I poured it, it was simply water.”",
         "“The Lock Tavern didn’t even bother to try to make roast potatoes. We had potato wedges instead.”",
+        "“The Yorkshire pudding was almost certainly from a packet.” Lord Gravy checks it for a barcode.",
       ],
       verdict: "“23 fucking pounds this was.”",
+    },
+    extra: {
+      speaker: "Some old decks",
+      lines: [
+        "The website calls this place a “poshed up boozer with a punk soul”. “OK… whatever you say.”",
+        "They’re covered in dust. There’s one record left, and it’s called Now That’s What I Call Gravy 7.",
+      ],
     },
   },
   enterprise: {
@@ -99,6 +116,13 @@ export const PUB_WORDS: Record<string, PubWords> = {
     wall: {
       speaker: "The way to the toilets",
       lines: ["“Oh yeah, the toilets were pretty good. How stylish are these?”"],
+    },
+    extra: {
+      speaker: "Somebody else’s fish and chips",
+      lines: [
+        "“I had seen some rather awesome-looking fish and chips being delivered to a nearby table (fish and chips on a Sunday – what would Jesus say?)”",
+        "Nobody’s looking. Well, the fish is.",
+      ],
     },
   },
   "lord-southampton": {
@@ -128,6 +152,14 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
       verdict:
         "“When you combine the beef, yorkie and gravy to get that magical trifecta of redacted roast dinner joy – yowsers. It banged.”",
+    },
+    extra: {
+      speaker: "The visitors’ book",
+      lines: [
+        // All of them from the review, which got a bit carried away.
+        "It’s all lords. The Lord Scunthorpe. The Lord Merthyr Tydfil. Lord Slough. Lord Kingston-Upon-Hull. Lord Hartlepool has drawn a monkey.",
+        "There’s a space at the bottom. No pen, but there’s plenty of gravy.",
+      ],
     },
   },
   "bull-and-last": {
@@ -350,6 +382,19 @@ export const squatDeal = (granules: number, pay: number): Conversation => ({
       : ["“You’ve got no granules on you. This is a house meeting, then. Item one: whose is that cheese?”", "Lord Gravy backs away. Come back with a tin."],
 });
 
+export const BOOK_HAS_HIM =
+  "And at the bottom, in gravy: LORD GRAVY WOZ ERE. It’s still wet. Somebody has dipped a chip in it.";
+export const BOOK_SIGNED = ["Signed, in best beef.", "It’s run onto Lord Slough.", "The finest name in the book."];
+export const BLACKBOARD_FACTS = [
+  "LORD GRAVY IS VERY TALL. It’s on a blackboard, so that’s that.",
+  "PEAS ARE ILLEGAL. Someone has already rung the police.",
+  "FREE GRAVY FOR ANYONE IN A CROWN. Nobody falls for it.",
+  "WEDGES ARE NOT POTATOES. A man starts to clap, slowly.",
+  "TODAY’S SPECIAL: ME. He underlines it twice.",
+];
+export const CHIP_NICKED = ["Got one! Still hot!", "He eats it facing the wall.", "Nobody saw. The fish saw."];
+export const CHIPS_GUARDED = "They’ve put an arm round the plate. Try again another Sunday.";
+export const DECKS_ON = ["It’s 2003 again! Everybody UP!", "BANGER! Lord Gravy does the ladle!", "Now THAT’S what he calls gravy!"];
 export const EXTRA_GRAVY_DRUNK = ["He drinks it straight from the jug.", "£2.50! It was worth £3!", "Gone in one gulp. No regrets."];
 
 /** For anyone who knows what a real one tastes like. */

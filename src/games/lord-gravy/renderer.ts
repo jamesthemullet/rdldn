@@ -402,12 +402,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;
       for (const glass of pub.empties.flat()) glass.visible = false;
-      const { people, roast } = pub.dress(roomOf(visit));
+      const { people, roast, extra } = pub.dress(roomOf(visit));
+      extra.visible = true;
+      const isParty = visit.partyFor > 0;
+      pub.disco.root.visible = isParty;
+      if (isParty && !calm) pub.disco.drift(time);
       people.forEach(({ root: person, canHop }, i) => {
         person.visible = true;
         // They turn to look at him.
         person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
-        person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
+        person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * (isParty ? 7 : 2) + i * 2)) * (isParty ? 0.3 : 0.06);
       });
       potato.visible = visit.isTriumphant;
       if (!calm) potato.rotation.y = time * 2;
@@ -422,8 +426,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       showStreet(false);
       stack.root.visible = true;
       pub.pointer.visible = false;
-      const { people, roast } = pub.dress(pubId);
-      for (const extra of [...people.map((person) => person.root), roast]) extra.visible = false;
+      const { people, roast, extra } = pub.dress(pubId);
+      pub.disco.root.visible = false;
+      for (const thing of [...people.map((person) => person.root), roast, extra]) thing.visible = false;
       drawLord(shift.player, 0);
       pub.empties.forEach((glasses, table) => {
         glasses.forEach((glass, i) => {

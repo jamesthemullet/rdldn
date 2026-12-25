@@ -110,8 +110,8 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back. As in real life, squatters move in, and they buy granules off him.
 
 ### Once there are enough pubs
-- [ ] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
-- [ ] Bring The Enterprise and The Lord Southampton up to the five-point standard.
+- [x] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
+- [x] Bring The Enterprise and The Lord Southampton up to the five-point standard. Every pub in Camden has its own frontage now as well.
 - [ ] The Roast Passport: a stamp for every pub.
 - [ ] Roast Reputation, and one pub that turns him away until he has some.
 

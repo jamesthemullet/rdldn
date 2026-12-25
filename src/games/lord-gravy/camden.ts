@@ -2,7 +2,23 @@
 
 /** A solid rectangle on the ground, given by its centre and full size. */
 export type Block = { x: number; z: number; w: number; d: number };
-export type Building = Block & { h: number; wall: string; roof: string; sign?: string };
+export type FrontFeature =
+  | "hangingSign"
+  | "baskets"
+  | "terrace"
+  | "blackboard"
+  | "porch"
+  | "bigWindows"
+  | "awning"
+  | "plants";
+export type Building = Block & {
+  h: number;
+  wall: string;
+  roof: string;
+  sign?: string;
+  /** Pubs only. The accent goes on the door and the hanging sign. */
+  front?: { trim: string; accent: string; features: FrontFeature[] };
+};
 /** Anything the Talk button works on. The verb is what the button says. */
 export type Interactable = { id: string; x: number; z: number; label: string; verb: string };
 export type Point = { x: number; z: number };
@@ -43,10 +59,10 @@ export const PARKS = [
 ];
 
 export const BUILDINGS: Building[] = [
-  { x: -12, z: 11, w: 10, d: 8, h: 5, wall: "#8a2f2a", roof: "#55575d", sign: "The Spread Eagle" },
-  { x: 11, z: 11, w: 10, d: 8, h: 5, wall: "#2b2b33", roof: "#3c3d42", sign: "The Lock Tavern" },
-  { x: -11, z: -13, w: 10, d: 8, h: 5, wall: "#a5673d", roof: "#5b5d63", sign: "The Enterprise" },
-  { x: 12, z: -13, w: 11, d: 8, h: 5, wall: "#20503a", roof: "#4e5057", sign: "The Lord Southampton" },
+  { x: -12, z: 11, w: 10, d: 8, h: 5, wall: "#8a2f2a", roof: "#55575d", sign: "The Spread Eagle", front: { trim: "#3d1814", accent: "#f0b13e", features: ["hangingSign","baskets","blackboard"] } },
+  { x: 11, z: 11, w: 10, d: 8, h: 5, wall: "#2b2b33", roof: "#3c3d42", sign: "The Lock Tavern", front: { trim: "#121216", accent: "#e95fa8", features: ["terrace","hangingSign"] } },
+  { x: -11, z: -13, w: 10, d: 8, h: 5, wall: "#a5673d", roof: "#5b5d63", sign: "The Enterprise", front: { trim: "#4a2a16", accent: "#2f6a5a", features: ["hangingSign","baskets"] } },
+  { x: 12, z: -13, w: 11, d: 8, h: 5, wall: "#20503a", roof: "#4e5057", sign: "The Lord Southampton", front: { trim: "#0f3323", accent: "#c9a23a", features: ["hangingSign","baskets"] } },
   { x: 12, z: 28, w: 12, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Camden Town" },
   { x: -11, z: -28, w: 10, d: 7, h: 4, wall: "#8c1c13", roof: "#6b6e75", sign: "Chalk Farm" },
   { x: -24, z: 11, w: 9, d: 8, h: 4.5, wall: "#d9a08a", roof: "#6b6e75", sign: "Regrettable Ink" },
@@ -66,10 +82,10 @@ export const BUILDINGS: Building[] = [
   { x: 40, z: -47, w: 9, d: 8, h: 5, wall: "#7f9a6a", roof: "#5b5d63" },
   { x: 11, z: -62, w: 10, d: 7, h: 5.5, wall: "#b5604a", roof: "#6b6e75" },
   { x: 24, z: -60, w: 9, d: 8, h: 5, wall: "#d8cba0", roof: "#62646b" },
-  { x: 40, z: -60, w: 9, d: 8, h: 6, wall: "#2c3d4f", roof: "#55575d", sign: "The Bull & Last" },
-  { x: -11, z: -47, w: 10, d: 8, h: 5, wall: "#e4ddcf", roof: "#5b5d63", sign: "Michael Nadra" },
-  { x: -11, z: -62, w: 10, d: 8, h: 7, wall: "#f1e8d2", roof: "#6b6e75", sign: "York & Albany" },
-  { x: 40, z: -13, w: 9, d: 8, h: 4.5, wall: "#f0ae3a", roof: "#2a8a7a", sign: "Guanabana" },
+  { x: 40, z: -60, w: 9, d: 8, h: 6, wall: "#2c3d4f", roof: "#55575d", sign: "The Bull & Last", front: { trim: "#16222e", accent: "#b5342c", features: ["hangingSign","blackboard"] } },
+  { x: -11, z: -47, w: 10, d: 8, h: 5, wall: "#e4ddcf", roof: "#5b5d63", sign: "Michael Nadra", front: { trim: "#3a3040", accent: "#8a2f4a", features: ["bigWindows"] } },
+  { x: -11, z: -62, w: 10, d: 8, h: 7, wall: "#f1e8d2", roof: "#6b6e75", sign: "York & Albany", front: { trim: "#ffffff", accent: "#26262c", features: ["porch"] } },
+  { x: 40, z: -13, w: 9, d: 8, h: 4.5, wall: "#f0ae3a", roof: "#2a8a7a", sign: "Guanabana", front: { trim: "#2a8a7a", accent: "#d2372f", features: ["awning","plants"] } },
 ];
 
 export const BURRITO_STALL: Block = { x: 40, z: 27, w: 3.4, d: 1.6 };

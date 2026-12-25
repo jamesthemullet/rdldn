@@ -1,4 +1,5 @@
 // Testing only: marks lines that aren't funny, so they can be rewritten. Remove before release.
+import { moveWithArrows } from "./menu-keys";
 
 type Elements = {
   /** Marks the line on screen. */
@@ -25,6 +26,7 @@ export const toggleMeh = (lines: string[], line: string): string[] =>
 export const createMeh = ({ mark, open, dialog, list, clear }: Elements, { read, write }: Storage) => {
   let lines = parseMehs(read());
   let current = "";
+  moveWithArrows(dialog);
 
   const show = () => {
     const isMarked = lines.includes(current);

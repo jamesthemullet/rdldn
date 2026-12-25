@@ -1,4 +1,5 @@
 import type { Conversation } from "./dialogue";
+import { moveWithArrows } from "./menu-keys";
 
 /** What the last line of a conversation offers, besides leaving. */
 export type Panel = Conversation & {
@@ -59,6 +60,7 @@ export const createTalk = (
     onToggle();
   };
 
+  moveWithArrows(box);
   guessInput.addEventListener("input", showGuess);
   next.addEventListener("click", () => {
     if (!current) return;

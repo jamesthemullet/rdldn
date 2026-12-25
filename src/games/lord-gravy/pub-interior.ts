@@ -24,6 +24,9 @@ type Look = {
   /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
   meat?: string;
   veg?: string;
+  /** Old-school wallpaper, or panelling most of the way up. */
+  stripes?: string;
+  tallPanels?: boolean;
 };
 const LOOKS: Record<string, Look> = {
   "spread-eagle": {
@@ -32,6 +35,9 @@ const LOOKS: Record<string, Look> = {
     floor: "#9c6b3e",
     picture: "#d2372f",
     gravy: "#8a3f1c",
+    // Chicken and curly kale.
+    meat: "#d9a860",
+    veg: "#3f7a35",
   },
   "lock-tavern": {
     wall: "#3a3a46",
@@ -47,6 +53,7 @@ const LOOKS: Record<string, Look> = {
     floor: "#a8784a",
     picture: "#f4efe4",
     gravy: "#5b2c12",
+    stripes: "#c9a062",
   },
   "lord-southampton": {
     wall: "#1f5a40",
@@ -54,6 +61,7 @@ const LOOKS: Record<string, Look> = {
     floor: "#8a5c33",
     picture: "#8a5530",
     gravy: "#5b2c12",
+    tallPanels: true,
   },
   "bull-and-last": {
     wall: "#3b566b",
@@ -151,6 +159,20 @@ const makeStag = () => {
   return stag;
 };
 
+/** The two bearded gentlemen on The Spread Eagle's poster. */
+const makeBeards = () => {
+  const poster = new THREE.Group();
+  poster.position.set(-ROOM.w / 2 + 0.14, 1.7, WALL_SPOT.z);
+  for (const [z, beard] of [[0.26, "#f4efe4"], [-0.26, "#5a4636"]] as const) {
+    poster.add(
+      part(ball, paint("#eec39a"), [0, 0.16, z], [0.05, 0.2, 0.17]),
+      part(ball, paint(beard), [0.02, -0.1, z], [0.06, 0.26, 0.22]),
+      part(ball, paint(beard), [0, 0.32, z], [0.05, 0.1, 0.19])
+    );
+  }
+  return poster;
+};
+
 /** Longer than anybody's dinner needs. */
 const makeFork = () => {
   const fork = new THREE.Group();
@@ -166,6 +188,40 @@ const makeFork = () => {
 const makeProp = (...parts: THREE.Object3D[]) => new THREE.Group().add(...parts);
 /** What is on the table for each of EXTRAS. */
 const EXTRA_PROPS: Record<string, () => THREE.Group> = {
+  "spread-eagle": () =>
+    makeProp(
+      part(box, paint("#8a5a30"), [0, 0.5, 0], [1.2, 1, 0.1]),
+      part(box, paint("#20242a"), [0, 0.5, 0.06], [1.04, 0.84, 0.03]),
+      ...[0.72, 0.52, 0.32].map((y, i) => part(box, paint("#f4efe4"), [0, y, 0.09], [0.8 - i * 0.18, 0.07, 0.02]))
+    ),
+  "lock-tavern": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.1, 0], [1.5, 0.2, 0.7]),
+      ...[-0.45, 0.45].flatMap((x) => [
+        part(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 14), paint("#0c0c0e"), [x, 0.23, 0]),
+        part(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 8), paint("#e95fa8"), [x, 0.24, 0]),
+      ]),
+      part(box, paint("#c9d0d8"), [0, 0.24, 0], [0.16, 0.08, 0.5])
+    ),
+  enterprise: () => {
+    const fish = part(ball, paint("#d9973a"), [-0.1, 0.18, 0.12], [0.48, 0.12, 0.18]);
+    fish.rotation.y = 0.3;
+    return makeProp(
+      part(new THREE.CylinderGeometry(0.66, 0.55, 0.08, 16), paint("#f7f3ea"), [0, 0.04, 0]),
+      fish,
+      ...Array.from({ length: 9 }, (_, i) => {
+        const chip = part(box, paint("#f0cc62"), [0.1 + (i % 3) * 0.14, 0.12 + (i % 2) * 0.07, -0.32 + i * 0.05], [0.32, 0.07, 0.07]);
+        chip.rotation.y = i * 1.3;
+        return chip;
+      })
+    );
+  },
+  "lord-southampton": () =>
+    makeProp(
+      part(box, paint("#6b2f1a"), [0, 0.04, 0], [1.2, 0.06, 0.8]),
+      ...[-0.28, 0.28].map((x) => part(box, paint("#f7f3ea"), [x, 0.1, 0], [0.52, 0.08, 0.7])),
+      part(box, paint("#c9a23a"), [0.75, 0.12, 0], [0.05, 0.05, 0.6])
+    ),
   "bull-and-last": () => {
     const fork = makeFork();
     fork.scale.setScalar(0.6);
@@ -221,18 +277,52 @@ const makePubDressing = (id: string, look: Look) => {
     return person;
   });
   if (look.pork) root.add(makeStag());
-  const extra = EXTRA_PROPS[id]?.();
-  if (extra) {
-    extra.position.set(EXTRA_TABLE.x, 0.81, EXTRA_TABLE.z);
-    root.add(extra);
+  if (look.tallPanels) {
+    const posts = Array.from({ length: 9 }, (_, i) => ({
+      at: [(i / 8 - 0.5) * (ROOM.w - 0.4), 1.2, -ROOM.d / 2 + 0.06] as Vec,
+      size: [0.12, 2.4, 0.06] as Vec,
+    }));
+    root.add(part(box, panel, [0, 1.2, -ROOM.d / 2 + 0.01], [ROOM.w, 2.4, 0.06]), copies(box, "#8a5530", posts));
   }
+  if (look.stripes) {
+    const strips = Array.from({ length: 16 }, (_, i) => ({
+      at: [i - ROOM.w / 2 + 0.5, 2.3, -ROOM.d / 2 + 0.01] as Vec,
+      size: [0.4, 1.7, 0.04] as Vec,
+    }));
+    root.add(copies(box, look.stripes, strips));
+  }
+  if (id === "spread-eagle") root.add(makeBeards());
+  const extra = EXTRA_PROPS[id]?.() ?? new THREE.Group();
+  extra.position.set(EXTRA_TABLE.x, 0.81, EXTRA_TABLE.z);
+  root.add(extra);
   // Standing in the back of the bar, which hides everything below the elbows.
   const { root: staff } = makePerson(BAR_STAFF[id]);
   staff.position.set(2, 0, BAR.z - 0.35);
   root.add(staff);
   const roast = makeRoast(look);
   root.add(roast);
-  return { root, people, roast };
+  return { root, people, roast, extra };
+};
+
+/** Coloured lights on the floor, for when somebody gets the decks going. */
+const makeDisco = () => {
+  const root = new THREE.Group();
+  const spots = ["#e95fa8", "#3aa0e0", "#f0d03e", "#6ae08a"].map((color, i) => {
+    const material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, depthWrite: false });
+    const spot = part(new THREE.CircleGeometry(1.3, 20).rotateX(-Math.PI / 2), material, [0, 0.04 + i * 0.01, 0]);
+    root.add(spot);
+    return spot;
+  });
+  /** They drift and never flash, so that they can't set anything off. */
+  const drift = (time: number) => {
+    spots.forEach((spot, i) => {
+      const at = time * 0.5 + (i * Math.PI) / 2;
+      spot.position.x = Math.cos(at) * 5;
+      spot.position.z = 1.4 + Math.sin(at * 1.4) * 2.4;
+    });
+  };
+  drift(0);
+  return { root, drift };
 };
 
 export const makePubInterior = () => {
@@ -266,7 +356,8 @@ export const makePubInterior = () => {
   const punters = SHIFT_PEOPLE.map((person) => makePerson(person).root);
   // Points at whatever he should go to next: the bar, or his dinner.
   const pointer = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint("#f0b13e"), [0, 2.4, 0]);
-  root.add(...punters, pointer);
+  const disco = makeDisco();
+  root.add(...punters, pointer, disco.root);
 
   const pubs = Object.entries(LOOKS).map(([id, look]) => ({ id, ...makePubDressing(id, look) }));
   root.add(...pubs.map((pub) => pub.root));
@@ -275,7 +366,7 @@ export const makePubInterior = () => {
     for (const pub of pubs) pub.root.visible = pub.id === id;
     return pubs.find((pub) => pub.id === id) ?? pubs[0];
   };
-  return { root, empties, punters, pointer, dress };
+  return { root, empties, punters, pointer, disco, dress };
 };
 
 /** The wobbling tower of empties in Lord Gravy's arms. */
