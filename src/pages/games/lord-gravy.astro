@@ -32,7 +32,8 @@
         <p id="objective" class="stat job" hidden></p>
         <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
-        <button id="meh-open" type="button" class="stat meh-open" hidden></button>
+        <button id="passport-open" type="button" class="stat hud-button">Passport</button>
+        <button id="meh-open" type="button" class="stat hud-button" hidden></button>
         <a class="stat leave" href="/">Leave</a>
       </div>
 
@@ -48,7 +49,7 @@
 
       <div class="controls">
         <div id="stick" class="stick" aria-hidden="true"><div id="knob" class="knob"></div></div>
-        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · Drag to look, scroll to zoom</p>
+        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · P for passport · Drag to look, scroll to zoom</p>
         <div class="buttons">
           <p id="prompt" class="prompt" aria-live="polite"></p>
           <button id="use" type="button" class="round" disabled>Talk</button>
@@ -71,6 +72,15 @@
           <button id="talk-action" type="button" class="main-action" hidden></button>
         </div>
       </section>
+
+      <dialog id="passport" class="passport" aria-labelledby="passport-title">
+        <h2 id="passport-title">Roast Passport</h2>
+        <p id="passport-rank"></p>
+        <ul id="passport-pages"></ul>
+        <form method="dialog" class="talk-actions">
+          <button autofocus>Back to the game</button>
+        </form>
+      </dialog>
 
       <dialog id="meh-list" class="meh-list" aria-labelledby="meh-title">
         <h2 id="meh-title">Lines that were a bit meh</h2>
@@ -378,7 +388,7 @@
     background: #f8e6bd;
     color: #2a1508;
   }
-  .meh-open {
+  .hud-button {
     color: #f8e6bd;
     font-family: inherit;
     pointer-events: auto;
@@ -406,6 +416,63 @@
     font: inherit;
     user-select: text;
     -webkit-user-select: text;
+  }
+  .passport {
+    width: min(640px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    padding: 18px 20px;
+    overflow: auto;
+    border: 3px solid #f0b13e;
+    border-radius: 14px;
+    background: #5b1a22;
+    color: #f8e6bd;
+  }
+  .passport h2 {
+    color: #f0b13e;
+    font: 700 24px/1.2 Georgia, serif;
+  }
+  .passport ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f8e6bd;
+    color: #2a1508;
+    list-style: none;
+  }
+  /* The game adds the pages, so they don't get this page's scoped styles by themselves. */
+  .passport ul :global(li) {
+    padding: 12px 8px;
+    border: 2px dashed #8a6a48;
+    border-radius: 10px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .passport ul :global(h3) {
+    margin: 0 0 4px;
+    font: 700 16px/1.25 Georgia, serif;
+  }
+  .passport ul :global(li p) {
+    margin: 0;
+  }
+  .passport ul :global(a) {
+    color: inherit;
+  }
+  .passport ul :global(a:focus-visible) {
+    outline-color: #2a1508;
+  }
+  .passport ul :global(.stamped) {
+    border: 3px double #a3202b;
+    color: #8c1620;
+    font-weight: 600;
+    transform: rotate(-2.5deg);
+  }
+  .passport ul :global(.stamped:nth-child(even)) {
+    border-color: #1f4f8a;
+    color: #1b457a;
+    transform: rotate(2deg);
   }
   /* When there is something to buy or start, leaving is the quieter choice. */
   .talk-actions button:has(+ .main-action:not([hidden])) {

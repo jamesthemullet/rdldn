@@ -45,7 +45,7 @@ const goToBar = async (page: Page) => {
 };
 
 test("he can buy a roast and win money for guessing its score", async ({ page }) => {
-  await startWith({ x: 11, z: 16, money: 30 })(page);
+  await startWith({ x: 12, z: -8, money: 30 })(page);
   await page.goto("/games/lord-gravy");
   await goToBar(page);
   await expect(page.locator("#talk-review")).toBeHidden();
@@ -81,7 +81,7 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
 test("he can work a shift collecting glasses", async ({ page }) => {
   // A shift lasts 45 seconds.
   test.setTimeout(90_000);
-  await startWith({ x: -11, z: -8, money: 0 })(page);
+  await startWith({ x: 11, z: -23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   // The job is offered at the door, so nobody has to find the bar first.
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
@@ -94,7 +94,7 @@ test("he can work a shift collecting glasses", async ({ page }) => {
 });
 
 test("the zoom buttons, wheel and saved zoom work", async ({ page }) => {
-  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
   const zoom = () => page.evaluate(() => Number(localStorage.getItem("lord-gravy-zoom")));
@@ -111,7 +111,7 @@ test("the zoom buttons, wheel and saved zoom work", async ({ page }) => {
 });
 
 test("dragging looks around without moving him or breaking the zoom", async ({ page }) => {
-  await startWith({ x: 0, z: 22, money: 0 })(page);
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
   const view = page.locator("#view");
@@ -127,7 +127,7 @@ test("dragging looks around without moving him or breaking the zoom", async ({ p
     window.dispatchEvent(new Event("pagehide"));
     return { ...JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}"), zoom: localStorage.getItem("lord-gravy-zoom") };
   });
-  expect(save).toMatchObject({ x: 0, z: 22, zoom: "1" });
+  expect(save).toMatchObject({ x: 3.5, z: 23, zoom: "1" });
 });
 
 const withQuest = (quest: object) => (page: Page) =>
@@ -167,8 +167,19 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
 });
 
+test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Passport 1/8" }).click({ timeout: 30_000 });
+  const passport = page.getByRole("dialog", { name: "Roast Passport" });
+  await expect(passport.getByRole("listitem")).toHaveCount(8);
+  await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
+  await passport.getByRole("button", { name: "Back to the game" }).click();
+  await expect(passport).toBeHidden();
+});
+
 test("he never has the same roast twice", async ({ page }) => {
-  await startWith({ x: 11, z: 16, money: 50, eatenAt: ["lock-tavern"] })(page);
+  await startWith({ x: 12, z: -8, money: 50, eatenAt: ["lock-tavern"] })(page);
   await withQuest({ stage: "new" })(page);
   await page.goto("/games/lord-gravy");
   await goToBar(page);
@@ -187,16 +198,16 @@ test("he is told where to earn money when he can't afford a roast", async ({ pag
 });
 
 test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
-  await startWith({ x: 20, z: 14.8, money: 10 })(page);
+  await startWith({ x: -7.5, z: -10.2, money: 10 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Buy it (£3)" }).click();
   await expect(page.locator("#money")).toHaveText("£7");
   await expect(page.locator("#energy-text")).toHaveText("4 of 6");
   // Along to the last stall.
-  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowLeft");
   await expect(page.locator("#prompt")).toHaveText("Falafel");
-  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Look", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Buy it (£2)" }).click();
@@ -225,9 +236,9 @@ test("he can order at The Bull & Last", async ({ page }) => {
 });
 
 for (const { name, x, z, price } of [
-  { name: "Michael Nadra", x: -11, z: -42, price: 25 },
+  { name: "Michael Nadra", x: -40, z: -8, price: 25 },
   { name: "Guanabana", x: 40, z: -8, price: 20 },
-  { name: "York & Albany", x: -11, z: -57, price: 25 },
+  { name: "York & Albany", x: -24, z: 32.5, price: 25 },
 ]) {
   test(`he can order at ${name}`, async ({ page }) => {
     const errors: string[] = [];
@@ -257,7 +268,7 @@ test("he can eat a Yorkshire burrito on the street", async ({ page }) => {
 });
 
 test("York & Albany is haunted once he has eaten there, and the squatters buy granules", async ({ page }) => {
-  await startWith({ x: -11, z: -57, money: 0, granules: 3, eatenAt: ["york-albany"] })(page);
+  await startWith({ x: -24, z: 32.5, money: 0, granules: 3, eatenAt: ["york-albany"] })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#talk-line")).toContainText("boarded up");
@@ -273,6 +284,8 @@ test("York & Albany is haunted once he has eaten there, and the squatters buy gr
 });
 
 test("the traffic doesn't put up with him standing in the road", async ({ page }) => {
+  // The game runs slowly on a machine without a graphics card.
+  test.setTimeout(100_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await startWith({ x: 10, z: 18, money: 0 })(page);
@@ -288,7 +301,7 @@ test("he can carry the gravy to a picnic", async ({ page }) => {
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator("#talk-line")).toContainText("Primrose Hill");
+  await expect(page.locator("#talk-line")).toContainText("Parliament Hill");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Take the gravy" }).click();
   await expect(page.locator("#job")).toContainText("Gravy 100% · Steady");
@@ -299,7 +312,7 @@ test("he can carry the gravy to a picnic", async ({ page }) => {
 test("he can take in the view from Primrose Hill", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await startWith({ x: -30, z: -55.5, money: 0 })(page);
+  await startWith({ x: -64, z: -19.5, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
   await expect(page.locator("#talk-line")).toContainText("all of London");
@@ -359,7 +372,7 @@ for (const [date, shown] of [
   test(`the streets can be drawn on ${shown}`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await startWith({ x: 0, z: 22, money: 0 })(page);
+    await startWith({ x: 3.5, z: 23, money: 0 })(page);
     await page.goto(`/games/lord-gravy?date=${date}`);
     await expect(page.locator("#date")).toHaveText(shown, { timeout: 30_000 });
     await page.waitForTimeout(500);
@@ -381,7 +394,7 @@ test("there is mulled wine at Christmas, and none in January", async ({ page }) 
 });
 
 test("Mother's Day leaves one table in Camden", async ({ page }) => {
-  await startWith({ x: 11, z: 16, money: 30 })(page);
+  await startWith({ x: 12, z: -8, money: 30 })(page);
   await page.goto("/games/lord-gravy?date=2017-03-26");
   await goToBar(page);
   await expect(page.locator("#talk-line")).toContainText("Mother’s Day");
@@ -429,7 +442,7 @@ test("lines can be marked as meh, listed and cleared", async ({ page }) => {
 test("he can get the party going at The Lock Tavern", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await startWith({ x: 11, z: 16, money: 0 })(page);
+  await startWith({ x: 12, z: -8, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#ladle")).toBeHidden();

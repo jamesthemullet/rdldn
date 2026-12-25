@@ -81,7 +81,9 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
-import { createOverheard, stepOverheard } from "./overheard";
+import { createOverheard, parseSaid, stepOverheard } from "./overheard";
+import { createPassport } from "./passport";
+import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -118,12 +120,13 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canWalk, createTraffic, stepTraffic, type TrafficEvent } from "./traffic";
+import { canWalk, createAllTraffic, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
 const MEH_KEY = "lord-gravy-meh-v1";
+const HEARD_KEY = "lord-gravy-heard-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
@@ -201,8 +204,9 @@ const start = () => {
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
-  const traffic = createTraffic();
-  const overheard = createOverheard();
+  const traffic = createAllTraffic(WORLD);
+  const cyclists = createPavementCyclists();
+  const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
@@ -224,6 +228,7 @@ const start = () => {
     const refund = visit?.hasOrdered ? (pubNow()?.roast?.price ?? 0) : 0;
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
     write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
+    write(HEARD_KEY, JSON.stringify(overheard.said));
   };
   const meh = createMeh(
     {
@@ -252,6 +257,18 @@ const start = () => {
       saveNow();
     },
     meh.showLine
+  );
+  const passport = createPassport(
+    {
+      button: find<HTMLButtonElement>("passport-open"),
+      dialog: find<HTMLDialogElement>("passport"),
+      rank: find("passport-rank"),
+      list: find("passport-pages"),
+    },
+    game,
+    // A shift is against the clock, so it can wait.
+    () => !talk.isOpen() && !meh.isOpen() && !shift,
+    () => controls.release()
   );
   const flash = (lines: string[]) => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
@@ -289,6 +306,7 @@ const start = () => {
     };
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
+    const eatenOn = game.sundays;
     const slept = sundaysToSleepOff(game.sundays);
     game.sundays += slept;
     game.eggs = [];
@@ -300,14 +318,19 @@ const start = () => {
     }
     // Before the guess, so closing the game halfway through can't get him a second one.
     game.eatenAt.push(id);
+    game.stamps[id] = { sundays: eatenOn };
     talk.open({
       ...roastEaten(id),
       onGuess: (guess) => {
         const bonus = guessBonus(guess, roast.score);
         game.money += bonus;
+        game.stamps[id].guess = guess;
         talk.open({
           ...roastVerdict(id, guess, roast.score, bonus, slug),
-          onDone: finish,
+          onDone: () => {
+            sayQuip("stamped");
+            finish();
+          },
         });
       },
     });
@@ -700,6 +723,15 @@ const start = () => {
     if (event.type === "hurt") sayQuip("runOver");
   };
 
+  const handleCyclist = (event: CyclistEvent) => {
+    if (event.type === "bell") {
+      sayQuip("bell");
+      return;
+    }
+    handle(event);
+    if (event.type === "hurt") sayQuip("cyclistHit");
+  };
+
   const handle = (event: QuestEvent | EggEvent) => {
     switch (event.type) {
       case "hurt":
@@ -808,6 +840,7 @@ const start = () => {
     setText(find("money"), money(game.money + (shift?.earned ?? 0)));
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
+    setText(find("passport-open"), passport.label());
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
     const next = objective({
       ...quest,
@@ -851,7 +884,7 @@ const start = () => {
   fps.hidden = !showFps;
 
   const tick = () => {
-    if (talk.isOpen() || meh.isOpen()) return;
+    if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
     const input = controls.read();
     if (shift) {
       const current = shift;
@@ -862,10 +895,13 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
-      stepCrowd(crowd, game, STEP_SECONDS, Math.random, canWalk(traffic));
+      stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
       if (!visit && !talk.isOpen()) {
-        const people = isOnBeat(quest) ? [...crowd, quest.officer] : crowd;
-        stepTraffic(traffic, game, people, world, STEP_SECONDS).forEach(handleTraffic);
+        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, traffic.map(canWalk)).forEach(handleCyclist);
+      }
+      if (!visit && !talk.isOpen()) {
+        const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
+        for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
       if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
@@ -888,7 +924,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, run }, dt);
+      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, cyclists, run }, dt);
     }
     updateBubble();
     frames += 1;

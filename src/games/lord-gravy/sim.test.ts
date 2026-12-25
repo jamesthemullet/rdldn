@@ -4,7 +4,7 @@ import {
   BOUNDS,
   BRIDGES,
   GRANULE_TINS,
-  HILL,
+  HILLS,
   heightAt,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
@@ -299,9 +299,11 @@ describe("Camden", () => {
   });
 
   it("only has one hill, with a flat bottom", () => {
-    expect(heightAt(HILL)).toBe(HILL.h);
     expect(heightAt(START)).toBe(0);
-    expect(heightAt({ x: HILL.x + HILL.r, z: HILL.z })).toBe(0);
+    for (const hill of HILLS) {
+      expect(heightAt(hill)).toBe(hill.h);
+      expect(heightAt({ x: hill.x + hill.r, z: hill.z })).toBe(0);
+    }
   });
 
   it("lets him into a pub by walking into its door", () => {

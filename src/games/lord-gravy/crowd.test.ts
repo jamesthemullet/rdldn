@@ -3,8 +3,6 @@ import { BIKE_PLACES, PUNKS, SOLIDS, STANDERS, START } from "./camden";
 import {
   type Crowd,
   createCrowd,
-  FURTHEST_OUT,
-  NEAREST_MIDDLE,
   PATHS,
   PERSONAL_SPACE,
   stepCrowd,
@@ -50,25 +48,25 @@ describe("the High Street crowd", () => {
   it("keeps to the pavement and the street for five minutes", () => {
     const random = seeded(7);
     const crowd = createCrowd(random);
-    const seen = { nearest: FURTHEST_OUT, furthest: 0, past: 0 };
+    const seen = { tooNear: 0, tooFar: 0, past: 0 };
     run(crowd, createGame(world), still, 300, random, () => {
       for (const { x, z, path } of crowd) {
         const out = (x - path.middle) * path.side;
-        seen.nearest = Math.min(seen.nearest, out);
-        seen.furthest = Math.max(seen.furthest, out);
+        seen.tooNear = Math.max(seen.tooNear, path.nearest - out);
+        seen.tooFar = Math.max(seen.tooFar, out - path.furthest);
         seen.past = Math.max(seen.past, z - path.maxZ, path.minZ - z);
       }
     });
-    expect(seen.nearest).toBeGreaterThanOrEqual(NEAREST_MIDDLE - 0.001);
-    expect(seen.furthest).toBeLessThanOrEqual(FURTHEST_OUT + 0.001);
+    expect(seen.tooNear).toBeLessThan(0.001);
+    expect(seen.tooFar).toBeLessThan(0.001);
     expect(seen.past).toBeLessThan(1);
   });
 
   it("keeps every path clear of walls and water", () => {
     const people = STANDERS.map(({ x, z }) => `${x},${z}`);
     const solids = [...SOLIDS, ...BIKE_PLACES.solids].filter(({ x, z }) => !people.includes(`${x},${z}`));
-    for (const { middle, side, minZ, maxZ } of PATHS) {
-      for (const out of [NEAREST_MIDDLE, FURTHEST_OUT]) {
+    for (const { middle, side, nearest, furthest, minZ, maxZ } of PATHS) {
+      for (const out of [nearest, furthest]) {
         for (let z = minZ; z <= maxZ; z += 0.5) {
           const at = { x: middle + side * out, z };
           expect(resolveCollisions(at, 0.2, solids)).toEqual(at);
@@ -160,9 +158,9 @@ describe("the High Street crowd", () => {
 
   it("slows him down when somebody is in front of him", () => {
     const [walker] = createCrowd(seeded(1));
-    const blocked = createGame({ ...world, start: { x: 2, z: 2 } });
-    const clear = createGame({ ...world, start: { x: 2, z: 2 } });
-    const blocker = { ...walker, x: 2, z: 0.8, pauseFor: 60 };
+    const blocked = createGame({ ...world, start: { x: 3, z: 2 } });
+    const clear = createGame({ ...world, start: { x: 3, z: 2 } });
+    const blocker = { ...walker, x: 3, z: 0.8, pauseFor: 60 };
     run([blocker], blocked, { ...still, z: -1 }, 0.3, seeded(1));
     run([], clear, { ...still, z: -1 }, 0.3, seeded(1));
     expect(blocked.player.z).toBeGreaterThan(clear.player.z + 0.3);

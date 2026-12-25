@@ -34,6 +34,15 @@ A pub isn't done until it has all five:
 
 Bigger quests and jobs come on top. Every area gets at least one new job, one new quest and one new baddie.
 
+## The map makes sense
+
+London is squashed, but everything is in the right direction from everything else, on the right side of the
+river and the canal.
+
+- Work out where each new area and pub goes from the coordinates behind the site's [maps page](https://rdldn.co.uk/maps/), never from memory or whichever plot is free. Test it, as `map.test.ts` does for Camden.
+- Areas join up, so he can walk between them. The first visit is always on foot, then he can take the train.
+- The canal towpath is the back way across London, built a stretch at a time: Camden to King's Cross, then Islington, over the top past Angel because the tunnel has no towpath, then Hackney and Victoria Park, and the turning for Hackney Wick.
+
 ## Every area has its own locals
 
 Two or three types of people found mostly in that area, mixed in with an ordinary London crowd. Each type
@@ -112,10 +121,16 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 ### Once there are enough pubs
 - [x] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
 - [x] Bring The Enterprise and The Lord Southampton up to the five-point standard. Every pub in Camden has its own frontage now as well.
-- [ ] The Roast Passport: a stamp for every pub.
+- [x] The Roast Passport: a stamp for every pub, with the date, the real score and what he scored it. A button on screen opens it.
 - [ ] Roast Reputation, and one pub that turns him away until he has some.
 
+### The map
+- [x] Put the pubs where they really are, with Primrose Hill and Regent's Park to the west and Parliament Hill to the north.
+
 ### Traffic
+- [x] Traffic and lights on a second road, at the north end.
+- [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, the railway bridge and enormous things stuck on the shops.
+- [ ] When the calendar reaches 2025, close part of the High Street to traffic, as really happened. Check the dates first.
 - [x] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Traffic lights let people across, and a gravy tanker turns up now and then.
 
 ### Stop and play
@@ -126,6 +141,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 ## Chunk 2: Soho (17 pubs)
 
 ### Getting there
+- [ ] Lay out every area in the first release on one squashed map, from the real coordinates.
 - [ ] Split the world into areas that load as he reaches them.
 - [ ] The walk from Camden to Soho.
 - [ ] Soho's streets and crowds, with its own locals. Build it so that each area only needs a list of who lives there.
@@ -173,6 +189,7 @@ From here, main missions send him right across the city, not just round one area
 ### Chunk 3: King's Cross and Islington (25 pubs)
 - The Baring (8.42), Rotunda (8.25), The Tamil Crown (8.11), The Harrison (7.99), The Old Queen’s Head (7.07), Bar & Block † (8.34, then a catastrophic 3.90), Drake & Morgan (3.82) and The Islington Town House (1.60).
 - The first cross-city mission.
+- The canal towpath from Camden, with narrowboats, ducks and aggressive joggers.
 
 ### Chunk 4: Shoreditch and the City (32 pubs)
 - The first hipsters, on skateboards and unicycles. They weave through the crowd, and fall off if he swings the ladle near them.

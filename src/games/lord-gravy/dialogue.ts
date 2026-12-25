@@ -358,7 +358,7 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          "He needs cash. The Enterprise, just north of the High Street bridge, pays him to collect glasses.",
+          "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
 });
 
@@ -561,6 +561,20 @@ export const SIGNS: Record<string, Conversation> = {
       "A man in a £900 coat asks Lord Gravy to move, because he’s in his sunset. It’s two in the afternoon.",
     ],
   },
+  "parliament-hill": {
+    speaker: "The top of Parliament Hill",
+    lines: [
+      "All of London again, but from further away, so it’s worth more. A kite has got stuck on Lord Gravy’s crown.",
+      "“Is that a real king?” says a child. “No, darling,” says her mother. “It’s a man who reviews gravy.”",
+    ],
+  },
+  "regents-park": {
+    speaker: "Regent’s Park",
+    lines: [
+      "“No ball games. No barbecues. No gravy within 50 metres of the lake.” They know he’s coming.",
+      "There’s a terrible roar. It’s either a lion at the zoo or a man who’s just seen the price of an ice cream.",
+    ],
+  },
   heath: {
     speaker: "Dartmouth Park",
     lines: [
@@ -710,6 +724,7 @@ const BEATEN_BY = {
     "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
+  cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
 };
 
 export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
@@ -749,7 +764,7 @@ export const DAVE_ON_ELON: Conversation = {
 
 export const DAVE_REMINDER_ELON: Conversation = {
   speaker: "Dripping Dave",
-  lines: ["“The park behind The Enterprise. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+  lines: ["“The park behind the market. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
 };
 
 /** Each clue points at something in the review of the pub where the potato is. */
@@ -889,7 +904,90 @@ export const MUTTERINGS = [
   "“My therapist says I have to let go of the Yorkshire pudding thing.”",
   "“I’m not drunk, I’m just emotionally horizontal.”",
   "“He’s a DJ. Well, he’s got a laptop.”",
+  "“I stood on the left once. In 2009. I still think about it.”",
+  "“It’s only three stops. So, about an hour and a half.”",
+  "“Somebody spoke to me on the Tube. I’ve called the police.”",
+  "“It’s a studio flat. The shower’s in the oven.”",
+  "“He lives in Zone 6. We’ll never see him again.”",
+  "“I haven’t been south of the river since my passport ran out.”",
+  "“The bus said ‘terminates here’. ‘Here’ was a hedge.”",
+  "“I’ve lived here ten years and I’ve never met a neighbour. Bliss.”",
+  "“It’s not a cupboard, it’s a ‘compact second bedroom’.”",
+  "“A fox looked at me like I owed it money.”",
+  "“That pigeon’s got one foot and a better social life than me.”",
+  "“Brunch was thirty quid. It was an egg.”",
+  "“Replacement bus service. The three worst words in English.”",
+  "“I moved here for the theatre. I’ve been to Nando’s.”",
+  "“There’s a new coffee place where the old coffee place was.”",
+  "“I gave a tourist directions. God knows where he is now.”",
+  "“It’s stopped raining. Quick, everyone take your clothes off.”",
+  "“My landlord’s fixed the damp. He’s painted it.”",
+  "“A man on the night bus ate a whole lasagne. With his hands.”",
+  "“You can walk it quicker. You can crawl it quicker.”",
+  "“I’ve been ‘five minutes away’ since Euston.”",
+  "“He tapped in and forgot to tap out. He owes them his house.”",
 ];
+/** Only said in the place they're about. */
+export const LOCAL_MUTTERINGS = {
+  market: [
+    "“I came for a jacket. I’ve got a bong and a noodle.”",
+    "“Free sample? That’s my lunch sorted. And my tea.”",
+    "“Forty quid? It says ‘Made in Leicester’.”",
+    "“Everything’s vintage if you don’t wash it.”",
+    "“I’ve had eleven free samples off that man. He knows my name now.”",
+    "“Do you do this skull in a medium?”",
+    "“I haggled him down to the price on the label.”",
+    "“That falafel’s looking at me.”",
+  ],
+  canal: [
+    "“You could swim in there. You’d come out with a different face.”",
+    "“I saw a fish once. It was wearing a crisp packet.”",
+    "“He’s sold his flat and bought a boat. He’s five foot under a tap.”",
+    "“A jogger just shouted ‘ON YOUR RIGHT’. He was on my left.”",
+    "“It’s our Venice, but with more trolleys.”",
+    "“The punks are lovely. One of them does my tax return.”",
+    "“That duck’s had more chips than me today.”",
+    "“How does the lock work? No, don’t show me. I’ve seen the YouTube.”",
+  ],
+  "high-street": [
+    "“Is that a real boot? Who’s it FOR?”",
+    "“I got my nose pierced here in 1994. Went to work Monday. Got sacked.”",
+    "“Camden was better before. Before what? Just before.”",
+    "“Three number 24s at once. It’s like Christmas.”",
+    "“I only wanted normal trousers. In CAMDEN. What was I thinking?”",
+    "“Everyone in this street’s in a band. Nobody’s in a good one.”",
+    "“Meet me outside the Tube, she said. With the other nine thousand people.”",
+    "“He dresses like a vampire and works in Boots.”",
+    "“I’ve been offered six things since the station. One was a hat.”",
+  ],
+  "primrose-hill": [
+    "“You can see my flat from here. Well, you can see Croydon.”",
+    "“The dog’s called Tarquin. The child’s called Biscuit.”",
+    "“That pushchair cost more than my car.”",
+    "“We came up for the sunrise. It’s four in the afternoon.”",
+    "“I’m sure that’s somebody famous. No. It’s a man with a scarf.”",
+    "“It’s a village, really. With eleven estate agents.”",
+    "“I carried a picnic up here and I’ve forgotten the forks.”",
+  ],
+  "regents-park": [
+    "“You can hear the zoo for free if you stand by the hedge.”",
+    "“Was that a gibbon? No, it’s Darren.”",
+    "“I hired a pedalo. I’ve seen things.”",
+    "“It’s a lovely park. Shame about the seventeen boot camps.”",
+    "“A goose has got my sandwich. I’m not going back for it.”",
+    "“You can’t have a barbecue here. I asked. Then I cried.”",
+  ],
+  heath: [
+    "“I swam in the ponds. I can’t feel anything below the eyebrows.”",
+    "“We’ve been lost on the Heath since breakfast. Tuesday’s breakfast.”",
+    "“That’s not a wolf. That’s a cockapoo called Hugo.”",
+    "“My kite’s in that tree. So’s last year’s.”",
+    "“It’s five degrees warmer down in Camden. And ten degrees ruder.”",
+    "“I only came up here to look down on people.”",
+    "“There’s mud, there’s Hampstead mud, and there’s what’s on my trousers.”",
+  ],
+};
+export type Locality = keyof typeof LOCAL_MUTTERINGS;
 /** Mixed in with the others while an event is on. */
 export const EVENT_MUTTERINGS: Partial<Record<EventId, string[]>> = {
   christmas: [
@@ -933,6 +1031,18 @@ export const CHATS: [string, string][] = [
   ["“Red or white?”", "“Yes.”"],
   ["“What’s he king of?”", "“Carbohydrates.”"],
   ["“I’ve gone gluten-free.”", "“Then whose Yorkshires are those?”"],
+  ["“Which way’s Camden Lock?”", "“It’s written on the bridge.”"],
+  ["“Have you been up the Shard?”", "“In this economy?”"],
+  ["“Is this the queue?”", "“It’s London. Everything’s the queue.”"],
+  ["“Where are you from?”", "“Zone 3.”"],
+  ["“How’s the new flat?”", "“I can touch every wall from the bed.”"],
+  ["“Tube or bus?”", "“Lie down and wait for death?”"],
+  ["“Are you going south of the river?”", "“I’ve got a family.”"],
+  ["“He’s moved to Margate.”", "“They all do in the end.”"],
+  ["“Do you know your neighbours?”", "“I know their wifi password.”"],
+  ["“Are you a local?”", "“I’ve been here since lunch.”"],
+  ["“What’s the zoo like?”", "“Quieter than the Northern line.”"],
+  ["“Shall we get the 24?”", "“We’ve just missed three.”"],
 ];
 
 /** Shown when he comes out of a pub, some Sundays after he went in. */
@@ -952,7 +1062,7 @@ export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Con
 });
 /** In the order of PICNICS. The short one stays on the screen while he walks. */
 const PICNIC_WORDS = [
-  { place: "the picnic below Primrose Hill", way: "Over the bridge, left at the second crossroads" },
+  { place: "the picnic below Parliament Hill", way: "Over the bridge, left at the second crossroads" },
   { place: "the picnic by Dartmouth Park", way: "Right to the top of the High Street, then right" },
 ];
 export const gravyRunOffer = (to: number, fullPay: number, tip: number): Conversation => ({
@@ -1004,9 +1114,21 @@ export const gravyRunStatus = (gravy: number, wobble: number, hotFor: number) =>
 
 export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
 
+export const PASSPORT_EMPTY = "Not eaten yet";
+/** What the front of the passport says about him. */
+export const passportRank = (stamped: number, total: number) => {
+  if (stamped === 0) return "No stamps. Border control has some questions about the ladle.";
+  if (stamped === total) return "FULL. Every roast in Camden. His belt has asked for asylum.";
+  if (stamped >= total / 2) return "Frequent Fryer. Gets waved through the good queue at the gravy counter.";
+  return "Occasional diner. Purpose of visit: potatoes. Anything to declare: crackling.";
+};
+
 export const QUIPS = {
+  stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
-  beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, your majesty!”", "“Is that crown a HELMET? No? MOVE!”"],
+  beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
+  bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],
+  cyclistHit: ["“You were in the PAVEMENT LANE!”", "“I’m saving the PLANET, mate!”", "“Watch where I’m GOING!”", "“That’s going on my YouTube!”"],
   runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
