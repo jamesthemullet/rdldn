@@ -14,7 +14,7 @@ Lord Gravy crosses London, earns money through silly jobs, buys roasts at their 
 - **Baddies:** evil peas, watery gravy, burnt Yorkshire puddings, and parodies such as King Elon and Donald Grump. Fights are quick, silly and in real time, and each baddie has a comic weakness. No gore.
 - **Energy:** baddies drain it. Roasts restore all of it and snacks restore a little. At zero, Lord Gravy wakes up on a night bus with a bit less money. Quest progress is never lost.
 - **Reputation:** earned through quests and roasts. It gets him into fussier pubs.
-- **Time:** it is always Sunday, starting on 18 December 2016. Each roast moves time on by one Sunday, occasionally two, and so does sleeping. Seasons and real events come and go, including the pandemic. The calendar never locks a player out of anything.
+- **Time:** it is always Sunday, starting on 18 December 2016. Only eating a roast moves time on, by one Sunday or occasionally two. Seasons and real events come and go, including the pandemic. The calendar never locks a player out of anything.
 - **Never the same roast twice:** Lord Gravy eats at each pub once. The only second helpings are places James really reviewed twice.
 - **People:** London as it is, with Black, Asian and disabled people, and women, in every crowd and in main roles. Nobody is the punchline for who they are.
 - **Money:** each new area brings better-paid work and posher pubs. The dearest roasts are long-term goals.

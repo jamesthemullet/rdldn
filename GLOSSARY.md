@@ -40,7 +40,7 @@ A hint, drawn from the reviews, that narrows down which **Reviewed Pub** hides a
 _Avoid_: Hint, tip
 
 **Sunday**:
-The unit of time in the game, which starts on Sunday 18 December 2016. Eating a roast or sleeping moves on to a later one.
+The unit of time in the game, which starts on Sunday 18 December 2016. Only eating a roast moves on to a later one.
 _Avoid_: Day, turn, week
 
 **Haunted Pub**:

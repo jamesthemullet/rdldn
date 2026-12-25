@@ -235,15 +235,15 @@ test("he can get a tattoo, and it is permanent", async ({ page }) => {
   expect(JSON.parse(saved).tattoos).toEqual(["gravy-boat"]);
 });
 
-test("he can sleep on the bench until next Sunday when he is skint", async ({ page }) => {
+test("he can nap on the bench when he is skint, and it is still the same Sunday", async ({ page }) => {
   await startWith({ x: -12, z: 5, energy: 1, money: 0, sundays: 0 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Sit" }).click({ timeout: 30_000 });
   await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
   await page.getByRole("button", { name: "Have a kip" }).click();
-  await expect(page.locator("#date")).toHaveText("Sun 25 Dec 2016");
   await expect(page.locator("#money")).toHaveText("£3");
   await expect(page.locator("#energy-text")).toHaveText("3 of 6");
+  await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
 });
 
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {

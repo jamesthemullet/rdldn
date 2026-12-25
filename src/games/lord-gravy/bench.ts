@@ -7,12 +7,11 @@ const RESTED = MAX_ENERGY / 2;
 /** Enough for some chips. */
 const LOOSE_CHANGE = Math.min(...SNACKS.flatMap(({ price, energy }) => (energy > 0 ? [price] : [])));
 
-/** Sleeps until the next Sunday. Returns what people threw at him, in pounds. */
-export const sleepOnBench = (game: Game): number => {
+/** It's still the same Sunday when he wakes: only a roast moves time on. Returns what people threw at him, in pounds. */
+export const napOnBench = (game: Game): number => {
   const thrown = Math.max(0, LOOSE_CHANGE - game.money);
   game.money += thrown;
   game.energy = Math.max(game.energy, RESTED);
   game.queasyFor = 0;
-  game.sundays += 1;
   return thrown;
 };

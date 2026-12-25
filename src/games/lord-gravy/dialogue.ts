@@ -290,12 +290,12 @@ export const BENCH_OFFER: Conversation = {
   lines: ["It has its back to the water, and a fine view of some bins. He could shut his eyes. Just for a minute."],
 };
 export const wokenUp = (thrown: number): Conversation => ({
-  speaker: "One Sunday later",
+  speaker: "Some time later",
   lines: [
     "Nobody woke him. Somebody has drawn a moustache on his moustache.",
     thrown > 0
       ? `People have thrown ${money(thrown)} at him. He has never been so insulted, or so grateful.`
-      : "There’s a duck on his chest. It has clearly been there for days, and it has clearly been happy.",
+      : "There’s a duck on his chest. It has clearly been there for hours, and it has clearly been happy.",
   ],
 });
 

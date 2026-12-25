@@ -1,4 +1,4 @@
-import { sleepOnBench } from "./bench";
+import { napOnBench } from "./bench";
 import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
 import {
   GRANULE_TINS,
@@ -359,7 +359,7 @@ const start = () => {
       action: {
         label: "Have a kip",
         run: () => {
-          const thrown = sleepOnBench(game);
+          const thrown = napOnBench(game);
           if (!calm) {
             find("camera-flash").animate(
               [{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }],
