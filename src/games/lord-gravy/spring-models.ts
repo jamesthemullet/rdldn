@@ -31,20 +31,43 @@ export const makeMothersDay = () => {
   return root;
 };
 
+const EGG_COLOURS = ["#f27fb2", "#ffd23f", "#4fa8f0", "#ff8a3d", "#9a5fd6", "#e8453c"];
+/** Only the pea is green. */
+const PEA_COLOUR = "#5da02f";
+const EGG = { halfHeight: 0.65, radius: 0.46 };
+
+/** The outline of an egg from one height to another, where 0 is the fat end and 1 is the pointy one. */
+const eggShape = (from: number, to: number, grow = 0) =>
+  new THREE.LatheGeometry(
+    Array.from({ length: 13 }, (_, i) => {
+      const turn = Math.PI * (from + ((to - from) * i) / 12);
+      const radius = EGG.radius * Math.sin(turn) * (1 + 0.22 * Math.cos(turn));
+      return new THREE.Vector2(Math.max(0, radius) + grow, -EGG.halfHeight * Math.cos(turn));
+    }),
+    18
+  );
+
 const makeEgg = (i: number) => {
   const root = new THREE.Group();
   root.position.set(EGGS[i].x, 0, EGGS[i].z);
-  const shell = part(ball, paint("#8a4fc0"), [0, 0.5, 0], [0.38, 0.5, 0.38]);
-  const ribbon = part(new THREE.CylinderGeometry(0.39, 0.39, 0.12, 10), paint("#ffd23f"), [0, 0.5, 0]);
-  // The only giveaway: it looks cross.
+  // Smooth, unlike nearly everything else here.
+  const shell = part(eggShape(0, 1), new THREE.MeshLambertMaterial({ color: EGG_COLOURS[i] }), [0, 0, 0]);
+  const icing = new THREE.MeshLambertMaterial({ color: "#fff6e0", side: THREE.DoubleSide });
+  const stripes = [0.34, 0.5, 0.66].map((at) => part(eggShape(at - 0.025, at + 0.025, 0.012), icing, [0, 0, 0]));
+  // The other giveaway: it looks cross.
   const brows = new THREE.Group();
   for (const side of [-1, 1]) {
-    const brow = part(box, paint("#1f3d12"), [side * 0.13, 0.76, 0.33], [0.2, 0.06, 0.08]);
+    const brow = part(box, paint("#1f3d12"), [side * 0.15, 0.2, 0.39], [0.24, 0.08, 0.08]);
     brow.rotation.z = side * 0.5;
     brows.add(brow);
   }
-  root.add(shadow(0.45), shell, ribbon, brows);
-  return { root, brows };
+  const egg = new THREE.Group();
+  egg.add(shell, ...stripes, brows);
+  egg.position.y = 0.66;
+  // Tipped back, so that the camera sees an egg and not just the top of one.
+  egg.rotation.x = -0.6;
+  root.add(shadow(0.55), egg);
+  return { root, shell, brows };
 };
 
 export const makeEaster = () => {
@@ -60,7 +83,9 @@ export const makeEaster = () => {
   const draw = (game: Game) => {
     eggs.forEach((egg, i) => {
       egg.root.visible = !game.eggs.includes(i);
-      egg.brows.visible = i === disguisedEgg(game);
+      const isPea = i === disguisedEgg(game);
+      egg.shell.material.color.set(isPea ? PEA_COLOUR : EGG_COLOURS[i]);
+      egg.brows.visible = isPea;
     });
   };
   return { root, draw };
