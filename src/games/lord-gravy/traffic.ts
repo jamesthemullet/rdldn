@@ -321,7 +321,8 @@ export const stepTraffic = (
 export const createAllTraffic = (world: World, random: () => number = Math.random): Traffic[] => {
   const all = ALL_ROADS.map(createTraffic);
   const nobody = createGame({ ...world, start: { x: 0, z: 1000 }, peaHomes: [], puddleHomes: [] });
-  for (let i = 0; i < 25 * 30; i += 1) {
+  // Once right through the lights, so that the queue on the first road is just about to move.
+  for (let i = 0; i < CYCLE * 30; i += 1) {
     for (const traffic of all) stepTraffic(traffic, nobody, [], world, 1 / 30, random, all);
   }
   return all;

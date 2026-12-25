@@ -194,9 +194,9 @@ test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
   await expect(page.locator("#money")).toHaveText("£7");
   await expect(page.locator("#energy-text")).toHaveText("4 of 6");
   // Along to the last stall.
-  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowLeft");
   await expect(page.locator("#prompt")).toHaveText("Falafel");
-  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Look", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Buy it (£2)" }).click();
@@ -273,6 +273,8 @@ test("York & Albany is haunted once he has eaten there, and the squatters buy gr
 });
 
 test("the traffic doesn't put up with him standing in the road", async ({ page }) => {
+  // The game runs slowly on a machine without a graphics card.
+  test.setTimeout(100_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await startWith({ x: 10, z: 18, money: 0 })(page);
