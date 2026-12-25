@@ -85,6 +85,25 @@ const signTexture = (text: string) => {
   return texture;
 };
 
+/** A board tipped back towards the camera, so that it can be read from above. */
+export const makeSign = (text: string, width: number) => {
+  const board = part(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: signTexture(text) }),
+    [0, 0, 0],
+    [width, width * 0.156, 1]
+  );
+  board.rotation.x = -0.5;
+  return board;
+};
+
+/** A bobbing gold arrow over something that has something to say. */
+export const makeMarker = (id: string, x: number, z: number) => {
+  const marker = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint(GOLD), [x, 2.2, z]);
+  marker.name = id;
+  return marker;
+};
+
 export type BuildingModel = {
   building: Building;
   group: THREE.Group;
@@ -259,13 +278,8 @@ export const makeCamden = () => {
     awning.rotation.x = 0.25;
     town.add(awning);
     if (!sign) return;
-    const board = part(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ map: signTexture(sign) }),
-      [x, 2.5, z + 0.5],
-      [2.6, 0.41, 1]
-    );
-    board.rotation.x = -0.5;
+    const board = makeSign(sign, 2.6);
+    board.position.set(x, 2.5, z + 0.5);
     town.add(board);
   });
 
@@ -277,12 +291,7 @@ export const makeCamden = () => {
   );
   town.add(round);
 
-  // A bobbing gold arrow over everything that has something to say.
-  const markers = INTERACTABLES.map(({ id, x, z }) => {
-    const marker = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint(GOLD), [x, 2.2, z]);
-    marker.name = id;
-    return marker;
-  });
+  const markers = INTERACTABLES.map(({ id, x, z }) => makeMarker(id, x, z));
   const canal = INTERACTABLES.find(({ id }) => id === "canal");
   if (canal) {
     town.add(

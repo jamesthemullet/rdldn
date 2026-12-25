@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
+import { makeChristmas, makeSantaHat } from "./christmas-models";
 import type { Crowd } from "./crowd";
+import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
-import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { makeCamden, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS } from "./people";
 import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
@@ -35,6 +37,7 @@ export type Renderer = {
   /** Where a spot just above somebody's head is on the screen, in pixels. */
   toScreen: (at: Point) => { x: number; y: number };
   setSeason: (season: Season) => void;
+  setEvent: (event: EventId | null) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -90,7 +93,23 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     root.rotation.y = -Math.PI / 2;
     return root;
   });
-  street.add(snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  const christmas = makeChristmas();
+  const hats = punks.map((punk) => {
+    // Balanced on the mohawk.
+    const hat = makeSantaHat(2.42);
+    punk.add(hat);
+    return hat;
+  });
+  PASSERS_BY.forEach(({ headwear, hair, aid, height = 1 }, i) => {
+    if (i % 2 === 1 || headwear || hair.style === "afro" || aid === "wheelchair") return;
+    const hat = makeSantaHat(2.05 * height);
+    passersBy[i].root.add(hat);
+    hats.push(hat);
+  });
+  // The arrows over whatever an event brings with it.
+  const eventMarkers = EVENT_PLACES.christmas.interactables.map(({ id, x, z }) => makeMarker(id, x, z));
+  christmas.add(...eventMarkers);
+  street.add(christmas, snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -263,7 +282,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawCrowd(crowd);
       drawSnow(game.player);
       fadeBuildings(game, dt);
-      for (const marker of markers) {
+      for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
         marker.visible = game.nearby?.id !== marker.name;
         marker.position.y = 2.3 + (calm ? 0 : Math.sin(time * 3) * 0.15);
@@ -360,6 +379,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       sun.intensity = strength;
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
+    },
+    setEvent: (event) => {
+      christmas.visible = event === "christmas";
+      for (const hat of hats) hat.visible = event === "christmas";
     },
     jumpToPlayer: () => {
       shouldJump = true;

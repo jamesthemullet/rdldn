@@ -11,7 +11,7 @@ const world: World = {
   busStops: [],
   interactables: [],
 };
-const [chips, wrap, falafel] = SNACKS;
+const [chips, wrap, wine, falafel] = SNACKS;
 const gameWith = (energy: number, money = 10) => Object.assign(createGame(world), { energy, money });
 const north: Input = { x: 0, z: -1, use: false, ladle: false };
 const walk = (game: ReturnType<typeof gameWith>, seconds: number) => {
@@ -55,6 +55,15 @@ describe("snacks", () => {
     const game = gameWith(2);
     buySnack(game, chips);
     expect(game.sundays).toBe(0);
+  });
+});
+
+describe("mulled wine", () => {
+  it("warms him up and goes to his legs", () => {
+    const game = gameWith(3);
+    expect(buySnack(game, wine)).toBe(true);
+    expect(game).toMatchObject({ energy: 4, money: 5 });
+    expect(walk(game, 5)).toBeGreaterThan(0.5);
   });
 });
 

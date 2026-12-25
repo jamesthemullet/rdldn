@@ -12,6 +12,7 @@ export type Snack = {
 export const SNACKS: Snack[] = [
   { id: "chips", price: 3, energy: 1 },
   { id: "wrap", price: 6, energy: 3 },
+  { id: "wine", price: 5, energy: 1, queasy: 5 },
   { id: "falafel", price: 2, energy: -1, queasy: 8 },
 ];
 

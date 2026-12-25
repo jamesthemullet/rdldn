@@ -229,6 +229,13 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  tree: {
+    speaker: "Camden’s Christmas tree",
+    lines: [
+      "There was no money for a star, so there’s a kebab on top.",
+      "Everyone he passes is having turkey. Turkey! It’s just a chicken that’s given up.",
+    ],
+  },
   "camden-town": {
     speaker: "Camden Town station",
     lines: [
@@ -265,6 +272,11 @@ export const SNACK_WORDS: Record<string, SnackWords> = {
     speaker: "Yorkshire wraps",
     lines: ["A roast dinner rolled up in a Yorkshire pudding, for people who find plates intimidating."],
     eaten: ["Gravy up both sleeves. Worth it.", "It’s a roast you can run with."],
+  },
+  wine: {
+    speaker: "Mulled wine",
+    lines: ["It’s hot Ribena with a stick in it, and it costs a fiver. Merry Christmas."],
+    eaten: ["He ate the stick.", "Festive. Mostly in the knees.", "He loves everyone. Except peas."],
   },
   falafel: {
     speaker: "Falafel, £2",
@@ -500,6 +512,17 @@ export const MUTTERINGS = [
   "“My therapist says I have to let go of the Yorkshire pudding thing.”",
   "“I’m not drunk, I’m just emotionally horizontal.”",
   "“He’s a DJ. Well, he’s got a laptop.”",
+];
+/** Mixed in with the others in December. */
+export const FESTIVE_MUTTERINGS = [
+  "“I’ve done all my shopping. Everyone’s getting socks.”",
+  "“We said presents under a fiver. It’s not going well.”",
+  "“My nan’s put sprouts in the trifle.”",
+  "“Two turkeys. For four people. He won’t say why.”",
+  "“It’s not Christmas till somebody cries in a car.”",
+  "“I asked for bread sauce and he asked me why.”",
+  "“That’s my third mince pie. This hour.”",
+  "“If I hear Wham! again I’m moving to Spain.”",
 ];
 /** Said by two people who have stopped for a chat: a line, and what comes back. */
 export const CHATS: [string, string][] = [

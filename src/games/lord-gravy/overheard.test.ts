@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { type Crowd, createCrowd } from "./crowd";
-import { CHATS, MUTTERINGS } from "./dialogue";
+import { CHATS, FESTIVE_MUTTERINGS, MUTTERINGS } from "./dialogue";
 import { createOverheard, type Overheard, stepOverheard } from "./overheard";
 
 const player = { x: 0, z: 0 };
 const first = () => 0;
 const near = () => ({ ...createCrowd()[0], x: 2, z: 0 });
 const far = () => ({ ...createCrowd()[1], x: 2, z: 20 });
-const listen = (heard: Overheard, crowd: Crowd, seconds: number, at = player) => {
+const listen = (heard: Overheard, crowd: Crowd, seconds: number, at = player, isChristmas = false) => {
   const lines: string[] = [];
   let last = heard.now;
   for (let i = 0; i < seconds * 10; i += 1) {
-    stepOverheard(heard, crowd, at, 0.1, first);
+    stepOverheard(heard, crowd, at, 0.1, isChristmas, first);
     if (heard.now && heard.now !== last) lines.push(heard.now.line);
     last = heard.now;
   }
@@ -48,6 +48,11 @@ describe("overhearing people", () => {
     expect(heard.now).toMatchObject({ speaker: b, line: CHATS[0][1] });
   });
 
+  it("only talks about Christmas at Christmas", () => {
+    expect(FESTIVE_MUTTERINGS).toContain(listen(createOverheard(), [near()], 4, player, true)[0]);
+    expect(MUTTERINGS).toContain(listen(createOverheard(), [near()], 4)[0]);
+  });
+
   it("stops listening when he walks off", () => {
     const heard = createOverheard();
     const crowd = [near()];
@@ -58,6 +63,6 @@ describe("overhearing people", () => {
   });
 
   it("keeps every line short enough for a speech bubble", () => {
-    for (const line of [...MUTTERINGS, ...CHATS.flat()]) expect(line.length).toBeLessThan(75);
+    for (const line of [...MUTTERINGS, ...FESTIVE_MUTTERINGS, ...CHATS.flat()]) expect(line.length).toBeLessThan(75);
   });
 });

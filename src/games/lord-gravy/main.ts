@@ -49,6 +49,7 @@ import {
   tattooOffer,
   wokenUp,
 } from "./dialogue";
+import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
 import { createOverheard, stepOverheard } from "./overheard";
@@ -154,7 +155,9 @@ const start = () => {
     }
   );
   const save = parseSave(read(SAVE_KEY));
-  const game = createGame(WORLD, save);
+  /** Camden, plus whatever today's event has put in it. */
+  let world = WORLD;
+  const game = createGame(world, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const overheard = createOverheard();
@@ -501,9 +504,23 @@ const start = () => {
   // For testing: add ?date=2017-07-02 to the address to see that Sunday. It isn't saved.
   const previewed = sundaysUntil(new URLSearchParams(window.location.search).get("date"));
   let season: Season | null = null;
+  let event: EventId | null = null;
+  const holdEvent = (next: EventId | null) => {
+    event = next;
+    const places = next && EVENT_PLACES[next];
+    world = places
+      ? {
+          ...WORLD,
+          solids: [...WORLD.solids, ...places.solids],
+          interactables: [...WORLD.interactables, ...places.interactables],
+        }
+      : WORLD;
+    renderer.setEvent(next);
+  };
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
+    if (event !== eventOn(today)) holdEvent(eventOn(today));
     if (season === seasonOf(today)) return;
     season = seasonOf(today);
     renderer.setSeason(season);
@@ -567,10 +584,10 @@ const start = () => {
       const room = visit;
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
-      step(game, input, STEP_SECONDS, WORLD).forEach(handle);
+      step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS);
-      stepOverheard(overheard, crowd, game.player, STEP_SECONDS);
-      if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, WORLD).forEach(handle);
+      stepOverheard(overheard, crowd, game.player, STEP_SECONDS, event === "christmas");
+      if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
     }
   };
 
