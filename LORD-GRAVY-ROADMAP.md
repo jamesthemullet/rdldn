@@ -42,7 +42,7 @@ character with something for Lord Gravy to do.
 
 | Area | Locals |
 |---|---|
-| Camden | Punks (built), goths, and tourists who have stopped dead |
+| Camden | Punks (built), goths (only at Halloween so far), and tourists who have stopped dead |
 | Soho | Theatre types who never stop performing, media people having a “quick catch-up”, and lost hen parties |
 | King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
 | Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |
@@ -85,7 +85,7 @@ Camden sets the standard that every other area copies.
 - [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in. Snow is rare: one Sunday a year at most, starting with the first.
 - [x] A list of dated events, and the first one: Christmas 2016, with mulled wine.
 - [x] Yearly events on a Sunday: Mother's Day (every pub fully booked but one, so a player never gets stuck) and Easter (an egg hunt, with a pea in disguise). A two-Sunday jump never skips an event.
-- [ ] Yearly events on the nearest Sunday: Halloween (pumpkins, and half the crowd as ghosts) and Bonfire Night (fireworks, and a Guy that looks suspiciously like King Elon).
+- [x] Yearly events that need a nearby Sunday, the last in October and the first in November: Halloween (pumpkins, and half the crowd as ghosts) and Bonfire Night (fireworks, and a Guy that looks suspiciously like King Elon).
 
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.

@@ -36,6 +36,23 @@ describe("Easter and Mother's Day", () => {
   });
 });
 
+describe("Halloween and Bonfire Night", () => {
+  it.each([
+    ["2017-10-29", "2017-11-05"],
+    ["2021-10-31", "2021-11-07"],
+    ["2020-10-25", "2020-11-01"],
+    ["2025-10-26", "2025-11-02"],
+  ])("are on %s and %s", (halloween, bonfire) => {
+    expect(eventOn(new Date(halloween))).toBe("halloween");
+    expect(eventOn(new Date(bonfire))).toBe("bonfire-night");
+  });
+
+  it("each come once a year", () => {
+    const autumn = Array.from({ length: 52 }, (_, i) => eventOn(sundayAfter(i + 2)));
+    for (const id of ["halloween", "bonfire-night"]) expect(autumn.filter((event) => event === id)).toHaveLength(1);
+  });
+});
+
 describe.each(Object.entries(EVENT_PLACES))("what %s puts on the street", (_, { solids, interactables }) => {
 
   it.each(interactables)("leaves room to stand at $label, with something to say", (thing) => {

@@ -293,6 +293,21 @@ test("he finds an egg at Easter", async ({ page }) => {
   await expect(page.locator("#energy-text")).toHaveText("4 of 6", { timeout: 30_000 });
 });
 
+for (const { event, date, x, button, line } of [
+  { event: "Halloween", date: "2017-10-29", x: -9.5, button: "Talk", line: "we blend in" },
+  { event: "Bonfire Night", date: "2017-11-05", x: 9.5, button: "Look", line: "The crown looks familiar" },
+]) {
+  test(`there is somebody to meet on ${event}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await startWith({ x, z: 23.1, money: 0 })(page);
+    await page.goto(`/games/lord-gravy?date=${date}`);
+    await page.getByRole("button", { name: button, exact: true }).click({ timeout: 30_000 });
+    await expect(page.locator("#talk-line")).toContainText(line);
+    expect(errors).toEqual([]);
+  });
+}
+
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);
   await page.goto("/games/lord-gravy");

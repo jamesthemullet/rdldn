@@ -47,6 +47,19 @@ const ARSENAL = { top: "#d2272f", sleeves: "#f4efe4" };
 /** Forgets the sun cream every summer. */
 export const isSunburnt = ({ skin }: Person) => skin === SKIN.pale;
 
+/** They come out for Halloween, and are the only ones not dressed up. */
+export const GOTH_LOOKS: Person[] = [
+  {
+    skin: SKIN.pale,
+    hair: { style: "long", colour: "#5a2a7a" },
+    top: BLACK,
+    bottom: BLACK,
+    skirt: "long",
+    height: 1.02,
+  },
+  { skin: SKIN.deep, hair: { style: "braids", colour: HAIR.black }, top: "#1b1b20", bottom: BLACK, glasses: true, height: 1.06 },
+];
+
 /** The people inside each pub, in the order of PEOPLE_SPOTS. */
 export const PUB_PEOPLE: Record<string, Person[]> = {
   "spread-eagle": [
@@ -342,4 +355,36 @@ export const PASSERS_BY: Person[] = [
   passerBy(SKIN.olive, ["short", HAIR.grey], "#8a3a2f", BLACK, { aid: "guideDog" }),
   passerBy(SKIN.dark, ["bun", HAIR.black], "#e05a7a", "#3a5a4a", { skirt: "long", build: 1.2 }),
   passerBy(SKIN.pale, ["bob", HAIR.brown], "#c6a02a", "#4a3a5a", { glasses: true, aid: "wheelchair" }),
+  passerBy(SKIN.dark, ["short", HAIR.black], "#f4efe4", "#7a7466", { height: 1.08 }),
+  passerBy(SKIN.light, ["long", "#d05a9a"], "#3a3a46", DENIM, { height: 0.96 }),
+  passerBy(SKIN.olive, ["bob", HAIR.black], "#6ab04a", "#2f3a5a", { skirt: "short" }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#d9b040", DENIM, { beard: true, glasses: true }),
+  passerBy(SKIN.pale, ["short", HAIR.blonde], "#a83a8a", BLACK, { build: 1.1 }),
+  passerBy(SKIN.deep, ["long", HAIR.black], "#4a6ad0", "#e8e2d4", { height: 1.04 }),
+  passerBy(SKIN.light, ["short", "#3f9ad0"], "#e8a03a", "#34343c", { height: 0.98, build: 0.88 }),
+  passerBy(SKIN.brown, ["braids", HAIR.black], "#c24a4a", DENIM, { glasses: true, height: 0.95 }),
+  passerBy(SKIN.olive, ["long", HAIR.brown], "#f0d8c0", "#5a7a5a", { skirt: "long" }),
+  passerBy(SKIN.dark, ["bald", HAIR.black], "#5a4a8a", "#4a4a5a", { beard: true, build: 1.2, height: 1.05 }),
+];
+
+/** Everybody stood about elsewhere, in the order of STANDERS. */
+export const STANDER_PEOPLE: Person[] = [
+  passerBy(SKIN.brown, ["bob", HAIR.black], "#3aa0a0", "#5a3a2a", { skirt: "short" }),
+  passerBy(SKIN.pale, ["short", HAIR.brown], "#d8c8a8", "#3a4a3a", { beard: true, glasses: true }),
+  passerBy(SKIN.light, ["short", HAIR.white], "#5a7ab0", "#6a6a6a", { old: true }),
+  passerBy(SKIN.deep, ["bob", HAIR.grey], "#c0702a", "#4a2a4a", { skirt: "long", old: true, height: 0.94 }),
+  passerBy(SKIN.olive, ["short", HAIR.black], "#2a2a32", DENIM, { height: 1.07 }),
+  passerBy(SKIN.dark, ["long", HAIR.black], "#f08a8a", BLACK, { height: 0.97 }),
+  passerBy(SKIN.pale, ["long", HAIR.ginger], "#4a8a6a", "#34343c"),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#9a4a2a", "#5a5a4a", { build: 1.15 }),
+];
+
+/** Trick-or-treaters, in two gangs of three. */
+export const KID_LOOKS: Person[] = [
+  passerBy(SKIN.pale, ["short", HAIR.brown], "#4a8aa8", DENIM, { height: 0.62 }),
+  passerBy(SKIN.dark, ["braids", HAIR.black], "#d86a9a", BLACK, { height: 0.56 }),
+  passerBy(SKIN.olive, ["short", HAIR.black], "#3f8a4f", DENIM, { height: 0.66 }),
+  passerBy(SKIN.brown, ["long", HAIR.black], "#e0702f", BLACK, { height: 0.6 }),
+  passerBy(SKIN.light, ["short", HAIR.blonde], "#8a5a9a", DENIM, { height: 0.55 }),
+  passerBy(SKIN.deep, ["short", HAIR.black], "#f0c030", BLACK, { height: 0.64 }),
 ];

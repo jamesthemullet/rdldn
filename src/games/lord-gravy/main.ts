@@ -11,7 +11,7 @@ import {
 } from "./camden";
 import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
-import { createCrowd, stepCrowd, thinOut } from "./crowd";
+import { createCrowd, createStanders, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
 import {
   ALL_EGGS,
@@ -23,6 +23,7 @@ import {
   DAVE_REMINDER_ELON,
   daveAfter,
   daveWaiting,
+  EVENT_MUTTERINGS,
   eggFound,
   elonBeaten,
   FULLY_BOOKED,
@@ -166,6 +167,7 @@ const start = () => {
   const game = createGame(world, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
+  const standers = createStanders();
   const overheard = createOverheard();
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -608,7 +610,7 @@ const start = () => {
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS);
-      stepOverheard(overheard, crowd, game.player, STEP_SECONDS, event === "christmas");
+      stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
@@ -628,7 +630,7 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw(game, quest, crowd, dt);
+      renderer.draw(game, quest, [...crowd, ...standers], dt);
     }
     updateBubble();
     frames += 1;
