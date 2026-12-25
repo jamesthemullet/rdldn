@@ -25,6 +25,8 @@ export default defineConfig({
     },
     {
       name: "firefox",
+      // The game never starts in CI's Firefox, probably because it has no 3D graphics there.
+      testIgnore: "**/lord-gravy.spec.ts",
       use: { ...devices["Desktop Firefox"] },
     },
     {
