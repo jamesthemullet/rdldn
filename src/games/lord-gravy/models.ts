@@ -196,15 +196,21 @@ const SEASONS: Record<Season, Colours> = {
   autumn: { ground: "#c4b79c", road: "#55555c", park: "#8a9a4a", leaves: "#d9772b", litter: "#c9612a" },
 };
 
-/** Petals or dead leaves, scattered about but always in the same places. */
-const makeLitter = () => {
-  const places = Array.from({ length: 160 }, (_, i) => {
-    const x = BOUNDS.minX + 1 + ((i * 37.7) % (BOUNDS.maxX * 2 - 2));
-    const z = BOUNDS.minZ + 1 + ((i * 23.3) % (BOUNDS.maxZ * 2 - 2));
-    return { at: [x, 0.05, z] as Vec, size: [0.24, 0.02, 0.18] as Vec };
-  });
-  return copies(box, "#ffffff", places.filter(({ at: [, , z] }) => Math.abs(z) > CANAL.maxZ + 0.5));
-};
+/** Petals or dead leaves, lying under the trees they came from. */
+const makeLitter = () =>
+  copies(
+    box,
+    "#ffffff",
+    TREES.flatMap(({ x, z }) =>
+      Array.from({ length: 18 }, (_, i) => {
+        // Turning by this much each time spreads them evenly, without any rows.
+        const angle = i * 2.4;
+        const out = 0.7 + Math.sqrt(i / 18) * 2.1;
+        const at: Vec = [x + Math.sin(angle) * out, 0.05, z + Math.cos(angle) * out];
+        return { at, size: [0.24, 0.02, 0.18] as Vec };
+      })
+    )
+  );
 
 export const makeCamden = () => {
   const town = new THREE.Group();
