@@ -62,6 +62,7 @@ Camden sets the standard that every other area copies.
 - [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
 - [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
 - [ ] A list of dated events, and the first one: Christmas 2016.
+- [ ] Events that come round every year: Pancake Day, Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night.
 
 ### Things to do
 - [ ] A proper puzzle, with no fighting in it.
