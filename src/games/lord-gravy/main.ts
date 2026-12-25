@@ -18,6 +18,8 @@ import {
   ALREADY_ORDERED,
   alreadyEaten,
   BENCH_OFFER,
+  BIKE_UNLOCKED,
+  bikeOffer,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -79,7 +81,9 @@ import {
 import { createRenderer } from "./renderer";
 import { type Season, seasonOf } from "./seasons";
 import {
+  BIKE_PRICE,
   createGame,
+  hireBike,
   MAX_ENERGY,
   parseSave,
   pay,
@@ -393,7 +397,27 @@ const start = () => {
     });
   };
 
+  const lookAtBikes = () => {
+    talk.open({
+      ...bikeOffer(BIKE_PRICE, game.money, game.bikeFor > 0),
+      action:
+        game.money >= BIKE_PRICE
+          ? {
+              label: `Ride one (£${BIKE_PRICE})`,
+              run: () => {
+                if (hireBike(game)) flash(BIKE_UNLOCKED);
+                saveNow();
+              },
+            }
+          : undefined,
+    });
+  };
+
   const interactOutside = (id: string) => {
+    if (id.startsWith("bikes-")) {
+      lookAtBikes();
+      return;
+    }
     if (id === "bench") {
       sitOnBench();
       return;
@@ -417,6 +441,8 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    // Dumped outside, blocking the door.
+    game.bikeFor = 0;
     visit = startVisit(id);
     controls.release();
     renderer.jumpToPlayer();
@@ -506,6 +532,7 @@ const start = () => {
       case "elonCrashed":
       case "elonShrugged":
       case "tin":
+      case "bikeDumped":
       case "tooWatery":
       case "thickened":
         sayQuip(event.type);

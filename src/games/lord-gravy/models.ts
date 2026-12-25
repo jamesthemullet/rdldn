@@ -2,12 +2,18 @@
 import * as THREE from "three";
 import {
   BENCH,
+  BIKE_PILES,
   BOUNDS,
-  BRIDGE,
+  BRIDGES,
   BUILDINGS,
   type Building,
   CANAL,
+  HILL,
+  heightAt,
   INTERACTABLES,
+  PARKS,
+  PLOTS,
+  type Point,
   ROUNDHOUSE,
   STALLS,
   TREES,
@@ -206,11 +212,77 @@ const makeLitter = () =>
         // Turning by this much each time spreads them evenly, without any rows.
         const angle = i * 2.4;
         const out = 0.7 + Math.sqrt(i / 18) * 2.1;
-        const at: Vec = [x + Math.sin(angle) * out, 0.05, z + Math.cos(angle) * out];
+        const spot = { x: x + Math.sin(angle) * out, z: z + Math.cos(angle) * out };
+        const at: Vec = [spot.x, heightAt(spot) + 0.05, spot.z];
         return { at, size: [0.24, 0.02, 0.18] as Vec };
       })
     )
   );
+
+const makeHill = () => {
+  const slope = new THREE.RingGeometry(0.01, HILL.r, 40, 14).rotateX(-Math.PI / 2);
+  const spots = slope.getAttribute("position");
+  for (let i = 0; i < spots.count; i += 1) {
+    const at = { x: HILL.x + spots.getX(i), z: HILL.z + spots.getZ(i) };
+    spots.setY(i, heightAt(at));
+  }
+  // Just above the grass it stands on.
+  return part(slope, paint("#6aa84f"), [HILL.x, 0.025, HILL.z]);
+};
+
+const LIME = paint("#7be01f");
+const RUBBER = paint("#26262c");
+const wheel = new THREE.TorusGeometry(0.34, 0.06, 5, 12).rotateY(Math.PI / 2);
+
+/** A hire bike, pointing south like everything else. */
+export const makeBike = () => {
+  const bike = new THREE.Group();
+  const post = part(box, LIME, [0, 0.72, -0.25], [0.1, 0.6, 0.1]);
+  const stem = part(box, LIME, [0, 0.75, 0.5], [0.1, 0.8, 0.1]);
+  stem.rotation.x = -0.25;
+  bike.add(
+    part(wheel, RUBBER, [0, 0.38, -0.58]),
+    part(wheel, RUBBER, [0, 0.38, 0.62]),
+    part(box, LIME, [0, 0.5, 0.05], [0.14, 0.16, 0.9]),
+    post,
+    stem,
+    part(box, RUBBER, [0, 1.03, -0.27], [0.22, 0.08, 0.34]),
+    part(box, RUBBER, [0, 1.14, 0.42], [0.7, 0.07, 0.07]),
+    part(box, RUBBER, [0, 0.95, 0.72], [0.42, 0.26, 0.32])
+  );
+  return bike;
+};
+
+/** Three bikes that have all fallen over. */
+const makeBikePile = ({ x, z }: Point) => {
+  const pile = new THREE.Group();
+  pile.position.set(x, heightAt({ x, z }), z);
+  [0.5, 1.9, -0.9].forEach((turn, i) => {
+    const bike = makeBike();
+    bike.rotation.set(0, turn, 1.35 - i * 0.12, "YXZ");
+    bike.position.set((i - 1) * 0.3 + 0.4, 0.08 + i * 0.16, (i - 1) * 0.25);
+    pile.add(bike);
+  });
+  return pile;
+};
+
+/** A boarded-up hole in the ground, saving the space for a pub. */
+const makePlot = ({ x, z, w, d, sign }: (typeof PLOTS)[number]) => {
+  const plot = new THREE.Group();
+  plot.position.set(x, 0, z);
+  const boards = paint("#3f78a8");
+  const board = makeSign(sign, 6);
+  board.position.set(0, 1.9, d / 2 + 0.3);
+  plot.add(
+    part(box, paint("#4a3a2c"), [0, 0.03, 0], [w, 0.06, d]),
+    ...[-1, 1].map((side) => part(box, boards, [0, 1, side * (d / 2 - 0.1)], [w, 2, 0.2])),
+    ...[-1, 1].map((side) => part(box, boards, [side * (w / 2 - 0.1), 1, 0], [0.2, 2, d])),
+    part(ball, paint("#8a6a48"), [-w / 5, 0.3, 0], [1.8, 1.2, 1.5]),
+    part(box, paint("#f0b13e"), [w / 5, 0.7, -0.4], [1.8, 1.2, 1.3]),
+    board
+  );
+  return plot;
+};
 
 export const makeCamden = () => {
   const town = new THREE.Group();
@@ -223,19 +295,29 @@ export const makeCamden = () => {
     flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
     flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
+    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, -42, -38, CROSS_ROAD),
+    // The back streets. The west one stops at the bottom of the hill.
+    flat("#5a5a62", -35, -31, CANAL.maxZ, maxZ + BEYOND, ROAD),
+    flat("#5a5a62", -35, -31, -42, CANAL.minZ, ROAD),
+    flat("#5a5a62", 31, 35, CANAL.maxZ, maxZ + BEYOND, ROAD),
+    flat("#5a5a62", 31, 35, minZ - BEYOND, CANAL.minZ, ROAD),
   ];
-  const park = flat("#6aa84f", minX, -18, minZ, -6, 0.02);
+  const grass = [
+    ...PARKS.map((park) => flat("#6aa84f", park.minX, park.maxX, park.minZ, park.maxZ, 0.02)),
+    makeHill(),
+  ];
   const litter = makeLitter();
   town.add(
     ...grounds,
     ...roads,
-    park,
+    ...grass,
     litter,
     flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
-    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
-    ...makeRoadworks(),
-    part(box, paint("#3a3a42"), [BRIDGE.minX, 0.5, 0], [0.3, 1, 6.6]),
-    part(box, paint("#3a3a42"), [BRIDGE.maxX, 0.5, 0], [0.3, 1, 6.6])
+    ...BRIDGES.flatMap((bridge) => [
+      flat("#b8925e", bridge.minX, bridge.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
+      ...[bridge.minX, bridge.maxX].map((x) => part(box, paint("#3a3a42"), [x, 0.5, 0], [0.3, 1, 6.6])),
+    ]),
+    ...makeRoadworks()
   );
   const dashes = [];
   for (let z = minZ + 1; z < maxZ; z += 3) {
@@ -246,6 +328,8 @@ export const makeCamden = () => {
   const boats = [
     { x: -17, color: "#b5342c" },
     { x: 18, color: "#2f6b45" },
+    { x: -41, color: "#3a5a9a" },
+    { x: 41, color: "#8a4a8a" },
   ];
   for (const { x, color } of boats) {
     town.add(
@@ -295,25 +379,32 @@ export const makeCamden = () => {
     part(new THREE.CylinderGeometry(ROUNDHOUSE.r, ROUNDHOUSE.r, 3, 20), paint("#9a7252"), [0, 1.5, 0]),
     part(new THREE.ConeGeometry(ROUNDHOUSE.r + 0.4, 2.4, 20), paint("#8a8d94"), [0, 4.2, 0])
   );
-  town.add(round);
 
   const markers = INTERACTABLES.map(({ id, x, z }) => makeMarker(id, x, z));
-  const canal = INTERACTABLES.find(({ id }) => id === "canal");
-  if (canal) {
+  for (const { id, x, z } of INTERACTABLES) {
+    if (!["canal", "hill", "heath"].includes(id)) continue;
+    const y = heightAt({ x, z });
     town.add(
-      part(box, paint("#5a3016"), [canal.x, 0.6, canal.z - 0.6], [0.15, 1.2, 0.15]),
-      part(box, paint("#f4efe4"), [canal.x, 1.2, canal.z - 0.6], [1.4, 0.8, 0.12])
+      part(box, paint("#5a3016"), [x, y + 0.6, z - 0.6], [0.15, 1.2, 0.15]),
+      part(box, paint("#f4efe4"), [x, y + 1.2, z - 0.6], [1.4, 0.8, 0.12])
     );
   }
-  town.add(...markers);
 
   const buildings = BUILDINGS.map(makeBuilding);
-  town.add(...buildings.map(({ group }) => group));
+  /** Everything big enough to be worth not drawing when he is nowhere near it. */
+  const scenery = [...buildings.map(({ group }) => group), ...PLOTS.map(makePlot), ...BIKE_PILES.map(makeBikePile), round];
+  town.add(...scenery);
+  // None of it ever moves, so work out where it all goes once and not for every frame.
+  town.updateMatrixWorld(true);
+  town.traverse((thing) => {
+    thing.matrixAutoUpdate = false;
+  });
+  town.add(...markers);
   const setSeason = (season: Season) => {
     const colours = SEASONS[season];
     for (const ground of grounds) ground.material.color.set(colours.ground);
     for (const road of roads) road.material.color.set(colours.road);
-    park.material.color.set(colours.park);
+    for (const patch of grass) patch.material.color.set(colours.park);
     leaves.material.color.set(colours.leaves);
     const isBare = season === "winter" || season === "snow";
     leaves.visible = !isBare;
@@ -322,7 +413,7 @@ export const makeCamden = () => {
     litter.visible = season === "spring" || season === "autumn";
     for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);
   };
-  return { town, buildings, markers, setSeason };
+  return { town, scenery, buildings, markers, setSeason };
 };
 
 export type LordGravyModel = {

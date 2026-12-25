@@ -2,7 +2,7 @@
 // because guessing from the make of the phone gets it wrong.
 
 /** From a full street down to the quietest it gets. */
-export const CROWD_SIZES = [28, 18, 12, 6];
+export const CROWD_SIZES = [48, 32, 20, 10];
 const SLOWEST_FPS = 45;
 const WINDOW_SECONDS = 3;
 /** One slow patch might be anything. Two in a row is a slow phone. */

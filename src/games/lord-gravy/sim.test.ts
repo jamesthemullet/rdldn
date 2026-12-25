@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  BIKE_PILES,
   BOUNDS,
-  BRIDGE,
+  BRIDGES,
   GRANULE_TINS,
+  HILL,
+  heightAt,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
@@ -267,7 +270,7 @@ describe("Camden", () => {
     const isPub = PUBS.some((pub) => pub.id === id);
     const isSnack = SNACKS.some((snack) => snack.id === id);
     // What these say depends on what he has already bought, so they aren't in a list.
-    if (!["punks", "tattoo", "bench"].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
+    if (!["punks", "tattoo", "bench", ...BIKE_PILES.map((pile) => pile.id)].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
     expect(isSnack).toBe(id in SNACK_WORDS);
   });
 
@@ -287,11 +290,17 @@ describe("Camden", () => {
     }
   });
 
-  it("only lets him cross the canal by the bridge", () => {
+  it("only lets him cross the canal by a bridge, and lets him use all of them", () => {
     const crossings = reachable.filter(([, z]) => z === 0).map(([x]) => x);
-    expect(crossings.length).toBeGreaterThan(0);
-    expect(Math.min(...crossings)).toBeGreaterThanOrEqual(BRIDGE.minX);
-    expect(Math.max(...crossings)).toBeLessThanOrEqual(BRIDGE.maxX);
+    const isOn = ({ minX, maxX }: (typeof BRIDGES)[number]) => (x: number) => x >= minX && x <= maxX;
+    for (const bridge of BRIDGES) expect(crossings.some(isOn(bridge))).toBe(true);
+    for (const x of crossings) expect(BRIDGES.some((bridge) => isOn(bridge)(x))).toBe(true);
+  });
+
+  it("only has one hill, with a flat bottom", () => {
+    expect(heightAt(HILL)).toBe(HILL.h);
+    expect(heightAt(START)).toBe(0);
+    expect(heightAt({ x: HILL.x + HILL.r, z: HILL.z })).toBe(0);
   });
 
   it("lets him into a pub by walking into its door", () => {

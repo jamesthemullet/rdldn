@@ -5,6 +5,11 @@ export const MAX_ENERGY = 6;
 export const STARTING_MONEY = 10;
 export const NIGHT_BUS_FARE = 3;
 export const SWING_SECONDS = 0.3;
+export const BIKE_PRICE = 2;
+export const BIKE_SECONDS = 30;
+const BIKE_BOOST = 1.9;
+/** Nobody can see a pea this far off, so it has a rest. */
+const PEA_NAPS_BEYOND = 50;
 
 const PLAYER_SPEED = 6.5;
 const PLAYER_RADIUS = 0.5;
@@ -89,6 +94,8 @@ export type Game = {
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
   queasyFor: number;
+  /** Seconds left on a hired bike. Not saved. */
+  bikeFor: number;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -98,6 +105,7 @@ export type GameEvent =
   | { type: "peaSquashed"; at: Point }
   | { type: "hurt" }
   | { type: "tin" }
+  | { type: "bikeDumped" }
   | { type: "tooWatery" }
   | { type: "thickened" }
   | { type: "gravyBeaten"; at: Point }
@@ -143,6 +151,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   tattoos: save?.tattoos ?? [],
   eggs: save?.eggs ?? [],
   queasyFor: 0,
+  bikeFor: 0,
   nearby: null,
 });
 
@@ -248,9 +257,10 @@ const movePlayer = (game: Game, wanted: Input, dt: number, solids: Block[]) => {
   const scale = push > 1 ? 1 / push : 1;
   player.moving = push > 0.1;
   if (player.moving) player.facing = Math.atan2(input.x, input.z);
+  const speed = PLAYER_SPEED * (game.bikeFor > 0 ? BIKE_BOOST : 1);
   const next = {
-    x: player.x + (player.moving ? input.x * scale * PLAYER_SPEED * dt : 0) + player.push.x * dt,
-    z: player.z + (player.moving ? input.z * scale * PLAYER_SPEED * dt : 0) + player.push.z * dt,
+    x: player.x + (player.moving ? input.x * scale * speed * dt : 0) + player.push.x * dt,
+    z: player.z + (player.moving ? input.z * scale * speed * dt : 0) + player.push.z * dt,
   };
   Object.assign(player, resolveCollisions(next, PLAYER_RADIUS, solids));
   const fade = Math.exp(-8 * dt);
@@ -295,6 +305,8 @@ const catchNightBus = (game: Game, world: World, random: () => number, by: Culpr
 /** Costs him some energy and knocks him back, or puts him on the night bus if that was the last of it. */
 export const hurtPlayer = (game: Game, from: Point, by: Culprit, world: World, random: () => number): GameEvent => {
   const { player } = game;
+  // Whatever got him, it got him off the bike.
+  game.bikeFor = 0;
   game.energy -= 1;
   if (game.energy <= 0) return catchNightBus(game, world, random, by);
   const gap = distance(from, player);
@@ -361,6 +373,13 @@ const stepTin = (game: Game, tin: Tin, dt: number): GameEvent[] => {
   return [{ type: "tin" }];
 };
 
+/** Hires a bike, or gets him a longer go on the one he's on. Returns false if he can't afford it. */
+export const hireBike = (game: Game): boolean => {
+  if (!pay(game, BIKE_PRICE)) return false;
+  game.bikeFor = BIKE_SECONDS;
+  return true;
+};
+
 /** Takes the money if he has it. Returns false if he can't afford it. */
 export const pay = (game: Game, price: number): boolean => {
   if (game.money < price) return false;
@@ -391,6 +410,10 @@ export const step = (
   const events: GameEvent[] = [];
   const { player } = game;
   movePlayer(game, input, dt, world.solids);
+  if (game.bikeFor > 0) {
+    game.bikeFor = Math.max(0, game.bikeFor - dt);
+    if (game.bikeFor === 0) events.push({ type: "bikeDumped" });
+  }
 
   if (input.ladle && player.swing === 0) {
     player.swing = SWING_SECONDS;
@@ -409,6 +432,7 @@ export const step = (
       }
       Object.assign(pea, { x: pea.home.x, z: pea.home.z });
     }
+    if (distance(pea, player) > PEA_NAPS_BEYOND) continue;
     movePea(pea, player, dt, world.solids, random);
 
     if (player.swing > 0 && isInLadleArc(player, pea)) {

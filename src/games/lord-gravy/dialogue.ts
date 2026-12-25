@@ -291,6 +291,20 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Chalk Farm station",
     lines: ["No chalk. No farm. No sodding trains."],
   },
+  hill: {
+    speaker: "The top of Primrose Hill",
+    lines: [
+      "You can see all of London from up here. Somewhere out there, somebody is microwaving a Yorkshire pudding.",
+      "A man in a £900 coat asks Lord Gravy to move, because he’s in his sunset. It’s two in the afternoon.",
+    ],
+  },
+  heath: {
+    speaker: "Dartmouth Park",
+    lines: [
+      "“Please keep dogs on a lead, children on a lead, and opinions about house prices to yourself.”",
+      "There’s a smell of roast beef on the wind. It’s either a pub or a barbecue that’s gone very well.",
+    ],
+  },
   canal: {
     speaker: "Regent’s Canal",
     lines: [
@@ -634,7 +648,22 @@ export const CHATS: [string, string][] = [
 export const sundaysLater = (sundays: number) =>
   sundays === 1 ? "One Sunday later…" : `${sundays} Sundays later. It was a big roast.`;
 
+/** The bikes don't reach London until the end of 2018, and he starts in 2016. */
+export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Conversation => ({
+  speaker: "A heap of Lime bikes",
+  lines: [
+    isRiding
+      ? "Lord Gravy, on a Lime bike, looks at some other Lime bikes. He could have a longer go."
+      : "They’re all lying across the pavement, as nature intended.",
+    wallet < price
+      ? `It’s ${money(price)} to unlock one. Lord Gravy hasn’t got ${money(price)}. He gives one a kick and it calls the police.`
+      : `These aren’t even in London until 2018. That’s how badly they were parked. ${money(price)} to unlock one.`,
+  ],
+});
+export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];
+
 export const QUIPS = {
+  bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],

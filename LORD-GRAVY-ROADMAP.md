@@ -89,11 +89,12 @@ Camden sets the standard that every other area copies.
 
 ### A bigger Camden
 About twice the size, so that the new pubs, jobs and finds have somewhere to go. Do this before the rest of "Things to do".
-- [ ] Only draw and move what is near him, so a bigger map doesn't slow phones down.
-- [ ] North: a road up to Primrose Hill, with a hill to stand on and a view. Leave room for Michael Nadra and York & Albany.
-- [ ] East and west: back streets, a longer canal path and a bigger market. Leave room for Guanabana and Yorkshire Burrito.
-- [ ] North-east: the way up to Dartmouth Park. Leave room for The Bull & Last.
-- [ ] Spread people over all of it, not just the High Street, and add night bus stops, tins and baddies to match.
+- [x] Only draw what is near him, so a bigger map doesn't slow phones down.
+- [x] North: a road up to Primrose Hill, with a hill to stand on and a view. Leave room for Michael Nadra and York & Albany.
+- [x] East and west: back streets, a longer canal path and a bigger market. Leave room for Guanabana and Yorkshire Burrito.
+- [x] North-east: the way up to Dartmouth Park. Leave room for The Bull & Last.
+- [x] Spread people over all of it, not just the High Street, and add night bus stops, tins and baddies to match.
+- [x] Lime bikes, dumped all over the pavement: £2 for 30 fast seconds, then he dumps it as well.
 
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.
