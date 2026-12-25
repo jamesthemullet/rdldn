@@ -1,12 +1,13 @@
 // Snatches of conversation from the people he passes. No graphics in here, so all of it can be tested.
 import type { Point } from "./camden";
 import type { Crowd, Walker } from "./crowd";
-import { CHATS, MUTTERINGS } from "./dialogue";
+import { CHATS, FESTIVE_MUTTERINGS, MUTTERINGS } from "./dialogue";
 
 const EARSHOT = 5;
 /** Once somebody is talking he can hear them from a little further off. */
 const OUT_OF_EARSHOT = 8;
 const LINE_SECONDS = 3.2;
+const FESTIVE_CHANCE = 0.6;
 
 type Bubble = { speaker: Walker; line: string; left: number };
 export type Overheard = {
@@ -17,10 +18,11 @@ export type Overheard = {
   quietFor: number;
   /** Lines still to come, so that nothing repeats until everything has been said. */
   mutterings: string[];
+  festive: string[];
   chats: [string, string][];
 };
 
-export const createOverheard = (): Overheard => ({ now: null, reply: null, quietFor: 3, mutterings: [], chats: [] });
+export const createOverheard = (): Overheard => ({ now: null, reply: null, quietFor: 3, mutterings: [], festive: [], chats: [] });
 
 const draw = <T>(left: T[], all: T[], random: () => number): T => {
   if (left.length === 0) left.push(...all);
@@ -34,6 +36,7 @@ export const stepOverheard = (
   crowd: Crowd,
   player: Point,
   dt: number,
+  isChristmas: boolean,
   random: () => number = Math.random
 ) => {
   if (heard.now) {
@@ -58,5 +61,9 @@ export const stepOverheard = (
     heard.reply = { speaker: speaker.friend, line: answer };
     return;
   }
-  heard.now = { speaker, line: draw(heard.mutterings, MUTTERINGS, random), left: LINE_SECONDS };
+  const line =
+    isChristmas && random() < FESTIVE_CHANCE
+      ? draw(heard.festive, FESTIVE_MUTTERINGS, random)
+      : draw(heard.mutterings, MUTTERINGS, random);
+  heard.now = { speaker, line, left: LINE_SECONDS };
 };

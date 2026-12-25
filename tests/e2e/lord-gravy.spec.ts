@@ -264,6 +264,19 @@ for (const [date, shown] of [
   });
 }
 
+test("there is mulled wine at Christmas, and none in January", async ({ page }) => {
+  await startWith({ x: 9.5, z: 23.1, money: 10 })(page);
+  await page.goto("/games/lord-gravy?date=2016-12-25");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£5)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5");
+  await expect(page.locator("#energy-text")).toHaveText("4 of 6");
+
+  await page.goto("/games/lord-gravy?date=2017-01-15");
+  await expect(page.locator("#date")).toHaveText("Sun 15 Jan 2017", { timeout: 30_000 });
+  await expect(page.locator("#prompt")).toHaveText("");
+});
+
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);
   await page.goto("/games/lord-gravy");

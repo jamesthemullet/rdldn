@@ -61,7 +61,7 @@ Camden sets the standard that every other area copies.
 - [x] Snacks restore a little energy, now that repeat roasts can't.
 - [x] A nap on a bench tops him up, so a skint player is never stuck. It doesn't move time on: only a roast does that.
 - [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in. Snow is rare: one Sunday a year at most, starting with the first.
-- [ ] A list of dated events, and the first one: Christmas 2016, with mulled wine.
+- [x] A list of dated events, and the first one: Christmas 2016, with mulled wine.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do
@@ -81,6 +81,9 @@ Camden sets the standard that every other area copies.
 - [ ] The Bull & Last, Dartmouth Park (8.14)
 - [ ] Yorkshire Burrito, Camden (7.15). Moved up from Expansion 4, because it has moved to Camden. Lord Gravy is appalled by the market's knock-off wrap once he has had the real thing.
 - [ ] York & Albany, Camden (7.03) †, with the first haunting: it serves him once, and is boarded up when he comes back.
+
+### Traffic
+- [ ] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Move Dave's customers out of the road.
 
 ### Stop and play
 - [ ] 🛑 James reads the new words, using the Meh button, about five pubs at a time.
