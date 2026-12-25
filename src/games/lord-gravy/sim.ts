@@ -85,6 +85,8 @@ export type Game = {
   sundays: number;
   /** Ids of his tattoos. */
   tattoos: string[];
+  /** Easter eggs he has already found, by index. Emptied when time moves on. */
+  eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
   queasyFor: number;
   nearby: Interactable | null;
@@ -111,6 +113,7 @@ export type Save = {
   shiftsWorked: number;
   sundays: number;
   tattoos: string[];
+  eggs: number[];
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -138,11 +141,12 @@ export const createGame = (world: World, save?: Save): Game => ({
   shiftsWorked: save?.shiftsWorked ?? 0,
   sundays: save?.sundays ?? 0,
   tattoos: save?.tattoos ?? [],
+  eggs: save?.eggs ?? [],
   queasyFor: 0,
   nearby: null,
 });
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, tattoos }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, tattoos, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -153,6 +157,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   shiftsWorked,
   sundays,
   tattoos,
+  eggs,
 });
 
 /** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
@@ -169,8 +174,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
     }
     if (!isNumber(granules) || !isNumber(shiftsWorked) || !Array.isArray(eatenAt)) return undefined;
     // The calendar came later still, so give older saves a Sunday for each roast.
-    const { sundays = eatenAt.length, tattoos = [] } = data;
-    if (!isNumber(sundays) || !Array.isArray(tattoos)) return undefined;
+    const { sundays = eatenAt.length, tattoos = [], eggs = [] } = data;
+    if (!isNumber(sundays) || !Array.isArray(tattoos) || !Array.isArray(eggs)) return undefined;
     return {
       x: clamp(x, BOUNDS.minX, BOUNDS.maxX),
       z: clamp(z, BOUNDS.minZ, BOUNDS.maxZ),
@@ -182,6 +187,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       sundays: Math.max(0, Math.round(sundays)),
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
+      eggs: eggs.filter(isNumber),
     };
   } catch {
     return undefined;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sundayAfter } from "./calendar";
 import { INTERACTABLES, PEA_HOMES, PUDDLE_HOMES, SOLIDS } from "./camden";
 import { SIGNS, SNACK_WORDS } from "./dialogue";
-import { EVENT_PLACES, eventOn } from "./events";
+import { EVENT_PLACES, easterSunday, eventOn } from "./events";
 import { CUSTOMERS, DAVE } from "./quest";
 import { PEA_SIGHT, PUDDLE_SIGHT, resolveCollisions } from "./sim";
 
@@ -14,14 +14,29 @@ describe("dated events", () => {
   });
 
   it("comes round again the year after, on two or three Sundays", () => {
-    const next = Array.from({ length: 52 }, (_, i) => sundayAfter(i + 10)).filter((date) => eventOn(date));
+    const next = Array.from({ length: 52 }, (_, i) => sundayAfter(i + 10)).filter(
+      (date) => eventOn(date) === "christmas"
+    );
     expect(next.length).toBeGreaterThanOrEqual(2);
     expect(next.length).toBeLessThanOrEqual(3);
   });
 });
 
-describe("what Christmas puts on the street", () => {
-  const { solids, interactables } = EVENT_PLACES.christmas;
+describe("Easter and Mother's Day", () => {
+  it.each(["2017-04-16", "2018-04-01", "2019-04-21", "2020-04-12", "2021-04-04", "2024-03-31", "2026-04-05"])(
+    "knows Easter is on %s",
+    (date) => {
+      expect(easterSunday(Number(date.slice(0, 4))).toISOString().slice(0, 10)).toBe(date);
+      expect(eventOn(new Date(date))).toBe("easter");
+    }
+  );
+
+  it.each(["2017-03-26", "2018-03-11", "2019-03-31", "2020-03-22"])("knows Mother's Day is on %s", (date) => {
+    expect(eventOn(new Date(date))).toBe("mothers-day");
+  });
+});
+
+describe.each(Object.entries(EVENT_PLACES))("what %s puts on the street", (_, { solids, interactables }) => {
 
   it.each(interactables)("leaves room to stand at $label, with something to say", (thing) => {
     expect(resolveCollisions(thing, 0.5, [...SOLIDS, ...solids])).toEqual({ x: thing.x, z: thing.z });

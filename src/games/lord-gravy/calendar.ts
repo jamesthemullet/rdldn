@@ -1,4 +1,5 @@
 // It is always Sunday. Each roast moves time on to another one.
+import { eventOn } from "./events";
 
 /** Sunday 18 December 2016. Months count from 0. */
 const FIRST_SUNDAY = Date.UTC(2016, 11, 18);
@@ -15,8 +16,12 @@ export const sundaysUntil = (date: string | null): number | null => {
   return Number.isNaN(sundays) ? null : sundays;
 };
 
-/** How many Sundays a roast takes: one, and occasionally two. */
-export const sundaysToSleepOff = (random: () => number = Math.random) => (random() < LIE_IN_CHANCE ? 2 : 1);
+/** How many Sundays a roast takes: one, and occasionally two. He never sleeps through the whole of an event. */
+export const sundaysToSleepOff = (sundays: number, random: () => number = Math.random) => {
+  const [today, next, afterThat] = [0, 1, 2].map((ahead) => eventOn(sundayAfter(sundays + ahead)));
+  const wouldMissIt = next !== null && next !== today && next !== afterThat;
+  return random() < LIE_IN_CHANCE && !wouldMissIt ? 2 : 1;
+};
 
 // Always London's date, wherever the player is.
 const format = new Intl.DateTimeFormat("en-GB", {
