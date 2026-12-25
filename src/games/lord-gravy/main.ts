@@ -81,7 +81,7 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createMeh } from "./meh";
-import { createOverheard, stepOverheard } from "./overheard";
+import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -124,6 +124,7 @@ import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./vi
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
 const MEH_KEY = "lord-gravy-meh-v1";
+const HEARD_KEY = "lord-gravy-heard-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
@@ -202,7 +203,7 @@ const start = () => {
   const crowd = createCrowd();
   const standers = createStanders();
   const traffic = createAllTraffic(WORLD);
-  const overheard = createOverheard();
+  const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
@@ -224,6 +225,7 @@ const start = () => {
     const refund = visit?.hasOrdered ? (pubNow()?.roast?.price ?? 0) : 0;
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
     write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
+    write(HEARD_KEY, JSON.stringify(overheard.said));
   };
   const meh = createMeh(
     {
