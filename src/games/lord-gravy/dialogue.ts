@@ -561,6 +561,20 @@ export const SIGNS: Record<string, Conversation> = {
       "A man in a £900 coat asks Lord Gravy to move, because he’s in his sunset. It’s two in the afternoon.",
     ],
   },
+  "parliament-hill": {
+    speaker: "The top of Parliament Hill",
+    lines: [
+      "All of London again, but from further away, so it’s worth more. A kite has got stuck on Lord Gravy’s crown.",
+      "“Is that a real king?” says a child. “No, darling,” says her mother. “It’s a man who reviews gravy.”",
+    ],
+  },
+  "regents-park": {
+    speaker: "Regent’s Park",
+    lines: [
+      "“No ball games. No barbecues. No gravy within 50 metres of the lake.” They know he’s coming.",
+      "There’s a terrible roar. It’s either a lion at the zoo or a man who’s just seen the price of an ice cream.",
+    ],
+  },
   heath: {
     speaker: "Dartmouth Park",
     lines: [
@@ -952,7 +966,7 @@ export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Con
 });
 /** In the order of PICNICS. The short one stays on the screen while he walks. */
 const PICNIC_WORDS = [
-  { place: "the picnic below Primrose Hill", way: "Over the bridge, left at the second crossroads" },
+  { place: "the picnic below Parliament Hill", way: "Over the bridge, left at the second crossroads" },
   { place: "the picnic by Dartmouth Park", way: "Right to the top of the High Street, then right" },
 ];
 export const gravyRunOffer = (to: number, fullPay: number, tip: number): Conversation => ({

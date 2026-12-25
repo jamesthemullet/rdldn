@@ -1,6 +1,6 @@
 // What goes along the road, and the lights that stop it.
 import * as THREE from "three";
-import { CROSSINGS, MAIN_ROAD } from "./camden";
+import type { Road } from "./camden";
 import { ball, box, copies, makeSign, paint, part, shadow, type Vec } from "./models";
 import { merge, type Piece } from "./person-model";
 import { canWalk, type Kind, SIZES, type Traffic, type Vehicle } from "./traffic";
@@ -106,21 +106,21 @@ const makeVehicle = ({ kind, id, direction }: Vehicle) => {
 };
 
 /** Black and white, with a light at each end. */
-const makeCrossings = () => {
+const makeCrossings = ({ minZ, maxZ, crossings }: Road) => {
   const root = new THREE.Group();
-  const stripes = CROSSINGS.flatMap(({ x, halfWidth }) => {
+  const stripes = crossings.flatMap(({ x, halfWidth }) => {
     const across = halfWidth - 0.6;
     const count = Math.floor((across * 2) / 1);
     return Array.from({ length: count }, (_, i) => ({
-      at: [x - across + (i + 0.5) * ((across * 2) / count), 0.042, (MAIN_ROAD.minZ + MAIN_ROAD.maxZ) / 2] as Vec,
-      size: [0.5, 0.02, MAIN_ROAD.maxZ - MAIN_ROAD.minZ - 0.3] as Vec,
+      at: [x - across + (i + 0.5) * ((across * 2) / count), 0.042, (minZ + maxZ) / 2] as Vec,
+      size: [0.5, 0.02, maxZ - minZ - 0.3] as Vec,
     }));
   });
   const red = new THREE.MeshBasicMaterial({ color: "#ff3b2f" });
   const green = new THREE.MeshBasicMaterial({ color: "#35e06a" });
   root.add(copies(box, "#f4f4f0", stripes));
-  for (const { x, halfWidth } of CROSSINGS) {
-    for (const [dx, z] of [[-halfWidth, MAIN_ROAD.minZ - 0.35], [halfWidth, MAIN_ROAD.maxZ + 0.35]]) {
+  for (const { x, halfWidth } of crossings) {
+    for (const [dx, z] of [[-halfWidth, minZ - 0.35], [halfWidth, maxZ + 0.35]]) {
       root.add(
         part(box, RUBBER, [x + dx, 1.1, z], [0.12, 2.2, 0.12]),
         part(box, RUBBER, [x + dx, 2.4, z], [0.4, 0.95, 0.3]),
@@ -136,9 +136,9 @@ const makeCrossings = () => {
   return { root, show };
 };
 
-export const makeTraffic = () => {
+export const makeTraffic = (road: Road) => {
   const root = new THREE.Group();
-  const crossings = makeCrossings();
+  const crossings = makeCrossings(road);
   root.add(crossings.root);
   const models = new Map<number, ReturnType<typeof makeVehicle>>();
   const draw = (traffic: Traffic, isInView: (vehicle: Vehicle) => boolean) => {

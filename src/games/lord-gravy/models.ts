@@ -12,12 +12,12 @@ import {
   BURRITO_STALL,
   type Building,
   CANAL,
-  HILL,
+  HILLS,
   heightAt,
   INTERACTABLES,
-  MAIN_ROAD,
   PARKS,
   type Point,
+  ROADS,
   ROUNDHOUSE,
   STALLS,
   TREES,
@@ -229,15 +229,15 @@ const makeLitter = () =>
     )
   );
 
-const makeHill = () => {
-  const slope = new THREE.RingGeometry(0.01, HILL.r, 40, 14).rotateX(-Math.PI / 2);
+const makeHill = (hill: (typeof HILLS)[number]) => {
+  const slope = new THREE.RingGeometry(0.01, hill.r, 40, 14).rotateX(-Math.PI / 2);
   const spots = slope.getAttribute("position");
   for (let i = 0; i < spots.count; i += 1) {
-    const at = { x: HILL.x + spots.getX(i), z: HILL.z + spots.getZ(i) };
+    const at = { x: hill.x + spots.getX(i), z: hill.z + spots.getZ(i) };
     spots.setY(i, heightAt(at));
   }
   // Just above the grass it stands on.
-  return part(slope, paint("#6aa84f"), [HILL.x, 0.025, HILL.z]);
+  return part(slope, paint("#6aa84f"), [hill.x, 0.025, hill.z]);
 };
 
 const LIME = paint("#7be01f");
@@ -342,9 +342,8 @@ export const makeCamden = () => {
   const roads = [
     flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
-    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, MAIN_ROAD.minZ, MAIN_ROAD.maxZ, CROSS_ROAD),
-    flat("#5a5a62", minX - BEYOND, maxX + BEYOND, -42, -38, CROSS_ROAD),
-    // The back streets. The west one stops at the bottom of the hill.
+    ...ROADS.map((road) => flat("#5a5a62", minX - BEYOND, maxX + BEYOND, road.minZ, road.maxZ, CROSS_ROAD)),
+    // The back streets. The west one stops at the edge of the Heath.
     flat("#5a5a62", -35, -31, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -35, -31, -42, CANAL.minZ, ROAD),
     flat("#5a5a62", 31, 35, CANAL.maxZ, maxZ + BEYOND, ROAD),
@@ -352,7 +351,7 @@ export const makeCamden = () => {
   ];
   const grass = [
     ...PARKS.map((park) => flat("#6aa84f", park.minX, park.maxX, park.minZ, park.maxZ, 0.02)),
-    makeHill(),
+    ...HILLS.map(makeHill),
   ];
   const litter = makeLitter();
   town.add(
@@ -360,6 +359,8 @@ export const makeCamden = () => {
     ...roads,
     ...grass,
     litter,
+    // The path through the parks, from Primrose Hill over the canal.
+    ...[[-9, CANAL.minZ], [CANAL.maxZ, 17], [20.6, maxZ]].map(([from, to]) => flat("#d8c49a", -60, -56, from, to, 0.03)),
     flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
     ...BRIDGES.flatMap((bridge) => [
       flat("#b8925e", bridge.minX, bridge.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
@@ -369,7 +370,7 @@ export const makeCamden = () => {
   );
   const dashes = [];
   for (let z = minZ + 1; z < maxZ; z += 3) {
-    const isOnCrossing = z > MAIN_ROAD.minZ - 1 && z < MAIN_ROAD.maxZ + 1;
+    const isOnCrossing = ROADS.some((road) => z > road.minZ - 1 && z < road.maxZ + 1);
     if (Math.abs(z) > 4 && !isOnCrossing) dashes.push({ at: [0, 0.03, z] as Vec, size: [0.2, 0.02, 1.4] as Vec });
   }
   town.add(copies(box, "#e9d26a", dashes));
@@ -379,6 +380,7 @@ export const makeCamden = () => {
     { x: 18, color: "#2f6b45" },
     { x: -41, color: "#3a5a9a" },
     { x: 41, color: "#8a4a8a" },
+    { x: -69, color: "#c9a23a" },
   ];
   for (const { x, color } of boats) {
     town.add(
@@ -431,7 +433,7 @@ export const makeCamden = () => {
 
   const markers = [...INTERACTABLES, ...BIKE_PLACES.interactables].map(({ id, x, z }) => makeMarker(id, x, z));
   for (const { id, x, z } of INTERACTABLES) {
-    if (!["canal", "hill", "heath"].includes(id)) continue;
+    if (!["canal", "hill", "parliament-hill", "regents-park", "heath"].includes(id)) continue;
     const y = heightAt({ x, z });
     town.add(
       part(box, paint("#5a3016"), [x, y + 0.6, z - 0.6], [0.15, 1.2, 0.15]),

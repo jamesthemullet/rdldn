@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
-import { BOUNDS, BUILDINGS, GRANULE_TINS, HILL, heightAt, INTERACTABLES, type Point, PUNKS } from "./camden";
+import { BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS, ROADS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
@@ -28,7 +28,7 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
-/** How much further back the camera goes for the view from the top of Primrose Hill. */
+/** How much further back the camera goes for the view from the top of a hill. */
 const HILL_VIEW = 0.6;
 const SPLAT_SECONDS = 6;
 const SKY = new THREE.Color("#bcd9e4");
@@ -49,7 +49,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Crowd; traffic: Traffic; run: Run | null }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Crowd; traffic: Traffic[]; run: Run | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -90,7 +90,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = BUILDINGS.find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
-  const road = makeTraffic();
+  const roads = ROADS.map(makeTraffic);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -170,7 +170,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(road.root, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(...roads.map(({ root }) => root), ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -326,7 +326,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     zoom = shouldJump ? zoomTarget : THREE.MathUtils.damp(zoom, zoomTarget, 12, dt);
     shouldJump = false;
     // Follows the height the camera has got to, so it eases back as he climbs.
-    reach = zoom * (1 + (HILL_VIEW * (lookAt.y - 1)) / HILL.h);
+    reach = zoom * (1 + (HILL_VIEW * (lookAt.y - 1)) / PRIMROSE_HILL.h);
     centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
     camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, reach);
     // The mist moves back as the camera does, or zooming out would just show fog.
@@ -376,7 +376,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd);
-      road.draw(traffic, isInView);
+      roads.forEach((road, i) => {
+        road.draw(traffic[i], isInView);
+      });
       drawSnow(game.player);
       easter.draw(game);
       if (eventNow === "halloween") halloween.draw(time, calm);

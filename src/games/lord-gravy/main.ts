@@ -8,6 +8,7 @@ import {
   PEA_HOMES,
   PICNICS,
   PUDDLE_HOMES,
+  ROADS,
   SOLIDS,
   START,
 } from "./camden";
@@ -201,7 +202,7 @@ const start = () => {
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
-  const traffic = createTraffic();
+  const traffic = ROADS.map(createTraffic);
   const overheard = createOverheard();
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -862,10 +863,10 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
-      stepCrowd(crowd, game, STEP_SECONDS, Math.random, canWalk(traffic));
+      stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
       if (!visit && !talk.isOpen()) {
         const people = isOnBeat(quest) ? [...crowd, quest.officer] : crowd;
-        stepTraffic(traffic, game, people, world, STEP_SECONDS).forEach(handleTraffic);
+        for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS).forEach(handleTraffic);
       }
       if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));

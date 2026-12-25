@@ -1,5 +1,5 @@
-// Cars, buses and the rest, on the road across Camden. No graphics in here, so all of it can be tested.
-import { type Block, BOUNDS, CROSSINGS, MAIN_ROAD, type Point } from "./camden";
+// Cars, buses and the rest, on the roads across Camden. No graphics in here, so all of it can be tested.
+import { type Block, BOUNDS, type Point, ROADS, type Road } from "./camden";
 import { type Game, type GameEvent, hurtPlayer, PEA_RESPAWN_SECONDS, resolveCollisions, type World } from "./sim";
 
 export type Kind = "car" | "cab" | "van" | "lorry" | "bus" | "cyclist" | "tanker";
@@ -16,12 +16,14 @@ export const SIZES: Record<Kind, { length: number; width: number; speed: number 
 const MIX: [Kind, number][] = [["car", 45], ["cab", 18], ["van", 14], ["cyclist", 14], ["lorry", 7], ["tanker", 2]];
 
 /** Everyone drives on the left. */
-const LANES = [
-  { z: MAIN_ROAD.minZ + 1, direction: 1 },
-  { z: MAIN_ROAD.maxZ - 0.9, direction: -1 },
-] as const;
+const lanesOf = ({ minZ, maxZ }: Road) =>
+  [
+    { z: minZ + 1, direction: 1 },
+    { z: maxZ - 0.9, direction: -1 },
+  ] as const;
 /** Where they come from and go to, well out of sight. */
-const EDGE = BOUNDS.maxX + 24;
+const WEST = BOUNDS.minX - 24;
+const EAST = BOUNDS.maxX + 24;
 const BUSES_AT_ONCE = 3;
 
 const BRAKES = 7;
@@ -48,7 +50,9 @@ export type Vehicle = Point & {
   speed: number;
   hasBeeped: boolean;
 };
+/** What is on one road. */
 export type Traffic = {
+  road: Road;
   vehicles: Vehicle[];
   /** Seconds through the lights. */
   clock: number;
@@ -66,11 +70,13 @@ export type TrafficEvent =
   | { type: "tanker" }
   | { type: "peaRunOver"; at: Point };
 
-export const createTraffic = (): Traffic => ({
+/** The second number is for Array.map, so that the lights and buses aren't in step on every road. */
+export const createTraffic = (road: Road = ROADS[0], i = 0): Traffic => ({
+  road,
   vehicles: [],
-  clock: 0,
+  clock: (i * 11) % CYCLE,
   nextIn: [0.5, 1.5],
-  busesIn: 25,
+  busesIn: 25 + i * 30,
   busesDue: 0,
   busLane: 0,
   nextId: 0,
@@ -105,8 +111,8 @@ const arrive = (traffic: Traffic, dt: number, random: () => number) => {
     const isBusLane = traffic.busesDue > 0 && traffic.busLane === lane;
     traffic.nextIn[lane] -= dt;
     if (traffic.nextIn[lane] > 0 && !isBusLane) continue;
-    const { z, direction } = LANES[lane];
-    const start = -direction * EDGE;
+    const { z, direction } = lanesOf(traffic.road)[lane];
+    const start = direction === 1 ? WEST : EAST;
     const kind = isBusLane ? "bus" : pickKind(random);
     const hasRoom = traffic.vehicles.every(
       (other) =>
@@ -146,9 +152,13 @@ const drive = (traffic: Traffic, vehicle: Vehicle, player: Point, people: Point[
   const events: TrafficEvent[] = [];
   let wanted = usual;
 
-  for (const { x, halfWidth } of CROSSINGS) {
+  const { minZ, maxZ, crossings } = traffic.road;
+  for (const { x, halfWidth } of crossings) {
     // Some people take their time, so a green light isn't enough.
-    const isBusy = people.some((person) => Math.abs(person.x - x) < halfWidth && person.z > MAIN_ROAD.minZ - 0.3 && person.z < MAIN_ROAD.maxZ + 0.3);
+    const isBusy = people.some((person) => Math.abs(person.x - x) < halfWidth && person.z > minZ - 0.3 && person.z < maxZ + 0.3);
+    // Caught in the middle, so it waits there until everybody is over.
+    const isInMiddle = Math.abs(vehicle.x - x) < halfWidth + length / 2;
+    if (isInMiddle && vehicle.speed < 0.5 && (isBusy || canWalk(traffic))) wanted = 0;
     if (isBusy || !canCarsGo(traffic)) {
       const toLine = (x - direction * (halfWidth + 0.8) - vehicle.x) * direction - length / 2;
       // Too late to stop, so it carries on. That's what amber is for.
@@ -201,7 +211,7 @@ export const stepTraffic = (
   const events: TrafficEvent[] = [];
   traffic.clock = (traffic.clock + dt) % CYCLE;
   arrive(traffic, dt, random);
-  const inRoad = people.filter(({ z }) => z > MAIN_ROAD.minZ - 1 && z < MAIN_ROAD.maxZ + 1);
+  const inRoad = people.filter(({ z }) => z > traffic.road.minZ - 1 && z < traffic.road.maxZ + 1);
 
   for (const vehicle of traffic.vehicles) {
     events.push(...drive(traffic, vehicle, player, inRoad, dt));
@@ -224,7 +234,7 @@ export const stepTraffic = (
     }
     Object.assign(player, resolveCollisions(player, PLAYER_RADIUS, [blockOf(vehicle), ...world.solids]));
   }
-  traffic.vehicles = traffic.vehicles.filter(({ x, direction }) => x * direction < EDGE + 1);
+  traffic.vehicles = traffic.vehicles.filter(({ x, direction }) => (direction === 1 ? x < EAST + 1 : x > WEST - 1));
   if (traffic.hasSeenTanker && !traffic.vehicles.some(({ kind }) => kind === "tanker")) traffic.hasSeenTanker = false;
   return events;
 };

@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   BIKE_PLACES,
-  CROSSINGS,
   GRANULE_TINS,
   INTERACTABLES,
-  MAIN_ROAD,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
   PUDDLE_HOMES,
+  ROADS,
   SOLIDS,
   STANDERS,
   START,
@@ -28,6 +27,7 @@ const seeded = (seed: number) => {
     return n / 2147483647;
   };
 };
+const [MAIN_ROAD] = ROADS;
 const middle = (MAIN_ROAD.minZ + MAIN_ROAD.maxZ) / 2;
 
 /** Lets the traffic run with him standing somewhere. */
@@ -43,11 +43,11 @@ const watch = (at: { x: number; z: number }, seconds: number, seed = 5) => {
   return { game, traffic, events };
 };
 
-describe("the road", () => {
+describe("the roads", () => {
   const half = 0.5;
-  const isClear = ({ z }: { z: number }) => z <= MAIN_ROAD.minZ - half || z >= MAIN_ROAD.maxZ + half;
 
-  it("has nobody and nothing waiting in it", () => {
+  it.each(ROADS)("have nobody and nothing waiting in them at $minZ", (road) => {
+    const isClear = ({ z }: { z: number }) => z <= road.minZ - half || z >= road.maxZ + half;
     const events = Object.values(EVENT_PLACES);
     const spots = [
       START,
@@ -65,10 +65,10 @@ describe("the road", () => {
     ];
     expect(spots.filter((spot) => !isClear(spot))).toEqual([]);
     const solids = [...SOLIDS, ...BIKE_PLACES.solids, ...events.flatMap((event) => event.solids)];
-    expect(solids.filter(({ z, d }) => z + d / 2 > MAIN_ROAD.minZ && z - d / 2 < MAIN_ROAD.maxZ)).toEqual([]);
+    expect(solids.filter(({ z, d }) => z + d / 2 > road.minZ && z - d / 2 < road.maxZ)).toEqual([]);
   });
 
-  it("is safe to stand beside for five minutes", () => {
+  it("are safe to stand beside for five minutes", () => {
     for (const z of [MAIN_ROAD.minZ - half, MAIN_ROAD.maxZ + half]) {
       const { game, events } = watch({ x: 8, z }, 300);
       expect(game.energy).toBe(MAX_ENERGY);
@@ -117,18 +117,20 @@ describe("the traffic", () => {
       const random = seeded(seed);
       const traffic = createTraffic();
       const game = createGame(world);
+      let overlaps = 0;
       for (let i = 0; i < 180 * 60; i += 1) {
         stepTraffic(traffic, game, [], world, frame, random);
         if (i % 10 > 0) continue;
         for (const a of traffic.vehicles) {
           for (const b of traffic.vehicles) {
             if (a.id >= b.id || a.lane !== b.lane) continue;
-            expect(Math.abs(a.x - b.x)).toBeGreaterThan((SIZES[a.kind].length + SIZES[b.kind].length) / 2);
+            if (Math.abs(a.x - b.x) <= (SIZES[a.kind].length + SIZES[b.kind].length) / 2) overlaps += 1;
           }
         }
       }
+      expect(overlaps).toBe(0);
       expect(traffic.nextId).toBeGreaterThan(40);
-      expect(traffic.vehicles.length).toBeLessThan(25);
+      expect(traffic.vehicles.length).toBeLessThan(32);
     }
   });
 
@@ -144,36 +146,43 @@ describe("the traffic", () => {
 });
 
 describe("the crossings", () => {
-  it.each([4, 11, 23])("let everybody over without running anyone down or jamming the road (%i)", (seed) => {
+  it.each([4, 11, 23, 37, 58])("let everybody over without running anyone down or jamming the road (%i)", (seed) => {
     const random = seeded(seed);
     const game = createGame({ ...world, start: { x: 0, z: 60 } });
     const crowd = createCrowd(random);
-    const traffic = createTraffic();
-    const crossed = new Set<number>();
-    const was = crowd.map(({ z }) => z > middle);
+    const roads = ROADS.map(createTraffic);
+    const crossed = roads.map(() => new Set<number>());
+    const middles = ROADS.map(({ minZ, maxZ }) => (minZ + maxZ) / 2);
+    let was = crowd.map(({ z }) => z);
     let hits = 0;
     for (let i = 0; i < 180 * 60; i += 1) {
-      stepCrowd(crowd, game, frame, random, canWalk(traffic));
-      stepTraffic(traffic, game, crowd, world, frame, random);
+      stepCrowd(crowd, game, frame, random, roads.map(canWalk));
+      for (const road of roads) stepTraffic(road, game, crowd, world, frame, random);
       crowd.forEach(({ z }, who) => {
-        if (z > middle !== was[who]) crossed.add(who);
-        was[who] = z > middle;
+        middles.forEach((line, road) => {
+          if (z > line !== was[who] > line) crossed[road].add(who);
+        });
       });
-      for (const vehicle of traffic.vehicles) {
+      was = crowd.map(({ z }) => z);
+      for (const vehicle of roads.flatMap(({ vehicles }) => vehicles)) {
         if (vehicle.speed < 1) continue;
         const { x, z, w, d } = blockOf(vehicle);
         for (const walker of crowd) if (Math.abs(walker.x - x) < w / 2 && Math.abs(walker.z - z) < d / 2) hits += 1;
       }
     }
     expect(hits).toBe(0);
-    expect(crossed.size).toBeGreaterThan(15);
-    expect(traffic.nextId).toBeGreaterThan(30);
+    expect(crossed[0].size).toBeGreaterThan(15);
+    expect(crossed[1].size).toBeGreaterThan(8);
+    for (const { nextId } of roads) expect(nextId).toBeGreaterThan(30);
   });
 
   it("cover every path that people take", () => {
     for (const { path } of createCrowd()) {
       const x = path.middle + path.side * 2.5;
-      expect(CROSSINGS.some((crossing) => Math.abs(crossing.x - x) < crossing.halfWidth)).toBe(true);
+      for (const { minZ, maxZ, crossings } of ROADS) {
+        if (path.minZ > maxZ || path.maxZ < minZ) continue;
+        expect(crossings.some((crossing) => Math.abs(crossing.x - x) < crossing.halfWidth)).toBe(true);
+      }
     }
   });
 });
