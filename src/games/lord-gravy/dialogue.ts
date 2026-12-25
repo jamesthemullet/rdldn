@@ -474,16 +474,24 @@ export const FULLY_BOOKED: Conversation = {
   ],
 };
 
-export const mothersDayFull = (id: string, tableAt?: string): Conversation => ({
-  speaker: PUB_WORDS[id].name,
+const NO_TABLE = [
+  "“Do you seriously think you’ll get a table on Mother’s Day? Fool.”",
+  "“A table? On Mother’s Day? I booked this in the womb, you muppet.”",
+  "“No booking, on Mother’s Day? And you’ve come dressed as a king. King of what, bad planning?”",
+  "“It’s Mother’s Day, you absolute turnip. Have you even rung yours?”",
+];
+/** Said by a customer, so that no real pub's staff are made out to be rude. */
+export const mothersDayFull = (tableAt?: string, random: () => number = Math.random): Conversation => ({
+  speaker: "Somebody’s mum",
   lines: [
-    "Fully booked. It’s Mother’s Day. There’s a mum at every table and one on the fruit machine.",
+    NO_TABLE[Math.floor(random() * NO_TABLE.length)],
     tableAt
-      ? `Good news: ${PUB_WORDS[tableAt].name} has had a cancellation. Somebody forgot to tell their mum.`
-      : "Lord Gravy offers to be somebody’s mum. Nobody takes him up on it.",
+      ? `“${PUB_WORDS[tableAt].name} has had a cancellation. Go on, sod off. And stand up straight.”`
+      : "“There isn’t a table left in Camden. Go home and ring your mother.”",
   ],
 });
-export const MOTHERS_DAY_TABLE = "One table left. It was for somebody’s mum, but they’ve had words.";
+export const MOTHERS_DAY_TABLE =
+  "One table left. Somebody forgot to tell their mum. She’s outside, and she knows whose table this was.";
 
 export const ALL_EGGS: Conversation = {
   speaker: "The Easter Egg Hunt",

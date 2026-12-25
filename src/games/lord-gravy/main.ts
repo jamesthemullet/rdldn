@@ -288,7 +288,7 @@ const start = () => {
     const isMothersDay = event === "mothers-day";
     const tableAt = mothersDayTable(quest, game.eatenAt);
     if (isMothersDay && id !== tableAt) {
-      talk.open(mothersDayFull(id, tableAt));
+      talk.open(mothersDayFull(tableAt));
       return;
     }
     const offer = roastOffer(id, roast.price, game.money);
