@@ -30,8 +30,7 @@ import {
   EVENT_MUTTERINGS,
   eggFound,
   elonBeaten,
-  FORK_OFFER,
-  FORK_TAKEN,
+  FORK,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
@@ -500,7 +499,7 @@ const start = () => {
     }
     // Dumped outside, blocking the door.
     game.bikeFor = 0;
-    visit = startVisit(id, game.player.hasFork);
+    visit = startVisit(id);
     controls.release();
     renderer.jumpToPlayer();
     // Where there's no roast there's a job, so offer it straight away.
@@ -518,20 +517,6 @@ const start = () => {
     saveNow();
   };
 
-  const borrowFork = (room: Visit) => {
-    talk.open({
-      ...FORK_OFFER,
-      action: {
-        label: "Borrow it",
-        run: () => {
-          game.player.hasFork = true;
-          room.hasSpareFork = false;
-          talk.open(FORK_TAKEN);
-        },
-      },
-    });
-  };
-
   const handleVisit = (event: VisitEvent, room: Visit) => {
     if (event.type === "leave") {
       leavePub(room.pubId);
@@ -547,7 +532,7 @@ const start = () => {
     if (event.id === "bar") goToBar(pub, room);
     else if (event.id === "dinner") eat(pub, room);
     else if (event.id === "wall") talk.open(wall);
-    else if (event.id === "fork") borrowFork(room);
+    else if (event.id === "fork") talk.open(FORK);
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 

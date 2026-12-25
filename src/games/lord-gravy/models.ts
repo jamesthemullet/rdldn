@@ -422,8 +422,6 @@ export type LordGravyModel = {
   root: THREE.Group;
   body: THREE.Group;
   arm: THREE.Group;
-  /** The end of the arm. Hidden once he has something longer. */
-  ladle: THREE.Group;
   legs: THREE.Mesh[];
   /** By id, all hidden until he gets them. */
   tattoos: Record<string, THREE.Mesh>;
@@ -524,12 +522,6 @@ export const makeLordGravy = (): LordGravyModel => {
     part(box, skin, [0.52, 1.15, 0.32], [0.34, 0.2, 0.42]),
     tattoos.chicken
   );
-  const ladle = new THREE.Group();
-  ladle.add(
-    part(box, steel, [-0.5, 0, 0.95], [0.09, 0.09, 1.1]),
-    part(ball, steel, [-0.5, -0.03, 1.6], [0.3, 0.22, 0.3]),
-    part(ball, gravy, [-0.5, 0.08, 1.6], [0.22, 0.14, 0.22])
-  );
   const arm = new THREE.Group();
   arm.position.set(0, 1.15, 0);
   arm.add(
@@ -537,13 +529,15 @@ export const makeLordGravy = (): LordGravyModel => {
     part(box, coat, [-0.5, 0, 0], [0.24, 0.24, 0.3]),
     part(box, skin, [-0.5, 0, 0.32], [0.34, 0.2, 0.42]),
     tattoos["gravy-boat"],
-    ladle
+    part(box, steel, [-0.5, 0, 0.95], [0.09, 0.09, 1.1]),
+    part(ball, steel, [-0.5, -0.03, 1.6], [0.3, 0.22, 0.3]),
+    part(ball, gravy, [-0.5, 0.08, 1.6], [0.22, 0.14, 0.22])
   );
   body.add(arm);
   const sunburn = makeSunburn(1.79, 0.47);
   body.add(sunburn);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, ladle, legs, tattoos, sunburn };
+  return { root, body, arm, legs, tattoos, sunburn };
 };
 
 const peaSkin = paint("#78c544");

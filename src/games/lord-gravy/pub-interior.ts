@@ -4,7 +4,7 @@ import { ball, box, copies, paint, part, type Vec } from "./models";
 import { BAR_STAFF, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { BAR, DOORMAT, ROOM, TABLES } from "./room";
-import { DINNER_TABLE, FORK_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
+import { DINNER_TABLE, FORK_PUB, FORK_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
 
 const glassShape = new THREE.CylinderGeometry(0.16, 0.12, 0.42, 8);
 const glassPaint = new THREE.MeshLambertMaterial({ color: "#f3c65a", emissive: "#4a3208" });
@@ -107,8 +107,8 @@ const makeStag = () => {
   return stag;
 };
 
-/** Longer than anybody's dinner needs. Points along the way he faces. */
-export const makeFork = () => {
+/** Longer than anybody's dinner needs. */
+const makeFork = () => {
   const fork = new THREE.Group();
   const steel = paint("#dfe3ea");
   fork.add(
@@ -141,6 +141,13 @@ const makePubDressing = (id: string, look: Look) => {
     return person;
   });
   if (look.pork) root.add(makeStag());
+  if (id === FORK_PUB) {
+    const fork = makeFork();
+    fork.scale.setScalar(0.6);
+    fork.position.set(FORK_TABLE.x + 0.75, 0.88, FORK_TABLE.z);
+    fork.rotation.y = -Math.PI / 2;
+    root.add(fork);
+  }
   // Standing in the back of the bar, which hides everything below the elbows.
   const { root: staff } = makePerson(BAR_STAFF[id]);
   staff.position.set(2, 0, BAR.z - 0.35);
@@ -181,11 +188,7 @@ export const makePubInterior = () => {
   const punters = SHIFT_PEOPLE.map((person) => makePerson(person).root);
   // Points at whatever he should go to next: the bar, or his dinner.
   const pointer = part(new THREE.ConeGeometry(0.28, 0.6, 4).rotateX(Math.PI), paint("#f0b13e"), [0, 2.4, 0]);
-  const fork = makeFork();
-  fork.scale.setScalar(0.6);
-  fork.position.set(FORK_TABLE.x + 0.75, 0.88, FORK_TABLE.z);
-  fork.rotation.y = -Math.PI / 2;
-  root.add(...punters, pointer, fork);
+  root.add(...punters, pointer);
 
   const pubs = Object.entries(LOOKS).map(([id, look]) => ({ id, ...makePubDressing(id, look) }));
   root.add(...pubs.map((pub) => pub.root));
@@ -194,7 +197,7 @@ export const makePubInterior = () => {
     for (const pub of pubs) pub.root.visible = pub.id === id;
     return pubs.find((pub) => pub.id === id) ?? pubs[0];
   };
-  return { root, empties, punters, pointer, fork, dress };
+  return { root, empties, punters, pointer, dress };
 };
 
 /** The wobbling tower of empties in Lord Gravy's arms. */

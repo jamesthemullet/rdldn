@@ -68,9 +68,8 @@ describe("the forking long fork", () => {
     return visit.nearby?.id;
   };
 
-  it("is only at The Bull & Last, and only until he has it", () => {
+  it("is only at The Bull & Last", () => {
     expect(lookAtTable(startVisit("bull-and-last"))).toBe("fork");
-    expect(lookAtTable(startVisit("bull-and-last", true))).not.toBe("fork");
     expect(lookAtTable(startVisit("lock-tavern"))).not.toBe("fork");
   });
 });

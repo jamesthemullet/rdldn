@@ -21,7 +21,6 @@ import {
   createGame,
   HELPINGS_PER_TIN,
   type Input,
-  isInLadleArc,
   MAX_ENERGY,
   NIGHT_BUS_FARE,
   PEA_SIGHT,
@@ -242,26 +241,6 @@ describe("saving", () => {
       expect(parseSave(raw)).toBeUndefined();
     }
   );
-});
-
-describe("the forking long fork", () => {
-  const camdenGame = () => createGame({ ...camden, peaHomes: [], start: { x: 0, z: 22 } });
-
-  it("reaches further than the ladle", () => {
-    const { player } = camdenGame();
-    const pea = { x: 0, z: 19 };
-    expect(isInLadleArc(player, pea)).toBe(false);
-    player.hasFork = true;
-    expect(isInLadleArc(player, pea)).toBe(true);
-    expect(isInLadleArc(player, { x: 0, z: 25 })).toBe(false);
-  });
-
-  it("is still his when he comes back", () => {
-    const game = camdenGame();
-    expect(parseSave(JSON.stringify(toSave(game)))?.hasFork).toBe(false);
-    game.player.hasFork = true;
-    expect(createGame(camden, parseSave(JSON.stringify(toSave(game)))).player.hasFork).toBe(true);
-  });
 });
 
 describe("Camden", () => {

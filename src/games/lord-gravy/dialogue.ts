@@ -159,19 +159,14 @@ export const PUB_WORDS: Record<string, PubWords> = {
 };
 
 /** The Bull & Last's own discovery. */
-export const FORK_OFFER: Conversation = {
+export const FORK: Conversation = {
   speaker: "A forking long fork",
   lines: [
     "“And I just want to give a shout out to the size of the fork. Look at the length of those prongs.”",
     "“FORKING HELL.”",
-    "Lord Gravy could reach a pea from the far side of the road with this. He has a big coat and no morals.",
+    "Lord Gravy picks it up, has a swing and puts it back. It’s no use to a man of gravy. It’s got holes in it.",
   ],
 };
-export const FORK_TAKEN: Conversation = {
-  speaker: "The forking long fork",
-  lines: ["It’s borrowing if you say it is. It goes further than the ladle, and it’s a lot less good at soup."],
-};
-
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines:
