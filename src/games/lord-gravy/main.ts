@@ -1,5 +1,5 @@
 import { napOnBench } from "./bench";
-import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
+import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   GRANULE_TINS,
   INTERACTABLES,
@@ -69,6 +69,7 @@ import {
   toQuestSave,
 } from "./quest";
 import { createRenderer } from "./renderer";
+import { type Season, seasonOf } from "./seasons";
 import {
   createGame,
   MAX_ENERGY,
@@ -497,8 +498,19 @@ const start = () => {
     talk.open(jobDone(earned, earned >= GOOD_SHIFT));
   };
 
+  // For testing: add ?date=2017-07-02 to the address to see that Sunday. It isn't saved.
+  const previewed = sundaysUntil(new URLSearchParams(window.location.search).get("date"));
+  let season: Season | null = null;
+  const updateDate = () => {
+    const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
+    setText(find("date"), showDate(today));
+    if (season === seasonOf(today)) return;
+    season = seasonOf(today);
+    renderer.setSeason(season);
+  };
+
   const updateHud = () => {
-    setText(find("date"), showDate(sundayAfter(game.sundays - sundaysAhead)));
+    updateDate();
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
     setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);

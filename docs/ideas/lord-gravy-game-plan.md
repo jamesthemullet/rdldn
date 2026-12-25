@@ -19,7 +19,7 @@ Lord Gravy crosses London, earns money through silly jobs, buys roasts at their 
 - **People:** London as it is, with Black, Asian and disabled people, and women, in every crowd and in main roles. Nobody is the punchline for who they are.
 - **Money:** each new area brings better-paid work and posher pubs. The dearest roasts are long-term goals.
 - **Missions:** some stay local, and the main ones cross the whole city.
-- **Getting a table:** walk-in (sometimes full today), reputation needed, or booking only. Blacklock is booking only.
+- **Getting a table:** walk-in (sometimes full today), reputation needed, or booking only. Blacklock is booking only, a random 1 to 9 Sundays ahead. Otherwise he can eat in almost any order, in any season.
 - **Guess the Score:** optional, for bonus cash.
 - **Roast Passport:** a stamp for every pub eaten at.
 - **Gravy granule dealing:** one quest, on the street.
