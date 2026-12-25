@@ -120,7 +120,7 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canWalk, createAllTraffic, stepTraffic, type TrafficEvent } from "./traffic";
+import { canWalk, createAllTraffic, isClearAt, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -897,7 +897,7 @@ const start = () => {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
       if (!visit && !talk.isOpen()) {
-        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, traffic.map(canWalk)).forEach(handleCyclist);
+        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
       }
       if (!visit && !talk.isOpen()) {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];

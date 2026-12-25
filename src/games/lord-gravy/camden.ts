@@ -134,9 +134,14 @@ export const BURRITO_BIN: Block = { x: 43, z: 27, w: 0.8, d: 0.8 };
 
 export const ROUNDHOUSE = { x: -13, z: -20.5, r: 5 };
 
-/** Over the High Street. Only the legs are solid. */
-export const RAILWAY_BRIDGE: Building = { x: 0, z: -4.9, w: 16, d: 1.6, h: 5, wall: "#2f7a8c", roof: "#55575d" };
-const BRIDGE_LEGS: Block[] = [-6.2, 6.2].map((x) => ({ x, z: RAILWAY_BRIDGE.z, w: 0.8, d: 1.2 }));
+/** The line along the canal, up on arches. It goes into a tunnel at the west end, and off the map at the other. */
+export const RAILWAY = { z: -4.9, d: 1.6, h: 4.9, minX: -46, maxX: 62 };
+export const RAILWAY_TUNNEL: Block = { x: RAILWAY.minX, z: RAILWAY.z, w: 8, d: 3.8 };
+/** What holds it up, with room between for the streets. The two in the middle are either side of the High Street. */
+export const RAILWAY_PIERS: Block[] = [
+  ...[-6.2, 6.2].map((x) => ({ x, w: 0.8 })),
+  ...[-36, -30, -24.3, -18.6, -12.8, 12.8, 18.6, 24.3, 30, 36, 42.5, 49, 55.5].map((x) => ({ x, w: 1 })),
+].map(({ x, w }) => ({ x, w, z: RAILWAY.z, d: RAILWAY.d }));
 
 /** The market, just over the canal. Stalls with a sign sell something. */
 export const STALLS: (Point & { sign?: string })[] = [
@@ -339,7 +344,8 @@ const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((en
 
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
-  ...BRIDGE_LEGS,
+  ...RAILWAY_PIERS,
+  RAILWAY_TUNNEL,
   BURRITO_STALL,
   BURRITO_BENCH,
   BURRITO_BIN,

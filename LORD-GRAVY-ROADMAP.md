@@ -129,7 +129,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 
 ### Traffic
 - [x] Traffic and lights on a second road, at the north end.
-- [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, the railway bridge and enormous things stuck on the shops.
+- [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, a railway on arches with trains that stop on the bridge, and enormous things stuck on the shops.
 - [ ] When the calendar reaches 2025, close part of the High Street to traffic, as really happened. Check the dates first.
 - [x] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Traffic lights let people across, and a gravy tanker turns up now and then.
 

@@ -128,6 +128,18 @@ export const blockOf = (traffic: Traffic, vehicle: Vehicle): Block => {
   return { ...placeOf(traffic, vehicle), w, d };
 };
 
+/** How long it takes to get across on a bike, and how far something pulling away gets in that time. */
+const DASH_SECONDS = 2;
+const DASH_PULL_AWAY = 4;
+/** Whether somebody could cross here without being flattened, whatever the lights say. */
+export const isClearAt = (traffic: Traffic, x: number) =>
+  canWalk(traffic) ||
+  traffic.vehicles.every(({ kind, x: at, direction, speed }) => {
+    const ahead = (x - at) * direction;
+    const half = SIZES[kind].length / 2 + 0.8;
+    return ahead < -half || ahead > half + speed * DASH_SECONDS + DASH_PULL_AWAY;
+  });
+
 const pickKind = (mix: [Kind, number][], random: () => number): Kind => {
   let left = random() * mix.reduce((total, [, share]) => total + share, 0);
   for (const [kind, share] of mix) {

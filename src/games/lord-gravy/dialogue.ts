@@ -951,6 +951,8 @@ export const LOCAL_MUTTERINGS = {
   ],
   "high-street": [
     "“Is that a real boot? Who’s it FOR?”",
+    "“The train’s stopped on the bridge again. I think it likes the view.”",
+    "“That’s the Overground. It goes to Hackney Wick, like everybody’s nephew.”",
     "“I got my nose pierced here in 1994. Went to work Monday. Got sacked.”",
     "“Camden was better before. Before what? Just before.”",
     "“Three number 24s at once. It’s like Christmas.”",
