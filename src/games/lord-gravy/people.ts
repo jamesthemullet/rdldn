@@ -414,6 +414,17 @@ export const STANDER_PEOPLE: Person[] = [
   passerBy(SKIN.dark, ["long", HAIR.brown], "#5a6ad0", "#3a3a42", { skirt: "long" }),
 ];
 
+/** In charge of the gravy, and not coping. */
+export const COOK_LOOK: Person = passerBy(SKIN.brown, ["bun", HAIR.grey], "#f4f4f0", "#3a3a42", { build: 1.2, glasses: true });
+
+/** Two at each of PICNICS, in order. */
+export const PICNIC_PEOPLE: Person[] = [
+  passerBy(SKIN.deep, ["short", HAIR.black], "#e8c84a", DENIM, { beard: true }),
+  passerBy(SKIN.pale, ["long", HAIR.ginger], "#3a8a7a", "#5a4a3a", { height: 0.97 }),
+  passerBy(SKIN.olive, ["bob", HAIR.brown], "#d86a4a", BLACK, { build: 1.1 }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#6a8ad0", "#4a4a3a", { glasses: true, height: 1.05 }),
+];
+
 /** Trick-or-treaters, in two gangs of three. */
 export const KID_LOOKS: Person[] = [
   passerBy(SKIN.pale, ["short", HAIR.brown], "#4a8aa8", DENIM, { height: 0.62 }),

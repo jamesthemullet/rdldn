@@ -9,6 +9,7 @@ import {
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
+  PICNICS,
   type Point,
   PUDDLE_HOMES,
   SOLIDS,
@@ -270,7 +271,7 @@ describe("Camden", () => {
     const isPub = PUBS.some((pub) => pub.id === id);
     const isSnack = SNACKS.some((snack) => snack.id === id);
     // What these say depends on what he has already bought, so they aren't in a list.
-    if (!["punks", "tattoo", "bench"].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
+    if (!["punks", "tattoo", "bench", "gravy-cook", ...PICNICS.map((picnic) => picnic.id)].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
     expect(isSnack).toBe(id in SNACK_WORDS);
   });
 

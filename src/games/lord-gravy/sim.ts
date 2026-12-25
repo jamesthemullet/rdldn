@@ -11,7 +11,7 @@ const BIKE_BOOST = 1.9;
 /** Nobody can see a pea this far off, so it has a rest. */
 const PEA_NAPS_BEYOND = 50;
 
-const PLAYER_SPEED = 6.5;
+export const PLAYER_SPEED = 6.5;
 const PLAYER_RADIUS = 0.5;
 const PEA_RADIUS = 0.45;
 const PEA_WANDER_SPEED = 1.2;

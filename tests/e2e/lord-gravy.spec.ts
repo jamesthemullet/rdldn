@@ -214,6 +214,21 @@ test("he can hire a Lime bike", async ({ page }) => {
   await expect(page.locator("#money")).toHaveText("£0");
 });
 
+test("he can carry the gravy to a picnic", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: -5.9, z: 34, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("Primrose Hill");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Take the gravy" }).click();
+  await expect(page.locator("#job")).toContainText("Gravy 100% · Steady");
+  await expect(page.locator("#objective")).toContainText("Over the bridge");
+  expect(errors).toEqual([]);
+});
+
 test("he can take in the view from Primrose Hill", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

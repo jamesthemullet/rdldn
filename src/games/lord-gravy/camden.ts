@@ -153,6 +153,14 @@ export const NIGHT_BUS_STOPS: Point[] = [
 
 export const BENCH: Block = { x: -12, z: 3.9, w: 2.4, d: 0.7 };
 
+/** Hands out the gravy, down by Camden Town station. */
+export const COOK: Block = { x: -5.9, z: 32.6, w: 0.8, d: 0.8 };
+/** Who the gravy is for, as far from the cook as Camden goes. */
+export const PICNICS: (Block & { id: string; label: string })[] = [
+  { id: "picnic-hill", x: -34, z: -46, w: 2.6, d: 1.8, label: "A picnic below Primrose Hill" },
+  { id: "picnic-park", x: 20, z: -67.4, w: 2.6, d: 1.8, label: "A picnic by Dartmouth Park" },
+];
+
 /** Two punks on the bridge, one either side of the spot where he talks to them. */
 export const PUNKS: Point[] = [
   { x: 4.3, z: -0.6 },
@@ -202,6 +210,8 @@ export const INTERACTABLES: Interactable[] = [
   { id: "wrap", x: 24, z: 14.6, label: "Yorkshire wraps", verb: "Look" },
   { id: "falafel", x: 28, z: 14.6, label: "Falafel", verb: "Look" },
   { id: "hill", x: HILL.x, z: HILL.z, label: "The top of Primrose Hill", verb: "Look" },
+  { id: "gravy-cook", x: COOK.x, z: COOK.z + 1.3, label: "A cook in a panic", verb: "Talk" },
+  ...PICNICS.map(({ id, label, x, z }) => ({ id, x, z: z + 1.6, label, verb: "Talk" })),
   { id: "heath", x: 25.5, z: -66.2, label: "Dartmouth Park", verb: "Read" },
 ];
 
@@ -222,6 +232,8 @@ export const SOLIDS: Block[] = [
   ...BUILDINGS,
   ...PLOTS,
   BENCH,
+  COOK,
+  ...PICNICS,
   ...STANDERS.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
   ...STALLS.map(({ x, z }) => ({ x, z, w: 2.4, d: 1.4 })),
