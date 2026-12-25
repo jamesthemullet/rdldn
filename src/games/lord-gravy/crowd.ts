@@ -75,11 +75,14 @@ export const createCrowd = (random: () => number = Math.random): Crowd => {
     const place = sharing.indexOf(i);
     const direction = place % 2 === 0 ? 1 : -1;
     const lane = pickLane(path, random);
+    // Spread out evenly to start with, but with nobody already standing in a road.
+    const spread = path.minZ + ((place + 0.5) / sharing.length) * (path.maxZ - path.minZ);
+    const road = ROADS.find(({ minZ, maxZ }) => spread > minZ - KERB && spread < maxZ + KERB);
+    const kerb = road && (direction === 1 ? road.minZ - KERB : road.maxZ + KERB);
     return {
       look: i,
       x: lane,
-      // Spread out evenly to start with.
-      z: path.minZ + ((place + 0.5) / sharing.length) * (path.maxZ - path.minZ),
+      z: kerb ?? spread,
       path,
       direction,
       lane,

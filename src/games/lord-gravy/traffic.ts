@@ -35,6 +35,7 @@ const HARDEST_BRAKES = 14;
 const PULL_AWAY = 3;
 const LOOKS_AHEAD = 11;
 const BUMPER_GAP = 1.3;
+const LOOKS_BOTH_WAYS = 16;
 /** They slow down for Lord Gravy, but they've got places to be. */
 const CRAWL = 3;
 /** Any slower than this and it's him who has walked into them. */
@@ -196,7 +197,7 @@ const isExitBlocked = ({ vehicles }: Traffic, vehicle: Vehicle, exit: number) =>
     return room > -SIZES[other.kind].length && room < SIZES[vehicle.kind].length + BUMPER_GAP;
   });
 
-type Around = { player: Point; people: Point[]; crossing: Block[]; all: Traffic[] };
+type Around = { player: Point; people: Point[]; crossing: (Block & { speed: number })[]; all: Traffic[] };
 const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, all }: Around, dt: number): TrafficEvent[] => {
   const { kind, direction } = vehicle;
   const { length, speed: usual } = SIZES[kind];
@@ -212,13 +213,16 @@ const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, a
     const isInMiddle = Math.abs(vehicle.x - x) < halfWidth + length / 2;
     if (isInMiddle && vehicle.speed < 0.5 && (isBusy || (!junctionWith && !isJumper && canWalk(traffic)))) wanted = 0;
     // Green or not, it can't go while something on the other road is still clearing the junction.
-    const isTaken = crossing.some(
-      (block) =>
-        Math.abs(block.x - x) < halfWidth + block.w / 2 &&
-        block.z + block.d / 2 > minZ - 0.3 &&
-        block.z - block.d / 2 < maxZ + 0.3
-    );
     const isRed = !canCarsGo(traffic, junctionWith, all);
+    const isTaken = crossing.some((block) => {
+      // Anyone jumping the lights has a good look for something coming first.
+      const margin = isRed && isJumper && block.speed > 0.5 ? LOOKS_BOTH_WAYS : 0.3;
+      return (
+        Math.abs(block.x - x) < halfWidth + block.w / 2 &&
+        block.z + block.d / 2 > minZ - margin &&
+        block.z - block.d / 2 < maxZ + margin
+      );
+    });
     // Red lights are for other people, but it does slow down for them.
     if (isRed && isJumper && Math.abs(vehicle.x - x) < halfWidth + 3) wanted = Math.min(wanted, CYCLIST_AT_RED);
     if (isBusy || isTaken || (isRed && !isJumper) || isExitBlocked(traffic, vehicle, x + direction * halfWidth)) {
@@ -281,10 +285,10 @@ export const stepTraffic = (
   const { player } = game;
   const crossing = all
     .filter((other) => other.road.isNorthbound !== road.isNorthbound)
-    .flatMap((other) => other.vehicles.map((vehicle) => blockOf(other, vehicle)))
-    .map((block) => (road.isNorthbound ? { x: block.z, z: block.x, w: block.d, d: block.w } : block))
-    // Only the ones that are on this road, or about to be.
-    .filter(({ z, d }) => z + d / 2 > road.minZ - 1 && z - d / 2 < road.maxZ + 1);
+    .flatMap((other) => other.vehicles.map((vehicle) => ({ ...blockOf(other, vehicle), speed: vehicle.speed })))
+    .map((block) => (road.isNorthbound ? { ...block, x: block.z, z: block.x, w: block.d, d: block.w } : block))
+    // Only the ones that are anywhere near this road.
+    .filter(({ z, d }) => z + d / 2 > road.minZ - LOOKS_BOTH_WAYS && z - d / 2 < road.maxZ + LOOKS_BOTH_WAYS);
   const events: TrafficEvent[] = [];
   traffic.clock = (traffic.clock + dt) % CYCLE;
   arrive(traffic, dt, random);
