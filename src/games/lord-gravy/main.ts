@@ -14,6 +14,7 @@ import { createCrowd, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
 import {
   ALREADY_ORDERED,
+  alreadyEaten,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -46,6 +47,7 @@ import {
   createQuest,
   ELON_HITS_NEEDED,
   findPotato,
+  hasHadRoast,
   isBookedUp,
   parseQuestSave,
   type QuestEvent,
@@ -213,16 +215,17 @@ const start = () => {
     const slept = sundaysToSleepOff();
     game.sundays += slept;
     sundaysAhead += slept;
-    // He already knows the score on a second visit, so there is no bonus to win.
+    // An old save can send him back for the potato. He knows the score by then, so there's no bonus.
     if (game.eatenAt.includes(id)) {
       talk.open({ ...sameAgain(id), onDone: () => checkForPotato(id, table) });
       return;
     }
+    // Before the guess, so closing the game halfway through can't get him a second one.
+    game.eatenAt.push(id);
     talk.open({
       ...roastEaten(id),
       onGuess: (guess) => {
         const bonus = guessBonus(guess, roast.score);
-        game.eatenAt.push(id);
         game.money += bonus;
         talk.open({
           ...roastVerdict(id, guess, roast.score, bonus, slug),
@@ -252,6 +255,10 @@ const start = () => {
     }
     if (room.hasOrdered) {
       talk.open(ALREADY_ORDERED);
+      return;
+    }
+    if (hasHadRoast(quest, game.eatenAt, id)) {
+      talk.open({ ...alreadyEaten(id), reviewSlug: slug });
       return;
     }
     talk.open({

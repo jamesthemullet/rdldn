@@ -124,6 +124,13 @@ export const isOnBeat = isDealing;
 export const isWaiting = (quest: Quest, customer: number) => isDealing(quest) && !quest.served[customer];
 export const isBookedUp = ({ stage }: Quest, pubId: string) => pubId === BOOKED_PUB && stage !== "clue";
 
+/**
+ * Never the same roast twice. The exception is a pub still hiding the potato, which only happens in
+ * saves from before the potato existed, or if the game was closed halfway through the meal.
+ */
+export const hasHadRoast = ({ potatoAt, hasPotato }: Quest, eatenAt: string[], pubId: string) =>
+  eatenAt.includes(pubId) && (hasPotato || pubId !== potatoAt);
+
 export const startDealing = (quest: Quest, game: Game) => {
   quest.stage = "dealing";
   game.granules = Math.max(game.granules, HELPINGS_PER_TIN);

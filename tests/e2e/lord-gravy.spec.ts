@@ -168,6 +168,16 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
 });
 
+test("he never has the same roast twice", async ({ page }) => {
+  await startWith({ x: 11, z: 16, money: 50, eatenAt: ["lock-tavern"] })(page);
+  await withQuest({ stage: "new" })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await expect(page.locator("#talk-line")).toContainText("never has the same roast twice");
+  await expect(page.getByRole("button", { name: /Buy it/ })).toBeHidden();
+  await expect(page.locator("#money")).toHaveText("£50");
+});
+
 test("he is told where to earn money when he can't afford a roast", async ({ page }) => {
   await startWith({ x: -12, z: 16, money: 5 })(page);
   await page.goto("/games/lord-gravy");

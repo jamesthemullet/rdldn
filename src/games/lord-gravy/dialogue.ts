@@ -146,6 +146,14 @@ export const ALREADY_ORDERED: Conversation = {
   lines: ["There is already a roast on the table by the door. One thing at a time."],
 };
 
+export const alreadyEaten = (id: string): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    "Lord Gravy has already had this roast, and he never has the same roast twice. It’s his only principle.",
+    "There are other pubs. That’s the best thing about London.",
+  ],
+});
+
 export const roastEaten = (id: string): Conversation => ({
   speaker: "Lord Gravy tucks in",
   lines: [...(PUB_WORDS[id].roast?.plate ?? []), "What would Lord Gravy score it?"],
