@@ -65,6 +65,8 @@ Camden sets the standard that every other area copies.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do
+- [x] Two punks on the bridge, who charge £1 for a photo.
+- [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [ ] A proper puzzle, with no fighting in it.
 - [ ] A second Camden job that pays better than collecting glasses.
 - [ ] Six things to find on the streets, each worth a joke or a few quid.

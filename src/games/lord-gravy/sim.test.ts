@@ -266,7 +266,8 @@ describe("Camden", () => {
   it.each(INTERACTABLES)("has something to say at $label", ({ id }) => {
     const isPub = PUBS.some((pub) => pub.id === id);
     const isSnack = SNACKS.some((snack) => snack.id === id);
-    expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
+    // What these say depends on what he has already bought, so they aren't in a list.
+    if (id !== "punks" && id !== "tattoo") expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
     expect(isSnack).toBe(id in SNACK_WORDS);
   });
 
@@ -280,7 +281,7 @@ describe("Camden", () => {
     }
   });
 
-  it.each(INTERACTABLES.filter(({ id }) => id in SNACK_WORDS))("has no pea watching him buy $label", (thing) => {
+  it.each(INTERACTABLES.filter(({ id }) => id in SNACK_WORDS || id === "tattoo"))("has no pea watching him shop at $label", (thing) => {
     for (const home of PEA_HOMES) {
       expect(Math.hypot(home.x - thing.x, home.z - thing.z)).toBeGreaterThan(PEA_SIGHT);
     }

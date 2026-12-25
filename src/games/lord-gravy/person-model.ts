@@ -36,6 +36,15 @@ const merge = (pieces: Piece[]) =>
 const makeHair = ({ hair: { style, colour } }: Person): Piece[] => {
   if (style === "bald") return [];
   if (style === "afro") return [makeMesh(ball, colour, [0, 2.06, -0.16], [0.6, 0.5, 0.56])];
+  if (style === "mohawk") {
+    // Taller in the middle, front to back.
+    return [
+      [0.24, 0.3],
+      [0.08, 0.42],
+      [-0.1, 0.44],
+      [-0.27, 0.34],
+    ].map(([z, tall]) => makeMesh(box, colour, [0, 2.02 + tall / 2, z], [0.09, tall, 0.16]));
+  }
   const crown = makeMesh(ball, colour, [0, 1.88, -0.08], [0.42, 0.34, 0.4]);
   if (style === "bob") return [crown, makeMesh(ball, colour, [0, 1.7, -0.14], [0.5, 0.42, 0.38])];
   if (style === "long") return [crown, makeMesh(box, colour, [0, 1.5, -0.3], [0.62, 0.8, 0.2])];

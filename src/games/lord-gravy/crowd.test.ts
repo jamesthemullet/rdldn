@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { START } from "./camden";
+import { PUNKS, START } from "./camden";
 import {
   type Crowd,
   createCrowd,
@@ -91,6 +91,26 @@ describe("the High Street crowd", () => {
       });
     });
     expect(closest).toBeGreaterThan(PERSONAL_SPACE * 0.6);
+  });
+
+  it("walks round the punks on the bridge", () => {
+    const random = seeded(13);
+    const crowd = createCrowd(random);
+    let closest = Number.POSITIVE_INFINITY;
+    run(crowd, createGame(world), still, 120, random, () => {
+      for (const punk of PUNKS) for (const walker of crowd) closest = Math.min(closest, gap(punk, walker));
+    });
+    expect(closest).toBeGreaterThan(PERSONAL_SPACE * 0.6);
+  });
+
+  it.each([4.2, 4.3, 4.32, 4.4])("gets past the punks from x = %d", (x) => {
+    for (const direction of [1, -1] as const) {
+      const random = seeded(2);
+      const [walker] = createCrowd(random);
+      Object.assign(walker, { x, z: -5 * direction, side: 1, direction, lane: 4.4, nextStop: 60 });
+      run([walker], createGame({ ...world, start: { x: 0, z: 20 } }), still, 12, random);
+      expect(walker.z * direction).toBeGreaterThan(3);
+    }
   });
 
   it("never moves him while he is standing still", () => {

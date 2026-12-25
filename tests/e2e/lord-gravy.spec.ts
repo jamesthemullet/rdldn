@@ -205,6 +205,36 @@ test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
   await expect(page.locator("#energy-text")).toHaveText("3 of 6");
 });
 
+test("he can pay the punks for a photo", async ({ page }) => {
+  await startWith({ x: 3, z: 0, money: 1 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Pose (£1)" }).click();
+  await expect(page.locator("#money")).toHaveText("£0");
+  await page.getByRole("button", { name: "Talk", exact: true }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("Anarchy’s free");
+  await expect(page.getByRole("button", { name: /Pose/ })).toBeHidden();
+});
+
+test("he can get a tattoo, and it is permanent", async ({ page }) => {
+  await startWith({ x: -24, z: 16.5, money: 15 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  // Turning down the chicken brings out the gravy boat.
+  await page.getByRole("button", { name: "Not now" }).click();
+  await expect(page.locator("#talk-line")).toContainText("gravy boat");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Get it (£12)" }).click();
+  await expect(page.locator("#talk-line")).toContainText("slipper");
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#money")).toHaveText("£3");
+  const saved = await page.evaluate(() => localStorage.getItem("lord-gravy-save-v1") ?? "");
+  expect(JSON.parse(saved).tattoos).toEqual(["gravy-boat"]);
+});
+
 test("lines can be marked as meh, listed and cleared", async ({ page }) => {
   await startWith({ x: 6.5, z: 5, money: 0 })(page);
   await page.goto("/games/lord-gravy");

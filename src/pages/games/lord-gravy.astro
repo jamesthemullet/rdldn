@@ -41,6 +41,7 @@
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
       </div>
 
+      <div id="camera-flash" class="camera-flash" aria-hidden="true"></div>
       <p id="overheard" class="overheard" hidden></p>
       <p id="quip" class="quip" aria-live="polite"></p>
       <p id="loading" class="loading" role="status">Warming the plates…</p>
@@ -181,6 +182,13 @@
     font-weight: 800;
     text-align: center;
     text-shadow: 0 2px 4px #000, 0 0 3px #000;
+    pointer-events: none;
+  }
+  .camera-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
     pointer-events: none;
   }
   .overheard {

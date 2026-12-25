@@ -237,6 +237,61 @@ export type LordGravyModel = {
   body: THREE.Group;
   arm: THREE.Group;
   legs: THREE.Mesh[];
+  /** By id, all hidden until he gets them. */
+  tattoos: Record<string, THREE.Mesh>;
+};
+
+const makeTattoo = (draw: (context: CanvasRenderingContext2D) => void, at: Vec) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 64;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.strokeStyle = DARK;
+    context.lineWidth = 4;
+    draw(context);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const ink = part(
+    new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map, transparent: true }),
+    at,
+    [0.4, 1, 0.4]
+  );
+  ink.visible = false;
+  return ink;
+};
+
+const blob = (context: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) => {
+  context.fillStyle = color;
+  context.beginPath();
+  context.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+};
+
+/** Meant to be a chicken. */
+const drawChicken = (context: CanvasRenderingContext2D) => {
+  blob(context, "#d2372f", 44, 10, 7, 6);
+  blob(context, "#f0b13e", 57, 20, 5, 4);
+  blob(context, "#ffffff", 26, 38, 21, 16);
+  blob(context, "#ffffff", 45, 21, 10, 10);
+  context.fillStyle = DARK;
+  context.fillRect(45, 18, 5, 5);
+  context.fillRect(20, 53, 4, 10);
+  context.fillRect(31, 53, 4, 10);
+};
+
+/** Meant to be a gravy boat. */
+const drawGravyBoat = (context: CanvasRenderingContext2D) => {
+  context.beginPath();
+  context.arc(11, 30, 8, 0, Math.PI * 2);
+  context.stroke();
+  blob(context, "#ffffff", 34, 34, 21, 15);
+  blob(context, "#ffffff", 56, 24, 6, 5);
+  blob(context, "#7a3e1d", 36, 25, 18, 6);
+  blob(context, "#ffffff", 34, 54, 12, 5);
 };
 
 export const makeLordGravy = (): LordGravyModel => {
@@ -271,17 +326,29 @@ export const makeLordGravy = (): LordGravyModel => {
     body.add(part(spike, gold, [Math.sin(angle) * 0.34, 2.5, Math.cos(angle) * 0.34]));
   }
 
+  const tattoos = {
+    chicken: makeTattoo(drawChicken, [0.52, 1.27, 0.32]),
+    "gravy-boat": makeTattoo(drawGravyBoat, [-0.5, 0.12, 0.32]),
+  };
+  body.add(
+    part(box, coat, [0.52, 1.15, 0], [0.24, 0.24, 0.3]),
+    part(box, skin, [0.52, 1.15, 0.32], [0.34, 0.2, 0.42]),
+    tattoos.chicken
+  );
   const arm = new THREE.Group();
   arm.position.set(0, 1.15, 0);
   arm.add(
-    part(box, coat, [-0.5, 0, 0.2], [0.2, 0.2, 0.6]),
+    // Sleeves rolled up, so the ink shows.
+    part(box, coat, [-0.5, 0, 0], [0.24, 0.24, 0.3]),
+    part(box, skin, [-0.5, 0, 0.32], [0.34, 0.2, 0.42]),
+    tattoos["gravy-boat"],
     part(box, steel, [-0.5, 0, 0.95], [0.09, 0.09, 1.1]),
     part(ball, steel, [-0.5, -0.03, 1.6], [0.3, 0.22, 0.3]),
     part(ball, gravy, [-0.5, 0.08, 1.6], [0.22, 0.14, 0.22])
   );
   body.add(arm);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs };
+  return { root, body, arm, legs, tattoos };
 };
 
 const peaSkin = paint("#78c544");
