@@ -438,6 +438,7 @@ const start = () => {
         label: "Take the gravy",
         run: () => {
           run = next;
+          sayQuip("gravyTaken");
         },
       },
     });
@@ -548,6 +549,7 @@ const start = () => {
   const handleRun = (event: RunEvent) => {
     if (event.type === "drip") renderer.splat(event.at, "#5b2c12");
     if (event.type === "bump") sayQuip("gravyBump");
+    if (event.type === "tooFast") sayQuip("gravyTooFast");
     if (event.type !== "empty") return;
     run = null;
     // Unless it went because of something that already has him talking.

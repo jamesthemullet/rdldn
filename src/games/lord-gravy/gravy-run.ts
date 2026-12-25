@@ -16,6 +16,9 @@ const WOBBLE_PER_SECOND = 0.24;
 const SETTLE_PER_SECOND = 0.7;
 const TURN_WOBBLE = 0.5;
 const WORST_WOBBLE = 1.4;
+/** He gets told to slow down here, in time to do something about it, then not again until it has settled. */
+export const TOO_WOBBLY = 0.6;
+const SETTLED = 0.3;
 const SPILL_PER_SECOND = 6;
 const DRIP_SECONDS = 0.4;
 /** Wide enough that even the middle of the High Street is not safe. */
@@ -37,8 +40,9 @@ export type Run = {
   last: Point & { facing: number; swingCount: number };
   bumpIn: number;
   dripIn: number;
+  hasBeenWarned: boolean;
 };
-export type RunEvent = { type: "drip"; at: Point } | { type: "bump" } | { type: "empty" };
+export type RunEvent = { type: "drip"; at: Point } | { type: "bump" } | { type: "tooFast" } | { type: "empty" };
 
 const lookAt = ({ x, z, facing, swingCount }: Game["player"]) => ({ x, z, facing, swingCount });
 
@@ -51,6 +55,7 @@ export const startRun = (runsDone: number, { player }: Pick<Game, "player">): Ru
   last: lookAt(player),
   bumpIn: 0,
   dripIn: 0,
+  hasBeenWarned: false,
 });
 
 /** When something has a go at him. */
@@ -85,6 +90,11 @@ export const stepRun = (run: Run, { player }: Pick<Game, "player">, crowd: Crowd
   }
 
   run.wobble = Math.min(WORST_WOBBLE, Math.max(0, run.wobble));
+  if (run.wobble < SETTLED) run.hasBeenWarned = false;
+  if (run.wobble > TOO_WOBBLY && !run.hasBeenWarned) {
+    run.hasBeenWarned = true;
+    events.push({ type: "tooFast" });
+  }
   run.dripIn = Math.max(0, run.dripIn - dt);
   if (run.wobble > 1) {
     run.gravy -= run.wobble * SPILL_PER_SECOND * dt;

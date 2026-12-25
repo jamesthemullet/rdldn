@@ -42,6 +42,15 @@ describe("carrying the gravy", () => {
     expect(events.some(({ type }) => type === "drip")).toBe(true);
   });
 
+  it("tells him to slow down once, before any of it spills", () => {
+    const { run, events } = go(3.5, () => north);
+    expect(events).toEqual([{ type: "tooFast" }]);
+    expect(run.gravy).toBe(100);
+    // Again if he lets it settle and then doesn't learn.
+    const again = go(9, (second) => (second > 3.5 && second < 5.5 ? still : north));
+    expect(again.events.filter(({ type }) => type === "tooFast")).toHaveLength(2);
+  });
+
   it("lets anyone on a keyboard get it there full, by stopping now and then", () => {
     // Three and a half seconds on, one and a half off.
     const { run, game } = go(22, (second) => (second % 5 < 3.5 ? north : still));

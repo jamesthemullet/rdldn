@@ -1,7 +1,9 @@
 // Every word the player reads in a conversation lives here, so jokes can change without
 // touching game code. Lines in “curly quotes” about real pubs must be quotes from the review.
 // Don't invent anything about a pub.
+
 import type { EventId } from "./events";
+import { TOO_WOBBLY } from "./gravy-run";
 
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
@@ -669,7 +671,7 @@ export const gravyRunOffer = (to: number, fullPay: number, tip: number): Convers
   lines: [
     "“There’s a picnic out there with a full roast and NO GRAVY. They’re eating it dry. There are children watching.”",
     `“Take this to ${PICNIC_WORDS[to].place}. ${money(fullPay)} if it gets there full, and ${money(tip)} on top if it’s hot.”`,
-    "“I filled it right to the top, because I’m generous and I didn’t think. If it starts to wobble, stop and let it settle.”",
+    "“I filled it right to the top, so go SLOWLY. A few steps, stop, let it settle, a few more. If you run, you’ll be delivering a smell.”",
   ],
 });
 export const GRAVY_RUN_NAG: Conversation = {
@@ -707,7 +709,7 @@ export const GRAVY_ALL_GONE: Conversation = {
 };
 export const gravyRunWay = (to: number) => PICNIC_WORDS[to].way;
 export const gravyRunStatus = (gravy: number, wobble: number, hotFor: number) => {
-  const wobbling = wobble > 1 ? "SPILLING!" : wobble > 0.7 ? "Slow down!" : wobble > 0.35 ? "Wobbly" : "Steady";
+  const wobbling = wobble > 1 ? "SPILLING!" : wobble > TOO_WOBBLY ? "Slow down!" : wobble > 0.3 ? "Wobbly" : "Steady";
   return `Gravy ${Math.ceil(gravy)}% · ${wobbling} · ${hotFor > 0 ? `Hot for ${Math.ceil(hotFor)}s` : "Gone cold"}`;
 };
 
@@ -715,6 +717,8 @@ export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! On
 
 export const QUIPS = {
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  gravyTaken: ["Slowly does it…"],
+  gravyTooFast: ["TOO FAST! Stop and let it settle!", "SLOW DOWN! It’s wobbling!", "Whoa! Stop a second!"],
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],

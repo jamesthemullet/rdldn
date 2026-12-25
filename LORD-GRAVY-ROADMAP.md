@@ -100,7 +100,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [x] The Gravy Run, a job with no fighting in it: he carries a full, wobbly gravy boat from one end of Camden to the other. Going too fast, bumping into people or being mugged by a pea spills some, and he is paid for what is left. (It replaces a logic puzzle about who ordered which roast, which was built and binned for not being fun.)
-- [ ] A second Camden job that pays better than collecting glasses.
+- [x] A second Camden job that pays better than collecting glasses. (The Gravy Run is it: up to £14 a go.)
 - [ ] Six things to find on the streets, each worth a joke or a few quid.
 - [ ] The Roast Passport: a stamp for every pub.
 - [ ] Roast Reputation, and one pub that turns him away until he has some.
