@@ -62,7 +62,7 @@ Camden sets the standard that every other area copies.
 - [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
 - [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
 - [ ] A list of dated events, and the first one: Christmas 2016.
-- [ ] Events that come round every year: Pancake Day, Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night.
+- [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do
 - [ ] A proper puzzle, with no fighting in it.
