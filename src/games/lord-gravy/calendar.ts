@@ -9,6 +9,12 @@ const LIE_IN_CHANCE = 0.2;
 /** The date, this many Sundays after the game began. */
 export const sundayAfter = (sundays: number) => new Date(FIRST_SUNDAY + sundays * WEEK);
 
+/** For testing: the Sunday nearest to a date like 2017-07-02, or null if it isn't one. */
+export const sundaysUntil = (date: string | null): number | null => {
+  const sundays = Math.round((Date.parse(date ?? "") - FIRST_SUNDAY) / WEEK);
+  return Number.isNaN(sundays) ? null : sundays;
+};
+
 /** How many Sundays a roast takes: one, and occasionally two. */
 export const sundaysToSleepOff = (random: () => number = Math.random) => (random() < LIE_IN_CHANCE ? 2 : 1);
 

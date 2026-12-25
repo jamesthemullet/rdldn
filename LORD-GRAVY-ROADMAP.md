@@ -59,9 +59,9 @@ Camden sets the standard that every other area copies.
 - [x] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
 - [x] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
 - [x] Snacks restore a little energy, now that repeat roasts can't.
-- [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
-- [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
-- [ ] A list of dated events, and the first one: Christmas 2016.
+- [x] A nap on a bench tops him up, so a skint player is never stuck. It doesn't move time on: only a roast does that.
+- [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in. Snow is rare: one Sunday a year at most, starting with the first.
+- [ ] A list of dated events, and the first one: Christmas 2016, with mulled wine.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do
@@ -99,7 +99,7 @@ Camden sets the standard that every other area copies.
 - [ ] New baddie: burnt Yorkshire puddings.
 - [ ] New baddie: Donald Grump.
 - [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
-- [ ] Bookings: Blacklock says “three weeks”, and Lord Gravy sleeps through three Sundays.
+- [ ] Bookings: some pubs are booked up a random number of Sundays ahead, from 1 to 9, picked for each game. Blacklock is the first. He eats elsewhere until his table comes up, and it comes up early if he has nowhere else left to eat.
 - [ ] A Soho quest.
 - [ ] The second golden potato, found by solving a puzzle.
 - [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
@@ -152,7 +152,7 @@ From here, main missions send him right across the city, not just round one area
 - A near miss in the wife hunt, to end the first release.
 
 ### Events the first release can reach
-Christmas 2016, the snap election (June 2017), the Beast from the East (early 2018), the royal wedding (May 2018), the heatwave, and **football's coming home** (June and July 2018).
+Christmas 2016 and the snap election (June 2017). The date only depends on how many roasts he has eaten, so about 45 of them reach the end of 2017, wherever he has been.
 
 ## Public release
 
@@ -177,6 +177,7 @@ Dated events to use along the way:
 
 | When | What |
 |---|---|
+| 2018 | The Beast from the East, the royal wedding (May), the heatwave, and **football's coming home** (June and July) |
 | 2019 | Brexit day, repeatedly |
 | January 2020 | One odd person on the Tube in a mask |
 | March 2020 | **The pandemic, around Expansion 6.** Everyone panics: masks, empty shelves, shut pubs, takeaway roasts, one-way systems and the Scotch egg as a “substantial meal”. The jokes are about the rules and the hoarding, never about people being ill. Details to be agreed with James. |

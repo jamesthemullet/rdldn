@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
+import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 
 describe("the calendar", () => {
   it("starts on Sunday 18 December 2016", () => {
@@ -13,6 +13,13 @@ describe("the calendar", () => {
 
   it("is still Sunday ten years later, through every clock change", () => {
     for (let sundays = 0; sundays <= 520; sundays += 1) expect(sundayAfter(sundays).getUTCDay()).toBe(0);
+  });
+
+  it("can find any date for testing", () => {
+    expect(sundaysUntil("2016-12-18")).toBe(0);
+    expect(showDate(sundayAfter(sundaysUntil("2017-07-04") ?? 0))).toBe("Sun 2 Jul 2017");
+    expect(sundaysUntil(null)).toBeNull();
+    expect(sundaysUntil("lunchtime")).toBeNull();
   });
 
   it("usually takes one Sunday to sleep off a roast, and sometimes two", () => {

@@ -1,6 +1,7 @@
 // Everything on screen is built from simple shapes, so there are no models or images to download.
 import * as THREE from "three";
 import {
+  BENCH,
   BOUNDS,
   BRIDGE,
   BUILDINGS,
@@ -11,6 +12,7 @@ import {
   STALLS,
   TREES,
 } from "./camden";
+import type { Season } from "./seasons";
 
 // Flat things on the ground each need their own height. Two at the same height flicker as the
 // camera moves, because the graphics card can't tell which is on top.
@@ -40,6 +42,12 @@ export const part = <M extends THREE.Material>(
   mesh.position.set(...at);
   mesh.scale.set(...size);
   return mesh;
+};
+/** A nose that has been out in the sun. Goes on the front of a face. */
+export const makeSunburn = (y: number, z: number) => {
+  const nose = part(ball, paint("#e2402f"), [0, y, z], [0.12, 0.1, 0.1]);
+  nose.visible = false;
+  return nose;
 };
 export const shadow = (radius: number) => part(disc, shadowPaint, [0, SHADOW, 0], [radius, 1, radius]);
 
@@ -77,7 +85,12 @@ const signTexture = (text: string) => {
   return texture;
 };
 
-export type BuildingModel = { building: Building; group: THREE.Group; materials: THREE.Material[] };
+export type BuildingModel = {
+  building: Building;
+  group: THREE.Group;
+  materials: THREE.Material[];
+  roof: THREE.MeshLambertMaterial;
+};
 
 const makeBuilding = (building: Building): BuildingModel => {
   const { x, z, w, d, h, sign } = building;
@@ -110,7 +123,7 @@ const makeBuilding = (building: Building): BuildingModel => {
     mesh.rotation.x = -0.5;
     group.add(mesh);
   }
-  return { building, group, materials };
+  return { building, group, materials, roof };
 };
 
 /** How far the scenery carries on past the roadworks, so the edge of the world stays out of sight. */
@@ -146,19 +159,56 @@ const makeRoadworks = () => {
   return [barriers("#d2372f", (i) => i % 2 === 0), barriers("#f4efe4", (i) => i % 2 === 1)];
 };
 
+type Colours = { ground: string; road: string; park: string; leaves: string; litter: string; roof?: string };
+const SEASONS: Record<Season, Colours> = {
+  snow: {
+    ground: "#e9eef2",
+    road: "#7d828c",
+    park: "#f4f7f9",
+    leaves: "#ffffff",
+    litter: "#ffffff",
+    roof: "#f4f7f9",
+  },
+  // Grey, wet and in no hurry to stop.
+  winter: { ground: "#b3aea2", road: "#4b4d55", park: "#768a5c", leaves: "#ffffff", litter: "#ffffff" },
+  spring: { ground: "#cfc3aa", road: "#5a5a62", park: "#6fbf4f", leaves: "#f3a9c8", litter: "#f7c6da" },
+  // The grass never copes.
+  summer: { ground: "#dccfa8", road: "#5f5f66", park: "#b9ae55", leaves: "#3d7a32", litter: "#ffffff" },
+  autumn: { ground: "#c4b79c", road: "#55555c", park: "#8a9a4a", leaves: "#d9772b", litter: "#c9612a" },
+};
+
+/** Petals or dead leaves, scattered about but always in the same places. */
+const makeLitter = () => {
+  const places = Array.from({ length: 160 }, (_, i) => {
+    const x = BOUNDS.minX + 1 + ((i * 37.7) % (BOUNDS.maxX * 2 - 2));
+    const z = BOUNDS.minZ + 1 + ((i * 23.3) % (BOUNDS.maxZ * 2 - 2));
+    return { at: [x, 0.05, z] as Vec, size: [0.24, 0.02, 0.18] as Vec };
+  });
+  return copies(box, "#ffffff", places.filter(({ at: [, , z] }) => Math.abs(z) > CANAL.maxZ + 0.5));
+};
+
 export const makeCamden = () => {
   const town = new THREE.Group();
   const { minX, maxX, minZ, maxZ } = BOUNDS;
-  town.add(
+  const grounds = [
     flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, CANAL.maxZ, maxZ + BEYOND, 0, 1),
     flat("#cfc3aa", minX - BEYOND, maxX + BEYOND, minZ - BEYOND, CANAL.minZ, 0, 1),
-    flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
-    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
+  ];
+  const roads = [
     flat("#5a5a62", -4, 4, CANAL.maxZ, maxZ + BEYOND, ROAD),
     flat("#5a5a62", -4, 4, minZ - BEYOND, CANAL.minZ, ROAD),
     flat("#5a5a62", minX - BEYOND, maxX + BEYOND, 18, 22, CROSS_ROAD),
+  ];
+  const park = flat("#6aa84f", minX, -18, minZ, -6, 0.02);
+  const litter = makeLitter();
+  town.add(
+    ...grounds,
+    ...roads,
+    park,
+    litter,
+    flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
+    flat("#b8925e", BRIDGE.minX, BRIDGE.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
     ...makeRoadworks(),
-    flat("#6aa84f", minX, -18, minZ, -6, 0.02),
     part(box, paint("#3a3a42"), [BRIDGE.minX, 0.5, 0], [0.3, 1, 6.6]),
     part(box, paint("#3a3a42"), [BRIDGE.maxX, 0.5, 0], [0.3, 1, 6.6])
   );
@@ -179,14 +229,29 @@ export const makeCamden = () => {
     );
   }
 
+  const leaves = copies(ball, "#3d7a32", TREES.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] })));
+  const branches = new THREE.Group();
+  for (const { x, z } of TREES) {
+    for (const lean of [-0.6, 0, 0.6]) {
+      const branch = part(box, paint("#6b4526"), [x - lean * 0.9, 2.2, z], [0.14, 1.6, 0.14]);
+      branch.rotation.z = lean;
+      branches.add(branch);
+    }
+  }
+  town.add(leaves, branches);
   const trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 6);
   town.add(
     copies(trunk, "#6b4526", TREES.map(({ x, z }) => ({ at: [x, 0.8, z], size: [1, 1.6, 1] }))),
-    copies(ball, "#3d7a32", TREES.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] }))),
     copies(box, "#8a5a30", STALLS.map(({ x, z }) => ({ at: [x, 0.45, z], size: [2.4, 0.9, 1.4] }))),
     copies(ball, "#78c544", STALLS.flatMap(({ x, z }) =>
       [-0.7, 0, 0.7].map((dx) => ({ at: [x + dx, 1, z + 0.3] as Vec, size: [0.28, 0.28, 0.28] as Vec }))
     ))
+  );
+  // Facing the shops, with its back to the water. Nobody knows why.
+  town.add(
+    part(box, paint("#6b4526"), [BENCH.x, 0.5, BENCH.z + 0.05], [BENCH.w, 0.1, 0.6]),
+    part(box, paint("#6b4526"), [BENCH.x, 0.95, BENCH.z - 0.28], [BENCH.w, 0.5, 0.08]),
+    ...[-0.9, 0.9].map((dx) => part(box, paint("#3a3a42"), [BENCH.x + dx, 0.45, BENCH.z - 0.05], [0.12, 0.9, 0.5]))
   );
   const awnings = ["#d2372f", "#2a6ad2", GOLD];
   STALLS.forEach(({ x, z, sign }, i) => {
@@ -229,7 +294,20 @@ export const makeCamden = () => {
 
   const buildings = BUILDINGS.map(makeBuilding);
   town.add(...buildings.map(({ group }) => group));
-  return { town, buildings, markers };
+  const setSeason = (season: Season) => {
+    const colours = SEASONS[season];
+    for (const ground of grounds) ground.material.color.set(colours.ground);
+    for (const road of roads) road.material.color.set(colours.road);
+    park.material.color.set(colours.park);
+    leaves.material.color.set(colours.leaves);
+    const isBare = season === "winter" || season === "snow";
+    leaves.visible = !isBare;
+    branches.visible = isBare;
+    litter.material.color.set(colours.litter);
+    litter.visible = season === "spring" || season === "autumn";
+    for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);
+  };
+  return { town, buildings, markers, setSeason };
 };
 
 export type LordGravyModel = {
@@ -239,6 +317,7 @@ export type LordGravyModel = {
   legs: THREE.Mesh[];
   /** By id, all hidden until he gets them. */
   tattoos: Record<string, THREE.Mesh>;
+  sunburn: THREE.Mesh;
 };
 
 const makeTattoo = (draw: (context: CanvasRenderingContext2D) => void, at: Vec) => {
@@ -347,8 +426,10 @@ export const makeLordGravy = (): LordGravyModel => {
     part(ball, gravy, [-0.5, 0.08, 1.6], [0.22, 0.14, 0.22])
   );
   body.add(arm);
+  const sunburn = makeSunburn(1.79, 0.47);
+  body.add(sunburn);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos };
+  return { root, body, arm, legs, tattoos, sunburn };
 };
 
 const peaSkin = paint("#78c544");

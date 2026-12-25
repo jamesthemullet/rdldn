@@ -2,19 +2,29 @@ import * as THREE from "three";
 import { BOUNDS, GRANULE_TINS, type Point, PUNKS } from "./camden";
 import type { Crowd } from "./crowd";
 import type { Shift } from "./glasses";
-import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
-import { PASSERS_BY, PUNK_LOOKS } from "./people";
+import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { isSunburnt, PASSERS_BY, PUNK_LOOKS } from "./people";
 import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { BAR, ROOM } from "./room";
+import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
 import { DINNER_TABLE, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 const SPLAT_SECONDS = 6;
 const SKY = new THREE.Color("#bcd9e4");
+const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = {
+  snow: { sky: "#cfd9e2", sun: "#e8efff", strength: 1.7 },
+  winter: { sky: "#aeb6bd", sun: "#e3e6ea", strength: 1.6 },
+  spring: { sky: "#bcd9e4", sun: "#fff1d6", strength: 2.4 },
+  summer: { sky: "#93d0f0", sun: "#ffedb8", strength: 3 },
+  autumn: { sky: "#c9cfd0", sun: "#ffd9a6", strength: 2 },
+};
+/** Falling snow fills a box this big around him, and starts again at the top. */
+const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
@@ -24,6 +34,7 @@ export type Renderer = {
   splat: (at: Point, color: string) => void;
   /** Where a spot just above somebody's head is on the screen, in pixels. */
   toScreen: (at: Point) => { x: number; y: number };
+  setSeason: (season: Season) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -44,7 +55,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   sun.position.set(-8, 16, 10);
   scene.add(new THREE.HemisphereLight("#e8f4ff", "#8a7355", 1.9), sun);
 
-  const { town, buildings, markers } = makeCamden();
+  const { town, buildings, markers, setSeason: dressTown } = makeCamden();
   const lord = makeLordGravy();
   const pub = makePubInterior();
   const stack = makeStack();
@@ -54,13 +65,32 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
   const passersBy = PASSERS_BY.map(makePerson);
+  const sunburns = [lord.sunburn];
+  PASSERS_BY.forEach((person, i) => {
+    if (!isSunburnt(person)) return;
+    // Lower down and further back for anyone sitting in a wheelchair.
+    const isSeated = person.aid === "wheelchair";
+    const { height = 1 } = person;
+    const nose = makeSunburn((isSeated ? 1.56 : 1.68) * height, (isSeated ? 0.34 : 0.42) * height);
+    passersBy[i].root.add(nose);
+    sunburns.push(nose);
+  });
+  const flakes = new Float32Array(SNOW.flakes * 3).map((_, i) => Math.random() * (i % 3 === 1 ? SNOW.high : SNOW.across));
+  const flakePlaces = new THREE.BufferAttribute(new Float32Array(flakes.length), 3);
+  const snow = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute("position", flakePlaces),
+    new THREE.PointsMaterial({ color: "#ffffff", size: 0.16 })
+  );
+  // The flakes move about with him, so their first position says nothing about where they are now.
+  snow.frustumCulled = false;
+  snow.visible = false;
   const punks = PUNKS.map(({ x, z }, i) => {
     const { root } = makePerson(PUNK_LOOKS[i]);
     root.position.set(x, 0, z);
     root.rotation.y = -Math.PI / 2;
     return root;
   });
-  street.add(town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -98,6 +128,22 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
     const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
     lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
+
+  /** Flakes stay put as he walks about: it's only the box they fall through that follows him. */
+  const drawSnow = (at: Point) => {
+    if (!snow.visible) return;
+    const wrap = (n: number, size: number) => ((n % size) + size) % size;
+    const half = SNOW.across / 2;
+    for (let i = 0; i < flakes.length; i += 3) {
+      flakePlaces.setXYZ(
+        i / 3,
+        at.x - half + wrap(flakes[i] - at.x + half, SNOW.across),
+        wrap(flakes[i + 1] - time * SNOW.speed, SNOW.high),
+        at.z - half + wrap(flakes[i + 2] - at.z + half, SNOW.across)
+      );
+    }
+    flakePlaces.needsUpdate = true;
   };
 
   const drawCrowd = (crowd: Crowd) => {
@@ -215,6 +261,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd);
+      drawSnow(game.player);
       fadeBuildings(game, dt);
       for (const marker of markers) {
         // Once he's there, the name above the Talk button takes over.
@@ -303,6 +350,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     toScreen: ({ x, z }) => {
       const spot = new THREE.Vector3(x, 2.5, z).project(camera);
       return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight };
+    },
+    setSeason: (season) => {
+      const { sky, sun: sunlight, strength } = WEATHER[season];
+      dressTown(season);
+      SKY.set(sky);
+      fog.color.set(sky);
+      sun.color.set(sunlight);
+      sun.intensity = strength;
+      snow.visible = season === "snow" && !calm;
+      for (const nose of sunburns) nose.visible = season === "summer";
     },
     jumpToPlayer: () => {
       shouldJump = true;

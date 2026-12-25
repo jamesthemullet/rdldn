@@ -1,4 +1,5 @@
-import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
+import { napOnBench } from "./bench";
+import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   GRANULE_TINS,
   INTERACTABLES,
@@ -15,6 +16,7 @@ import { createPace, watchPace } from "./crowd-size";
 import {
   ALREADY_ORDERED,
   alreadyEaten,
+  BENCH_OFFER,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -45,6 +47,7 @@ import {
   sundaysLater,
   tattooDone,
   tattooOffer,
+  wokenUp,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
@@ -66,6 +69,7 @@ import {
   toQuestSave,
 } from "./quest";
 import { createRenderer } from "./renderer";
+import { type Season, seasonOf } from "./seasons";
 import {
   createGame,
   MAX_ENERGY,
@@ -350,7 +354,30 @@ const start = () => {
     });
   };
 
+  const sitOnBench = () => {
+    talk.open({
+      ...BENCH_OFFER,
+      action: {
+        label: "Have a kip",
+        run: () => {
+          const thrown = napOnBench(game);
+          if (!calm) {
+            find("camera-flash").animate(
+              [{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }],
+              1500
+            );
+          }
+          talk.open(wokenUp(thrown));
+        },
+      },
+    });
+  };
+
   const interactOutside = (id: string) => {
+    if (id === "bench") {
+      sitOnBench();
+      return;
+    }
     if (id === "tattoo") {
       browseTattoos();
       return;
@@ -471,8 +498,19 @@ const start = () => {
     talk.open(jobDone(earned, earned >= GOOD_SHIFT));
   };
 
+  // For testing: add ?date=2017-07-02 to the address to see that Sunday. It isn't saved.
+  const previewed = sundaysUntil(new URLSearchParams(window.location.search).get("date"));
+  let season: Season | null = null;
+  const updateDate = () => {
+    const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
+    setText(find("date"), showDate(today));
+    if (season === seasonOf(today)) return;
+    season = seasonOf(today);
+    renderer.setSeason(season);
+  };
+
   const updateHud = () => {
-    setText(find("date"), showDate(sundayAfter(game.sundays - sundaysAhead)));
+    updateDate();
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
     setText(find("money"), `£${game.money + (shift?.earned ?? 0)}`);

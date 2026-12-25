@@ -285,6 +285,20 @@ export const snackOffer = (id: string, price: number, purse: number, isFull: boo
   return { speaker, lines };
 };
 
+export const BENCH_OFFER: Conversation = {
+  speaker: "A bench by the canal",
+  lines: ["It has its back to the water, and a fine view of some bins. He could shut his eyes. Just for a minute."],
+};
+export const wokenUp = (thrown: number): Conversation => ({
+  speaker: "Some time later",
+  lines: [
+    "Nobody woke him. Somebody has drawn a moustache on his moustache.",
+    thrown > 0
+      ? `People have thrown ${money(thrown)} at him. He has never been so insulted, or so grateful.`
+      : "There’s a duck on his chest. It has clearly been there for hours, and it has clearly been happy.",
+  ],
+});
+
 type TattooWords = {
   lines: string[];
   /** What it turned out like. */

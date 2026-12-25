@@ -44,6 +44,9 @@ const DENIM = "#34496b";
 const BLACK = "#26262c";
 const ARSENAL = { top: "#d2272f", sleeves: "#f4efe4" };
 
+/** Forgets the sun cream every summer. */
+export const isSunburnt = ({ skin }: Person) => skin === SKIN.pale;
+
 /** The people inside each pub, in the order of PEOPLE_SPOTS. */
 export const PUB_PEOPLE: Record<string, Person[]> = {
   "spread-eagle": [
