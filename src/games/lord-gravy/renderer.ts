@@ -17,7 +17,8 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 const SPLAT_SECONDS = 6;
 const SKY = new THREE.Color("#bcd9e4");
 const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = {
-  winter: { sky: "#cfd9e2", sun: "#e8efff", strength: 1.7 },
+  snow: { sky: "#cfd9e2", sun: "#e8efff", strength: 1.7 },
+  winter: { sky: "#aeb6bd", sun: "#e3e6ea", strength: 1.6 },
   spring: { sky: "#bcd9e4", sun: "#fff1d6", strength: 2.4 },
   summer: { sky: "#93d0f0", sun: "#ffedb8", strength: 3 },
   autumn: { sky: "#c9cfd0", sun: "#ffd9a6", strength: 2 },
@@ -357,7 +358,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       fog.color.set(sky);
       sun.color.set(sunlight);
       sun.intensity = strength;
-      snow.visible = season === "winter" && !calm;
+      snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
     },
     jumpToPlayer: () => {

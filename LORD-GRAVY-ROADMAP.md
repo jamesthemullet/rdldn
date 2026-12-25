@@ -60,8 +60,8 @@ Camden sets the standard that every other area copies.
 - [x] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
 - [x] Snacks restore a little energy, now that repeat roasts can't.
 - [x] A nap on a bench tops him up, so a skint player is never stuck. It doesn't move time on: only a roast does that.
-- [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in.
-- [ ] A list of dated events, and the first one: Christmas 2016.
+- [x] Seasons on the streets: snow, blossom, sunburn and leaves. They follow the date, not the area he is in. Snow is rare: one Sunday a year at most, starting with the first.
+- [ ] A list of dated events, and the first one: Christmas 2016, with mulled wine.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
 
 ### Things to do

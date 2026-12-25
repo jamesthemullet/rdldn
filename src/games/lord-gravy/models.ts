@@ -161,7 +161,7 @@ const makeRoadworks = () => {
 
 type Colours = { ground: string; road: string; park: string; leaves: string; litter: string; roof?: string };
 const SEASONS: Record<Season, Colours> = {
-  winter: {
+  snow: {
     ground: "#e9eef2",
     road: "#7d828c",
     park: "#f4f7f9",
@@ -169,6 +169,8 @@ const SEASONS: Record<Season, Colours> = {
     litter: "#ffffff",
     roof: "#f4f7f9",
   },
+  // Grey, wet and in no hurry to stop.
+  winter: { ground: "#b3aea2", road: "#4b4d55", park: "#768a5c", leaves: "#ffffff", litter: "#ffffff" },
   spring: { ground: "#cfc3aa", road: "#5a5a62", park: "#6fbf4f", leaves: "#f3a9c8", litter: "#f7c6da" },
   // The grass never copes.
   summer: { ground: "#dccfa8", road: "#5f5f66", park: "#b9ae55", leaves: "#3d7a32", litter: "#ffffff" },
@@ -298,8 +300,9 @@ export const makeCamden = () => {
     for (const road of roads) road.material.color.set(colours.road);
     park.material.color.set(colours.park);
     leaves.material.color.set(colours.leaves);
-    leaves.visible = season !== "winter";
-    branches.visible = season === "winter";
+    const isBare = season === "winter" || season === "snow";
+    leaves.visible = !isBare;
+    branches.visible = isBare;
     litter.material.color.set(colours.litter);
     litter.visible = season === "spring" || season === "autumn";
     for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);

@@ -247,6 +247,7 @@ test("he can nap on the bench when he is skint, and it is still the same Sunday"
 });
 
 for (const [date, shown] of [
+  ["2016-12-18", "Sun 18 Dec 2016"],
   ["2017-01-15", "Sun 15 Jan 2017"],
   ["2017-04-16", "Sun 16 Apr 2017"],
   ["2017-07-02", "Sun 2 Jul 2017"],
