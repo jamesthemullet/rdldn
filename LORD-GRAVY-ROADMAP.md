@@ -34,6 +34,28 @@ A pub isn't done until it has all five:
 
 Bigger quests and jobs come on top. Every area gets at least one new job, one new quest and one new baddie.
 
+## Every area has its own locals
+
+Two or three types of people found mostly in that area, mixed in with an ordinary London crowd. Each type
+has its own look, its own way of getting about and its own things to say, and one of them is a proper
+character with something for Lord Gravy to do.
+
+| Area | Locals |
+|---|---|
+| Camden | Punks (built), goths, and tourists who have stopped dead |
+| Soho | Theatre types who never stop performing, media people having a “quick catch-up”, and lost hen parties |
+| King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
+| Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |
+| The City | Bankers on a Sunday with nobody to email |
+| London Bridge and Borough | Food snobs, and joggers with no spatial awareness |
+| Westminster and Mayfair | Politicians avoiding questions, and people whose dogs have better coats than he does |
+| Hackney, Dalston and Hackney Wick | **Peak hipster:** all of the above from Shoreditch, plus penny-farthings, people who live on boats and won't stop saying so, and natural wine that tastes of shed |
+| Clapham | Rugby shirts, all called Josh |
+| Richmond and Barnes | Rowers, and an alarming number of labradors |
+
+Other areas get theirs when their chunk or expansion is broken into steps. The joke is what people do, wear
+and say, never their race, religion, sexuality, disability or how much money they haven't got.
+
 ---
 
 ## Chunk 0: Camden test (built)
@@ -96,7 +118,7 @@ Camden sets the standard that every other area copies.
 ### Getting there
 - [ ] Split the world into areas that load as he reaches them.
 - [ ] The walk from Camden to Soho.
-- [ ] Soho's streets and crowds.
+- [ ] Soho's streets and crowds, with its own locals. Build it so that each area only needs a list of who lives there.
 - [ ] Trains between areas he has already walked to, for a small fare.
 
 ### Things to do
@@ -143,6 +165,7 @@ From here, main missions send him right across the city, not just round one area
 - The first cross-city mission.
 
 ### Chunk 4: Shoreditch and the City (32 pubs)
+- The first hipsters, on skateboards and unicycles. They weave through the crowd, and fall off if he swings the ladle near them.
 - Blacklock, Shoreditch (9.29), The Old Red Cow (8.62, then 4.66), Duck & Waffle (8.21), Clutch † (8.10), The Princess of Shoreditch (7.94), Hawksmoor, Spitalfields (6.93) and Dirty Dicks (4.25).
 
 ### Chunk 5: London Bridge and Borough (39 pubs)
@@ -195,6 +218,8 @@ Dated events to use along the way:
 The Duke Of Wellington, Notting Hill (8.40); The Castle, Harrow (6.80); The Oxford, Kentish Town (7.20) †; The Prince’s Head, Richmond (8.00); Buckingham Arms, Westminster (7.40); Bunch Of Grapes, London Bridge (7.50); The Hereford Arms, Gloucester Road (8.03); The Bedford, Balham (3.40); The Old Brewery, Greenwich (7.25); The Three Jolly Wheelers, Chigwell (4.79); The Red Lion, Westminster (4.38); The Crabtree, Fulham (7.32); The Elgin, Maida Vale (7.28); Prince Of Wales, Putney (7.04); Hanger, Fulham (7.86) †.
 
 ### Expansion 2: reviewed August 2017 to January 2018 (76 pubs)
+The first trip to Hackney, so this is where peak hipster arrives.
+
 The Dove, Hammersmith (8.51); Florentine, Lambeth (5.98); The Junction Tavern, Kentish Town (5.11); Crown And Anchor, Brixton (7.02); The Happy Man, Egham (7.37); The Clockhouse, Peckham (6.96); The Lamb, Bloomsbury (7.28); The Lighterman, King’s Cross (8.06); Ye Olde Rose And Crown Theatre Pub, Walthamstow (7.48); The Abbeville, Clapham (8.16); No 32 The Old Town, Clapham (4.82); The Cat & Mutton, Hackney (7.68); Rabbit, Chelsea (6.15); The Horseshoe, Hampstead (8.04); Pedler, Peckham (7.80) †.
 
 ### Expansion 3: reviewed January 2018 to May 2018 (91 pubs)
