@@ -81,6 +81,8 @@ export type Game = {
   eatenAt: string[];
   /** How rowdy the next glass collecting shift is: up after a good one, down after a poor one. */
   shiftsWorked: number;
+  /** How many Sundays have gone by since the game began. */
+  sundays: number;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -103,6 +105,7 @@ export type Save = {
   granules: number;
   eatenAt: string[];
   shiftsWorked: number;
+  sundays: number;
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -128,10 +131,11 @@ export const createGame = (world: World, save?: Save): Game => ({
   granules: save?.granules ?? 0,
   eatenAt: save?.eatenAt ?? [],
   shiftsWorked: save?.shiftsWorked ?? 0,
+  sundays: save?.sundays ?? 0,
   nearby: null,
 });
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -140,6 +144,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   granules,
   eatenAt,
   shiftsWorked,
+  sundays,
 });
 
 /** Reads a save made by toSave. Anything damaged is ignored, so the player gets a new game. */
@@ -155,6 +160,9 @@ export const parseSave = (raw: string | null): Save | undefined => {
       return undefined;
     }
     if (!isNumber(granules) || !isNumber(shiftsWorked) || !Array.isArray(eatenAt)) return undefined;
+    // The calendar came later still, so give older saves a Sunday for each roast.
+    const { sundays = eatenAt.length } = data;
+    if (!isNumber(sundays)) return undefined;
     return {
       x: clamp(x, BOUNDS.minX, BOUNDS.maxX),
       z: clamp(z, BOUNDS.minZ, BOUNDS.maxZ),
@@ -163,6 +171,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       peasSquashed: Math.max(0, Math.round(peasSquashed)),
       granules: clamp(Math.round(granules), 0, MAX_GRANULES),
       shiftsWorked: Math.max(0, Math.round(shiftsWorked)),
+      sundays: Math.max(0, Math.round(sundays)),
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
     };
   } catch {

@@ -7,6 +7,7 @@ test("Lord Gravy can start the game, walk about and keep his progress", async ({
 
   const talk = page.locator("#talk");
   await expect(talk).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Right then" }).click();
@@ -68,6 +69,14 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
   await expect(page.locator("#energy-text")).toHaveText("6 of 6");
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.locator("#talk-review")).toHaveAttribute("href", "/the-lock-tavern-camden/");
+
+  // The date on screen waits until he leaves, but the roast is counted straight away.
+  await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
+  const sundays = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").sundays as number;
+  });
+  expect([1, 2]).toContain(sundays);
 });
 
 test("he can work a shift collecting glasses", async ({ page }) => {

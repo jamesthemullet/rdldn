@@ -213,7 +213,7 @@ describe("the night bus", () => {
 describe("saving", () => {
   it("survives a round trip", () => {
     const game = createGame(emptyWorld);
-    Object.assign(game, { energy: 3, money: 4, peasSquashed: 5, granules: 2, eatenAt: ["lock-tavern"], shiftsWorked: 3 });
+    Object.assign(game, { energy: 3, money: 4, peasSquashed: 5, granules: 2, eatenAt: ["lock-tavern"], shiftsWorked: 3, sundays: 4 });
     game.player.x = 12;
     const restored = createGame(emptyWorld, parseSave(JSON.stringify(toSave(game))));
     expect(toSave(restored)).toEqual(toSave(game));
@@ -224,6 +224,7 @@ describe("saving", () => {
       money: 4,
       granules: 0,
       shiftsWorked: 0,
+      sundays: 0,
       eatenAt: [],
     });
   });
