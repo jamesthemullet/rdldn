@@ -3,6 +3,7 @@ import * as THREE from "three";
 import {
   BENCH,
   BIKE_PILES,
+  BIKE_PLACES,
   BOUNDS,
   BRIDGES,
   BUILDINGS,
@@ -380,7 +381,7 @@ export const makeCamden = () => {
     part(new THREE.ConeGeometry(ROUNDHOUSE.r + 0.4, 2.4, 20), paint("#8a8d94"), [0, 4.2, 0])
   );
 
-  const markers = INTERACTABLES.map(({ id, x, z }) => makeMarker(id, x, z));
+  const markers = [...INTERACTABLES, ...BIKE_PLACES.interactables].map(({ id, x, z }) => makeMarker(id, x, z));
   for (const { id, x, z } of INTERACTABLES) {
     if (!["canal", "hill", "heath"].includes(id)) continue;
     const y = heightAt({ x, z });
@@ -392,8 +393,9 @@ export const makeCamden = () => {
 
   const buildings = BUILDINGS.map(makeBuilding);
   /** Everything big enough to be worth not drawing when he is nowhere near it. */
-  const scenery = [...buildings.map(({ group }) => group), ...PLOTS.map(makePlot), ...BIKE_PILES.map(makeBikePile), round];
-  town.add(...scenery);
+  const scenery = [...buildings.map(({ group }) => group), ...PLOTS.map(makePlot), round];
+  const bikePiles = BIKE_PILES.map(makeBikePile);
+  town.add(...scenery, ...bikePiles);
   // None of it ever moves, so work out where it all goes once and not for every frame.
   town.updateMatrixWorld(true);
   town.traverse((thing) => {
@@ -413,7 +415,7 @@ export const makeCamden = () => {
     litter.visible = season === "spring" || season === "autumn";
     for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);
   };
-  return { town, scenery, buildings, markers, setSeason };
+  return { town, scenery, bikePiles, buildings, markers, setSeason };
 };
 
 export type LordGravyModel = {

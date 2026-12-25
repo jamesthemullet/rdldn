@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sundayAfter } from "./calendar";
-import { INTERACTABLES, PEA_HOMES, PUDDLE_HOMES, SOLIDS } from "./camden";
+import { BIKE_PLACES, INTERACTABLES, PEA_HOMES, PUDDLE_HOMES, SOLIDS } from "./camden";
 import { SIGNS, SNACK_WORDS } from "./dialogue";
 import { EVENT_PLACES, easterSunday, eventOn } from "./events";
 import { CUSTOMERS, DAVE } from "./quest";
@@ -62,7 +62,7 @@ describe.each(Object.entries(EVENT_PLACES))("what %s puts on the street", (_, { 
 
   it.each(interactables)("keeps $label away from trouble and other people", (thing) => {
     const gap = (other: { x: number; z: number }) => Math.hypot(other.x - thing.x, other.z - thing.z);
-    for (const other of [...INTERACTABLES, ...CUSTOMERS, DAVE]) expect(gap(other)).toBeGreaterThan(4.8);
+    for (const other of [...INTERACTABLES, ...BIKE_PLACES.interactables, ...CUSTOMERS, DAVE]) expect(gap(other)).toBeGreaterThan(4.8);
     for (const home of PEA_HOMES) expect(gap(home)).toBeGreaterThan(PEA_SIGHT);
     for (const home of PUDDLE_HOMES) expect(gap(home)).toBeGreaterThan(PUDDLE_SIGHT);
   });

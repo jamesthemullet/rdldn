@@ -94,7 +94,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] East and west: back streets, a longer canal path and a bigger market. Leave room for Guanabana and Yorkshire Burrito.
 - [x] North-east: the way up to Dartmouth Park. Leave room for The Bull & Last.
 - [x] Spread people over all of it, not just the High Street, and add night bus stops, tins and baddies to match.
-- [x] Lime bikes, dumped all over the pavement: £2 for 30 fast seconds, then he dumps it as well.
+- [x] Lime bikes, dumped all over the pavement: £1 for 30 fast seconds, then he dumps it as well. They turn up in December 2018, like the real ones.
 
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.

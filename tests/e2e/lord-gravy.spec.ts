@@ -206,11 +206,11 @@ test("he can buy chips and gravy, and regret the falafel", async ({ page }) => {
 });
 
 test("he can hire a Lime bike", async ({ page }) => {
-  await startWith({ x: -5.7, z: 28.2, money: 2 })(page);
-  await page.goto("/games/lord-gravy");
+  await startWith({ x: -5.7, z: 28.2, money: 1 })(page);
+  await page.goto("/games/lord-gravy?date=2018-12-16");
   await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Ride one (£2)" }).click();
+  await page.getByRole("button", { name: "Ride one (£1)" }).click();
   await expect(page.locator("#money")).toHaveText("£0");
 });
 

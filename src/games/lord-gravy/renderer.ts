@@ -52,6 +52,8 @@ export type Renderer = {
   toScreen: (at: Point) => { x: number; y: number };
   setSeason: (season: Season) => void;
   setEvent: (event: EventId | null) => void;
+  /** Whether the Lime bikes have reached London yet. */
+  setBikes: (haveArrived: boolean) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -72,7 +74,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   sun.position.set(-8, 16, 10);
   scene.add(new THREE.HemisphereLight("#e8f4ff", "#8a7355", 1.9), sun);
 
-  const { town, scenery, buildings, markers, setSeason: dressTown } = makeCamden();
+  const { town, scenery, bikePiles, buildings, markers, setSeason: dressTown } = makeCamden();
   const lord = makeLordGravy();
   const pub = makePubInterior();
   const stack = makeStack();
@@ -116,6 +118,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const bonfireNight = makeBonfireNight();
   const halloween = makeHalloween();
   let eventNow: EventId | null = null;
+  let hasBikes = false;
   let seasonNow: Season = "winter";
   const eventRoots: Record<EventId, THREE.Group> = {
     christmas: makeChristmas(),
@@ -345,6 +348,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       bike.visible = game.bikeFor > 0;
       if (bike.visible) lord.body.position.y += 0.2;
       for (const thing of scenery) thing.visible = isInView(thing.position);
+      for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       drawBaddies(game);
       people.draw(quest, time, calm);
@@ -356,7 +360,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers]) {
         // Once he's there, the name above the Talk button takes over.
-        marker.visible = game.nearby?.id !== marker.name && isInView(marker.position);
+        const isHere = hasBikes || !marker.name.startsWith("bikes-");
+        marker.visible = isHere && game.nearby?.id !== marker.name && isInView(marker.position);
         marker.position.y = 2.3 + heightAt(marker.position) + (calm ? 0 : Math.sin(time * 3) * 0.15);
       }
       for (const splat of splats) {
@@ -448,6 +453,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
+    },
+    setBikes: (haveArrived) => {
+      hasBikes = haveArrived;
     },
     setEvent: (event) => {
       eventNow = event;

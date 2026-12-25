@@ -1,6 +1,7 @@
 import { napOnBench } from "./bench";
-import { showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
+  BIKE_PLACES,
   GRANULE_TINS,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
@@ -166,7 +167,7 @@ const start = () => {
     }
   );
   const save = parseSave(read(SAVE_KEY));
-  /** Camden, plus whatever today's event has put in it. */
+  /** Camden, plus whatever today's date has put in it. */
   let world = WORLD;
   const game = createGame(world, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
@@ -558,20 +559,26 @@ const start = () => {
   let event: EventId | null = null;
   const holdEvent = (next: EventId | null) => {
     event = next;
-    const places = next && EVENT_PLACES[next];
-    world = places
-      ? {
-          ...WORLD,
-          solids: [...WORLD.solids, ...places.solids],
-          interactables: [...WORLD.interactables, ...places.interactables],
-        }
-      : WORLD;
     renderer.setEvent(next);
+  };
+  let hasBikes: boolean | null = null;
+  const fillStreets = () => {
+    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : [])];
+    world = {
+      ...WORLD,
+      solids: [...WORLD.solids, ...extras.flatMap(({ solids }) => solids)],
+      interactables: [...WORLD.interactables, ...extras.flatMap(({ interactables }) => interactables)],
+    };
   };
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
-    if (event !== eventOn(today)) holdEvent(eventOn(today));
+    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today)) {
+      hasBikes = hasLimeBikes(today);
+      holdEvent(eventOn(today));
+      renderer.setBikes(hasBikes);
+      fillStreets();
+    }
     if (season === seasonOf(today)) return;
     season = seasonOf(today);
     renderer.setSeason(season);

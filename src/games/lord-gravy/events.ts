@@ -1,5 +1,5 @@
 // Things that happen on certain dates, and what they put on the streets while they last.
-import type { Block, Interactable } from "./camden";
+import type { Block, Places } from "./camden";
 
 export type EventId = "christmas" | "mothers-day" | "easter" | "halloween" | "bonfire-night";
 
@@ -60,7 +60,7 @@ export const EGG_SIGN = { ...LEFT, w: 1.6, d: 0.5 };
 const inFrontOf = ({ x, z }: Block) => ({ x, z: z + 1.6 });
 
 /** Extra things to bump into and talk to. */
-export const EVENT_PLACES: Record<EventId, { solids: Block[]; interactables: Interactable[] }> = {
+export const EVENT_PLACES: Record<EventId, Places> = {
   christmas: {
     solids: [CHRISTMAS_TREE, WINE_STALL],
     interactables: [

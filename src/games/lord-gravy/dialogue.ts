@@ -467,14 +467,14 @@ export const DAVE_ON_ELON: Conversation = {
   speaker: "Dripping Dave",
   lines: [
     "“Beautiful work. The whole street’s thickened. Now, the Golden Roast Potato. I had a map.”",
-    "“King Elon’s nicked it. He’s bought Primrose Hill, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
+    "“King Elon’s nicked it. He’s bought the park, sacked the squirrels and he’s charging eight quid a month to look at the grass.”",
     "“Over the bridge, turn left, the big green bit. His truck drives itself, which is the good news. Let it crash, then ladle the smug git.”",
   ],
 };
 
 export const DAVE_REMINDER_ELON: Conversation = {
   speaker: "Dripping Dave",
-  lines: ["“Primrose Hill. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
+  lines: ["“The park behind The Enterprise. Big green bit, over the bridge and left. Wait till he hits a tree. He always hits a tree.”"],
 };
 
 /** Each clue points at something in the review of the pub where the potato is. */
@@ -573,7 +573,7 @@ export const objective = (p: Progress): string => {
     if (p.granules === 0) return `Find a tin of granules · Sold ${p.sales}/${p.salesNeeded}`;
     return `Sell granules, unseen · Sold ${p.sales}/${p.salesNeeded}`;
   }
-  if (p.stage === "elon") return `Ladle King Elon on Primrose Hill · ${p.elonHits}/${p.elonHitsNeeded}`;
+  if (p.stage === "elon") return `Ladle King Elon in the park, over the bridge and left · ${p.elonHits}/${p.elonHitsNeeded}`;
   return p.hasPotato ? "" : CLUES[p.potatoAt].short;
 };
 
@@ -648,16 +648,15 @@ export const CHATS: [string, string][] = [
 export const sundaysLater = (sundays: number) =>
   sundays === 1 ? "One Sunday later…" : `${sundays} Sundays later. It was a big roast.`;
 
-/** The bikes don't reach London until the end of 2018, and he starts in 2016. */
 export const bikeOffer = (price: number, wallet: number, isRiding: boolean): Conversation => ({
   speaker: "A heap of Lime bikes",
   lines: [
     isRiding
       ? "Lord Gravy, on a Lime bike, looks at some other Lime bikes. He could have a longer go."
-      : "They’re all lying across the pavement, as nature intended.",
+      : "Lime bikes have reached London. Nobody has ever seen one parked. They just lie down when they’re tired.",
     wallet < price
       ? `It’s ${money(price)} to unlock one. Lord Gravy hasn’t got ${money(price)}. He gives one a kick and it calls the police.`
-      : `These aren’t even in London until 2018. That’s how badly they were parked. ${money(price)} to unlock one.`,
+      : `It’s ${money(price)} to unlock one. The one that’s already clicking is free, but Lord Gravy has standards.`,
   ],
 });
 export const BIKE_UNLOCKED = ["Bing bong. Pavement’s that way.", "Unlocked! One brake works.", "Clack clack clack clack clack."];

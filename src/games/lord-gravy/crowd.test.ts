@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PUNKS, SOLIDS, STANDERS, START } from "./camden";
+import { BIKE_PLACES, PUNKS, SOLIDS, STANDERS, START } from "./camden";
 import {
   type Crowd,
   createCrowd,
@@ -66,7 +66,7 @@ describe("the High Street crowd", () => {
 
   it("keeps every path clear of walls and water", () => {
     const people = STANDERS.map(({ x, z }) => `${x},${z}`);
-    const solids = SOLIDS.filter(({ x, z }) => !people.includes(`${x},${z}`));
+    const solids = [...SOLIDS, ...BIKE_PLACES.solids].filter(({ x, z }) => !people.includes(`${x},${z}`));
     for (const { middle, side, minZ, maxZ } of PATHS) {
       for (const out of [NEAREST_MIDDLE, FURTHEST_OUT]) {
         for (let z = minZ; z <= maxZ; z += 0.5) {

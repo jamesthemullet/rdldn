@@ -5,7 +5,7 @@ export const MAX_ENERGY = 6;
 export const STARTING_MONEY = 10;
 export const NIGHT_BUS_FARE = 3;
 export const SWING_SECONDS = 0.3;
-export const BIKE_PRICE = 2;
+export const BIKE_PRICE = 1;
 export const BIKE_SECONDS = 30;
 const BIKE_BOOST = 1.9;
 /** Nobody can see a pea this far off, so it has a rest. */

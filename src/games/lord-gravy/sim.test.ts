@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  BIKE_PILES,
+  BIKE_PLACES,
   BOUNDS,
   BRIDGES,
   GRANULE_TINS,
@@ -251,7 +251,7 @@ describe("Camden", () => {
     for (let at = queue.pop(); at; at = queue.pop()) {
       for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
         const next = { x: at.x + dx, z: at.z + dz };
-        const free = resolveCollisions(next, 0.5, SOLIDS);
+        const free = resolveCollisions(next, 0.5, [...SOLIDS, ...BIKE_PLACES.solids]);
         if (seen.has(key(next)) || Math.hypot(free.x - next.x, free.z - next.z) > 0.01) continue;
         seen.add(key(next));
         queue.push(next);
@@ -262,7 +262,7 @@ describe("Camden", () => {
   const canReach = (point: Point, within: number) =>
     reachable.some(([x, z]) => Math.hypot(x - point.x, z - point.z) <= within);
 
-  it.each(INTERACTABLES)("lets him walk up to $label", (thing) => {
+  it.each([...INTERACTABLES, ...BIKE_PLACES.interactables])("lets him walk up to $label", (thing) => {
     expect(canReach(thing, 1)).toBe(true);
   });
 
@@ -270,7 +270,7 @@ describe("Camden", () => {
     const isPub = PUBS.some((pub) => pub.id === id);
     const isSnack = SNACKS.some((snack) => snack.id === id);
     // What these say depends on what he has already bought, so they aren't in a list.
-    if (!["punks", "tattoo", "bench", ...BIKE_PILES.map((pile) => pile.id)].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
+    if (!["punks", "tattoo", "bench"].includes(id)) expect(id in (isPub ? PUB_WORDS : { ...SIGNS, ...SNACK_WORDS })).toBe(true);
     expect(isSnack).toBe(id in SNACK_WORDS);
   });
 

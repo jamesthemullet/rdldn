@@ -159,7 +159,7 @@ export const PUNKS: Point[] = [
   { x: 4.3, z: 0.6 },
 ];
 
-/** Hire bikes, dumped all over the pavement. */
+/** Hire bikes, dumped all over the pavement once they reach London. */
 export const BIKE_PILES: (Block & { id: string })[] = [
   { id: "bikes-high-street", x: -5.7, z: 26.5, w: 1.6, d: 1.2 },
   { id: "bikes-north", x: 5.9, z: -35.6, w: 1.6, d: 1.2 },
@@ -203,8 +203,14 @@ export const INTERACTABLES: Interactable[] = [
   { id: "falafel", x: 28, z: 14.6, label: "Falafel", verb: "Look" },
   { id: "hill", x: HILL.x, z: HILL.z, label: "The top of Primrose Hill", verb: "Look" },
   { id: "heath", x: 25.5, z: -66.2, label: "Dartmouth Park", verb: "Read" },
-  ...BIKE_PILES.map(({ id, x, z }) => ({ id, x, z: z + 1.4, label: "A heap of Lime bikes", verb: "Look" })),
 ];
+
+/** Extra things to bump into and talk to, which aren't always there. */
+export type Places = { solids: Block[]; interactables: Interactable[] };
+export const BIKE_PLACES: Places = {
+  solids: BIKE_PILES,
+  interactables: BIKE_PILES.map(({ id, x, z }) => ({ id, x, z: z + 1.4, label: "A heap of Lime bikes", verb: "Look" })),
+};
 
 /** The water either side of each bridge. */
 const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((end, i) => {
@@ -215,7 +221,6 @@ const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((en
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
   ...PLOTS,
-  ...BIKE_PILES,
   BENCH,
   ...STANDERS.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
