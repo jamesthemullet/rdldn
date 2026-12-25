@@ -9,6 +9,7 @@ import {
 } from "./camden";
 import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
+import { createCrowd, stepCrowd } from "./crowd";
 import {
   ALREADY_ORDERED,
   DAVE_OFFER,
@@ -134,6 +135,7 @@ const start = () => {
   const save = parseSave(read(SAVE_KEY));
   const game = createGame(WORLD, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
+  const crowd = createCrowd();
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
   let shift: Shift | null = null;
@@ -408,6 +410,7 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, WORLD).forEach(handle);
+      stepCrowd(crowd, game, STEP_SECONDS);
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, WORLD).forEach(handle);
     }
   };
@@ -422,7 +425,7 @@ const start = () => {
     updateHud();
     if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
     else if (visit) renderer.drawVisit(visit, dt);
-    else renderer.draw(game, quest, dt);
+    else renderer.draw(game, quest, crowd, dt);
     frames += 1;
     if (showFps && now - countedFrom >= 1000) {
       setText(fps, `${Math.round((frames * 1000) / (now - countedFrom))} fps`);

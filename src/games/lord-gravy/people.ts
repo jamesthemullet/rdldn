@@ -259,3 +259,45 @@ export const OFFICER_LOOK: Person = {
   bottom: "#22262e",
   glasses: true,
 };
+
+const passerBy = (
+  skin: string,
+  [style, colour]: [Hair, string],
+  top: string,
+  bottom: string,
+  extras: Partial<Person> = {}
+): Person => ({ skin, hair: { style, colour }, top, bottom, ...extras });
+
+/** Everybody going up and down the High Street. */
+export const PASSERS_BY: Person[] = [
+  passerBy(SKIN.brown, ["long", HAIR.black], "#e0702f", DENIM),
+  passerBy(SKIN.pale, ["short", HAIR.brown], "#3a5a8a", BLACK, { height: 1.1, build: 0.9 }),
+  passerBy(SKIN.deep, ["afro", HAIR.black], "#2f9a7a", "#5a4a3a", { glasses: true }),
+  passerBy(SKIN.light, ["bob", HAIR.grey], "#b03a5a", "#4a4a5a", { skirt: "long", old: true, height: 0.92 }),
+  passerBy(SKIN.olive, ["short", HAIR.black], "#e8e2d4", DENIM, { beard: true, build: 1.15 }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#8a5a9a", "#2f3a5a", {
+    headwear: { style: "headscarf", colour: "#e8b0a0" },
+    skirt: "long",
+    glasses: true,
+  }),
+  passerBy(SKIN.dark, ["braids", HAIR.black], "#f0c030", BLACK, { height: 1.05 }),
+  passerBy(SKIN.pale, ["long", HAIR.blonde], "#26262c", "#7a2f3a", { skirt: "short" }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#5a7a3a", BLACK, {
+    headwear: { style: "turban", colour: "#2f5aa8" },
+    beard: true,
+    height: 1.06,
+  }),
+  passerBy(SKIN.dark, ["short", HAIR.black], "#d2573f", DENIM, { aid: "wheelchair", beard: true }),
+  passerBy(SKIN.light, ["bald", HAIR.brown], "#4a8aa8", "#5a4a3a", { build: 1.25, glasses: true }),
+  passerBy(SKIN.olive, ["bun", HAIR.brown], "#d86a9a", DENIM, { height: 0.93 }),
+  passerBy(SKIN.deep, ["short", HAIR.white], "#6a5a4a", "#3a3a42", {
+    headwear: { style: "cap", colour: "#4a4a52" },
+    old: true,
+    aid: "stick",
+  }),
+  passerBy(SKIN.pale, ["short", HAIR.ginger], "#3f8a4f", DENIM, { height: 0.9 }),
+  passerBy(SKIN.light, ["long", HAIR.black], "#7ab0d8", "#e8e2d4", { build: 0.9 }),
+  passerBy(SKIN.olive, ["short", HAIR.grey], "#8a3a2f", BLACK, { aid: "guideDog" }),
+  passerBy(SKIN.dark, ["bun", HAIR.black], "#e05a7a", "#3a5a4a", { skirt: "long", build: 1.2 }),
+  passerBy(SKIN.pale, ["bob", HAIR.brown], "#c6a02a", "#4a3a5a", { glasses: true, aid: "wheelchair" }),
+];

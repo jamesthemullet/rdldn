@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { BOUNDS, GRANULE_TINS, type Point } from "./camden";
+import type { Crowd } from "./crowd";
 import type { Shift } from "./glasses";
 import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
+import { PASSERS_BY } from "./people";
+import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
@@ -15,7 +18,7 @@ const SKY = new THREE.Color("#bcd9e4");
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (game: Game, quest: Quest, dt: number) => void;
+  draw: (game: Game, quest: Quest, crowd: Crowd, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -48,7 +51,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const people = makeQuestPeople();
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
-  street.add(town, people.root, ...tins);
+  const passersBy = PASSERS_BY.map(makePerson);
+  street.add(town, people.root, ...tins, ...passersBy.map(({ root }) => root));
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -86,6 +90,18 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
     const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
     lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
+
+  const drawCrowd = (crowd: Crowd) => {
+    crowd.forEach(({ x, z, facing, speed, pauseFor }, i) => {
+      const { root, canHop } = passersBy[i];
+      const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + i);
+      root.position.set(x, Math.abs(stride) * 0.07, z);
+      // Turning takes a moment, the short way round.
+      const turn = Math.atan2(Math.sin(facing - root.rotation.y), Math.cos(facing - root.rotation.y));
+      root.rotation.y += turn * 0.15;
+      root.rotation.z = stride * 0.04;
+    });
   };
 
   const drawBaddies = (game: Game) => {
@@ -180,13 +196,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
 
   return {
-    draw: (game, quest, dt) => {
+    draw: (game, quest, crowd, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
       drawLord(game.player, game.player.swing);
       drawBaddies(game);
       people.draw(quest, time, calm);
+      drawCrowd(crowd);
       fadeBuildings(game, dt);
       for (const marker of markers) {
         // Once he's there, the name above the Talk button takes over.

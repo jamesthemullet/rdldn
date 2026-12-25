@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "./glasses";
-import { CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
+import { CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PASSERS_BY, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { PUBS } from "./pubs";
 import { CUSTOMERS } from "./quest";
 import { PEOPLE_SPOTS } from "./visit";
 
-const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK];
+const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, DAVE_LOOK, OFFICER_LOOK];
 
 describe("the people of Camden", () => {
   it("puts somebody in every spot", () => {

@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
+import { CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PASSERS_BY, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 
-const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK];
+const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, DAVE_LOOK, OFFICER_LOOK];
 
 describe("makePerson", () => {
   it("builds everybody from one shape and a shadow", () => {
