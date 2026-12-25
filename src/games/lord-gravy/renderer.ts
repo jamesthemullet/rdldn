@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { BOUNDS, GRANULE_TINS, type Point } from "./camden";
+import type { Crowd } from "./crowd";
 import type { Shift } from "./glasses";
 import { makeCamden, makeLordGravy, makePea, makePuddle, makeSplat, makeTin, SPLAT } from "./models";
+import { PASSERS_BY } from "./people";
+import { makePerson } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
@@ -15,10 +18,12 @@ const SKY = new THREE.Color("#bcd9e4");
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (game: Game, quest: Quest, dt: number) => void;
+  draw: (game: Game, quest: Quest, crowd: Crowd, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
+  /** Where a spot just above somebody's head is on the screen, in pixels. */
+  toScreen: (at: Point) => { x: number; y: number };
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -48,7 +53,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const people = makeQuestPeople();
   const tins = GRANULE_TINS.map(makeTin);
   const street = new THREE.Group();
-  street.add(town, people.root, ...tins);
+  const passersBy = PASSERS_BY.map(makePerson);
+  street.add(town, people.root, ...tins, ...passersBy.map(({ root }) => root));
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -86,6 +92,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
     const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
     lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
+
+  const drawCrowd = (crowd: Crowd) => {
+    for (const { root } of passersBy) root.visible = false;
+    for (const { look, x, z, facing, speed, pauseFor } of crowd) {
+      const { root, canHop } = passersBy[look];
+      root.visible = true;
+      const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
+      root.position.set(x, Math.abs(stride) * 0.07, z);
+      // Turning takes a moment, the short way round.
+      const turn = Math.atan2(Math.sin(facing - root.rotation.y), Math.cos(facing - root.rotation.y));
+      root.rotation.y += turn * 0.15;
+      root.rotation.z = stride * 0.04;
+    }
   };
 
   const drawBaddies = (game: Game) => {
@@ -180,13 +200,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { halfW: ROOM.w / 2, halfD: ROOM.d / 2, moving }, dt);
 
   return {
-    draw: (game, quest, dt) => {
+    draw: (game, quest, crowd, dt) => {
       time += dt;
       showStreet(true);
       stack.root.visible = false;
       drawLord(game.player, game.player.swing);
       drawBaddies(game);
       people.draw(quest, time, calm);
+      drawCrowd(crowd);
       fadeBuildings(game, dt);
       for (const marker of markers) {
         // Once he's there, the name above the Talk button takes over.
@@ -208,11 +229,11 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       for (const punter of pub.punters) punter.visible = false;
       for (const glass of pub.empties.flat()) glass.visible = false;
       const { people, roast } = pub.dress(visit.pubId);
-      people.forEach((person, i) => {
+      people.forEach(({ root: person, canHop }, i) => {
         person.visible = true;
         // They turn to look at him.
         person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
-        person.position.y = calm ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
+        person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * 2 + i * 2)) * 0.06;
       });
       potato.visible = visit.isTriumphant;
       if (!calm) potato.rotation.y = time * 2;
@@ -228,7 +249,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       stack.root.visible = true;
       pub.pointer.visible = false;
       const { people, roast } = pub.dress(pubId);
-      for (const extra of [...people, roast]) extra.visible = false;
+      for (const extra of [...people.map((person) => person.root), roast]) extra.visible = false;
       drawLord(shift.player, 0);
       pub.empties.forEach((glasses, table) => {
         glasses.forEach((glass, i) => {
@@ -271,6 +292,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     },
     setZoom: (next) => {
       zoomTarget = next;
+    },
+    toScreen: ({ x, z }) => {
+      const spot = new THREE.Vector3(x, 2.5, z).project(camera);
+      return { x: ((spot.x + 1) / 2) * canvas.clientWidth, y: ((1 - spot.y) / 2) * canvas.clientHeight };
     },
     jumpToPlayer: () => {
       shouldJump = true;

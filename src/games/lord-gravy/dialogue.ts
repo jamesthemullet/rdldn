@@ -271,7 +271,7 @@ export const DAVE_OFFER: Conversation = {
   lines: [
     "“Psst. Your Lordship. Gravy granules. Uncut. You could stand a spoon in it.”",
     "“There’s people on this High Street who’ve been served watery gravy. They’re desperate. They’re licking Yorkshires.”",
-    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. Don’t let the Gravy Standards Officer see you. If you’re in the red bit, he can see you.”",
+    "“Shift five helpings for me and I’ll tell you about the Golden Roast Potato. Don’t let the Gravy Standards Officer see you. If you’re in the red bit, she can see you.”",
   ],
 };
 
@@ -369,6 +369,41 @@ export const objective = (p: Progress): string => {
 };
 
 /** Short lines that flash up mid-action. One is picked at random. */
+/** Said by people he passes on the street. Any of them might say any of these. */
+export const MUTTERINGS = [
+  "“I’m not lost. The map’s lost.”",
+  "“Seven quid for a pint. I’ve had cheaper holidays.”",
+  "“He said he was two minutes away. He’s in Croydon.”",
+  "“I only came out for milk. That was Thursday.”",
+  "“She put ketchup on a roast. We don’t speak now.”",
+  "“I’m basically vegan, apart from the meat.”",
+  "“Don’t look now, but that man’s got a ladle.”",
+  "“I can nearly afford a door in Zone 4.”",
+  "“My flat’s got lovely views of my other wall.”",
+  "“The Northern line’s fine. It’s the trains that are the problem.”",
+  "“I said no peas. He looked me in the eye and brought peas.”",
+  "“It’s artisan, so it’s small and it’s cold.”",
+  "“I’m on a diet. This is a walking pasty.”",
+  "“Can you smell gravy?”",
+  "“We queued for an hour. No idea what for.”",
+  "“My therapist says I have to let go of the Yorkshire pudding thing.”",
+  "“I’m not drunk, I’m just emotionally horizontal.”",
+  "“He’s a DJ. Well, he’s got a laptop.”",
+];
+/** Said by two people who have stopped for a chat: a line, and what comes back. */
+export const CHATS: [string, string][] = [
+  ["“I’ve started a podcast.”", "“I’m so sorry.”"],
+  ["“How was the roast?”", "“It was a carrot and an apology.”"],
+  ["“Shall we split a starter?”", "“Shall we split up?”"],
+  ["“You look well.”", "“It’s the gravy.”"],
+  ["“We must do this again.”", "“We mustn’t.”"],
+  ["“Is that man dangerous?”", "“Only to peas.”"],
+  ["“I’m thinking of leaving London.”", "“Keep your voice down.”"],
+  ["“Red or white?”", "“Yes.”"],
+  ["“What’s he king of?”", "“Carbohydrates.”"],
+  ["“I’ve gone gluten-free.”", "“Then whose Yorkshires are those?”"],
+];
+
 export const QUIPS = {
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
   tin: ["Granules! Go and thicken something."],
@@ -377,7 +412,7 @@ export const QUIPS = {
   gravyBeaten: ["Now that’s a gravy.", "Reduced.", "Stick that in your boat."],
   sold: ["“You’ve saved my Sunday.”", "“Is it the thick stuff?”", "Sold. Act natural.", "“I can feel my Yorkshires again.”"],
   noGranules: ["No granules left. Find a tin."],
-  caught: ["NICKED! He’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
+  caught: ["NICKED! She’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
   elonCrashed: ["Full self-crashing! Ladle him!", "He’s hit something! Ladle him!"],
   elonShrugged: ["Bounced off. Wait for him to crash."],
   elonHit: ["Straight in the crown!", "He’s posting about it.", "That’s going to stain."],

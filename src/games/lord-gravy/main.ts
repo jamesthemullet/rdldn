@@ -9,6 +9,8 @@ import {
 } from "./camden";
 import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
+import { createCrowd, stepCrowd, thinOut } from "./crowd";
+import { createPace, watchPace } from "./crowd-size";
 import {
   ALREADY_ORDERED,
   DAVE_OFFER,
@@ -36,6 +38,7 @@ import {
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
+import { createOverheard, stepOverheard } from "./overheard";
 import { guessBonus, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -116,6 +119,7 @@ const start = () => {
     ladle: ladleButton,
   });
   const quip = find("quip");
+  const bubble = find("overheard");
   const energyBar = find("energy");
   const jobStatus = find("job");
   const fps = find("fps");
@@ -134,6 +138,9 @@ const start = () => {
   const save = parseSave(read(SAVE_KEY));
   const game = createGame(WORLD, save);
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
+  const crowd = createCrowd();
+  const overheard = createOverheard();
+  const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
   let visit: Visit | null = null;
   let shift: Shift | null = null;
@@ -389,6 +396,19 @@ const start = () => {
     setText(find("prompt"), nearby && !talk.isOpen() && !shift ? nearby.label : "");
   };
 
+  /** Puts the speech bubble over whoever is talking. */
+  const updateBubble = () => {
+    const speech = visit || talk.isOpen() ? null : overheard.now;
+    bubble.hidden = !speech;
+    if (!speech) return;
+    setText(bubble, speech.line);
+    const { x, y } = renderer.toScreen(speech.speaker);
+    // Kept on the screen, even when the person is at the edge of it.
+    const half = bubble.offsetWidth / 2 + 8;
+    const left = Math.max(half, Math.min(window.innerWidth - half, x));
+    bubble.style.transform = `translate(${left}px, ${y}px) translate(-50%, -100%)`;
+  };
+
   let last = performance.now();
   let owed = 0;
   let frames = 0;
@@ -408,13 +428,16 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, WORLD).forEach(handle);
+      stepCrowd(crowd, game, STEP_SECONDS);
+      stepOverheard(overheard, crowd, game.player, STEP_SECONDS);
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, WORLD).forEach(handle);
     }
   };
 
   const frame = (now: number) => {
     // After a pause, carry on from where we were and don't try to catch up.
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const elapsed = (now - last) / 1000;
+    const dt = Math.min(0.1, elapsed);
     last = now;
     for (owed += dt; owed >= STEP_SECONDS; owed -= STEP_SECONDS) tick();
     quipLeft = Math.max(0, quipLeft - dt);
@@ -422,7 +445,12 @@ const start = () => {
     updateHud();
     if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
     else if (visit) renderer.drawVisit(visit, dt);
-    else renderer.draw(game, quest, dt);
+    else {
+      watchPace(pace, elapsed);
+      thinOut(crowd, pace.size, game.player);
+      renderer.draw(game, quest, crowd, dt);
+    }
+    updateBubble();
     frames += 1;
     if (showFps && now - countedFrom >= 1000) {
       setText(fps, `${Math.round((frames * 1000) / (now - countedFrom))} fps`);

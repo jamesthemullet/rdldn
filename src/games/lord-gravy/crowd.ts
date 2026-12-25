@@ -1,0 +1,176 @@
+// The people going up and down the High Street. No graphics in here, so all of it can be tested.
+import type { Point } from "./camden";
+import { PASSERS_BY } from "./people";
+import type { Game } from "./sim";
+
+/** They keep to the two sides, clear of the officer in the middle and the people waiting by the walls. */
+export const NEAREST_MIDDLE = 0.95;
+export const FURTHEST_OUT = 4.4;
+/** Where they turn round, having seen enough roadworks. */
+export const TURN_AT = 33;
+/** How close two people can get, middle to middle. */
+export const PERSONAL_SPACE = 0.9;
+
+const LOOKS_AHEAD = 1.8;
+const SIDESTEP_SPEED = 1.6;
+const DRIFT_SPEED = 0.5;
+const CHAT_DISTANCE = 1.6;
+const CHAT_CHANCE = 0.35;
+const CHAT_AGAIN_SECONDS = 20;
+const PASSED_SECONDS = 3;
+
+export type Walker = Point & {
+  /** Which of PASSERS_BY this is. */
+  look: number;
+  /** Which half of the street: -1 is west, 1 is east. They never cross over. */
+  side: 1 | -1;
+  direction: 1 | -1;
+  /** Where across the street they would like to be walking. */
+  lane: number;
+  speed: number;
+  facing: number;
+  /** Seconds left of standing still, or 0 when walking. */
+  pauseFor: number;
+  nextStop: number;
+  /** Who they have stopped to talk to. */
+  friend: Walker | null;
+  /** Seconds until they would stop for another chat. */
+  chatIn: number;
+};
+export type Crowd = Walker[];
+
+const between = (min: number, max: number, random: () => number) => min + random() * (max - min);
+const pickLane = (side: number, random: () => number) => side * between(NEAREST_MIDDLE + 0.2, FURTHEST_OUT, random);
+
+export const createCrowd = (random: () => number = Math.random): Crowd =>
+  PASSERS_BY.map(({ old }, i) => {
+    const side = i % 2 === 0 ? 1 : -1;
+    const direction = i % 4 < 2 ? 1 : -1;
+    const lane = pickLane(side, random);
+    return {
+      look: i,
+      x: lane,
+      z: -TURN_AT + 1 + (i / (PASSERS_BY.length - 1)) * (TURN_AT - 1) * 2,
+      side,
+      direction,
+      lane,
+      speed: old ? 1.1 : between(1.5, 2.3, random),
+      facing: direction === 1 ? 0 : Math.PI,
+      pauseFor: 0,
+      nextStop: between(3, 20, random),
+      friend: null,
+      chatIn: 0,
+    };
+  });
+
+const stayOnSide = (walker: Walker) => {
+  walker.x = walker.side * Math.min(FURTHEST_OUT, Math.max(NEAREST_MIDDLE, walker.x * walker.side));
+};
+
+const facingTowards = (from: Point, to: Point) => Math.atan2(to.x - from.x, to.z - from.z);
+
+const isInTheWay = (walker: Walker, other: Point) => {
+  const ahead = (other.z - walker.z) * walker.direction;
+  return ahead > 0 && ahead < LOOKS_AHEAD && Math.abs(other.x - walker.x) < PERSONAL_SPACE;
+};
+
+const walk = (walker: Walker, others: Point[], dt: number, random: () => number) => {
+  walker.chatIn = Math.max(0, walker.chatIn - dt);
+  if (walker.pauseFor > 0) {
+    walker.pauseFor = Math.max(0, walker.pauseFor - dt);
+    if (walker.pauseFor === 0) walker.friend = null;
+    return;
+  }
+  walker.nextStop -= dt;
+  if (walker.nextStop <= 0) {
+    walker.nextStop = between(10, 30, random);
+    walker.pauseFor = between(2, 5, random);
+    // Something in a window has caught their eye.
+    walker.facing = (walker.side * Math.PI) / 2;
+    return;
+  }
+  if (walker.z * walker.direction > TURN_AT) {
+    walker.direction = walker.direction === 1 ? -1 : 1;
+    walker.lane = pickLane(walker.side, random);
+  }
+
+  const obstacle = others.find((other) => isInTheWay(walker, other));
+  let across = 0;
+  if (obstacle) {
+    // Round whichever side they are already on. Against the edge, only one way is left.
+    const isAtEdge = Math.abs(walker.x) >= FURTHEST_OUT - 0.05;
+    const isAtMiddle = Math.abs(walker.x) <= NEAREST_MIDDLE + 0.05;
+    let way = walker.x >= obstacle.x ? 1 : -1;
+    if (isAtEdge) way = -walker.side;
+    if (isAtMiddle) way = walker.side;
+    across = way * SIDESTEP_SPEED;
+  } else if (Math.abs(walker.lane - walker.x) > 0.1) across = Math.sign(walker.lane - walker.x) * DRIFT_SPEED;
+
+  const along = walker.direction * walker.speed * (obstacle ? 0.5 : 1);
+  walker.x += across * dt;
+  walker.z += along * dt;
+  walker.facing = Math.atan2(across, along);
+  stayOnSide(walker);
+};
+
+/** Two people who pass each other may stop for a natter. */
+const maybeChat = (a: Walker, b: Walker, random: () => number) => {
+  if (a.side !== b.side || a.direction === b.direction) return;
+  if (a.pauseFor > 0 || b.pauseFor > 0 || a.chatIn > 0 || b.chatIn > 0) return;
+  const gap = Math.hypot(a.x - b.x, a.z - b.z);
+  if (gap > CHAT_DISTANCE || gap < PERSONAL_SPACE) return;
+  const isChatting = random() < CHAT_CHANCE;
+  const seconds = isChatting ? between(4, 8, random) : 0;
+  for (const [walker, friend] of [[a, b], [b, a]]) {
+    walker.chatIn = isChatting ? CHAT_AGAIN_SECONDS : PASSED_SECONDS;
+    walker.pauseFor = seconds;
+    if (!isChatting) continue;
+    walker.friend = friend;
+    walker.facing = facingTowards(walker, friend);
+  }
+};
+
+/** Far enough away that nobody sees them go, even zoomed out. */
+const OUT_OF_SIGHT = 30;
+
+/** Sends people home until there are this many, but only while he can't see them leave. */
+export const thinOut = (crowd: Crowd, size: number, player: Point) => {
+  for (let i = crowd.length - 1; i >= 0 && crowd.length > size; i -= 1) {
+    if (Math.abs(crowd[i].z - player.z) > OUT_OF_SIGHT && !crowd[i].friend) crowd.splice(i, 1);
+  }
+};
+
+/** Moves both of them apart, by the share of the overlap given to the first. */
+const separate = (a: Point, b: Point, share: number) => {
+  const gap = Math.hypot(a.x - b.x, a.z - b.z);
+  if (gap >= PERSONAL_SPACE) return;
+  const away = gap > 0 ? { x: (a.x - b.x) / gap, z: (a.z - b.z) / gap } : { x: 1, z: 0 };
+  const overlap = PERSONAL_SPACE - gap;
+  a.x += away.x * overlap * share;
+  a.z += away.z * overlap * share;
+  b.x -= away.x * overlap * (1 - share);
+  b.z -= away.z * overlap * (1 - share);
+};
+
+/**
+ * Runs straight after step, which has already moved the player. They get in his way and slow him
+ * down, but he can always shove through, and nobody can move him while he is standing still.
+ */
+export const stepCrowd = (
+  crowd: Crowd,
+  { player }: Pick<Game, "player">,
+  dt: number,
+  random: () => number = Math.random
+) => {
+  crowd.forEach((walker, i) => {
+    walk(walker, [player, ...crowd.filter((other) => other !== walker)], dt, random);
+    for (const other of crowd.slice(i + 1)) {
+      maybeChat(walker, other, random);
+      separate(walker, other, 0.5);
+    }
+  });
+  for (const walker of crowd) {
+    separate(walker, player, player.moving ? 0.5 : 1);
+    stayOnSide(walker);
+  }
+};

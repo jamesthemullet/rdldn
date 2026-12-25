@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { LEVELS } from "./glasses";
+import { BAR_STAFF, CUSTOMER_PEOPLE, DAVE_LOOK, OFFICER_LOOK, PASSERS_BY, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
+import { PUBS } from "./pubs";
+import { CUSTOMERS } from "./quest";
+import { PEOPLE_SPOTS } from "./visit";
+
+const everyone = [...Object.values(PUB_PEOPLE).flat(), ...SHIFT_PEOPLE, ...CUSTOMER_PEOPLE, ...PASSERS_BY, ...Object.values(BAR_STAFF), DAVE_LOOK, OFFICER_LOOK];
+
+describe("the people of Camden", () => {
+  it("puts somebody in every spot", () => {
+    for (const { id } of PUBS) {
+      expect(PUB_PEOPLE[id]).toHaveLength(PEOPLE_SPOTS.length);
+      expect(BAR_STAFF[id]).toBeDefined();
+    }
+    expect(CUSTOMER_PEOPLE).toHaveLength(CUSTOMERS.length);
+    expect(SHIFT_PEOPLE).toHaveLength(Math.max(...LEVELS.map(({ punters }) => punters)));
+  });
+
+  it("looks like London", () => {
+    expect(new Set(everyone.map(({ skin }) => skin)).size).toBeGreaterThanOrEqual(6);
+    expect(new Set(everyone.map(({ hair }) => hair.style)).size).toBe(7);
+    const worn = everyone.map(({ headwear }) => headwear?.style);
+    const aids = everyone.map(({ aid }) => aid);
+    expect(worn).toEqual(expect.arrayContaining(["headscarf", "turban", "cap"]));
+    expect(aids).toEqual(expect.arrayContaining(["wheelchair", "stick", "guideDog"]));
+  });
+
+  it("has no two people who look the same", () => {
+    expect(new Set(everyone.map((person) => JSON.stringify(person))).size).toBe(everyone.length);
+  });
+
+  it("doesn't make anyone with a stick, dog or wheelchair stagger about drunk", () => {
+    expect(SHIFT_PEOPLE.filter(({ aid }) => aid)).toEqual([]);
+  });
+});
