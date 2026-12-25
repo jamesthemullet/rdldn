@@ -1,3 +1,4 @@
+import { sleepOnBench } from "./bench";
 import { showDate, sundayAfter, sundaysToSleepOff } from "./calendar";
 import {
   GRANULE_TINS,
@@ -15,6 +16,7 @@ import { createPace, watchPace } from "./crowd-size";
 import {
   ALREADY_ORDERED,
   alreadyEaten,
+  BENCH_OFFER,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -45,6 +47,7 @@ import {
   sundaysLater,
   tattooDone,
   tattooOffer,
+  wokenUp,
 } from "./dialogue";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { createMeh } from "./meh";
@@ -350,7 +353,30 @@ const start = () => {
     });
   };
 
+  const sitOnBench = () => {
+    talk.open({
+      ...BENCH_OFFER,
+      action: {
+        label: "Have a kip",
+        run: () => {
+          const thrown = sleepOnBench(game);
+          if (!calm) {
+            find("camera-flash").animate(
+              [{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }],
+              1500
+            );
+          }
+          talk.open(wokenUp(thrown));
+        },
+      },
+    });
+  };
+
   const interactOutside = (id: string) => {
+    if (id === "bench") {
+      sitOnBench();
+      return;
+    }
     if (id === "tattoo") {
       browseTattoos();
       return;

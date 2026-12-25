@@ -82,6 +82,8 @@ export const NIGHT_BUS_STOPS: Point[] = [
   { x: 27, z: 21 },
 ];
 
+export const BENCH: Block = { x: -12, z: 3.9, w: 2.4, d: 0.7 };
+
 /** Two punks on the bridge, one either side of the spot where he talks to them. */
 export const PUNKS: Point[] = [
   { x: 4.3, z: -0.6 },
@@ -97,6 +99,7 @@ export const INTERACTABLES: Interactable[] = [
   { id: "chalk-farm", x: -11, z: -23.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
   { id: "punks", x: 4.3, z: 0, label: "Two punks", verb: "Talk" },
+  { id: "bench", x: BENCH.x, z: BENCH.z + 1, label: "A bench by the canal", verb: "Sit" },
   { id: "tattoo", x: -24, z: 16, label: "Regrettable Ink", verb: "Look" },
   { id: "chips", x: 20, z: 14.6, label: "Chips and gravy", verb: "Look" },
   { id: "wrap", x: 24, z: 14.6, label: "Yorkshire wraps", verb: "Look" },
@@ -107,6 +110,7 @@ const canalWidth = (edge: number, bridge: number) => Math.abs(edge - bridge);
 
 export const SOLIDS: Block[] = [
   ...BUILDINGS,
+  BENCH,
   { x: ROUNDHOUSE.x, z: ROUNDHOUSE.z, w: ROUNDHOUSE.r * 1.8, d: ROUNDHOUSE.r * 1.8 },
   ...STALLS.map(({ x, z }) => ({ x, z, w: 2.4, d: 1.4 })),
   ...TREES.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),

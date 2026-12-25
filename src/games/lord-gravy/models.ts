@@ -1,6 +1,7 @@
 // Everything on screen is built from simple shapes, so there are no models or images to download.
 import * as THREE from "three";
 import {
+  BENCH,
   BOUNDS,
   BRIDGE,
   BUILDINGS,
@@ -187,6 +188,12 @@ export const makeCamden = () => {
     copies(ball, "#78c544", STALLS.flatMap(({ x, z }) =>
       [-0.7, 0, 0.7].map((dx) => ({ at: [x + dx, 1, z + 0.3] as Vec, size: [0.28, 0.28, 0.28] as Vec }))
     ))
+  );
+  // Facing the shops, with its back to the water. Nobody knows why.
+  town.add(
+    part(box, paint("#6b4526"), [BENCH.x, 0.5, BENCH.z + 0.05], [BENCH.w, 0.1, 0.6]),
+    part(box, paint("#6b4526"), [BENCH.x, 0.95, BENCH.z - 0.28], [BENCH.w, 0.5, 0.08]),
+    ...[-0.9, 0.9].map((dx) => part(box, paint("#3a3a42"), [BENCH.x + dx, 0.45, BENCH.z - 0.05], [0.12, 0.9, 0.5]))
   );
   const awnings = ["#d2372f", "#2a6ad2", GOLD];
   STALLS.forEach(({ x, z, sign }, i) => {

@@ -59,7 +59,7 @@ Camden sets the standard that every other area copies.
 - [x] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
 - [x] Lord Gravy never eats the same roast twice. Pubs refuse a second one, and existing saves still work.
 - [x] Snacks restore a little energy, now that repeat roasts can't.
-- [ ] Sleeping moves time on one Sunday, so a skint player is never stuck.
+- [x] Sleeping moves time on one Sunday, so a skint player is never stuck.
 - [ ] Seasons on the streets: snow, blossom, sunburn and leaves.
 - [ ] A list of dated events, and the first one: Christmas 2016.
 - [ ] Events that come round every year, on the nearest Sunday: Mother's Day (every pub fully booked, but never so a player gets stuck), Easter, Halloween and Bonfire Night. Pancake Day is always a Tuesday, so Lord Gravy turns up two days early every year and insists a Yorkshire pudding is a pancake. A two-Sunday jump never skips an event.
