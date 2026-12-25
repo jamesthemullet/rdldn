@@ -87,6 +87,14 @@ Camden sets the standard that every other area copies.
 - [x] Yearly events on a Sunday: Mother's Day (every pub fully booked but one, so a player never gets stuck) and Easter (an egg hunt, with a pea in disguise). A two-Sunday jump never skips an event.
 - [x] Yearly events that need a nearby Sunday, the last in October and the first in November: Halloween (pumpkins, and half the crowd as ghosts) and Bonfire Night (fireworks, and a Guy that looks suspiciously like King Elon).
 
+### A bigger Camden
+About twice the size, so that the new pubs, jobs and finds have somewhere to go. Do this before the rest of "Things to do".
+- [ ] Only draw and move what is near him, so a bigger map doesn't slow phones down.
+- [ ] North: a road up to Primrose Hill, with a hill to stand on and a view. Leave room for Michael Nadra and York & Albany.
+- [ ] East and west: back streets, a longer canal path and a bigger market. Leave room for Guanabana and Yorkshire Burrito.
+- [ ] North-east: the way up to Dartmouth Park. Leave room for The Bull & Last.
+- [ ] Spread people over all of it, not just the High Street, and add night bus stops, tins and baddies to match.
+
 ### Things to do
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
