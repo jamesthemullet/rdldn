@@ -2,6 +2,7 @@
 // buildings, with one standing wherever a pub will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
+import { ACTS } from "./loud-night";
 import { SOHO_TOWN } from "./soho-people";
 import { ANITA } from "./strut";
 
@@ -133,7 +134,7 @@ const soho: District = {
     { id: "soho", x: 72.6, z: 215.6, label: "Welcome to Soho", verb: "Read" },
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
-  people: [ANITA, HENS],
+  people: [ANITA, HENS, ...ACTS],
   // Along Old Compton Street, as if it needed telling.
   bunting: [
     { minX: 72, maxX: 124, z: 256.4 },

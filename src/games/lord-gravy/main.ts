@@ -18,6 +18,7 @@ import { createControls } from "./controls";
 import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
 import {
+  ACT_WORDS,
   ALL_EGGS,
   ALREADY_ORDERED,
   ANITA_BOA,
@@ -63,6 +64,14 @@ import {
   jobDone,
   jobOffer,
   KNOCK_OFF_WRAP,
+  LOUD_GOAL,
+  LOUD_LOST,
+  LOUD_PLAN,
+  LOUD_READY,
+  loudStatus,
+  loudWaiting,
+  loudWay,
+  loudWon,
   MOTHERS_DAY_TABLE,
   money,
   mothersDayFull,
@@ -99,6 +108,7 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { SOHO_ROADS } from "./london";
+import { ACTS, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
@@ -141,7 +151,7 @@ import {
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
-import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
+import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
@@ -255,6 +265,8 @@ const start = () => {
   /** The walking lesson he is in the middle of. */
   let strut: Strut | null = null;
   let anitaSays = 0;
+  /** The Loud Night, while it's on. */
+  let loud: Loud | null = null;
   let runsDone = 0;
   /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
   let sundaysAhead = 0;
@@ -647,6 +659,64 @@ const start = () => {
     runsDone += 1;
   };
 
+  const planLoudNight = () => {
+    if (game.lessons === 2) {
+      const agree = () => {
+        game.lessons = 3;
+      };
+      talk.open({ ...LOUD_PLAN, action: { label: "I’m in", run: agree } });
+      return;
+    }
+    const missing = ACTS.map(({ id }) => id).filter((id) => !game.acts.includes(id));
+    if (missing.length > 0) {
+      talk.open(loudWaiting(missing));
+      return;
+    }
+    if (run) {
+      talk.open(ANITA_NO_BOATS);
+      return;
+    }
+    const begin = () => {
+      game.bikeFor = 0;
+      overheard.now = null;
+      loud = startLoud();
+    };
+    talk.open({ ...LOUD_READY, action: { label: "Turn it UP", run: begin } });
+  };
+
+  const talkToAct = (id: string) => {
+    const { name: speaker, idle, offer, label, joined } = ACT_WORDS[id];
+    if (game.acts.includes(id) || game.lessons !== 3) {
+      talk.open({ speaker, lines: [game.acts.includes(id) ? joined : idle] });
+      return;
+    }
+    const join = () => {
+      game.acts.push(id);
+      saveNow();
+    };
+    talk.open({ speaker, lines: offer, action: { label, run: join } });
+  };
+
+  const handleLoud = (event: LoudEvent) => {
+    if (event.type === "gravied") {
+      renderer.splat(event.at, "#5b2c12");
+      sayQuip("gravied");
+      return;
+    }
+    if (event.type === "turnedDown") {
+      sayQuip("turnedDown");
+      return;
+    }
+    loud = null;
+    if (event.type === "lost") {
+      talk.open(LOUD_LOST);
+      return;
+    }
+    game.lessons = 4;
+    game.money += LOUD_PAY;
+    talk.open(loudWon(LOUD_PAY));
+  };
+
   const talkToAnita = () => {
     if (strut) return;
     if (game.lessons === 0) {
@@ -658,7 +728,8 @@ const start = () => {
     } else if (game.hasSoldBoa && anitaSays === 0) {
       talk.open(ANITA_ON_BOA);
       anitaSays += 1;
-    } else if (game.lessons > 1) {
+    } else if (game.lessons === 2 || game.lessons === 3) planLoudNight();
+    else if (game.lessons > 3) {
       talk.open(ANITA_LATER[anitaSays % ANITA_LATER.length]);
       anitaSays += 1;
     } else if (run) talk.open(ANITA_NO_BOATS);
@@ -705,6 +776,12 @@ const start = () => {
   };
 
   const interactOutside = (id: string) => {
+    // Nobody can hear him.
+    if (loud) return;
+    if (id in ACT_WORDS) {
+      if (!strut) talkToAct(id);
+      return;
+    }
     if (id === "hens") {
       talkToHens();
       return;
@@ -859,7 +936,7 @@ const start = () => {
         break;
       case "swing":
         // Never over the top of what somebody else is saying.
-        if (quipLeft > 0 || overheard.now) break;
+        if (quipLeft > 0 || overheard.now || loud) break;
         if ([...sohoCrowd, ...oldCompton, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
           sayQuip("shushed");
           overheard.quietFor = Math.max(overheard.quietFor, QUIP_SECONDS);
@@ -868,6 +945,7 @@ const start = () => {
       case "nightBus":
         run = null;
         strut = null;
+        loud = null;
         renderer.jumpToPlayer();
         talk.open(nightBus(event.fare, event.by));
         break;
@@ -985,14 +1063,17 @@ const start = () => {
       granules: game.granules,
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
-    const goal = run ? gravyRunWay(run.to) : strut ? strutWay(strut.hasTurned) : next;
+    const planning = game.lessons === 3 && game.player.z > SOHO_WAKES ? loudWay(game.acts.length, ACTS.length) : next;
+    const errand = strut ? strutWay(strut.hasTurned) : planning;
+    const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
     find("objective").hidden = shift !== null || goal === "";
-    jobStatus.hidden = !shift && !run && !strut;
+    jobStatus.hidden = !shift && !run && !strut && !loud;
+    if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
-    const nearby = visit ? visit.nearby : game.nearby;
+    const nearby = visit ? visit.nearby : loud ? null : game.nearby;
     useButton.hidden = shift !== null;
     ladleButton.hidden = visit !== null;
     useButton.disabled = !nearby;
@@ -1046,9 +1127,10 @@ const start = () => {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
+      if (loud && !talk.isOpen()) stepLoud(loud, game, STEP_SECONDS).forEach(handleLoud);
       if (strut && !talk.isOpen()) handleStrut(stepStrut(strut, game, STEP_SECONDS));
       if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
-      stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
+      if (!loud) stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
@@ -1070,7 +1152,9 @@ const start = () => {
       thinOut(crowd, pace.size, game.player);
       thinOut(sohoCrowd, pace.size, game.player);
       thinOut(oldCompton, pace.size / 2, game.player);
-      renderer.draw({ game, quest, crowd: everyone(), traffic: [...traffic, ...sohoTraffic], cyclists, run }, dt);
+      const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
+      // First, because they only get drawn once somebody has been made for them.
+      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic], cyclists, run }, dt);
     }
     updateBubble();
     frames += 1;

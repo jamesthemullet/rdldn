@@ -104,6 +104,8 @@ export type Game = {
   lessons: number;
   /** Whether he has flogged the boa she gave him. */
   hasSoldBoa: boolean;
+  /** Ids of whoever he has rounded up for the Loud Night. */
+  acts: string[];
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
@@ -141,6 +143,7 @@ export type Save = {
   tattoos: string[];
   lessons: number;
   hasSoldBoa: boolean;
+  acts: string[];
   eggs: number[];
 };
 
@@ -172,6 +175,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   tattoos: save?.tattoos ?? [],
   lessons: save?.lessons ?? 0,
   hasSoldBoa: save?.hasSoldBoa ?? false,
+  acts: save?.acts ?? [],
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
@@ -187,7 +191,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -201,6 +205,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   tattoos,
   lessons,
   hasSoldBoa,
+  acts,
   eggs,
 });
 
@@ -243,6 +248,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
       hasSoldBoa: data.hasSoldBoa === true,
+      acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
       eggs: eggs.filter(isNumber),
     };
   } catch {

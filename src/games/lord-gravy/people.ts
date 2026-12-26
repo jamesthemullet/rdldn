@@ -23,7 +23,7 @@ export type Person = {
   /** Worn on top of everything else. */
   over?: { style: "sash" | "boa" | "hiVis"; colour: string };
   /** In the hand that would have a drink in it. */
-  holds?: "phone" | "clipboard" | "fan" | "cocktail";
+  holds?: "phone" | "clipboard" | "fan" | "cocktail" | "placard";
   aid?: "wheelchair" | "stick" | "guideDog";
   drink?: "pint" | "juice";
 };

@@ -266,6 +266,18 @@ test("he can sell his boa to the hen party", async ({ page }) => {
   await expect(page.locator("#money")).toHaveText("£12");
 });
 
+test("Anita's Loud Night starts once he has all her acts, and is lost if he does nothing", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 77, z: 257, money: 0, lessons: 3, acts: ["act-voice", "act-speaker", "act-girls"] })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#objective")).toHaveText("Go back to Anita", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Talk" }).click();
+  for (let i = 0; i < 2; i += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Turn it UP" }).click();
+  await expect(page.locator("#job")).toContainText("Volume 100%");
+  await expect(page.locator("#talk-line")).toContainText("They got the plug", { timeout: 60_000 });
+});
+
 test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {
   await startWith({ x: 89, z: 221, money: 0 })(page);
   await page.goto("/games/lord-gravy");

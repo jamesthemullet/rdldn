@@ -4,13 +4,14 @@ import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, ty
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
-import type { Crowd } from "./crowd";
+import type { Walker } from "./crowd";
 import { type DistrictModel, makeDistrict } from "./district-models";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { isInside, OPEN_GROUND, SOHO_ROADS } from "./london";
+import { makeLoudNight } from "./loud-night-models";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
@@ -32,6 +33,10 @@ import { DINNER_TABLE, roomOf, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
+/** All it needs to know about somebody to draw them. */
+type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
+const DAYLIGHT = 1.9;
+const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
@@ -58,7 +63,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Crowd; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   splat: (at: Point, color: string) => void;
@@ -88,7 +93,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const camera = new THREE.PerspectiveCamera(42, 1, 4, 120);
   const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
   sun.position.set(-8, 16, 10);
-  scene.add(new THREE.HemisphereLight("#e8f4ff", "#8a7355", 1.9), sun);
+  const daylight = new THREE.HemisphereLight("#e8f4ff", "#8a7355", DAYLIGHT);
+  scene.add(daylight, sun);
 
   const { town, scenery, bikePiles, buildings, markers, setSeason: dressTown } = makeCamden();
   const lord = makeLordGravy();
@@ -193,6 +199,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     root.visible = false;
     return { event, root, arrows };
   });
+  const loudNight = makeLoudNight();
+  street.add(loudNight.root);
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
   street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...punks);
   scene.add(street, pub.root, lord.root);
@@ -252,12 +260,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     flakePlaces.needsUpdate = true;
   };
 
+  let wasLoud = false;
   const setLight = () => {
-    const { sky, sun: sunlight, strength } = (eventNow && EVENT_WEATHER[eventNow]) ?? WEATHER[seasonNow];
+    const { sky, sun: sunlight, strength } = wasLoud ? LOUD_WEATHER : (eventNow && EVENT_WEATHER[eventNow]) ?? WEATHER[seasonNow];
     SKY.set(sky);
     fog.color.set(sky);
     sun.color.set(sunlight);
     sun.intensity = strength;
+    daylight.intensity = wasLoud ? DAYLIGHT / 2 : DAYLIGHT;
   };
 
   /** Whether it could be in view, going by where the camera was looking a moment ago. */
@@ -282,7 +292,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
-  const drawCrowd = (crowd: Crowd, player: Point) => {
+  const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
     for (const { look, x, z } of crowd) {
       if (passersBy[look] || Math.hypot(x - player.x, z - player.z) > BUILD_WITHIN) continue;
       makePasserBy(look);
@@ -296,7 +306,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       const { root, canHop } = model;
       root.visible = true;
       const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
-      root.position.set(x, heightAt({ x, z }) + Math.abs(stride) * 0.07, z);
+      const dance = isLoud && canHop && !calm ? Math.abs(Math.sin(time * 6 + look)) * 0.28 : 0;
+      root.position.set(x, heightAt({ x, z }) + Math.abs(stride) * 0.07 + dance, z);
       // Turning takes a moment, the short way round.
       const turn = Math.atan2(Math.sin(facing - root.rotation.y), Math.cos(facing - root.rotation.y));
       root.rotation.y += turn * 0.15;
@@ -401,7 +412,13 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
   return {
-    draw: ({ game, quest, crowd, traffic, cyclists, run }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run }, dt) => {
+      if (isLoud !== wasLoud) {
+        wasLoud = isLoud;
+        loudNight.root.visible = isLoud;
+        setLight();
+      }
+      if (isLoud) loudNight.draw(time, calm);
       time += dt;
       buildNearby(game.player);
       showStreet(true);
@@ -426,7 +443,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       drawBaddies(game);
       people.draw(quest, time, calm);
-      drawCrowd(crowd, game.player);
+      drawCrowd(crowd, game.player, isLoud);
       roads.forEach((road, i) => {
         road.draw(traffic[i], isInView);
       });

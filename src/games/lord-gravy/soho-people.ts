@@ -1,6 +1,7 @@
 // Who is in Soho, where they walk and where they stand about. What they say is in SOHO_LINES in dialogue.ts.
 import type { Town } from "./crowd";
 import type { SohoLocal } from "./dialogue";
+import { MOST_MARCHERS } from "./loud-night";
 import { BLACK, DENIM, HAIR, PASSERS_BY, type Person, passerBy, SKIN, STANDER_PEOPLE } from "./people";
 import { ANITA } from "./strut";
 
@@ -183,5 +184,16 @@ export const OLD_COMPTON: Town = {
   standing: [],
   firstLook: SOHO_TOWN.firstLook + EVERYBODY.length + STANDING.length,
 };
+/** The Soho Silence Society, on the march. */
+export const MARCHER_LOOKS: Person[] = Array.from({ length: MOST_MARCHERS }, (_, i) =>
+  passerBy(SKINS[(i * 5 + 1) % SKINS.length], [(["short", "bob", "bun"] as const)[i % 3], i % 2 === 0 ? HAIR.grey : HAIR.white], TOPS[(i * 4 + 2) % TOPS.length], BOTTOMS[i % BOTTOMS.length], {
+    over: HIGH_VIS.over,
+    holds: "placard",
+    old: true,
+    glasses: i % 3 > 0,
+    height: 0.94 + (i % 4) * 0.02,
+  })
+);
+export const FIRST_MARCHER = OLD_COMPTON.firstLook + OLD_COMPTON.people.length;
 /** In the order that their looks are counted. */
-export const SOHO_LOOKS: Person[] = [...EVERYBODY, ...STANDING, ...OLD_COMPTON.people as Local[]];
+export const SOHO_LOOKS: Person[] = [...EVERYBODY, ...STANDING, ...(OLD_COMPTON.people as Local[]), ...MARCHER_LOOKS];
