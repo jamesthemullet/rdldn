@@ -1244,7 +1244,7 @@ export const ANITA_LATER: Conversation[] = [
   "“My door’s always open, darling. Somebody broke the lock, and I married him.”",
   "“Don’t hug me, you’re damp. Oh, go on then. Ooh. You ARE damp.”",
   "“Keith wants to know if you’re single. I’ve told him you’re barely a whole one.”",
-  "“I’m planning one LOUD night, if that Silence lot don’t stop it. They’ve already had a word with the wind.”",
+  "“That was the loudest night since 1987. I know, because I was there, and I was also the noise.”",
 ].map((line) => ({ speaker: ANITA_NAME, lines: [line] }));
 export const ANITA_ON_BOA: Conversation = {
   speaker: ANITA_NAME,
@@ -1269,6 +1269,78 @@ export const HENS_AFTER: Conversation = {
   speaker: HENS_NAME,
   lines: ["“She LOVES the boa. She’s sneezed eleven times and she won’t take it off.”"],
 };
+export const LOUD_PLAN: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“Right, trousers on. I’m planning ONE LOUD NIGHT. So loud they’ll hear it in Surrey, and I know exactly which houses.”",
+    "“The Silence Society have objected already. They objected when I breathed IN, because of what might follow.”",
+    "“I need a big voice, a big speaker and two big girls. Round them up, and come back to Mother.”",
+  ],
+};
+type ActWords = { name: string; idle: string; offer: string[]; label: string; joined: string; clue: string };
+/** By the id of each of ACTS. */
+export const ACT_WORDS: Record<string, ActWords> = {
+  "act-voice": {
+    name: "A resting actor",
+    idle: "“I’m between roles. The last one was cheese and onion.”",
+    offer: [
+      "“A VOICE, you say? I once said ‘dinner is served’, and a man in Row K got up and WASHED HIS HANDS.”",
+      "“I’ve waited nineteen years for somebody to ask me to shout. Where do I stand? NO! I shall FIND my light!”",
+    ],
+    label: "You’re hired",
+    joined: "“I’m warming up. MEE. MAW. MOO. If a dog turns up, that’s normal.”",
+    clue: "“The voice is down the bottom of Soho, outside, projecting at a wall.”",
+  },
+  "act-speaker": {
+    name: "Two media people",
+    idle: "“We’re not at lunch. We’re ‘in the park, ideating’.”",
+    offer: [
+      "“A speaker? We’ve got one the size of a wardrobe. It was for a campaign about mindfulness.”",
+      "“Take it. We’ll call it an ‘audio activation’, give ourselves an award, and cry in a taxi.”",
+    ],
+    label: "Borrow it",
+    joined: "“We’ve already made the film about how well it went.”",
+    clue: "“The speaker’s with the media lot, in Soho Square. Talk slowly and don’t let them make you a logo.”",
+  },
+  "act-girls": {
+    name: "Patti Crackling and Rosie Potato",
+    idle: "“Can we help you, love, or did you get lost on the way to a carvery?”",
+    offer: [
+      "“BACKING singers? Darling, the only thing I’ve ever backed was a Transit, into a vicar.”",
+      "“Oh, go on then. But I’m at the front, I’m singing the lead, and Anita’s not to mention my knees.”",
+    ],
+    label: "Deal",
+    joined: "“We’re rehearsing. It’s the same as drinking, but you count to four first.”",
+    clue: "“The girls are just along the street. Follow the hairspray.”",
+  },
+};
+export const loudWaiting = (missing: string[]): Conversation => ({
+  speaker: ANITA_NAME,
+  lines: ["“Is that everyone? It isn’t, is it? I can count, darling. I’ve had husbands who relied on me not to.”", ...missing.map((id) => ACT_WORDS[id].clue)],
+});
+export const LOUD_READY: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“A voice, a speaker and two big girls. I’ve had smaller weddings, and quieter divorces.”",
+    "“That Silence lot will come marching with their placards. If one of them reaches my plug, it all goes quieter.”",
+    "“So get your ladle out and put gravy on their paperwork. Nobody can file a WET complaint.”",
+  ],
+};
+export const LOUD_LOST: Conversation = {
+  speaker: ANITA_NAME,
+  lines: ["“They got the plug. I’ve heard louder trifles.”", "“Get your breath back and we’ll go again. I’ve never stopped at one in my life.”"],
+};
+export const loudWon = (pay: number): Conversation => ({
+  speaker: ANITA_NAME,
+  lines: [
+    "“LISTEN to that! Somebody’s complained from CROYDON!”",
+    "“And look who’s at the front! It’s the chairman of the Silence Society, with his high-vis round his head. He’s put in a REQUEST.”",
+    `“Here’s ${money(pay)}, darling. You came, you saw, you were sticky.”`,
+  ],
+});
+export const loudWay = (found: number, needed: number) => (found < needed ? `Round up Anita’s acts · ${found}/${needed}` : "Go back to Anita");
+export const LOUD_GOAL = "Ladle the placards! Keep them off the plug!";
+export const loudStatus = (volume: number, left: number) => `Volume ${volume}% · ${Math.ceil(left)}s left`;
 export const strutWay = (hasTurned: boolean) => (hasTurned ? "Strut back to Anita" : "Strut to the far end of Old Compton Street");
 export const strutStatus = (left: number) => `${Math.ceil(left)}s left · Don’t stop!`;
 
@@ -1386,6 +1458,8 @@ export const QUIPS = {
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  gravied: ["“That was the ONLY COPY!”", "“It’s all over the SIGNATURES!”", "“I shall be writing to SURREY!”", "“You can’t appeal in GRAVY!”"],
+  turnedDown: ["Click. They’ve turned it DOWN!", "“There. THAT’S better.”"],
   boaSold: ["Sold! His neck feels naked.", "Sold. One careful lady owner, and Anita."],
   turned: ["“And TURN! Ooh, he’s got HIPS!”", "“TURN! Mind that cape, it’s got MOMENTUM!”"],
   shushed: ["“SHHHH! There’s a FORM for that!”", "“Forty-three decibels! I’m WRITING TO SOMEBODY!”", "“Is that a PERCUSSION INSTRUMENT, sir?”"],

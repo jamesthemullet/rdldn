@@ -133,6 +133,15 @@ const makeHeld = ({ holds, build = 1 }: Person): Piece[] => {
       makeMesh(box, STEEL, [x - 0.08, 1.49, 0.54], [0.18, 0.06, 0.06]),
     ];
   }
+  if (holds === "placard") {
+    // Held up high, so that he can pick them out of a crowd.
+    return [
+      makeMesh(box, "#7a4a24", [x, 1.5, 0.5], [0.06, 1, 0.06]),
+      makeMesh(box, "#f7f5ee", [x, 2.16, 0.5], [0.78, 0.56, 0.05]),
+      makeMesh(box, "#d0203a", [x, 2.16, 0.53], [0.6, 0.12, 0.03]),
+      makeMesh(box, "#d0203a", [x, 2.16, 0.47], [0.6, 0.12, 0.03]),
+    ];
+  }
   if (holds === "fan") {
     return [-0.8, -0.4, 0, 0.4, 0.8].map((lean, i) => {
       const blade = makeMesh(box, i % 2 === 0 ? "#f05aa8" : "#f2d25a", [x + Math.sin(lean) * 0.2, 1.2 + Math.cos(lean) * 0.2, 0.5], [0.13, 0.4, 0.02]);

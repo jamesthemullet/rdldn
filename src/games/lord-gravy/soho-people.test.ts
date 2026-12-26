@@ -5,7 +5,7 @@ import { SOHO_LINES } from "./dialogue";
 import { createOverheard, stepOverheard } from "./overheard";
 import { createGame, resolveCollisions } from "./sim";
 import { SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
-import { OLD_COMPTON, SOHO_LOOKS, SOHO_TOWN } from "./soho-people";
+import { MARCHER_LOOKS, OLD_COMPTON, SOHO_LOOKS, SOHO_TOWN } from "./soho-people";
 
 const seeded = (seed: number) => {
   let n = seed;
@@ -24,7 +24,7 @@ describe("the people of Soho", () => {
       expect([...new Set(lot.flatMap(({ kind }) => kind ?? []))].sort()).toEqual(kinds);
     }
     expect(people.filter(({ kind }) => !kind).length).toBeGreaterThanOrEqual(8);
-    expect([...people, ...standing, ...OLD_COMPTON.people]).toHaveLength(SOHO_LOOKS.length);
+    expect([...people, ...standing, ...OLD_COMPTON.people, ...MARCHER_LOOKS]).toHaveLength(SOHO_LOOKS.length);
   });
 
   it("has a path for everyone, clear of every wall and anybody standing about", () => {
