@@ -340,6 +340,33 @@ test("he can carry the gravy to a picnic", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("he can walk out of Soho along Oxford Street, and buy a broken lamp in Notting Hill", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  test.setTimeout(60_000);
+  await startWith({ x: 47, z: 214.8, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  await page.keyboard.down("ArrowLeft");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        window.dispatchEvent(new Event("pagehide"));
+        return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").x as number;
+      })
+    )
+    .toBeLessThan(38);
+  await page.keyboard.up("ArrowLeft");
+
+  await startWith({ x: -201.8, z: 254.4, money: 10 })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Browse" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Buy it (£9)" }).click();
+  await expect(page.locator("#money")).toHaveText("£1");
+  expect(errors).toEqual([]);
+});
+
 test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -1,6 +1,6 @@
 // The people going up and down the High Street and the back streets. No graphics in here, so all of it can be tested.
 import { type Point, PUNKS, ROADS, STANDERS } from "./camden";
-import type { SohoLocal } from "./dialogue";
+import type { LocalKind } from "./dialogue";
 import { SOHO_ROADS } from "./london";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
@@ -34,7 +34,7 @@ const SHARE_OUT = [0, 1, 2, 0, 1, 3, 0, 4];
 /** Every road that somebody walks over, with Camden's first so that each has the same place in both lists. */
 const WALKED_OVER = [...ROADS, SOHO_ROADS[1]];
 
-type Resident = { old?: boolean; kind?: SohoLocal };
+type Resident = { old?: boolean; kind?: LocalKind };
 /** Everything that makes one area's crowd different from another's. */
 export type Town = {
   paths: Path[];
@@ -65,7 +65,7 @@ export type Walker = Point & {
   /** Which of PASSERS_BY this is, or which of STANDER_PEOPLE once those run out. */
   look: number;
   /** What sort of local they are, if they aren't just anybody. */
-  kind?: SohoLocal;
+  kind?: LocalKind;
   /** They never leave it, apart from the odd one who crosses the High Street. */
   path: Path;
   /** On the way over the High Street, to a path on the far side. */

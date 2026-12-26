@@ -1,0 +1,145 @@
+// The way from Soho to Notting Hill, and Notting Hill itself: along Oxford Street, through Marble Arch and down
+// beside Hyde Park. The pubs are plain buildings until they open. Where it all is comes from london.ts.
+import type { Block, Interactable, Point } from "./camden";
+import { AREAS, BAYSWATER_ROAD, WEST_ROADS } from "./london";
+import { WEST_STANDING } from "./notting-hill-people";
+import { build, type District } from "./soho";
+
+const area = AREAS.find(({ id }) => id === "notting-hill");
+if (!area) throw new Error("Notting Hill is missing from london.ts");
+const [hill] = area.patches;
+
+/** The middle of it. He walks underneath. */
+const MARBLE_ARCH: Point = { x: -70, z: 221 };
+/** How far each of its legs is from the middle. */
+export const ARCH_LEGS = [-5.6, -2.2, 2.2, 5.6];
+const POND = { minX: -125, maxX: -100, minZ: 318, maxZ: 328 };
+const TREES: Point[] = [
+  [-144, 309], [-136, 316], [-130, 308], [-139, 328], [-131, 333], [-117, 311], [-104, 309], [-96, 318], [-92, 330], [-84, 314], [-78, 326], [-70, 332], [-73, 317],
+  // Over the fence, so that it doesn't look like the end of the world.
+  [-140, 341], [-122, 342], [-108, 340], [-94, 342], [-80, 341],
+].map(([x, z]) => ({ x, z }));
+
+const eastwards = (from: number, to: number, step: number) => Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step);
+const SWEETS = "#e95fa8";
+const SHOPS: Record<number, { sign: string; wall: string }> = {
+  27: { sign: "American Sweets", wall: SWEETS },
+  5: { sign: "More Sweets", wall: "#5ad0e8" },
+  [-17]: { sign: "Closing Down Since 1994", wall: "#f0d03e" },
+  [-39]: { sign: "Phone Cases & Sweets", wall: "#8a6ad0" },
+};
+const [oxfordStreet, bayswaterRoad] = WEST_ROADS;
+
+const theWayThere: District = {
+  id: "marble-arch",
+  patches: BAYSWATER_ROAD,
+  ground: { minX: -150, maxX: 5, minZ: 180, maxZ: 372 },
+  roads: {
+    down: [{ minX: -72, maxX: -68, minZ: oxfordStreet.maxZ, maxZ: bayswaterRoad.minZ }],
+    across: [
+      { minX: -150, maxX: 5, minZ: oxfordStreet.minZ, maxZ: oxfordStreet.maxZ },
+      { minX: -150, maxX: 5, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
+    ],
+  },
+  gaps: [
+    { minX: -79, maxX: -77, minZ: oxfordStreet.minZ, maxZ: oxfordStreet.maxZ },
+    { minX: -63, maxX: -61, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
+  ],
+  buildings: build([
+    // Both sides of Oxford Street.
+    ...eastwards(-103, 40, 11).map((x) => ({ x, z: 200, w: 10, d: 8 })),
+    ...eastwards(-50, 38, 11).map((x) => ({ x, z: 222.5, w: 10, d: 8, ...SHOPS[x] })),
+    { x: -84, z: 222.5, w: 10, d: 8 },
+    { x: -95, z: 222.5, w: 10, d: 8 },
+    // Down either side of the bend.
+    ...[233, 244, 255, 266, 277].flatMap((z) => [{ x: -83, z, w: 9, d: 9 }, { x: -57, z, w: 9, d: 9 }]),
+    // Looking at the park.
+    ...[-145, -134, -123, -112, -101, -90].map((x) => ({ x, z: 286.4, w: 10, d: 8 })),
+    { x: -81.6, z: 286.4, w: 6, d: 8 },
+    ...[-56, -45, -34].flatMap((x) => [{ x, z: 286.4, w: 10, d: 8 }, { x, z: 308, w: 10, d: 8 }]),
+  ]),
+  parks: [{ minX: -149.5, maxX: -62.5, minZ: 304, maxZ: 350 }],
+  ponds: [POND],
+  trees: TREES,
+  arch: MARBLE_ARCH,
+  signs: [
+    { id: "to-notting-hill", x: 40, z: 216.6, label: "Which way to Notting Hill", verb: "Read" },
+    { id: "marble-arch", x: -64.4, z: 224.4, label: "Marble Arch", verb: "Read" },
+    { id: "hyde-park", x: -86, z: 306, label: "Hyde Park", verb: "Read" },
+  ],
+  people: [{ id: "speakers-corner", x: -66, z: 307, label: "Speakers’ Corner", verb: "Listen" }],
+};
+
+const PASTELS = ["#f4b8c4", "#a8d8e8", "#f7e39a", "#b8e0b0", "#d8b8e8", "#f7c9a0", "#f4efe4", "#8ac8c0"];
+const terrace = (columns: number[], rows: { z: number; d: number }[]) => rows.flatMap(({ z, d }) => columns.map((x) => ({ x, z, w: 8, d })));
+const BLUE_DOOR = { x: -213, z: 261.5, w: 8, d: 12 };
+const isBlueDoor = ({ x, z }: Point) => x === BLUE_DOOR.x && z === BLUE_DOOR.z;
+/** Either side of the Portobello Road, with a gap for the man with the lamps. */
+const STALLS = [219, 225, 231, 246, 251, 259, 264, 277, 283, 289].flatMap((z) => [-208, -200].map((x) => ({ x, z, w: 1.6, d: 2.6 })));
+
+const nottingHill: District = {
+  id: "notting-hill",
+  patches: [hill],
+  ground: { minX: -300, maxX: -150, minZ: 165, maxZ: 372 },
+  roads: {
+    down: [
+      { minX: -206, maxX: -202, minZ: 211, maxZ: 297 },
+      { minX: -157, maxX: -153, minZ: 211, maxZ: 297 },
+    ],
+    across: [
+      { minX: -300, maxX: -150, minZ: 211, maxZ: 215 },
+      { minX: -300, maxX: -150, minZ: 236, maxZ: 240 },
+      { minX: -300, maxX: -150, minZ: 268, maxZ: 272 },
+      { minX: -300, maxX: -150, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
+    ],
+  },
+  gaps: [{ minX: -249, maxX: -247, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ }],
+  buildings: build([
+    ...Object.values(area.pubs).map(({ x, z }) => ({ x, z, w: 10, d: 8 })),
+    ...terrace([-244, -234.5, -225, -213, -195, -186, -164], [{ z: 203, d: 8 }]),
+    { x: -244.5, z: 228, w: 6, d: 8 },
+    ...terrace([-224], [{ z: 228, d: 8 }]),
+    ...terrace([-213, -174, -164], [{ z: 220, d: 7 }, { z: 230, d: 8 }]),
+    ...terrace([-244, -234, -224, -213, -195, -185, -174, -164], [{ z: 246.5, d: 12 }, { z: 261.5, d: 12 }, { z: 277, d: 8 }, { z: 287, d: 8 }]).filter((at) => !isBlueDoor(at)),
+    { ...BLUE_DOOR, h: 5.5, front: { trim: "#f4efe4", accent: "#1f5ad0", features: ["porch"] } },
+    ...terrace([-241, -230, -219, -208, -197], [{ z: 312, d: 8 }, { z: 329, d: 8 }]),
+    { x: -183, z: 330, w: 8, d: 7 },
+    { x: -164, z: 309, w: 8, d: 7 },
+  ]).map((house, i) => ({ ...house, wall: PASTELS[(i * 3) % PASTELS.length] })),
+  parks: [],
+  stalls: STALLS,
+  trees: [],
+  signs: [
+    { id: "notting-hill", x: -161, z: 294.6, label: "Welcome to Notting Hill", verb: "Read" },
+    { id: "portobello", x: -198, z: 294.6, label: "Portobello Road", verb: "Read" },
+    { id: "blue-door", x: BLUE_DOOR.x, z: 269, label: "A blue door", verb: "Knock" },
+  ],
+  people: [{ id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }],
+  bunting: [217, 233, 243, 274].map((z) => ({ minX: -208.6, maxX: -199.4, z })),
+};
+
+export const WEST_DISTRICTS = [theWayThere, nottingHill];
+export const WEST_SOLIDS: Block[] = [
+  ...WEST_DISTRICTS.flatMap(({ buildings }) => buildings),
+  ...STALLS,
+  ...ARCH_LEGS.map((out) => ({ x: MARBLE_ARCH.x + out, z: MARBLE_ARCH.z, w: 1.4, d: 2.4 })),
+  { x: (POND.minX + POND.maxX) / 2, z: (POND.minZ + POND.maxZ) / 2, w: POND.maxX - POND.minX, d: POND.maxZ - POND.minZ },
+  ...[...TREES, ...WEST_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+];
+export const WEST_INTERACTABLES: Interactable[] = WEST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
+export const WEST_BUS_STOPS: Point[] = [
+  { x: -20, z: 216 },
+  { x: -70, z: 285 },
+  { x: -120, z: 294 },
+  { x: -179, z: 270 },
+  { x: -225, z: 238 },
+  { x: -212, z: 304 },
+];
+export const WEST_PEA_HOMES: Point[] = [
+  { x: -70, z: 255 },
+  { x: -138, z: 321 },
+  { x: -95, z: 325 },
+  { x: -176, z: 238 },
+  { x: -155, z: 262 },
+  { x: -238, z: 270 },
+];

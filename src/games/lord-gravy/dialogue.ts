@@ -863,7 +863,8 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Welcome to Soho",
     lines: [
       "Famous for its restaurants, theatres and late nights. It’s Sunday lunchtime, and some of it is even open.",
-      "The rest of the doors say “OPENING SOON”. Lord Gravy can smell five different gravies, and he’s started to shake.",
+      "Lord Gravy can smell eight different gravies, and he’s started to shake.",
+      "Notting Hill is west from here. Follow Oxford Street until you’ve lost the will to live, then turn left.",
     ],
   },
   "soho-square": {
@@ -871,6 +872,48 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "A patch of grass, a tiny crooked house, and four hundred people’s lunch.",
       "The house looks big enough for one man and one roast. Lord Gravy makes a note.",
+    ],
+  },
+  "to-notting-hill": {
+    speaker: "Which way to Notting Hill",
+    lines: [
+      "Notting Hill: along Oxford Street, through Marble Arch, down, then right beside Hyde Park.",
+      "You’ll pass four shops selling American sweets. Nobody has ever been seen buying any. Don’t ask.",
+    ],
+  },
+  "marble-arch": {
+    speaker: "Marble Arch",
+    lines: [
+      "A huge marble gateway, on its own, not attached to anything. It’s London’s poshest door, and somebody has lost the house.",
+      "Bayswater Road has had to bend a bit here, to fit. So has Lord Gravy.",
+    ],
+  },
+  "hyde-park": {
+    speaker: "Hyde Park",
+    lines: [
+      "350 acres of grass, one long pond, and a swan with a criminal record.",
+      "PLEASE DO NOT FEED THE BIRDS. Underneath, somebody has scratched: “they know what they did”.",
+    ],
+  },
+  "notting-hill": {
+    speaker: "Welcome to Notting Hill",
+    lines: [
+      "Famous for its carnival, its market and one romantic film. The houses are the colour of indigestion medicine, and cost about as much as Wales.",
+      "The pubs are being painted a slightly different pink. OPENING SOON. Lord Gravy licks a window.",
+    ],
+  },
+  portobello: {
+    speaker: "Portobello Road",
+    lines: [
+      "Antiques, fruit, and somebody’s nan’s curtains. EVERYTHING MUST GO, except the prices, which are staying up there.",
+      "Lord Gravy has been picked up and valued twice already. Both times it was four quid.",
+    ],
+  },
+  "blue-door": {
+    speaker: "A blue door",
+    lines: [
+      "A voice shouts through the letterbox: “It’s NOT the one from the film! It’s NEVER been the one from the film! I’m in my PANTS!”",
+      "Lord Gravy says he’s just a lord, standing in front of a door, asking it for some gravy. The letterbox closes.",
     ],
   },
   "road-closed": {
@@ -1547,6 +1590,90 @@ export const SOHO_LINES = {
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type SohoLocal = keyof typeof SOHO_LINES;
+/** The same, for Oxford Street and Notting Hill. */
+const WEST_LINES = {
+  tourist: {
+    mutterings: [
+      "“It’s blue. Is it THE blue? Hold it next to the photo.”",
+      "“We’ve seen eleven blue doors. I’ve cried at nine.”",
+      "“He’s in costume. Give him a pound. No, a small one.”",
+      "“It says turn left at the pink house. They’re ALL pink.”",
+      "“Is that man the King? He’s shorter than on the money.”",
+      "“I’ve walked for three hours, and I’ve bought a magnet.”",
+    ],
+    chats: [
+      ["“Is this the door from the film?”", "“That’s a bin store, Susan.”"],
+      ["“What’s that brown smell?”", "“Heritage.”"],
+      ["“Shall we knock?”", "“We knocked yesterday. He threw a shoe.”"],
+    ],
+  },
+  vintage: {
+    mutterings: [
+      "“It’s not broken. It’s PRE-LOVED.”",
+      "“Nine pounds for this lamp. It doesn’t work. That’s how you know.”",
+      "“That’s a proper antique, that ladle. Shame about the handle. And him.”",
+      "“I only buy chairs that have been through something.”",
+      "“It’s got woodworm, but they’re ORIGINAL woodworm.”",
+      "“Is that cape vintage, or just dirty?”",
+    ],
+    chats: [
+      ["“How old is it?”", "“It’s from a different time.” “When?” “Thursday.”"],
+      ["“Is that a real Victorian teapot?”", "“It’s a real Victorian’s teapot. She wants it back.”"],
+      ["“What does it do?”", "“It’s forty quid.”"],
+    ],
+  },
+  barnaby: {
+    mutterings: [
+      "“I’m basically homeless. Daddy’s doing up the kitchen.”",
+      "“I don’t believe in money. Can you get this?”",
+      "“I found myself in Goa. I’d been behind a yurt.”",
+      "“My flat’s only got the one garden.”",
+      "“It’s not a trust fund. It’s a trust JOURNEY.”",
+      "“Roast dinner’s so colonial. Is there crackling?”",
+    ],
+    chats: [
+      ["“Barnaby!”", "“Barnaby!”"],
+      ["“What do you do?”", "“I’m between ponies.”"],
+      ["“I made this necklace myself.”", "“It’s pasta, Barnaby.” “It’s ARTISAN pasta.”"],
+    ],
+  },
+} satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
+export type WestLocal = keyof typeof WEST_LINES;
+export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES };
+export type LocalKind = keyof typeof LOCAL_LINES;
+
+export const SPEAKERS_CORNER: Conversation = {
+  speaker: "Speakers’ Corner",
+  lines: [
+    "“WAKE UP, LONDON! The pigeons aren’t REAL! Who’s charging them? WHERE’S THE PLUG?”",
+    "Eleven people are listening. Nine of them are pigeons. There’s a spare milk crate, if Lord Gravy has anything to say.",
+  ],
+};
+export const GRAVY_SPEECH: Conversation = {
+  speaker: "Lord Gravy, on a milk crate",
+  lines: [
+    "“FRIENDS! LONDONERS! LEND ME YOUR JUGS!”",
+    "“They tell us a DRIZZLE is enough. They serve it in a THIMBLE. I say to you: if I can still SEE the plate, it’s not a roast. It’s a SALAD!”",
+    "Somebody at the back shouts “Get off!” Somebody at the front shouts “Marry me!” It’s the same person, and they’re talking to the pigeon.",
+    "The crate gives way. It’s the best speech anybody has made here since the last one about lizards.",
+  ],
+};
+export const lampOffer = (price: number, purse: number): Conversation => ({
+  speaker: "A man with a broken lamp",
+  lines: [
+    "“That’s mid-century, that lamp.” Which century? “The middle one.”",
+    purse >= price ? `“${money(price)} to you, my lord. It doesn’t work, but neither do half the people round here.”` : `“${money(price)}. What have you got? ${money(purse)}? You can have a look at the plug.”`,
+  ],
+});
+export const LAMP_BOUGHT: Conversation = {
+  speaker: "A man with a broken lamp",
+  lines: [
+    "Lord Gravy hands over the money. The lamp comes apart in his hands. Inside is a note: “HELP, I AM A NORMAL LAMP FROM CROYDON.”",
+    "“No refunds,” says the man, and gets out another one exactly the same.",
+  ],
+};
+
+
 
 const ANITA_NAME = "Anita Basting";
 /** She gets the laughs. He is what she's laughing at. */

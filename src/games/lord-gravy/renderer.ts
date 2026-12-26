@@ -10,9 +10,11 @@ import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
-import { isInside, OPEN_GROUND, SOHO_ROADS } from "./london";
+import { isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { WEST_DISTRICTS } from "./notting-hill";
+import { WEST_LOOKS } from "./notting-hill-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
@@ -37,7 +39,7 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -107,7 +109,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = [...BUILDINGS, ...DISTRICTS.flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building, closed.id === "cafe-kitty") }] : [];
   });
-  const roads = [...ALL_ROADS, ...SOHO_ROADS].map(makeTraffic);
+  const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1)].map(makeTraffic);
   const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
@@ -277,7 +279,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const districts = new Map<string, DistrictModel>();
   /** Builds whatever he is getting close to. Once it's there, it stays. */
   const buildNearby = ({ x, z }: Point) => {
-    for (const district of DISTRICTS) {
+    for (const district of [...DISTRICTS, ...WEST_DISTRICTS]) {
       if (districts.has(district.id)) continue;
       const { minX, maxX, minZ, maxZ } = district.ground;
       const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
