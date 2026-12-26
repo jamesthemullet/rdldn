@@ -1,5 +1,5 @@
 import { napOnBench } from "./bench";
-import { book, hasNowhereElse, needsBooking, ONLINE_ONLY, sundaysToWait } from "./booking";
+import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
 import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
@@ -86,6 +86,7 @@ import {
   mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
+  noShow,
   notHeardOfHim,
   objective,
   PHOTO_TAKEN,
@@ -110,10 +111,13 @@ import {
   sundaysLater,
   TABLE_READY,
   tableIn,
+  tableReminder,
   tattooDone,
   tattooOffer,
+  willMissTable,
   wokenUp,
 } from "./dialogue";
+import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
@@ -333,6 +337,15 @@ const start = () => {
     tables: find("booking-tables"),
     reload: find<HTMLButtonElement>("booking-reload"),
   });
+  const diary = createDiary(
+    { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
+    game,
+    {
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift,
+      onOpen: () => controls.release(),
+      onCancel: () => saveNow(),
+    }
+  );
   const passport = createPassport(
     {
       button: find<HTMLButtonElement>("passport-open"),
@@ -344,7 +357,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !shift,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
     }
@@ -374,7 +387,8 @@ const start = () => {
 
   /** Shows the date that his latest roast has taken him to. */
   const reachSunday = () => {
-    if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
+    const [table] = tablesToday(game);
+    if (sundaysAhead > 0) flash([table ? tableReminder(table) : sundaysLater(sundaysAhead)]);
     sundaysAhead = 0;
   };
   /** Straight on to Sunday, unless he has set an alarm for the Thursday before. */
@@ -394,7 +408,7 @@ const start = () => {
       bookingSite.open((time) => {
         if (time) book(game, ONLINE_ONLY);
         talk.open({
-          ...(time ? devonshireBooked(time) : DEVONSHIRE_MISSED),
+          ...(time ? devonshireBooked(time, noShowFee(ONLINE_ONLY)) : DEVONSHIRE_MISSED),
           onDone: reachSunday,
           action: time ? undefined : { label: "Set it again", run: setAgain },
         });
@@ -414,7 +428,10 @@ const start = () => {
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
     const eatenOn = game.sundays;
-    const slept = sundaysToSleepOff(game.sundays);
+    // Nobody sleeps through a Sunday that he has a table for.
+    const isBookedNext = Object.values(game.bookings).includes(game.sundays + 1);
+    const slept = isBookedNext ? 1 : sundaysToSleepOff(game.sundays);
+    cancelTable(game, id);
     game.sundays += slept;
     game.eggs = [];
     sundaysAhead += slept;
@@ -451,9 +468,10 @@ const start = () => {
       game.eggs = [];
       goToBar(pub, room);
     };
-    const isStuck = hasNowhereElse(game, quest);
+    // With a table somewhere today, he has somewhere to go.
+    const isStuck = hasNowhereElse(game, quest) && tablesToday(game).length === 0;
     if (wait !== null) {
-      talk.open({ ...tableIn(id, wait), action: isStuck ? { label: "Wait for it", run: skip(wait) } : undefined });
+      talk.open({ ...tableIn(id, wait, noShowFee(id)), action: isStuck && !hasSoonerTable(game, id) ? { label: "Wait for it", run: skip(wait) } : undefined });
       return;
     }
     if (id !== ONLINE_ONLY) {
@@ -480,6 +498,9 @@ const start = () => {
     };
     talk.open({ ...DEVONSHIRE_FULL, action: { label: "Set an alarm", run } });
   };
+
+  /** A warning for each table he has somewhere else today. */
+  const missing = (id: string) => tablesToday(game).flatMap((table) => (table === id ? [] : [willMissTable(table, noShowFee(table))]));
 
   const goToBar = (pub: Pub, room: Visit) => {
     const { id, slug, roast, needs = 0 } = pub;
@@ -529,7 +550,7 @@ const start = () => {
     const offer = roastOffer(id, roast.price, game.money);
     talk.open({
       ...offer,
-      lines: [...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
+      lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
       // The review gives the score away, so it is only linked once he has eaten there.
       reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
       action:
@@ -553,8 +574,10 @@ const start = () => {
       talk.open({ ...alreadyEaten(id), reviewSlug: slug });
       return;
     }
+    const offer = roastOffer(id, roast.price, game.money);
     talk.open({
-      ...roastOffer(id, roast.price, game.money),
+      ...offer,
+      lines: [...missing(id), ...offer.lines],
       action:
         game.money >= roast.price
           ? {
@@ -1161,6 +1184,7 @@ const start = () => {
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     setText(find("passport-open"), passport.label());
+    diary.update();
     setText(find("reputation"), String(reputationOf(game, quest)));
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
     const next = objective({
@@ -1224,9 +1248,15 @@ const start = () => {
       bookingSite.step(STEP_SECONDS);
       return;
     }
-    if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
+    if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen()) return;
     if (isRinging && !visit) {
       answerAlarm();
+      return;
+    }
+    const [missed] = missedTables(game);
+    if (missed && !visit && !shift && sundaysAhead === 0) {
+      const paid = chargeNoShow(game, missed);
+      talk.open(noShow(missed, noShowFee(missed), paid));
       return;
     }
     const input = controls.read();

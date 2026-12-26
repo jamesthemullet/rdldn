@@ -13,9 +13,32 @@ export const needsBooking = (id: string) => sundaysAheadFor(id) !== undefined;
 export const book = (game: Pick<Game, "bookings" | "sundays">, id: string) => {
   game.bookings[id] = game.sundays + (sundaysAheadFor(id) ?? 0);
 };
-/** How long until his table, or null if he hasn't got one. They keep it for him after that. */
+/** How long until his table, or null if he hasn't got one. */
 export const sundaysToWait = ({ bookings, sundays }: Pick<Game, "bookings" | "sundays">, id: string) =>
   id in bookings ? Math.max(0, bookings[id] - sundays) : null;
+
+const byId = (id: string) => PUBS.find((pub) => pub.id === id);
+/** Anywhere with a roast at this price has a cloakroom. */
+const POSH = 40;
+/** Made up for the game, like needs. */
+export const noShowFee = (id: string) => ((byId(id)?.roast?.price ?? 0) >= POSH ? 50 : 20);
+type Diary = Pick<Game, "bookings" | "sundays">;
+/** Where he is meant to be eating today. */
+export const tablesToday = ({ bookings, sundays }: Diary) => Object.keys(bookings).filter((id) => bookings[id] === sundays);
+/** Where he was meant to have eaten, before he went and had something else. */
+export const missedTables = ({ bookings, sundays }: Diary) => Object.keys(bookings).filter((id) => bookings[id] < sundays);
+/** Whether he has another table before this one. */
+export const hasSoonerTable = ({ bookings }: Diary, id: string) => Object.values(bookings).some((sunday) => sunday < bookings[id]);
+export const cancelTable = ({ bookings }: Pick<Game, "bookings">, id: string) => {
+  delete bookings[id];
+};
+/** They'll take whatever he has got. Returns how much that was. */
+export const chargeNoShow = (game: Pick<Game, "bookings" | "money">, id: string) => {
+  const paid = Math.min(noShowFee(id), game.money);
+  game.money -= paid;
+  cancelTable(game, id);
+  return paid;
+};
 
 /** When there isn't another roast left in London, he can sit and wait, so that he never gets stuck. */
 export const hasNowhereElse = (game: Pick<Game, "eatenAt" | "stamps">, quest: Quest) => {

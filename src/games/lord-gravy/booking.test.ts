@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { book, hasNowhereElse, isSoldOut, needsBooking, pickTable, reload, startRelease, stepRelease, sundaysToWait } from "./booking";
+import { book, chargeNoShow, hasNowhereElse, isSoldOut, missedTables, needsBooking, noShowFee, pickTable, reload, startRelease, stepRelease, sundaysToWait, tablesToday } from "./booking";
 import { PUBS } from "./pubs";
 import { createQuest } from "./quest";
 import { createGame, parseSave, toSave } from "./sim";
@@ -52,8 +52,33 @@ describe("a table at The Devonshire", () => {
   });
 });
 
+describe("not turning up", () => {
+  const booked = (sundays: number, money: number) => Object.assign(createGame(world), { sundays, money, bookings: { "blacklock-soho": 6 } });
+
+  it("only counts once the day has gone", () => {
+    expect([5, 6, 7].map((sundays) => missedTables(booked(sundays, 0)).length)).toEqual([0, 0, 1]);
+    expect([5, 6, 7].map((sundays) => tablesToday(booked(sundays, 0)).length)).toEqual([0, 1, 0]);
+  });
+
+  it("costs him £20, or whatever he has got, and the table", () => {
+    for (const [money, paid] of [[50, 20], [7.5, 7.5]]) {
+      const game = booked(7, money);
+      expect(chargeNoShow(game, "blacklock-soho")).toBe(paid);
+      expect(game).toMatchObject({ money: money - paid, bookings: {} });
+    }
+  });
+
+  it("costs more somewhere really posh", () => {
+    const posh = { id: "posh", slug: "posh", roast: { price: 65, score: 8 } };
+    PUBS.push(posh);
+    expect(noShowFee("posh")).toBe(50);
+    PUBS.splice(PUBS.indexOf(posh), 1);
+    expect(noShowFee("devonshire")).toBe(20);
+  });
+});
+
 describe("waiting for a table", () => {
-  it("is three Sundays for The Devonshire and six for Blacklock, and then it's kept for him", () => {
+  it("is three Sundays for The Devonshire and six for Blacklock", () => {
     const game = createGame(world);
     game.sundays = 10;
     expect(sundaysToWait(game, "devonshire")).toBeNull();

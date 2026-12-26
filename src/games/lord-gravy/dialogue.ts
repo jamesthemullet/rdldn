@@ -579,6 +579,24 @@ export const EXTRA_GRAVY_DRUNK = ["He drinks it straight from the jug.", "£2.50
 export const KNOCK_OFF_WRAP =
   "Lord Gravy has had the real thing now. He holds this one up to the light, says “forgery” and hands it back. Then he wants it anyway.";
 
+export const diaryLabel = (tables: number, isToday: boolean) => (isToday ? "Diary: table TODAY!" : `Diary ${tables}`);
+export const diaryLine = (sundays: number) => {
+  if (sundays === 0) return "TODAY! He’s had his hair wet specially.";
+  return sundays === 1 ? "Next Sunday. He’s started stretching." : `${sundays} Sundays to go.`;
+};
+export const tableReminder = (id: string) => `It’s TODAY! ${PUB_WORDS[id].name}! He’s got a TABLE!`;
+/** Before he eats somewhere else on the day. */
+export const willMissTable = (id: string, fee: number) =>
+  `Hang on. He has a table at ${PUB_WORDS[id].name} TODAY. If he eats here instead, that’s ${money(fee)} for not turning up.`;
+export const noShow = (id: string, fee: number, paid: number): Conversation => ({
+  speaker: "A text message",
+  lines: [
+    `Lord Gravy had a table at ${PUB_WORDS[id].name}, and he didn’t turn up. It sat there all afternoon with a little candle on it.`,
+    paid >= fee
+      ? `That’s ${money(fee)}, please. It’s already gone. He says he was held up by peas.`
+      : `That’s ${money(fee)}, please. He’s only got ${money(paid)}, so they’ve taken that, and they’re keeping his photo by the till.`,
+  ],
+});
 /** What The Devonshire's booking page says. */
 export const BOOKING_SITE = {
   closed: "Bookings will open on Thursday at 10.30am.",
@@ -611,19 +629,19 @@ export const DEVONSHIRE_MISSED: Conversation = {
   speaker: "No table",
   lines: ["All that, and nothing. Lord Gravy lies face down on the bathroom floor until Sunday.", "There’s another Thursday next week. There’s always another Thursday. Shall he set the alarm again?"],
 };
-export const devonshireBooked = (time: string): Conversation => ({
+export const devonshireBooked = (time: string, fee: number): Conversation => ({
   speaker: "HE’S GOT A TABLE",
-  lines: [`${time}, in three Sundays’ time. Lord Gravy runs into the street with no trousers on and hugs a postbox.`, "Nobody has ever been this happy about a Sunday in three weeks."],
+  lines: [`${time}, in three Sundays’ time. Lord Gravy runs into the street with no trousers on and hugs a postbox.`, `He’s put it in his diary, in gravy. It’s ${money(fee)} if he doesn’t turn up, and he’ll never be able to look himself in the spoon again.`],
 });
 export const BLACKLOCK_FULL: Conversation = {
   speaker: "Blacklock",
   lines: ["There isn’t a table today. There’s one in six Sundays’ time, though, and nobody has to fight anybody for it."],
 };
-export const tableIn = (id: string, sundays: number): Conversation => ({
+export const tableIn = (id: string, sundays: number, fee: number): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines: [
     `He has a table! It’s in ${sundays === 1 ? "one Sunday" : `${sundays} Sundays`}. He’s asked if he can wait at it. He can’t.`,
-    "He’ll have to eat somewhere else till then. He’s being very brave.",
+    `He’ll have to eat somewhere else till then. It’s in his diary, and it’s ${money(fee)} if he doesn’t turn up.`,
   ],
 });
 export const TABLE_READY = "A table for one, under “Gravy, Lord”. He booked it weeks ago, and he hasn’t slept since.";

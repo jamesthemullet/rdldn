@@ -212,12 +212,13 @@ test("his alarm goes off on Thursday, after a roast somewhere else, and the tabl
   await page.getByRole("button", { name: "Order" }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
   const next = page.locator("#talk-next");
-  while (!(await page.getByRole("heading", { name: "Thursday, 10:29am" }).isVisible())) {
+  const phone = page.getByRole("button", { name: "Grab the phone" });
+  while (!(await phone.isVisible())) {
     if (await next.isVisible()) await next.click();
   }
+  await expect(page.getByRole("heading", { name: "Thursday, 10:29am" })).toBeVisible();
   await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
-  await next.click();
-  await page.getByRole("button", { name: "Grab the phone" }).click();
+  await phone.click();
   const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
   await expect(site).toContainText("Bookings will open on Thursday");
   await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
@@ -227,6 +228,35 @@ test("his alarm goes off on Thursday, after a roast somewhere else, and the tabl
   await next.click();
   await page.getByRole("button", { name: "Set it again" }).click();
   await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("he can look in his diary, and cancel a table", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0, sundays: 2, bookings: { "blacklock-soho": 6 } })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Diary 1" }).click({ timeout: 30_000 });
+  const diary = page.getByRole("dialog", { name: "Lord Gravy’s diary" });
+  await expect(diary.getByRole("listitem")).toContainText("Sun 29 Jan 2017: Blacklock");
+  await diary.getByRole("button", { name: "Cancel Blacklock" }).click();
+  await expect(diary).toContainText("Not a sausage");
+  await diary.getByRole("button", { name: "Back to the game" }).click();
+  await expect(page.locator("#diary-open")).toBeHidden();
+});
+
+test("he is charged for a table if he eats somewhere else that Sunday", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 40, z: 29, money: 40, sundays: 6, bookings: { "blacklock-soho": 6 } })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#diary-open")).toHaveText("Diary: table TODAY!", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Order" }).click();
+  await expect(page.locator("#talk-line")).toContainText("He has a table at Blacklock TODAY");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  const next = page.locator("#talk-next");
+  while (!(await page.getByRole("heading", { name: "A text message" }).isVisible())) {
+    if (await next.isVisible()) await next.click();
+  }
+  await expect(page.locator("#money")).toHaveText("£11.50");
+  await expect(page.locator("#diary-open")).toBeHidden();
 });
 
 test("the space bar goes back to his ladle after he has looked at his passport", async ({ page }) => {
@@ -253,7 +283,7 @@ test("he can book Blacklock, and has a table there once it comes up", async ({ p
     return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}");
   });
   expect(save.bookings).toEqual({ "blacklock-soho": 6 });
-  await startWith({ ...save, sundays: 7 })(page);
+  await startWith({ ...save, sundays: 6 })(page);
   await page.reload();
   await goToBar(page);
   await page.getByRole("button", { name: "Next" }).click();
