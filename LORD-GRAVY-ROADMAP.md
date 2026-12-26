@@ -135,15 +135,15 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 
 ### Stop and play
 - [x] 🛑 James reads the new words, using the Meh button, about five pubs at a time.
-- [ ] Rewrite everything on the Meh list.
+- [x] Rewrite everything on the Meh list. (There was nothing on it.)
 - [x] 🛑 James plays the chunk and agrees to carry on.
 
 ## Chunk 2: Soho (17 pubs)
 
 ### Getting there
-- [ ] Lay out every area in the first release on one squashed map, from the real coordinates.
-- [ ] Split the world into areas that load as he reaches them.
-- [ ] The walk from Camden to Soho.
+- [x] Lay out every area in the first release on one squashed map, from the real coordinates. It's in `london.ts`, and [there is a picture](./docs/ideas/lord-gravy-london-map.svg).
+- [x] Split the world into areas that load as he reaches them.
+- [x] The walk from Camden to Soho, down Hampstead Road. Soho has its streets and plain buildings, with one standing wherever a pub will go.
 - [ ] Soho's streets and crowds, with its own locals. Build it so that each area only needs a list of who lives there.
 - [ ] Trains between areas he has already walked to, for a small fare.
 

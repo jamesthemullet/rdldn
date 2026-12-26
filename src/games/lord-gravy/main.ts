@@ -124,6 +124,7 @@ import {
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
+import { SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
@@ -144,12 +145,12 @@ const PARTY_SECONDS = 12;
 const SQUAT_PRICE = 2;
 const WORLD: World = {
   start: START,
-  solids: SOLIDS,
-  peaHomes: PEA_HOMES,
+  solids: [...SOLIDS, ...SOHO_SOLIDS],
+  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: NIGHT_BUS_STOPS,
-  interactables: INTERACTABLES,
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {

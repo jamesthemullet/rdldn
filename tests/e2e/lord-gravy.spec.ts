@@ -221,6 +221,26 @@ test("he can carry the gravy to a picnic", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("he can walk down Hampstead Road into Soho", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 80, z: 203, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  // Over Oxford Street, until he walks into the first building in Soho.
+  await page.keyboard.down("ArrowDown");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        window.dispatchEvent(new Event("pagehide"));
+        return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").z as number;
+      })
+    )
+    .toBeCloseTo(215.5);
+  await page.keyboard.up("ArrowDown");
+  expect(errors).toEqual([]);
+});
+
 test("the streets can be drawn in every season and during every event", async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
