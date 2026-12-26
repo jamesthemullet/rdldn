@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES, type Point, SOLIDS, START } from "./camden";
-import { SIGNS } from "./dialogue";
+import { PUB_WORDS, SIGNS } from "./dialogue";
 import { AREAS, keepOnMap, OPEN_GROUND } from "./london";
+import { PUBS } from "./pubs";
 import { PEA_SIGHT, parseSave, resolveCollisions } from "./sim";
-import { DISTRICTS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { DISTRICTS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_TOWN } from "./soho-people";
 
 const solids = [...SOLIDS, ...SOHO_SOLIDS];
 /** Everywhere he can get to on foot from the start, a step at a time. */
@@ -49,6 +51,21 @@ describe("the way to Soho", () => {
       expect(id in SIGNS, id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
       for (const home of SOHO_PEA_HOMES) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
+    }
+  });
+});
+
+describe("the way into the pubs", () => {
+  it("has a door for each one that is open, at its own address", () => {
+    expect(SOHO_DOORS.map(({ id }) => id)).toEqual(PUBS.filter(({ area }) => area === "soho").map(({ id }) => id));
+    expect(SOHO_DOORS.map(({ id, label }) => [id, label])).toEqual(SOHO_DOORS.map(({ id }) => [id, PUB_WORDS[id].name]));
+  });
+
+  it("has nobody standing in it, and no pea near it", () => {
+    for (const { id, x, z } of SOHO_DOORS) {
+      const gap = (at: Point) => Math.hypot(at.x - x, at.z - z);
+      for (const at of [...SOHO_TOWN.standing, ...SOHO_CHARACTERS]) expect(gap(at), id).toBeGreaterThan(2.4);
+      for (const home of SOHO_PEA_HOMES) expect(gap(home), id).toBeGreaterThan(PEA_SIGHT);
     }
   });
 });

@@ -4,6 +4,7 @@
 
 import type { EventId } from "./events";
 import { TOO_WOBBLY } from "./gravy-run";
+import { PUBS } from "./pubs";
 
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
@@ -349,6 +350,180 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  devonshire: {
+    name: "The Devonshire",
+    people: [
+      {
+        speaker: "Somebody with a booking",
+        lines: [
+          "“The Devonshire has always been fully booked. Always. Even for a Monday afternoon at 3pm, let alone a Sunday roast.”",
+          "“10:30am on a Thursday, remember.” It’s Sunday. Lord Gravy walked in behind a large coat.",
+        ],
+      },
+      {
+        speaker: "Somebody staring at the meat",
+        lines: ["“A spot for drooling over the beef being cut.”", "There’s already a puddle. Some of it is Lord Gravy’s."],
+      },
+    ],
+    wall: {
+      speaker: "A list of famous visitors",
+      lines: [
+        "“And then there are all the famous people who have popped in, Margot Robbie, Ed Sheeran, Bono and now, Lord Gravy.”",
+        "He reads the last name out again, louder, and waits for the applause.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The standard three roast potatoes, though all sizeable. Not quite perfect though – almost too crispy on the outside and a touch of cooked-earlier about them too.”",
+        "“Finally (yeah fuck the peas) was the gravy. And it was also at high levels of excellence.”",
+      ],
+      verdict: "“There isn’t really anything to complain about.” Lord Gravy looks lost.",
+    },
+    extra: {
+      speaker: "A bread roll",
+      lines: [
+        "“Our lunch started with a bread roll – as soft, squishy and freshly-cooked as I dream those packs of 6 at Sainsbury’s are”",
+        "“Properly salty butter too – and amazingly, actually enough butter for all of us.”",
+        "Lord Gravy puts one in his crown for later, and one in the other side for balance.",
+      ],
+    },
+  },
+  "blacklock-soho": {
+    name: "Blacklock",
+    people: [
+      {
+        speaker: "Half of a first date",
+        lines: ["“Because why would you want to date someone that doesn’t love Blacklock?”", "The other half has ordered a salad. There won’t be a second date."],
+      },
+      {
+        speaker: "Somebody with a pint of bitter",
+        lines: ["“One even went to the local Sam Smith’s pub to get my dad a pint of bitter. Now that is wow service.”", "Lord Gravy asks if they’d also pop to Hull for a pattie."],
+      },
+    ],
+    wall: {
+      speaker: "A chalkboard",
+      lines: [
+        "“…oh crap, just remembered that not using the word blackboard makes me a Marxist now”",
+        "Lord Gravy looks behind it for Engels.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The roast potatoes were close to perfection – maybe you could argue that they were even a tad too crispy if you were really, really fucking pedantic”",
+        "“Alas, you didn’t need to be a pedant to conclude that the Yorkshire pudding was too crispy – too crispy and somewhat burnt tasting too.”",
+        "“This is still very good gravy.”",
+      ],
+      verdict: "“Gravy was excellent, roast potatoes were sex, cauliflower cheese was top notch” Lord Gravy asks the potatoes if they’re seeing anyone.",
+    },
+    extra: {
+      speaker: "The cheesecake",
+      lines: ["“Oh and the cheesecake…”", "“Absolutely amazingly gorgeous still.”", "Lord Gravy fixes his crown, leans on the table and asks if it comes here often."],
+    },
+  },
+  sussex: {
+    name: "Sussex Bar & Restaurant",
+    people: [
+      {
+        speaker: "Somebody with a whole table",
+        lines: ["“They were rather quiet for Soho, with plenty of free tables”", "Lord Gravy sits at four of them, to help."],
+      },
+      {
+        speaker: "Somebody with a hangover",
+        lines: ["“I’d had a beer or 10 the day before and was a tad wobbly still”", "Please could Lord Gravy put the ladle down. It’s very shiny."],
+      },
+    ],
+    wall: {
+      speaker: "The menu",
+      lines: [
+        "“Pork or lamb were the solo roasts at £26.00 each, sirloin sharer was £70.00 and the beef wellington sharer was £84.00.”",
+        "“5 accomplices this week, and guess how many of them were up for sharing a beef wellington? Yep, I ordered the pork.”",
+        "Lord Gravy would share one. He’d have the inside and the outside.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“Only two roast potatoes, and not quite crispy on the outside”",
+        "“Despite the minor crackling disappointment, the pork was really tender, full of flavour and really rather ace.”",
+        "“Finally, the gravy was silky, sticky and meaty – one of those gravies that really bring everything together.”",
+      ],
+      verdict: "“High praise for high quality.”",
+    },
+    extra: {
+      speaker: "A very fancy Yorkshire pudding",
+      lines: [
+        "“A Yorkshire pudding filled with bone marrow.”",
+        "“the combination of bone marrow and crispy yorkie was dreamy”",
+        "Every dog in Soho has just sat up.",
+      ],
+    },
+  },
+  "ember-yard": {
+    name: "Ember Yard",
+    people: [
+      {
+        speaker: "Somebody having everything",
+        lines: ["“So, on the menu was…todo (it means everything en Español, not to-do).”", "Lord Gravy ticks it off his to-do list anyway."],
+      },
+      {
+        speaker: "A traditionalist",
+        lines: ["“No Yorkshire pudding. I mean…have you ever had a Yorkshire pudding in Spain?”", "Lord Gravy has. He’d smuggled it through customs in his crown."],
+      },
+    ],
+    wall: {
+      speaker: "ASADO DOMINGO",
+      lines: [
+        "“Nobody educated in British schools has a clue what ‘domingo’ means, let alone ‘asado’.”",
+        "Lord Gravy is fairly sure Domingo is the one who sings.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“So they were deep fried potatoes like you get for potatoes bravas – they are not traditional roast potatoes.”",
+        "“So the chicken was superb – a baby chicken yet plump and you could tell it was a quality cut.”",
+        "“It was a red wine gravy, quite thick”",
+      ],
+      verdict: "“All the meat was exceptional at Ember Yard.” Lord Gravy shouts “OLÉ” and knocks over a candle.",
+    },
+    extra: {
+      speaker: "A very expensive can",
+      lines: [
+        "“£6.50 for a CAN of session IPA. España this was not. Effectively £11.18 a pint.”",
+        "Lord Gravy turns it upside down, in case the rest is stuck.",
+      ],
+    },
+  },
+  lescargot: {
+    name: "L’Escargot",
+    people: [
+      {
+        speaker: "Somebody who hates cabbage",
+        lines: ["“The cabbage was stand-out – so buttery in feel, and just glorious to taste.”", "There’s cabbage on their chin. They’d like that kept quiet."],
+      },
+      {
+        speaker: "Somebody ordering in French",
+        lines: ["“Can you tell I got a B in GCSE French?”", "They’ve just asked the waiter where the swimming pool is."],
+      },
+    ],
+    wall: {
+      speaker: "Somebody else’s review",
+      lines: [
+        "“On the way out, I saw Jay Rayner’s review on the wall, which made me wonder how many places have printed up my review and put it on the wall. Zero? Maybe less?”",
+        "Lord Gravy happens to have his own with him. And a hammer.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The yorkie is fluffy inside!”",
+        "“That said, they were decent enough – a mixture of textures, some soft, some crispy, sometimes a little dry.” That’s the potatoes.",
+        "“it had close to the perfect consistency, but I wasn’t massively keen on the tomato-base flavour, nor the slight tang.” That’s the gravy.",
+      ],
+      verdict: "“The beef rib was outstanding, as were the vegetables. Yet the roasties were improvable”",
+    },
+    extra: {
+      speaker: "The snails",
+      lines: ["“And oui, the snails were better than in Paris. I merde you not.”", "One of them is making a run for it. It should reach the door by Thursday."],
+    },
+  },
 };
 
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
@@ -358,7 +533,9 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
+          PUBS.some((pub) => pub.id === id && pub.area === "soho")
+            ? "He needs cash. The Enterprise, back up in Camden, pays him to collect glasses. Or there’s always showbiz."
+            : "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
 });
 
@@ -504,8 +681,8 @@ export const SIGNS: Record<string, Conversation> = {
   soho: {
     speaker: "Welcome to Soho",
     lines: [
-      "Famous for its restaurants, theatres and late nights. It’s Sunday lunchtime and everything’s shut.",
-      "“OPENING SOON”, says every door in the street. Lord Gravy has never been so far from a potato.",
+      "Famous for its restaurants, theatres and late nights. It’s Sunday lunchtime, and some of it is even open.",
+      "The rest of the doors say “OPENING SOON”. Lord Gravy can smell five different gravies, and he’s started to shake.",
     ],
   },
   "soho-square": {
@@ -1035,7 +1212,7 @@ export const LOCAL_MUTTERINGS = {
     "“You can’t have a barbecue here. I asked. Then I cried.”",
   ],
   soho: [
-    "“Everything’s opening soon. It’s been opening soon since Easter.”",
+    "“That place is opening soon. It’s been opening soon since Easter.”",
     "“I came here for one drink in 1987.”",
     "“That was a legendary nightclub. It’s a salad now.”",
     "“You can get anything in Soho, except a seat.”",
@@ -1443,12 +1620,13 @@ export const PASSPORT_EMPTY = "Not eaten yet";
 /** What the front of the passport says about him. */
 export const passportRank = (stamped: number, total: number) => {
   if (stamped === 0) return "No stamps. Border control has some questions about the ladle.";
-  if (stamped === total) return "FULL. Every roast in Camden. His belt has asked for asylum.";
+  if (stamped === total) return "FULL. Every roast in Camden and half of Soho. His belt has asked for asylum.";
   if (stamped >= total / 2) return "Frequent Fryer. Gets waved through the good queue at the gravy counter.";
   return "Occasional diner. Purpose of visit: potatoes. Anything to declare: crackling.";
 };
 
 export const QUIPS = {
+  noPubsMidStrut: ["“A PUB? You’re mid-STRUT!”", "“Eyes FRONT, gravy boy! Dinner’s AFTER!”"],
   stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],

@@ -1,5 +1,5 @@
-// Hampstead Road, which goes from Camden down to Soho, and Soho itself. Bare for now: streets and plain
-// buildings, with one standing wherever a pub will go. Where it all is comes from london.ts.
+// Hampstead Road, which goes from Camden down to Soho, and Soho itself. Some of the pubs
+// are open, and there is a plain building standing wherever the others will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { ACTS } from "./loud-night";
@@ -21,6 +21,8 @@ export type District = {
   parks: Patch[];
   trees: Point[];
   signs: Interactable[];
+  /** The way into each pub. */
+  doors?: Interactable[];
   /** Anybody worth talking to, who gets an arrow but not a post. */
   people?: Interactable[];
   /** Strings of little flags over the street. */
@@ -82,6 +84,15 @@ export const SOHO_SQUARE: Patch = { minX: 132, maxX: 148, minZ: 215.5, maxZ: 238
 export const SQUARE_HUT = { x: 140, z: 226.5, w: 3, d: 3 };
 /** The hen party, who will buy anything pink. */
 const HENS: Interactable = { id: "hens", x: 113, z: 254.8, label: "A hen party", verb: "Talk" };
+type OpenPub = Pick<Building, "wall" | "sign" | "front">;
+/** The ones he can go in. The rest of area.pubs are plain buildings until they open. */
+const OPEN: Record<string, OpenPub> = {
+  devonshire: { wall: "#7a3a2e", sign: "The Devonshire", front: { trim: "#1c2a24", accent: "#c9a23a", features: ["hangingSign", "baskets", "blackboard"] } },
+  "blacklock-soho": { wall: "#8f8a84", sign: "Blacklock", front: { trim: "#26262c", accent: "#f4efe4", features: ["blackboard"] } },
+  sussex: { wall: "#e4ddcf", sign: "Sussex Bar & Restaurant", front: { trim: "#2f4a3a", accent: "#d8b45f", features: ["bigWindows", "plants"] } },
+  "ember-yard": { wall: "#4a4650", sign: "Ember Yard", front: { trim: "#2b2530", accent: "#d9652f", features: ["awning"] } },
+  lescargot: { wall: "#d9b64a", sign: "L’Escargot", front: { trim: "#1f4a38", accent: "#8a2f3a", features: ["awning", "porch"] } },
+};
 const soho: District = {
   id: "soho",
   patches: [patch],
@@ -103,8 +114,7 @@ const soho: District = {
   },
   gaps: SOHO_ROADS.map(({ minZ, maxZ }) => ({ minX: patch.minX - 1, maxX: patch.maxX + 1, minZ, maxZ })),
   buildings: build([
-    // The pubs, before anybody has opened them.
-    ...Object.values(area.pubs).map(({ x, z }) => ({ x, z, w: 10, d: 8 })),
+    ...Object.entries(area.pubs).map(([id, { x, z }]) => ({ x, z, w: 10, d: 8, ...OPEN[id] })),
     { x: 55, z: 220, w: 14, d: 8 },
     { x: 55, z: 234, w: 14, d: 8 },
     { x: 55, z: 247, w: 14, d: 8 },
@@ -134,6 +144,7 @@ const soho: District = {
     { id: "soho", x: 72.6, z: 215.6, label: "Welcome to Soho", verb: "Read" },
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
+  doors: Object.entries(OPEN).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
   people: [ANITA, HENS, ...ACTS],
   // Along Old Compton Street, as if it needed telling.
   bunting: [
@@ -147,6 +158,7 @@ export const DISTRICTS = [hampsteadRoad, soho];
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
 export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
+export const SOHO_DOORS = DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);
 /** Peas get everywhere. */
 export const SOHO_PEA_HOMES: Point[] = [

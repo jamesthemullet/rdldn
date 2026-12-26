@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { BUILDINGS, INTERACTABLES } from "./camden";
 import { makeFrontage } from "./frontage-models";
 import { PUBS } from "./pubs";
+import { DISTRICTS, SOHO_DOORS } from "./soho";
+
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS];
+const EVERY_BUILDING = [...BUILDINGS, ...DISTRICTS.flatMap(({ buildings }) => buildings)];
 
 const pubs = PUBS.filter(({ isStall }) => !isStall).map(({ id }) => {
-  const name = INTERACTABLES.find((thing) => thing.id === id)?.label;
-  return { id, building: BUILDINGS.find(({ sign }) => sign === name) };
+  const name = DOORS.find((thing) => thing.id === id)?.label;
+  return { id, building: EVERY_BUILDING.find(({ sign }) => sign === name) };
 });
 
 describe("the front of each pub", () => {

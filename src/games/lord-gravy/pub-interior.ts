@@ -21,6 +21,8 @@ type Look = {
   pork?: boolean;
   /** York & Albany's roast potatoes were baked. */
   baked?: boolean;
+  /** Ember Yard is Spanish, so there wasn't one. */
+  noYorkshire?: boolean;
   /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
   meat?: string;
   veg?: string;
@@ -101,6 +103,13 @@ const LOOKS: Record<string, Look> = {
     gravy: "#5a2420",
     baked: true,
   },
+  devonshire: { wall: "#5a3a2a", panel: "#3a2417", floor: "#8a5c33", picture: "#e8dcc0", gravy: "#4a1c10", meat: "#b0504a", veg: "#a8c07a", tallPanels: true },
+  // Brick, painted white a while ago.
+  "blacklock-soho": { wall: "#dcd8d0", panel: "#6b4a30", floor: "#5a4a40", picture: "#20242a", gravy: "#5b2c12", meat: "#a8504a" },
+  sussex: { wall: "#4a6a5a", panel: "#2f4a3a", floor: "#a8784a", picture: "#f4efe4", gravy: "#4a2210", meat: "#e6bd96", veg: "#5f9a45" },
+  "ember-yard": { wall: "#6a3a2a", panel: "#2b2530", floor: "#6b5240", picture: "#d9652f", gravy: "#5a1c1c", meat: "#d9a860", veg: "#7f9a4a", noYorkshire: true },
+  // Mustard yellow.
+  lescargot: { wall: "#d9a82f", panel: "#8a5a20", floor: "#7a4a2c", picture: "#f7f3ea", gravy: "#a8401f", veg: "#7fae55" },
   // The same room after a few months of house meetings.
   "york-albany-squat": {
     wall: "#b9a6d0",
@@ -112,14 +121,14 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
     part(new THREE.CylinderGeometry(0.72, 0.6, 0.08, 16), paint("#f7f3ea"), [0, 0.04, 0]),
     part(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 16), paint(gravy), [0, 0.09, 0]),
     part(box, paint(meat ?? (wedges ? "#7a6458" : "#8b4a3a")), [0.2, 0.15, 0.2], [0.5, pork ? 0.18 : 0.1, 0.3]),
-    part(new THREE.CylinderGeometry(0.26, 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22]),
+    ...(noYorkshire ? [] : [part(new THREE.CylinderGeometry(0.26, 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22])]),
     // Greens instead of a carrot, for anyone having the pork.
     part(box, paint(veg), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
   );
@@ -247,6 +256,47 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(box, paint("#3a9a45"), [0, 0.45, 0.06], [0.98, 0.58, 0.02]),
       part(box, paint("#26262c"), [0, 0.05, 0], [0.4, 0.1, 0.3])
     ),
+  devonshire: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.5, 0.42, 0.06, 14), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(ball, paint("#c98a3f"), [-0.1, 0.2, 0], [0.3, 0.2, 0.26]),
+      part(box, paint("#f6e28a"), [0.3, 0.1, 0.1], [0.18, 0.1, 0.14])
+    ),
+  "blacklock-soho": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.6, 0.5, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 16), paint("#b9803f"), [0, 0.1, 0]),
+      part(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 16), paint("#fbf0cf"), [0, 0.25, 0]),
+      part(ball, paint("#c0304a"), [0, 0.4, 0], [0.1, 0.08, 0.1])
+    ),
+  sussex: () => {
+    const bone = part(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), paint("#efe3c4"), [0, 0.42, 0]);
+    bone.rotation.z = 0.5;
+    return makeProp(
+      part(new THREE.CylinderGeometry(0.6, 0.5, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(new THREE.CylinderGeometry(0.42, 0.26, 0.3, 9), paint("#d99a3a"), [0, 0.21, 0]),
+      part(new THREE.CylinderGeometry(0.32, 0.3, 0.04, 9), paint("#5b2c12"), [0, 0.36, 0]),
+      bone
+    );
+  },
+  // Not very big, for £6.50.
+  "ember-yard": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.13, 0.13, 0.42, 12), paint("#d9652f"), [0, 0.21, 0]),
+      part(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 12), paint("#dfe3ea"), [0, 0.43, 0])
+    ),
+  lescargot: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.5, 0.42, 0.06, 14), paint("#f7f3ea"), [-0.3, 0.03, 0]),
+      // The last one has got as far as the edge of the table.
+      ...([[-0.5, 0.06], [-0.15, 0.06], [-0.3, 0.06], [0.75, 0]] as const).flatMap(([x, y], i) => {
+        const z = i === 2 ? 0.22 : -0.08;
+        return [
+          part(ball, paint("#c9a87a"), [x + 0.06, y + 0.04, z], [0.17, 0.05, 0.06]),
+          part(ball, paint("#8a5a30"), [x, y + 0.13, z], [0.12, 0.12, 0.08]),
+        ];
+      })
+    ),
   // The rota, and a week of what it says nobody has done.
   "york-albany-squat": () =>
     makeProp(
@@ -359,12 +409,16 @@ export const makePubInterior = () => {
   const disco = makeDisco();
   root.add(...punters, pointer, disco.root);
 
-  const pubs = Object.entries(LOOKS).map(([id, look]) => ({ id, ...makePubDressing(id, look) }));
-  root.add(...pubs.map((pub) => pub.root));
-  /** Shows one pub's decor and hides the rest. */
+  const pubs = new Map<string, ReturnType<typeof makePubDressing>>();
+  /** Shows one pub's decor and hides the rest. Nothing is built until he first goes in, or they'd all slow down the start. */
   const dress = (id: string) => {
-    for (const pub of pubs) pub.root.visible = pub.id === id;
-    return pubs.find((pub) => pub.id === id) ?? pubs[0];
+    const pub = pubs.get(id) ?? makePubDressing(id, LOOKS[id]);
+    if (!pubs.has(id)) {
+      pubs.set(id, pub);
+      root.add(pub.root);
+    }
+    for (const { root: other } of pubs.values()) other.visible = other === pub.root;
+    return pub;
   };
   return { root, empties, punters, pointer, disco, dress };
 };

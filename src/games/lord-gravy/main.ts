@@ -150,7 +150,7 @@ import {
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
-import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
@@ -187,7 +187,7 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: NIGHT_BUS_STOPS,
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -833,6 +833,10 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    if (strut) {
+      sayQuip("noPubsMidStrut");
+      return;
+    }
     if (pub.isStall) {
       orderAtStall(pub);
       return;
@@ -860,7 +864,7 @@ const start = () => {
 
   const leavePub = (id: string) => {
     visit = null;
-    const door = INTERACTABLES.find((thing) => thing.id === id);
+    const door = [...INTERACTABLES, ...SOHO_DOORS].find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
     wakeUp();
     controls.release();

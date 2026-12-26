@@ -159,11 +159,11 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
 
 ### Pubs
-- [ ] The Devonshire, Soho (8.64)
-- [ ] Blacklock, Soho (8.48)
-- [ ] Sussex Bar & Restaurant, Soho (8.86)
-- [ ] Ember Yard, Soho (8.40)
-- [ ] L’Escargot, Soho (8.27)
+- [x] The Devonshire, Soho (8.64)
+- [x] Blacklock, Soho (8.48)
+- [x] Sussex Bar & Restaurant, Soho (8.86)
+- [x] Ember Yard, Soho (8.40)
+- [x] L’Escargot, Soho (8.27)
 - [ ] Temper, Soho (8.21, then 8.12 on a second visit)
 - [ ] The Ganton Arms, Soho (5.51)
 - [ ] Café Kitty, Soho (6.25) †
