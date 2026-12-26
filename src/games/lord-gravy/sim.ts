@@ -364,13 +364,12 @@ const movePea = (pea: Pea, player: Point, dt: number, solids: Block[], random: (
   Object.assign(pea, resolveCollisions(next, PEA_RADIUS, solids));
 };
 
-/** Far enough to take in one part of London, and nowhere near the next. */
-const BUS_ROUTE = 120;
+/** It never drops him anywhere as handy as this. */
+const TOO_HANDY = 50;
 const catchNightBus = (game: Game, world: World, random: () => number, by: Culprit): GameEvent => {
-  // Somewhere inconvenient, but in the same part of London.
-  const [nearest] = [...world.busStops].sort((a, b) => distance(a, game.player) - distance(b, game.player));
-  const stops = world.busStops.filter((at) => distance(at, nearest) < BUS_ROUTE);
-  const stop = stops[Math.floor(random() * stops.length)] ?? world.start;
+  // Anywhere in London, as long as it's annoying.
+  const stops = world.busStops.filter((at) => distance(at, game.player) > TOO_HANDY);
+  const stop = stops[Math.floor(random() * stops.length)] ?? world.busStops[0] ?? world.start;
   const fare = Math.min(NIGHT_BUS_FARE, game.money);
   game.money -= fare;
   game.energy = MAX_ENERGY;

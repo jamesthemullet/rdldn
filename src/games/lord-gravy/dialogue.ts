@@ -988,7 +988,7 @@ export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation
   lines: [
     BEATEN_BY[by],
     fare > 0
-      ? `The bus has dumped him somewhere inconvenient. He is ${money(fare)} lighter and refuses to discuss it.`
+      ? `The bus went all round London and dumped him somewhere inconvenient. He is ${money(fare)} lighter and refuses to discuss it.`
       : "The bus has dumped him somewhere inconvenient. He was already skint, so there was nothing to take.",
   ],
 });

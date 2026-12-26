@@ -66,22 +66,21 @@ describe("Soho's night bus stops", () => {
     }
   });
 
-  it("are where he ends up from Soho, and Camden's are where he ends up from Camden", () => {
+  it("could be where he ends up from anywhere, but never anywhere handy", () => {
     const busStops = [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS];
     const world = { start: START, solids: [], interactables: [], peaHomes: [], puddleHomes: [], tins: [], busStops };
-    const dumpedAt = (from: Point, random: number) => {
-      const game = createGame(world);
-      Object.assign(game.player, from);
-      game.energy = 1;
-      hurtPlayer(game, from, "peas", world, () => random);
-      return { x: game.player.x, z: game.player.z };
-    };
-    for (let i = 0; i < 1; i += 0.05) {
-      expect(SOHO_BUS_STOPS).toContainEqual(dumpedAt({ x: 100, z: 275 }, i));
-      expect(NIGHT_BUS_STOPS).toContainEqual(dumpedAt({ x: -40, z: -10 }, i));
+    for (const from of [{ x: 100, z: 275 }, { x: -40, z: -10 }]) {
+      const dumpedAt = Array.from({ length: 60 }, (_, i) => {
+        const game = createGame(world);
+        Object.assign(game.player, from);
+        game.energy = 1;
+        hurtPlayer(game, from, "peas", world, () => i / 60);
+        return { x: game.player.x, z: game.player.z };
+      });
+      expect(dumpedAt.some(({ z }) => z < 100)).toBe(true);
+      expect(dumpedAt.some(({ z }) => z > 200)).toBe(true);
+      for (const { x, z } of dumpedAt) expect(Math.hypot(x - from.x, z - from.z)).toBeGreaterThan(50);
     }
-    // All of them, however far across Camden.
-    expect(new Set(Array.from({ length: 60 }, (_, i) => JSON.stringify(dumpedAt({ x: -53, z: 11 }, i / 60)))).size).toBe(NIGHT_BUS_STOPS.length);
   });
 });
 
