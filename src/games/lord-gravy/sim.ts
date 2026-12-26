@@ -106,6 +106,10 @@ export type Game = {
   hasSoldBoa: boolean;
   /** Ids of whoever he has rounded up for the Loud Night. */
   acts: string[];
+  /** Which Sunday each of his tables is booked for, by pub. */
+  bookings: Record<string, number>;
+  /** Whether his phone will wake him on Thursday, to try for a table at The Devonshire. */
+  hasAlarm: boolean;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
@@ -144,6 +148,8 @@ export type Save = {
   lessons: number;
   hasSoldBoa: boolean;
   acts: string[];
+  bookings: Record<string, number>;
+  hasAlarm: boolean;
   eggs: number[];
 };
 
@@ -176,6 +182,8 @@ export const createGame = (world: World, save?: Save): Game => ({
   lessons: save?.lessons ?? 0,
   hasSoldBoa: save?.hasSoldBoa ?? false,
   acts: save?.acts ?? [],
+  bookings: save?.bookings ?? {},
+  hasAlarm: save?.hasAlarm ?? false,
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
@@ -191,7 +199,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -206,6 +214,8 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   lessons,
   hasSoldBoa,
   acts,
+  bookings,
+  hasAlarm,
   eggs,
 });
 
@@ -249,6 +259,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
       hasSoldBoa: data.hasSoldBoa === true,
       acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
+      bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
+      hasAlarm: data.hasAlarm === true,
       eggs: eggs.filter(isNumber),
     };
   } catch {
@@ -352,8 +364,12 @@ const movePea = (pea: Pea, player: Point, dt: number, solids: Block[], random: (
   Object.assign(pea, resolveCollisions(next, PEA_RADIUS, solids));
 };
 
+/** It never drops him anywhere as handy as this. */
+const TOO_HANDY = 50;
 const catchNightBus = (game: Game, world: World, random: () => number, by: Culprit): GameEvent => {
-  const stop = world.busStops[Math.floor(random() * world.busStops.length)] ?? world.start;
+  // Anywhere in London, as long as it's annoying.
+  const stops = world.busStops.filter((at) => distance(at, game.player) > TOO_HANDY);
+  const stop = stops[Math.floor(random() * stops.length)] ?? world.busStops[0] ?? world.start;
   const fare = Math.min(NIGHT_BUS_FARE, game.money);
   game.money -= fare;
   game.energy = MAX_ENERGY;

@@ -33,11 +33,14 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         <p class="stat"><span class="visually-hidden">Money</span> <span id="money"></span></p>
         <p class="stat">Peas squashed <span id="peas">0</span></p>
         <p class="stat">Granules <span id="granules">0</span></p>
+        <p class="stat">Reputation <span id="reputation">0</span></p>
         <p class="stat">Golden potatoes <span id="potatoes">0</span></p>
         <p id="objective" class="stat job" hidden></p>
         <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
         <button id="passport-open" type="button" class="stat hud-button">Passport</button>
+        <button id="diary-open" type="button" class="stat hud-button" hidden>Diary</button>
+        <button id="sound" type="button" class="stat hud-button">Sound: off</button>
         <button id="meh-open" type="button" class="stat hud-button" hidden></button>
         <a class="stat leave" href="/">Leave</a>
       </div>
@@ -54,7 +57,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
 
       <div class="controls">
         <div id="stick" class="stick" aria-hidden="true"><div id="knob" class="knob"></div></div>
-        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · P for passport · Drag to look, scroll to zoom</p>
+        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · P for passport · M for sound · Drag to look, scroll to zoom</p>
         <div class="buttons">
           <p id="prompt" class="prompt" aria-live="polite"></p>
           <button id="use" type="button" class="round" disabled>Talk</button>
@@ -85,6 +88,26 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         <ul id="passport-pages"></ul>
         <form method="dialog" class="talk-actions">
           <button autofocus>Back to the game</button>
+        </form>
+      </dialog>
+
+      <dialog id="diary" class="meh-list" aria-labelledby="diary-title">
+        <h2 id="diary-title">Lord Gravy’s diary</h2>
+        <p>Turn up on the day, or it’ll cost him. He can cancel for free before then.</p>
+        <ul id="diary-tables" class="diary-tables"></ul>
+        <form method="dialog" class="talk-actions">
+          <button autofocus>Back to the game</button>
+        </form>
+      </dialog>
+
+      <dialog id="booking" class="booking" aria-labelledby="booking-title">
+        <h2 id="booking-title">The Devonshire: a table for one</h2>
+        <p id="booking-clock" class="booking-clock"></p>
+        <p id="booking-status" role="status"></p>
+        <div id="booking-tables" class="booking-tables"></div>
+        <form method="dialog" class="talk-actions">
+          <button class="meh">Give up</button>
+          <button id="booking-reload" type="button">Reload the page</button>
         </form>
       </dialog>
 
@@ -398,6 +421,67 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     color: #f8e6bd;
     font-family: inherit;
     pointer-events: auto;
+  }
+  .diary-tables {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .diary-tables :global(li) {
+    padding: 12px;
+    border-radius: 8px;
+    background: #f8e6bd;
+    color: #2a1508;
+  }
+  .diary-tables :global(h3),
+  .diary-tables :global(p) {
+    margin: 0;
+    font-size: 16px;
+  }
+  .diary-tables :global(button) {
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border-radius: 22px;
+  }
+  .booking {
+    width: min(420px, calc(100% - 24px));
+    padding: 18px 20px;
+    border: 3px solid #1c2a24;
+    border-radius: 22px;
+    background: #f7f3ea;
+    color: #1c2a24;
+  }
+  .booking h2 {
+    font: 700 20px/1.25 Georgia, serif;
+  }
+  .booking-clock {
+    margin-top: 6px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  #booking-status {
+    min-height: 3em;
+    margin-top: 10px;
+  }
+  .booking-tables {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    min-height: 98px;
+    margin-top: 10px;
+    align-content: start;
+  }
+  .booking-tables :global(button) {
+    font: 700 17px/1 system-ui, sans-serif;
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  .booking.busy .booking-tables,
+  .booking.busy #booking-reload {
+    opacity: 0.5;
   }
   .meh-list {
     width: min(560px, calc(100% - 24px));

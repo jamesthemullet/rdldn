@@ -8,6 +8,10 @@ export type Pub = {
   isStall?: boolean;
   /** Gone in real life. It serves him once, and is boarded up and haunted after that. */
   hasClosed?: boolean;
+  /** How many Sundays ahead he has to book. */
+  booksAhead?: number;
+  /** Where it is, if it isn't Camden. */
+  area?: "soho";
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
   needs?: number;
 };
@@ -24,12 +28,17 @@ export const PUBS: Pub[] = [
   // It was in Soho when it was reviewed, and has moved to Camden since.
   { id: "yorkshire-burrito", slug: "yorkshire-burrito-soho", roast: { price: 8.5, score: 7.15 }, isStall: true },
   { id: "york-albany", slug: "york-albany-camden", roast: { price: 25, score: 7.03 }, hasClosed: true },
+  { id: "devonshire", slug: "the-devonshire-soho", roast: { price: 29.5, score: 8.64 }, booksAhead: 3, area: "soho" },
+  { id: "blacklock-soho", slug: "blacklock-soho", roast: { price: 18, score: 8.48 }, booksAhead: 6, area: "soho" },
+  { id: "sussex", slug: "sussex-bar-restaurant-soho", roast: { price: 26, score: 8.86 }, needs: 60, area: "soho" },
+  { id: "ember-yard", slug: "ember-yard-soho", roast: { price: 35, score: 8.4 }, area: "soho" },
+  { id: "lescargot", slug: "lescargot-soho", roast: { price: 35, score: 8.27 }, needs: 40, area: "soho" },
 ];
 
 export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);
 
-/** Only highly rated pubs with a roast can hide a golden potato, and never one that has closed. */
-export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed }) => (roast && roast.score >= 7 && !hasClosed ? [id] : []));
+/** Only highly rated pubs with a roast can hide the first golden potato, and never one that has closed. It's always in Camden. */
+export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed, area }) => (roast && roast.score >= 7 && !hasClosed && !area ? [id] : []));
 
 const BONUSES = [
   { within: 0.5, bonus: 8 },

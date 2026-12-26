@@ -148,9 +148,9 @@ export const isBookedUp = ({ stage }: Quest, pubId: string) => pubId === BOOKED_
 export const hasHadRoast = ({ potatoAt, hasPotato }: Quest, eatenAt: string[], pubId: string) =>
   eatenAt.includes(pubId) && (hasPotato || pubId !== potatoAt);
 
-/** The one pub with a table on Mother's Day: the first he could still have a roast at, so he's never stuck. Stalls don't have tables to run out of. */
+/** The one pub with a table on Mother's Day: the first he could still have a roast at, so he's never stuck. Anywhere that takes bookings weeks ahead went weeks ago, and stalls don't have tables to run out of. */
 export const mothersDayTable = (quest: Quest, eatenAt: string[]) =>
-  PUBS.find(({ id, roast, isStall }) => roast && !isStall && !isBookedUp(quest, id) && !hasHadRoast(quest, eatenAt, id))?.id;
+  PUBS.find(({ id, roast, isStall, booksAhead }) => roast && !isStall && !booksAhead && !isBookedUp(quest, id) && !hasHadRoast(quest, eatenAt, id))?.id;
 
 export const startDealing = (quest: Quest, game: Game) => {
   quest.stage = "dealing";

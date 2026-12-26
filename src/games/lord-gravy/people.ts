@@ -199,6 +199,26 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.olive, hair: { style: "short", colour: HAIR.black }, top: "#f4f4f4", bottom: "#2f3a6a", build: 1.15, drink: "pint" },
     { skin: SKIN.pale, hair: { style: "long", colour: HAIR.blonde }, top: "#f4f4f4", bottom: "#2f3a6a", aid: "wheelchair" },
   ],
+  devonshire: [
+    { skin: SKIN.dark, hair: { style: "braids", colour: HAIR.black }, top: "#2f6a5a", bottom: DENIM, glasses: true, holds: "phone" },
+    { skin: SKIN.light, hair: { style: "short", colour: HAIR.brown }, top: "#c9b48a", bottom: "#3a2a20", beard: true, build: 1.1, drink: "pint" },
+  ],
+  "blacklock-soho": [
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#8a2f4a", bottom: BLACK, holds: "cocktail" },
+    { skin: SKIN.pale, hair: { style: "bald", colour: HAIR.white }, top: "#6a7a8a", bottom: "#5a4a3a", old: true, glasses: true, drink: "pint" },
+  ],
+  sussex: [
+    { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.grey }, top: "#3a6a8a", bottom: BLACK, skirt: "long", aid: "wheelchair" },
+    { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#7f9a6a", bottom: DENIM, glasses: true, drink: "juice" },
+  ],
+  "ember-yard": [
+    { skin: SKIN.light, hair: { style: "long", colour: HAIR.black }, top: "#d9652f", bottom: BLACK, build: 1.15, drink: "juice" },
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.grey }, headwear: { style: "cap", colour: "#5a6a4a" }, top: "#5a6a4a", bottom: "#4a3a2a", old: true, aid: "stick" },
+  ],
+  lescargot: [
+    { skin: SKIN.deep, hair: { style: "bun", colour: HAIR.grey }, top: "#6a3a7a", bottom: "#3a2a4a", skirt: "long", glasses: true },
+    { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.ginger }, headwear: { style: "beret", colour: "#2f3a6a" }, top: "#f4efe4", bottom: "#2f3a6a", holds: "cocktail" },
+  ],
   "york-albany-squat": [
     { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
@@ -361,6 +381,11 @@ export const BAR_STAFF: Record<string, Person> = {
   "michael-nadra": { skin: SKIN.light, hair: { style: "bun", colour: HAIR.brown }, top: "#26262c", bottom: "#26262c" },
   guanabana: { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, top: "#2a8a7a", bottom: DENIM },
   "york-albany": { skin: SKIN.olive, hair: { style: "bald", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK, beard: true },
+  devonshire: { skin: SKIN.pale, hair: { style: "bun", colour: HAIR.brown }, top: "#1c2a24", bottom: BLACK },
+  "blacklock-soho": { skin: SKIN.dark, hair: { style: "short", colour: HAIR.black }, top: "#26262c", bottom: DENIM, beard: true },
+  sussex: { skin: SKIN.light, hair: { style: "short", colour: HAIR.ginger }, top: "#e8e2d4", bottom: BLACK, beard: true },
+  "ember-yard": { skin: SKIN.olive, hair: { style: "braids", colour: HAIR.brown }, top: "#26262c", bottom: BLACK },
+  lescargot: { skin: SKIN.brown, hair: { style: "bob", colour: HAIR.black }, top: "#f4f4f4", bottom: BLACK, glasses: true },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 

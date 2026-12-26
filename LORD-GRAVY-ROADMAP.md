@@ -151,19 +151,19 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] New baddie: burnt Yorkshire puddings.
 - [ ] New baddie: Donald Grump.
 - [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
-- [ ] Bookings: some pubs are booked up a random number of Sundays ahead, from 1 to 9, picked for each game. Blacklock is the first. He eats elsewhere until his table comes up, and it comes up early if he has nowhere else left to eat.
+- [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week, when his alarm goes off between one Sunday and the next. His tables go in a diary, where he can cancel them. If he eats elsewhere on the day it costs him £20, or £50 somewhere really posh. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
 - [x] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
 - [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
-- [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug.
+- [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug. After that she'll do an encore whenever he likes, for less money.
 - [ ] The second golden potato, found by solving a puzzle.
 - [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
 
 ### Pubs
-- [ ] The Devonshire, Soho (8.64)
-- [ ] Blacklock, Soho (8.48)
-- [ ] Sussex Bar & Restaurant, Soho (8.86)
-- [ ] Ember Yard, Soho (8.40)
-- [ ] L’Escargot, Soho (8.27)
+- [x] The Devonshire, Soho (8.64)
+- [x] Blacklock, Soho (8.48)
+- [x] Sussex Bar & Restaurant, Soho (8.86)
+- [x] Ember Yard, Soho (8.40)
+- [x] L’Escargot, Soho (8.27)
 - [ ] Temper, Soho (8.21, then 8.12 on a second visit)
 - [ ] The Ganton Arms, Soho (5.51)
 - [ ] Café Kitty, Soho (6.25) †
@@ -212,7 +212,7 @@ Christmas 2016 and the snap election (June 2017). The date only depends on how m
 
 ## Public release
 
-- Sound, off until switched on.
+- [x] Sound, off until switched on: people, traffic, splats, and music for the Loud Night. Done early, because the Loud Night was silent without it.
 - Saves that follow the player between devices when signed in.
 - A picture to share when a golden potato is found.
 - Playable by keyboard alone, with reduced motion respected and words that work with a screen reader.

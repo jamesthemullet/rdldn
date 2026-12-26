@@ -172,13 +172,122 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/8" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/13" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(8);
+  await expect(passport.getByRole("listitem")).toHaveCount(13);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
+  await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
   await passport.getByRole("button", { name: "Back to the game" }).click();
   await expect(passport).toBeHidden();
+});
+
+test("he comes out of a Soho pub at the same door, and can go back in for a roast", async ({ page }) => {
+  await startWith({ x: 82, z: 225.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#ladle")).toBeHidden();
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#ladle")).toBeVisible();
+  await page.keyboard.up("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Ember Yard");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£35)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5");
+});
+
+test("he can set an alarm to book The Devonshire", async ({ page }) => {
+  await startWith({ x: 95, z: 307.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Set an alarm" }).click();
+  await expect(page.locator("#talk-line")).toContainText("alarm is set for Thursday");
+});
+
+test("his alarm goes off on Thursday, after a roast somewhere else, and the tables go in no time", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 40, z: 29, money: 40, hasAlarm: true })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Order" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  const next = page.locator("#talk-next");
+  const phone = page.getByRole("button", { name: "Grab the phone" });
+  while (!(await phone.isVisible())) {
+    if (await next.isVisible()) await next.click();
+  }
+  await expect(page.getByRole("heading", { name: "Thursday, 10:29am" })).toBeVisible();
+  await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
+  await phone.click();
+  const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
+  await expect(site).toContainText("Bookings will open on Thursday");
+  await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
+  await site.getByRole("button", { name: "Reload the page" }).click();
+  await expect(site).toContainText("Fully booked");
+  await site.getByRole("button", { name: "Give up" }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Set it again" }).click();
+  await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("he can look in his diary, and cancel a table", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0, sundays: 2, bookings: { "blacklock-soho": 6 } })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Diary 1" }).click({ timeout: 30_000 });
+  const diary = page.getByRole("dialog", { name: "Lord Gravy’s diary" });
+  await expect(diary.getByRole("listitem")).toContainText("Sun 29 Jan 2017: Blacklock");
+  await diary.getByRole("button", { name: "Cancel Blacklock" }).click();
+  await expect(diary).toContainText("Not a sausage");
+  await diary.getByRole("button", { name: "Back to the game" }).click();
+  await expect(page.locator("#diary-open")).toBeHidden();
+});
+
+test("he is charged for a table if he eats somewhere else that Sunday", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 40, z: 29, money: 40, sundays: 6, bookings: { "blacklock-soho": 6 } })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#diary-open")).toHaveText("Diary: table TODAY!", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Order" }).click();
+  await expect(page.locator("#talk-line")).toContainText("He has a table at Blacklock TODAY");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  const next = page.locator("#talk-next");
+  while (!(await page.getByRole("heading", { name: "A text message" }).isVisible())) {
+    if (await next.isVisible()) await next.click();
+  }
+  await expect(page.locator("#money")).toHaveText("£11.50");
+  await expect(page.locator("#diary-open")).toBeHidden();
+});
+
+test("the space bar goes back to his ladle after he has looked at his passport", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: /^Passport/ }).click({ timeout: 30_000 });
+  const passport = page.getByRole("dialog", { name: "Roast Passport" });
+  await passport.getByRole("button", { name: "Back to the game" }).click();
+  await expect(passport).toBeHidden();
+  await page.keyboard.press("Space");
+  await expect(passport).toBeHidden();
+  await expect(page.locator("#passport-open")).not.toBeFocused();
+});
+
+test("he can book Blacklock, and has a table there once it comes up", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 104, z: 289.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Book it" }).click();
+  await expect(page.locator("#talk-line")).toContainText("6 Sundays");
+  const save = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}");
+  });
+  expect(save.bookings).toEqual({ "blacklock-soho": 6 });
+  await startWith({ ...save, sundays: 6 })(page);
+  await page.reload();
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("button", { name: "Buy it (£18)" })).toBeVisible();
 });
 
 test("he can buy chips and gravy", async ({ page }) => {
@@ -276,6 +385,43 @@ test("Anita's Loud Night starts once he has all her acts, and is lost if he does
   await page.getByRole("button", { name: "Turn it UP" }).click();
   await expect(page.locator("#job")).toContainText("Volume 100%");
   await expect(page.locator("#talk-line")).toContainText("They got the plug", { timeout: 60_000 });
+});
+
+test("Anita is always up for another Loud Night", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 77, z: 257, money: 0, lessons: 4, acts: ["act-voice", "act-speaker", "act-girls"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Again!" }).click();
+  await expect(page.locator("#job")).toContainText("Volume 100%");
+});
+
+test("the sound is off until he switches it on, and stays on next time", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 77, z: 257, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  const button = page.locator("#sound");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  // Playwright's WebKit has no sound on some computers, so there is nothing to switch on.
+  if (!(await page.evaluate(() => "AudioContext" in window))) {
+    await expect(button).toBeHidden();
+    await page.keyboard.press("m");
+    expect(errors).toEqual([]);
+    return;
+  }
+  await expect(button).toHaveText("Sound: off");
+  await button.click();
+  await expect(button).toHaveText("Sound: on");
+  // Something to hear.
+  await page.keyboard.press("Space");
+  await page.reload();
+  await expect(button).toHaveText("Sound: on");
+  await page.keyboard.press("m");
+  await expect(button).toHaveText("Sound: off");
+  expect(errors).toEqual([]);
 });
 
 test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {

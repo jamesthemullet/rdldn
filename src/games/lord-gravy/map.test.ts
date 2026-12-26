@@ -25,7 +25,7 @@ const pairs = places.flatMap((a, i) => places.slice(i + 1).map((b) => ({ a, b })
 
 describe("where the pubs are", () => {
   it("includes all of them", () => {
-    expect(places).toHaveLength(PUBS.filter(({ isStall }) => !isStall).length);
+    expect(places).toHaveLength(PUBS.filter(({ isStall, area }) => !isStall && !area).length);
   });
 
   it("has them in the right order from south to north", () => {

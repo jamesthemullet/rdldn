@@ -1,4 +1,6 @@
 import { napOnBench } from "./bench";
+import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
+import { createBookingSite } from "./booking-site";
 import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
@@ -19,10 +21,11 @@ import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinO
 import { createPace, watchPace } from "./crowd-size";
 import {
   ACT_WORDS,
+  ALARM,
+  ALARM_SET,
   ALL_EGGS,
   ALREADY_ORDERED,
   ANITA_BOA,
-  ANITA_LATER,
   ANITA_MEETS,
   ANITA_NO_BOATS,
   ANITA_ON_BOA,
@@ -33,6 +36,7 @@ import {
   BENCH_OFFER,
   BIKE_UNLOCKED,
   BLACKBOARD_FACTS,
+  BLACKLOCK_FULL,
   BOOK_HAS_HIM,
   BOOK_SIGNED,
   bikeOffer,
@@ -42,12 +46,17 @@ import {
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
   DECKS_ON,
+  DEVONSHIRE_FULL,
+  DEVONSHIRE_MISSED,
   daveAfter,
   daveWaiting,
+  devonshireBooked,
   EVENT_MUTTERINGS,
   EXTRA_GRAVY_DRUNK,
   eggFound,
   elonBeaten,
+  encoreOffer,
+  encoreWon,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
@@ -77,6 +86,7 @@ import {
   mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
+  noShow,
   notHeardOfHim,
   objective,
   PHOTO_TAKEN,
@@ -99,16 +109,21 @@ import {
   strutStatus,
   strutWay,
   sundaysLater,
+  TABLE_READY,
+  tableIn,
+  tableReminder,
   tattooDone,
   tattooOffer,
+  willMissTable,
   wokenUp,
 } from "./dialogue";
+import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { SOHO_ROADS } from "./london";
-import { ACTS, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
+import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
@@ -150,12 +165,13 @@ import {
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
-import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
+import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -163,6 +179,9 @@ const QUEST_KEY = "lord-gravy-quest-v1";
 const MEH_KEY = "lord-gravy-meh-v1";
 const HEARD_KEY = "lord-gravy-heard-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
+const SOUND_KEY = "lord-gravy-sound";
+/** How far away he can hear people and traffic. */
+const HEARING = 14;
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
@@ -182,8 +201,8 @@ const WORLD: World = {
   peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: NIGHT_BUS_STOPS,
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS],
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -270,6 +289,8 @@ const start = () => {
   let runsDone = 0;
   /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
   let sundaysAhead = 0;
+  /** It's Thursday, and he has a table to book. */
+  let isRinging = false;
   let quipLeft = 0;
   let heckleIn = 0;
 
@@ -309,6 +330,22 @@ const start = () => {
     },
     meh.showLine
   );
+  const bookingSite = createBookingSite({
+    dialog: find<HTMLDialogElement>("booking"),
+    clock: find("booking-clock"),
+    status: find("booking-status"),
+    tables: find("booking-tables"),
+    reload: find<HTMLButtonElement>("booking-reload"),
+  });
+  const diary = createDiary(
+    { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
+    game,
+    {
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift,
+      onOpen: () => controls.release(),
+      onCancel: () => saveNow(),
+    }
+  );
   const passport = createPassport(
     {
       button: find<HTMLButtonElement>("passport-open"),
@@ -320,7 +357,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !shift,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
     }
@@ -329,7 +366,11 @@ const start = () => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
     quipLeft = QUIP_SECONDS;
   };
-  const sayQuip = (kind: keyof typeof QUIPS) => flash(QUIPS[kind]);
+  const sound = createSound(find<HTMLButtonElement>("sound"), { read: () => read(SOUND_KEY), write: (value) => write(SOUND_KEY, value) });
+  const sayQuip = (kind: keyof typeof QUIPS) => {
+    sound.play(kind);
+    flash(QUIPS[kind]);
+  };
   const heckle = () => {
     heckleIn -= STEP_SECONDS;
     if (heckleIn > 0 || quipLeft > 0) return;
@@ -345,9 +386,34 @@ const start = () => {
   };
 
   /** Shows the date that his latest roast has taken him to. */
-  const wakeUp = () => {
-    if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
+  const reachSunday = () => {
+    const [table] = tablesToday(game);
+    if (sundaysAhead > 0) flash([table ? tableReminder(table) : sundaysLater(sundaysAhead)]);
     sundaysAhead = 0;
+  };
+  /** Straight on to Sunday, unless he has set an alarm for the Thursday before. */
+  const wakeUp = () => {
+    if (sundaysAhead > 0 && game.hasAlarm) isRinging = true;
+    else reachSunday();
+  };
+  /** One go a week. Switched off first, so closing the game halfway through can't get him another. */
+  const answerAlarm = () => {
+    isRinging = false;
+    game.hasAlarm = false;
+    const setAgain = () => {
+      game.hasAlarm = true;
+      reachSunday();
+    };
+    const grabPhone = () =>
+      bookingSite.open((time) => {
+        if (time) book(game, ONLINE_ONLY);
+        talk.open({
+          ...(time ? devonshireBooked(time, noShowFee(ONLINE_ONLY)) : DEVONSHIRE_MISSED),
+          onDone: reachSunday,
+          action: time ? undefined : { label: "Set it again", run: setAgain },
+        });
+      });
+    talk.open({ ...ALARM, onDone: reachSunday, action: { label: "Grab the phone", run: grabPhone } });
   };
 
   /** Without a table, he is eating on the street. */
@@ -362,7 +428,10 @@ const start = () => {
     game.energy = MAX_ENERGY;
     // Counted straight away, so closing the game before he leaves can't undo it.
     const eatenOn = game.sundays;
-    const slept = sundaysToSleepOff(game.sundays);
+    // Nobody sleeps through a Sunday that he has a table for.
+    const isBookedNext = Object.values(game.bookings).includes(game.sundays + 1);
+    const slept = isBookedNext ? 1 : sundaysToSleepOff(game.sundays);
+    cancelTable(game, id);
     game.sundays += slept;
     game.eggs = [];
     sundaysAhead += slept;
@@ -390,6 +459,48 @@ const start = () => {
       },
     });
   };
+
+  /** For anywhere he has to book, until his table comes up. */
+  const askForTable = (pub: Pub, room: Visit, wait: number | null) => {
+    const { id } = pub;
+    const skip = (sundays: number) => () => {
+      game.sundays += sundays;
+      game.eggs = [];
+      goToBar(pub, room);
+    };
+    // With a table somewhere today, he has somewhere to go.
+    const isStuck = hasNowhereElse(game, quest) && tablesToday(game).length === 0;
+    if (wait !== null) {
+      talk.open({ ...tableIn(id, wait, noShowFee(id)), action: isStuck && !hasSoonerTable(game, id) ? { label: "Wait for it", run: skip(wait) } : undefined });
+      return;
+    }
+    if (id !== ONLINE_ONLY) {
+      const run = () => {
+        book(game, id);
+        askForTable(pub, room, sundaysToWait(game, id));
+      };
+      talk.open({ ...BLACKLOCK_FULL, action: { label: "Book it", run } });
+      return;
+    }
+    if (game.hasAlarm) {
+      const sleep = () => {
+        game.sundays += 1;
+        game.eggs = [];
+        sundaysAhead += 1;
+        leavePub(id);
+      };
+      talk.open({ ...ALARM_SET, action: isStuck ? { label: "Sleep till then", run: sleep } : undefined });
+      return;
+    }
+    const run = () => {
+      game.hasAlarm = true;
+      askForTable(pub, room, wait);
+    };
+    talk.open({ ...DEVONSHIRE_FULL, action: { label: "Set an alarm", run } });
+  };
+
+  /** A warning for each table he has somewhere else today. */
+  const missing = (id: string) => tablesToday(game).flatMap((table) => (table === id ? [] : [willMissTable(table, noShowFee(table))]));
 
   const goToBar = (pub: Pub, room: Visit) => {
     const { id, slug, roast, needs = 0 } = pub;
@@ -423,7 +534,14 @@ const start = () => {
       talk.open(notHeardOfHim(reputation, needs));
       return;
     }
-    const isMothersDay = event === "mothers-day";
+    const isBooked = needsBooking(id);
+    const wait = sundaysToWait(game, id);
+    if (isBooked && wait !== 0) {
+      askForTable(pub, room, wait);
+      return;
+    }
+    // A booking is a booking, whoever's mother it is.
+    const isMothersDay = event === "mothers-day" && !isBooked;
     const tableAt = mothersDayTable(quest, game.eatenAt);
     if (isMothersDay && id !== tableAt) {
       talk.open(mothersDayFull(tableAt));
@@ -432,7 +550,7 @@ const start = () => {
     const offer = roastOffer(id, roast.price, game.money);
     talk.open({
       ...offer,
-      lines: isMothersDay ? [MOTHERS_DAY_TABLE, ...offer.lines] : offer.lines,
+      lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
       // The review gives the score away, so it is only linked once he has eaten there.
       reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
       action:
@@ -456,8 +574,10 @@ const start = () => {
       talk.open({ ...alreadyEaten(id), reviewSlug: slug });
       return;
     }
+    const offer = roastOffer(id, roast.price, game.money);
     talk.open({
-      ...roastOffer(id, roast.price, game.money),
+      ...offer,
+      lines: [...missing(id), ...offer.lines],
       action:
         game.money >= roast.price
           ? {
@@ -659,6 +779,12 @@ const start = () => {
     runsDone += 1;
   };
 
+  const startLoudNight = () => {
+    game.bikeFor = 0;
+    overheard.now = null;
+    loud = startLoud();
+  };
+
   const planLoudNight = () => {
     if (game.lessons === 2) {
       const agree = () => {
@@ -676,12 +802,7 @@ const start = () => {
       talk.open(ANITA_NO_BOATS);
       return;
     }
-    const begin = () => {
-      game.bikeFor = 0;
-      overheard.now = null;
-      loud = startLoud();
-    };
-    talk.open({ ...LOUD_READY, action: { label: "Turn it UP", run: begin } });
+    talk.open({ ...LOUD_READY, action: { label: "Turn it UP", run: startLoudNight } });
   };
 
   const talkToAct = (id: string) => {
@@ -712,9 +833,11 @@ const start = () => {
       talk.open(LOUD_LOST);
       return;
     }
+    const isEncore = game.lessons > 3;
+    const pay = isEncore ? ENCORE_PAY : LOUD_PAY;
     game.lessons = 4;
-    game.money += LOUD_PAY;
-    talk.open(loudWon(LOUD_PAY));
+    game.money += pay;
+    talk.open(isEncore ? encoreWon(pay) : loudWon(pay));
   };
 
   const talkToAnita = () => {
@@ -729,10 +852,11 @@ const start = () => {
       talk.open(ANITA_ON_BOA);
       anitaSays += 1;
     } else if (game.lessons === 2 || game.lessons === 3) planLoudNight();
+    else if (run) talk.open(ANITA_NO_BOATS);
     else if (game.lessons > 3) {
-      talk.open(ANITA_LATER[anitaSays % ANITA_LATER.length]);
+      talk.open({ ...encoreOffer(anitaSays), action: { label: "Again!", run: startLoudNight } });
       anitaSays += 1;
-    } else if (run) talk.open(ANITA_NO_BOATS);
+    }
     else {
       const go = () => {
         // She did say walk.
@@ -825,6 +949,10 @@ const start = () => {
     }
     const pub = PUBS.find((place) => place.id === id);
     if (!pub) return;
+    if (strut) {
+      sayQuip("noPubsMidStrut");
+      return;
+    }
     if (pub.isStall) {
       orderAtStall(pub);
       return;
@@ -852,7 +980,7 @@ const start = () => {
 
   const leavePub = (id: string) => {
     visit = null;
-    const door = INTERACTABLES.find((thing) => thing.id === id);
+    const door = [...INTERACTABLES, ...SOHO_DOORS].find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
     wakeUp();
     controls.release();
@@ -935,6 +1063,7 @@ const start = () => {
         interactOutside(event.id);
         break;
       case "swing":
+        sound.play("swing");
         // Never over the top of what somebody else is saying.
         if (quipLeft > 0 || overheard.now || loud) break;
         if ([...sohoCrowd, ...oldCompton, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
@@ -1055,6 +1184,8 @@ const start = () => {
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     setText(find("passport-open"), passport.label());
+    diary.update();
+    setText(find("reputation"), String(reputationOf(game, quest)));
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
     const next = objective({
       ...quest,
@@ -1081,6 +1212,17 @@ const start = () => {
     setText(find("prompt"), nearby && !talk.isOpen() && !shift ? nearby.label : "");
   };
 
+  /** Indoors is always busy, and always a bit too warm. */
+  const updateSound = () => {
+    const isNear = ({ x, z }: { x: number; z: number }) => Math.hypot(x - game.player.x, z - game.player.z) < HEARING;
+    const isParty = visit !== null && visit.partyFor > 0;
+    sound.update({
+      people: visit ? 10 : everyone().filter(isNear).length,
+      traffic: visit ? 0 : [...traffic, ...sohoTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
+      music: loud?.volume ?? (isParty ? 60 : 0),
+    });
+  };
+
   /** Puts the speech bubble over whoever is talking. */
   const updateBubble = () => {
     const speech = visit || talk.isOpen() ? null : overheard.now;
@@ -1102,7 +1244,21 @@ const start = () => {
   fps.hidden = !showFps;
 
   const tick = () => {
-    if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
+    if (bookingSite.isOpen()) {
+      bookingSite.step(STEP_SECONDS);
+      return;
+    }
+    if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen()) return;
+    if (isRinging && !visit) {
+      answerAlarm();
+      return;
+    }
+    const [missed] = missedTables(game);
+    if (missed && !visit && !shift && sundaysAhead === 0) {
+      const paid = chargeNoShow(game, missed);
+      talk.open(noShow(missed, noShowFee(missed), paid));
+      return;
+    }
     const input = controls.read();
     if (shift) {
       const current = shift;
@@ -1157,6 +1313,7 @@ const start = () => {
       renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic], cyclists, run }, dt);
     }
     updateBubble();
+    updateSound();
     frames += 1;
     if (showFps && now - countedFrom >= 1000) {
       setText(fps, `${Math.round((frames * 1000) / (now - countedFrom))} fps`);
