@@ -1416,13 +1416,17 @@ export const anitaImpressed = (pay: number): Conversation => ({
     `“Here’s ${money(pay)} from my tips. It’s warm. Don’t ask.”`,
   ],
 });
-/** One at a time, once she has nothing left to teach him. */
-export const ANITA_LATER: Conversation[] = [
+/** One at a time, before she offers him an encore. */
+const ANITA_LATER = [
   "“My door’s always open, darling. Somebody broke the lock, and I married him.”",
   "“Don’t hug me, you’re damp. Oh, go on then. Ooh. You ARE damp.”",
   "“Keith wants to know if you’re single. I’ve told him you’re barely a whole one.”",
   "“That was the loudest night since 1987. I know, because I was there, and I was also the noise.”",
-].map((line) => ({ speaker: ANITA_NAME, lines: [line] }));
+];
+export const encoreOffer = (timesAsked: number): Conversation => ({
+  speaker: ANITA_NAME,
+  lines: [ANITA_LATER[timesAsked % ANITA_LATER.length], "“Now, the plug’s warm, the girls are gagging for it and Surrey’s only just nodded off. Shall we go AGAIN?”"],
+});
 export const ANITA_ON_BOA: Conversation = {
   speaker: ANITA_NAME,
   lines: [
@@ -1514,6 +1518,10 @@ export const loudWon = (pay: number): Conversation => ({
     "“And look who’s at the front! It’s the chairman of the Silence Society, with his high-vis round his head. He’s put in a REQUEST.”",
     `“Here’s ${money(pay)}, darling. You came, you saw, you were sticky.”`,
   ],
+});
+export const encoreWon = (pay: number): Conversation => ({
+  speaker: ANITA_NAME,
+  lines: ["“TWICE! At YOUR age! And you only needed the one sit-down!”", `“Here’s ${money(pay)}. It’s less than last time, darling, but so were you.”`],
 });
 export const loudWay = (found: number, needed: number) => (found < needed ? `Round up Anita’s acts · ${found}/${needed}` : "Go back to Anita");
 export const LOUD_GOAL = "Ladle the placards! Keep them off the plug!";

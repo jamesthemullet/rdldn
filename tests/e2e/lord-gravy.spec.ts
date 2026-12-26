@@ -292,6 +292,16 @@ test("Anita's Loud Night starts once he has all her acts, and is lost if he does
   await expect(page.locator("#talk-line")).toContainText("They got the plug", { timeout: 60_000 });
 });
 
+test("Anita is always up for another Loud Night", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 77, z: 257, money: 0, lessons: 4, acts: ["act-voice", "act-speaker", "act-girls"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Again!" }).click();
+  await expect(page.locator("#job")).toContainText("Volume 100%");
+});
+
 test("the sound is off until he switches it on, and stays on next time", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

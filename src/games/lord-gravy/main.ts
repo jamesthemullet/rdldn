@@ -22,7 +22,6 @@ import {
   ALL_EGGS,
   ALREADY_ORDERED,
   ANITA_BOA,
-  ANITA_LATER,
   ANITA_MEETS,
   ANITA_NO_BOATS,
   ANITA_ON_BOA,
@@ -48,6 +47,8 @@ import {
   EXTRA_GRAVY_DRUNK,
   eggFound,
   elonBeaten,
+  encoreOffer,
+  encoreWon,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
@@ -108,7 +109,7 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { SOHO_ROADS } from "./london";
-import { ACTS, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
+import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
@@ -667,6 +668,12 @@ const start = () => {
     runsDone += 1;
   };
 
+  const startLoudNight = () => {
+    game.bikeFor = 0;
+    overheard.now = null;
+    loud = startLoud();
+  };
+
   const planLoudNight = () => {
     if (game.lessons === 2) {
       const agree = () => {
@@ -684,12 +691,7 @@ const start = () => {
       talk.open(ANITA_NO_BOATS);
       return;
     }
-    const begin = () => {
-      game.bikeFor = 0;
-      overheard.now = null;
-      loud = startLoud();
-    };
-    talk.open({ ...LOUD_READY, action: { label: "Turn it UP", run: begin } });
+    talk.open({ ...LOUD_READY, action: { label: "Turn it UP", run: startLoudNight } });
   };
 
   const talkToAct = (id: string) => {
@@ -720,9 +722,11 @@ const start = () => {
       talk.open(LOUD_LOST);
       return;
     }
+    const isEncore = game.lessons > 3;
+    const pay = isEncore ? ENCORE_PAY : LOUD_PAY;
     game.lessons = 4;
-    game.money += LOUD_PAY;
-    talk.open(loudWon(LOUD_PAY));
+    game.money += pay;
+    talk.open(isEncore ? encoreWon(pay) : loudWon(pay));
   };
 
   const talkToAnita = () => {
@@ -737,10 +741,11 @@ const start = () => {
       talk.open(ANITA_ON_BOA);
       anitaSays += 1;
     } else if (game.lessons === 2 || game.lessons === 3) planLoudNight();
+    else if (run) talk.open(ANITA_NO_BOATS);
     else if (game.lessons > 3) {
-      talk.open(ANITA_LATER[anitaSays % ANITA_LATER.length]);
+      talk.open({ ...encoreOffer(anitaSays), action: { label: "Again!", run: startLoudNight } });
       anitaSays += 1;
-    } else if (run) talk.open(ANITA_NO_BOATS);
+    }
     else {
       const go = () => {
         // She did say walk.

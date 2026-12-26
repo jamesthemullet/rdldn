@@ -14,6 +14,8 @@ export const ACTS: Interactable[] = [
 export const PLUG: Point = { x: ANITA.x - 2, z: 256.4 };
 const LOUD_SECONDS = 45;
 export const LOUD_PAY = 25;
+/** Each time after the first, for as long as he likes. */
+export const ENCORE_PAY = 10;
 /** How much quieter it gets each time one of them reaches the plug. */
 const TURNED_DOWN = 25;
 /** There are only this many of them. Most of the members have a train to catch. */
