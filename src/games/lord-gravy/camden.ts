@@ -53,8 +53,8 @@ export type Road = {
    * z is how far across the map it is, and its x is how far down.
    */
   isNorthbound?: boolean;
-  /** Hardly anything uses it, and there are no lights: what does, how many seconds apart, and between where. */
-  quiet?: { mix: [Kind, number][]; every: [number, number]; ends: [number, number] };
+  /** For roads outside Camden: what uses it, how many seconds apart in each lane, and between where. */
+  flow?: { mix: [Kind, number][]; every: [number, number]; ends: [number, number] };
 };
 const HIGH_STREET_CROSSING = { x: 0, halfWidth: 5 };
 const BACK_STREET_CROSSINGS = [-33, 33].map((x) => ({ x, halfWidth: 2.4 }));

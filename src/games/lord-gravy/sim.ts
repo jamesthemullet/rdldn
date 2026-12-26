@@ -102,6 +102,8 @@ export type Game = {
   tattoos: string[];
   /** How many things Anita Basting has taught him. */
   lessons: number;
+  /** Whether he has flogged the boa she gave him. */
+  hasSoldBoa: boolean;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
@@ -138,6 +140,7 @@ export type Save = {
   stamps: Record<string, Stamp>;
   tattoos: string[];
   lessons: number;
+  hasSoldBoa: boolean;
   eggs: number[];
 };
 
@@ -168,6 +171,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   stamps: save?.stamps ?? {},
   tattoos: save?.tattoos ?? [],
   lessons: save?.lessons ?? 0,
+  hasSoldBoa: save?.hasSoldBoa ?? false,
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
@@ -183,7 +187,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -196,6 +200,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   stamps,
   tattoos,
   lessons,
+  hasSoldBoa,
   eggs,
 });
 
@@ -237,11 +242,20 @@ export const parseSave = (raw: string | null): Save | undefined => {
       stamps: parseStamps(data.stamps),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
+      hasSoldBoa: data.hasSoldBoa === true,
       eggs: eggs.filter(isNumber),
     };
   } catch {
     return undefined;
   }
+};
+
+/** Anita would never forgive him before he has finished her lessons. */
+export const canSellBoa = ({ lessons, hasSoldBoa }: Pick<Game, "lessons" | "hasSoldBoa">) => lessons > 1 && !hasSoldBoa;
+export const sellBoa = (game: Game, price: number) => {
+  if (!canSellBoa(game)) return;
+  game.hasSoldBoa = true;
+  game.money += price;
 };
 
 /** Moves a circle out of anything solid and keeps it on the map. */

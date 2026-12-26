@@ -1246,6 +1246,29 @@ export const ANITA_LATER: Conversation[] = [
   "“Keith wants to know if you’re single. I’ve told him you’re barely a whole one.”",
   "“I’m planning one LOUD night, if that Silence lot don’t stop it. They’ve already had a word with the wind.”",
 ].map((line) => ({ speaker: ANITA_NAME, lines: [line] }));
+export const ANITA_ON_BOA: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“Where’s my boa? You SOLD it? To a HEN PARTY? It’ll be in a kebab by midnight.”",
+    "“I’m not angry, darling. It had fleas. I was wondering when you’d notice.”",
+  ],
+};
+const HENS_NAME = "A hen party";
+export const HENS_LOST: Conversation = {
+  speaker: HENS_NAME,
+  lines: ["“Have you seen Karen? She’s about this tall and she’s been sick in a hat.”", "“Ooh, is that a ladle? Is it REAL? Can I hold it?”"],
+};
+export const hensOffer = (price: number): Conversation => ({
+  speaker: HENS_NAME,
+  lines: [
+    "“OH MY GOD, that BOA! The bride NEEDS it! She’s only got a sash and a rash!”",
+    `“We’ll give you ${money(price)}. It’s the kitty. It was for Karen’s taxi, but we’ve lost Karen.”`,
+  ],
+});
+export const HENS_AFTER: Conversation = {
+  speaker: HENS_NAME,
+  lines: ["“She LOVES the boa. She’s sneezed eleven times and she won’t take it off.”"],
+};
 export const strutWay = (hasTurned: boolean) => (hasTurned ? "Strut back to Anita" : "Strut to the far end of Old Compton Street");
 export const strutStatus = (left: number) => `${Math.ceil(left)}s left · Don’t stop!`;
 
@@ -1363,6 +1386,7 @@ export const QUIPS = {
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  boaSold: ["Sold! His neck feels naked.", "Sold. One careful lady owner, and Anita."],
   turned: ["“And TURN! Ooh, he’s got HIPS!”", "“TURN! Mind that cape, it’s got MOMENTUM!”"],
   shushed: ["“SHHHH! There’s a FORM for that!”", "“Forty-three decibels! I’m WRITING TO SOMEBODY!”", "“Is that a PERCUSSION INSTRUMENT, sir?”"],
   noPubsWithGravy: ["Not with a full gravy boat."],

@@ -24,6 +24,7 @@ import {
   ANITA_LATER,
   ANITA_MEETS,
   ANITA_NO_BOATS,
+  ANITA_ON_BOA,
   ANITA_STRUT,
   ANITA_VERDICTS,
   alreadyEaten,
@@ -55,6 +56,9 @@ import {
   gravyRunWay,
   HAUNTED,
   HECKLES,
+  HENS_AFTER,
+  HENS_LOST,
+  hensOffer,
   INTRO,
   jobDone,
   jobOffer,
@@ -122,24 +126,26 @@ import { isLetIn, reputationOf } from "./reputation";
 import { type Season, seasonOf } from "./seasons";
 import {
   BIKE_PRICE,
+  canSellBoa,
   createGame,
   FIERY_SECONDS,
   hireBike,
   MAX_ENERGY,
   parseSave,
   pay,
+  sellBoa,
   sellGranules,
   step,
   toSave,
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
-import { SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
-import { ANITA, STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
+import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canCrossHighStreet, createAllTraffic, createTraffic, isClearAt, isSafeToWalk, isStreetClear, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -159,6 +165,7 @@ const SQUAT_PRICE = 2;
 const SOHO_WAKES = 150;
 /** How close the Soho Silence Society has to be to hear a ladle. */
 const SHUSH_DISTANCE = 6;
+const BOA_PRICE = 12;
 const WORLD: World = {
   start: START,
   solids: [...SOLIDS, ...SOHO_SOLIDS],
@@ -166,7 +173,7 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: NIGHT_BUS_STOPS,
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ANITA],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -231,7 +238,7 @@ const start = () => {
   const oldCompton = createAcross(Math.random, OLD_COMPTON);
   const sohoStanders = createStanders(SOHO_TOWN);
   const everyone = () => [...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders];
-  const sohoTraffic = SOHO_ROADS.map((road) => createTraffic(road));
+  const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
@@ -648,6 +655,9 @@ const start = () => {
         talk.open(ANITA_BOA);
       };
       talk.open({ ...ANITA_MEETS, action: { label: "Do your worst", run: dressUp } });
+    } else if (game.hasSoldBoa && anitaSays === 0) {
+      talk.open(ANITA_ON_BOA);
+      anitaSays += 1;
     } else if (game.lessons > 1) {
       talk.open(ANITA_LATER[anitaSays % ANITA_LATER.length]);
       anitaSays += 1;
@@ -660,6 +670,22 @@ const start = () => {
       };
       talk.open({ ...ANITA_STRUT, action: { label: "Strut", run: go } });
     }
+  };
+
+  const talkToHens = () => {
+    if (strut) return;
+    if (!canSellBoa(game)) {
+      talk.open(game.hasSoldBoa ? HENS_AFTER : HENS_LOST);
+      return;
+    }
+    const sell = () => {
+      sellBoa(game, BOA_PRICE);
+      // So that it's the first thing Anita brings up.
+      anitaSays = 0;
+      sayQuip("boaSold");
+      saveNow();
+    };
+    talk.open({ ...hensOffer(BOA_PRICE), action: { label: `Sell the boa (£${BOA_PRICE})`, run: sell } });
   };
 
   const handleStrut = (event: StrutEvent | null) => {
@@ -679,6 +705,10 @@ const start = () => {
   };
 
   const interactOutside = (id: string) => {
+    if (id === "hens") {
+      talkToHens();
+      return;
+    }
     if (id === "anita") {
       talkToAnita();
       return;

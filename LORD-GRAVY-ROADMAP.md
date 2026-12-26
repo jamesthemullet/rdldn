@@ -153,7 +153,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
 - [ ] Bookings: some pubs are booked up a random number of Sundays ahead, from 1 to 9, picked for each game. Blacklock is the first. He eats elsewhere until his table comes up, and it comes up early if he has nowhere else left to eat.
 - [ ] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
-- [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut.
+- [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
 - [ ] A Soho quest: get one loud, glorious night past the Soho Silence Society.
 - [ ] The second golden potato, found by solving a puzzle.
 - [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.

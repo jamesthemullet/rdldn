@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd } from "./crowd";
-import { createGame, parseSave, step, toSave, type World } from "./sim";
+import { createGame, parseSave, sellBoa, step, toSave, type World } from "./sim";
 import { SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
 import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 import { ANITA, FAR_END, STRUT_SECONDS, type StrutEvent, startStrut, stepStrut } from "./strut";
@@ -55,6 +55,19 @@ describe("the strut", () => {
     expect(stepStrut(strut, { player: { x: FAR_END - 1, z: 259, moving: true } }, dt)).toBeNull();
     expect(stepStrut(strut, { player: { ...ANITA, moving: true } }, dt)).toBeNull();
     expect(stepStrut(strut, { player: { x: 90, z: 259, moving: true } }, STRUT_SECONDS)).toBe("late");
+  });
+
+  it("lets him sell the boa once, after his lessons, and remembers it", () => {
+    const game = createGame(world);
+    const { money } = game;
+    game.lessons = 1;
+    sellBoa(game, 12);
+    expect(game).toMatchObject({ money, hasSoldBoa: false });
+    game.lessons = 2;
+    sellBoa(game, 12);
+    sellBoa(game, 12);
+    expect(game).toMatchObject({ money: money + 12, hasSoldBoa: true });
+    expect(parseSave(JSON.stringify(toSave(game)))?.hasSoldBoa).toBe(true);
   });
 
   it("remembers how far he has got with her", () => {
