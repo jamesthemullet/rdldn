@@ -30,9 +30,9 @@ export const PUBS: Pub[] = [
   { id: "york-albany", slug: "york-albany-camden", roast: { price: 25, score: 7.03 }, hasClosed: true },
   { id: "devonshire", slug: "the-devonshire-soho", roast: { price: 29.5, score: 8.64 }, booksAhead: 3, area: "soho" },
   { id: "blacklock-soho", slug: "blacklock-soho", roast: { price: 18, score: 8.48 }, booksAhead: 6, area: "soho" },
-  { id: "sussex", slug: "sussex-bar-restaurant-soho", roast: { price: 26, score: 8.86 }, area: "soho" },
+  { id: "sussex", slug: "sussex-bar-restaurant-soho", roast: { price: 26, score: 8.86 }, needs: 60, area: "soho" },
   { id: "ember-yard", slug: "ember-yard-soho", roast: { price: 35, score: 8.4 }, area: "soho" },
-  { id: "lescargot", slug: "lescargot-soho", roast: { price: 35, score: 8.27 }, area: "soho" },
+  { id: "lescargot", slug: "lescargot-soho", roast: { price: 35, score: 8.27 }, needs: 40, area: "soho" },
 ];
 
 export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);

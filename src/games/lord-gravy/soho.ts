@@ -160,6 +160,14 @@ export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
 export const SOHO_DOORS = DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);
+/** Where the night bus dumps him, if this is where he came a cropper. */
+export const SOHO_BUS_STOPS: Point[] = [
+  { x: 91, z: 216 },
+  { x: 72, z: 286 },
+  { x: 100.5, z: 298 },
+  { x: 131, z: 297 },
+  { x: 64, z: 253 },
+];
 /** Peas get everywhere. */
 export const SOHO_PEA_HOMES: Point[] = [
   { x: 40, z: 154 },

@@ -17,8 +17,11 @@ describe("Roast Reputation", () => {
     expect(reputationOf(nobody, { stage: "clue", hasPotato: true })).toBe(20);
   });
 
-  it("keeps him out of one pub, until he has had roasts at the others", () => {
-    expect(fussy.map(({ id }) => id)).toEqual(["michael-nadra"]);
+  it("keeps him out of a few pubs, until he has had roasts at the others", () => {
+    expect(fussy.map(({ id }) => id)).toEqual(["michael-nadra", "sussex", "lescargot"]);
+    // And the rest are enough to get him in anywhere, without a single good guess.
+    const everywhereElse = PUBS.filter(({ roast, needs, area }) => roast && !needs && !area).map(({ id }) => id);
+    for (const pub of fussy) expect(isLetIn(pub, reputationOf({ ...nobody, eatenAt: everywhereElse }, quest)), pub.id).toBe(true);
     // Even with terrible guesses and no help from Dave.
     const easy = PUBS.filter(({ id, roast, needs }) => roast && !needs && id !== "lord-southampton").map(({ id }) => id);
     expect(isLetIn(fussy[0], reputationOf({ ...nobody, eatenAt: easy.slice(0, 1) }, quest))).toBe(false);

@@ -151,7 +151,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] New baddie: burnt Yorkshire puddings.
 - [ ] New baddie: Donald Grump.
 - [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
-- [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
+- [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week, when his alarm goes off between one Sunday and the next. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
 - [x] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
 - [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
 - [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug. After that she'll do an encore whenever he likes, for less money.

@@ -592,16 +592,24 @@ export const DEVONSHIRE_FULL: Conversation = {
   speaker: "The Devonshire",
   lines: [
     "“I clocked that they released their tables every week at 10:30am on a Thursday.”",
-    "They’re for three Sundays’ time, and they’ve all gone in a quarter of an hour. Lord Gravy has one bar of signal and very wet thumbs.",
+    "They’re for three Sundays’ time, and they’ve all gone in a quarter of an hour. He’d need to be up on Thursday, with his phone in his hand and his trousers optional.",
   ],
 };
-export const DEVONSHIRE_TRIED: Conversation = {
+export const ALARM_SET: Conversation = {
   speaker: "The Devonshire",
-  lines: ["Lord Gravy has had his go this week. He can eat somewhere else and try again next Thursday, like everybody else in London."],
+  lines: ["Lord Gravy’s alarm is set for Thursday. Today’s Sunday, so he can go and have a roast somewhere else. It’ll go off once he’s slept that off."],
+};
+/** Between one Sunday and the next. */
+export const ALARM: Conversation = {
+  speaker: "Thursday, 10:29am",
+  lines: [
+    "BZZZZT. BZZZZT. Lord Gravy wakes up in the bath with his phone stuck to his face.",
+    "It’s THURSDAY! The Devonshire’s tables are about to go online! He has one bar of signal and very wet thumbs.",
+  ],
 };
 export const DEVONSHIRE_MISSED: Conversation = {
   speaker: "No table",
-  lines: ["All that, and nothing. Lord Gravy lies face down on the bathroom floor until Sunday.", "There’s another Thursday next week. There’s always another Thursday."],
+  lines: ["All that, and nothing. Lord Gravy lies face down on the bathroom floor until Sunday.", "There’s another Thursday next week. There’s always another Thursday. Shall he set the alarm again?"],
 };
 export const devonshireBooked = (time: string): Conversation => ({
   speaker: "HE’S GOT A TABLE",

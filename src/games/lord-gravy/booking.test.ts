@@ -67,10 +67,10 @@ describe("waiting for a table", () => {
   it("is remembered", () => {
     const game = createGame(world);
     book(game, "devonshire");
-    game.phonedOn = 0;
-    expect(parseSave(JSON.stringify(toSave(game)))).toMatchObject({ bookings: { devonshire: 3 }, phonedOn: 0 });
+    game.hasAlarm = true;
+    expect(parseSave(JSON.stringify(toSave(game)))).toMatchObject({ bookings: { devonshire: 3 }, hasAlarm: true });
     const old = parseSave(JSON.stringify({ x: 0, z: 0, energy: 3, money: 0, peasSquashed: 0, bookings: { a: "x" } }));
-    expect(old).toMatchObject({ bookings: {}, phonedOn: null });
+    expect(old).toMatchObject({ bookings: {}, hasAlarm: false });
   });
 
   it("can be skipped only once there's nowhere else to eat", () => {

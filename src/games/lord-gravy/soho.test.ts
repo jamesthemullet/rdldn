@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { INTERACTABLES, type Point, SOLIDS, START } from "./camden";
+import { INTERACTABLES, NIGHT_BUS_STOPS, type Point, SOLIDS, START } from "./camden";
 import { PUB_WORDS, SIGNS } from "./dialogue";
-import { AREAS, keepOnMap, OPEN_GROUND } from "./london";
+import { AREAS, keepOnMap, OPEN_GROUND, SOHO_ROADS } from "./london";
 import { PUBS } from "./pubs";
-import { PEA_SIGHT, parseSave, resolveCollisions } from "./sim";
-import { DISTRICTS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { createGame, hurtPlayer, PEA_SIGHT, parseSave, resolveCollisions } from "./sim";
+import { DISTRICTS, SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { SOHO_TOWN } from "./soho-people";
 
 const solids = [...SOLIDS, ...SOHO_SOLIDS];
@@ -52,6 +52,36 @@ describe("the way to Soho", () => {
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
       for (const home of SOHO_PEA_HOMES) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
     }
+  });
+});
+
+describe("Soho's night bus stops", () => {
+  it("can be walked away from, with no pea waiting", () => {
+    for (const stop of SOHO_BUS_STOPS) {
+      const free = resolveCollisions(stop, 0.5, solids);
+      expect(free, `${stop.x}, ${stop.z}`).toMatchObject(stop);
+      expect(canReach(stop), `${stop.x}, ${stop.z}`).toBe(true);
+      for (const { minZ, maxZ } of SOHO_ROADS) expect(stop.z < minZ || stop.z > maxZ).toBe(true);
+      for (const home of SOHO_PEA_HOMES) expect(Math.hypot(home.x - stop.x, home.z - stop.z)).toBeGreaterThan(PEA_SIGHT);
+    }
+  });
+
+  it("are where he ends up from Soho, and Camden's are where he ends up from Camden", () => {
+    const busStops = [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS];
+    const world = { start: START, solids: [], interactables: [], peaHomes: [], puddleHomes: [], tins: [], busStops };
+    const dumpedAt = (from: Point, random: number) => {
+      const game = createGame(world);
+      Object.assign(game.player, from);
+      game.energy = 1;
+      hurtPlayer(game, from, "peas", world, () => random);
+      return { x: game.player.x, z: game.player.z };
+    };
+    for (let i = 0; i < 1; i += 0.05) {
+      expect(SOHO_BUS_STOPS).toContainEqual(dumpedAt({ x: 100, z: 275 }, i));
+      expect(NIGHT_BUS_STOPS).toContainEqual(dumpedAt({ x: -40, z: -10 }, i));
+    }
+    // All of them, however far across Camden.
+    expect(new Set(Array.from({ length: 60 }, (_, i) => JSON.stringify(dumpedAt({ x: -53, z: 11 }, i / 60)))).size).toBe(NIGHT_BUS_STOPS.length);
   });
 });
 

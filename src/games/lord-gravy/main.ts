@@ -21,6 +21,8 @@ import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinO
 import { createPace, watchPace } from "./crowd-size";
 import {
   ACT_WORDS,
+  ALARM,
+  ALARM_SET,
   ALL_EGGS,
   ALREADY_ORDERED,
   ANITA_BOA,
@@ -46,7 +48,6 @@ import {
   DECKS_ON,
   DEVONSHIRE_FULL,
   DEVONSHIRE_MISSED,
-  DEVONSHIRE_TRIED,
   daveAfter,
   daveWaiting,
   devonshireBooked,
@@ -160,7 +161,7 @@ import {
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
-import { SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
@@ -196,7 +197,7 @@ const WORLD: World = {
   peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: NIGHT_BUS_STOPS,
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS],
   interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS],
 };
 
@@ -284,6 +285,8 @@ const start = () => {
   let runsDone = 0;
   /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
   let sundaysAhead = 0;
+  /** It's Thursday, and he has a table to book. */
+  let isRinging = false;
   let quipLeft = 0;
   let heckleIn = 0;
 
@@ -370,9 +373,33 @@ const start = () => {
   };
 
   /** Shows the date that his latest roast has taken him to. */
-  const wakeUp = () => {
+  const reachSunday = () => {
     if (sundaysAhead > 0) flash([sundaysLater(sundaysAhead)]);
     sundaysAhead = 0;
+  };
+  /** Straight on to Sunday, unless he has set an alarm for the Thursday before. */
+  const wakeUp = () => {
+    if (sundaysAhead > 0 && game.hasAlarm) isRinging = true;
+    else reachSunday();
+  };
+  /** One go a week. Switched off first, so closing the game halfway through can't get him another. */
+  const answerAlarm = () => {
+    isRinging = false;
+    game.hasAlarm = false;
+    const setAgain = () => {
+      game.hasAlarm = true;
+      reachSunday();
+    };
+    const grabPhone = () =>
+      bookingSite.open((time) => {
+        if (time) book(game, ONLINE_ONLY);
+        talk.open({
+          ...(time ? devonshireBooked(time) : DEVONSHIRE_MISSED),
+          onDone: reachSunday,
+          action: time ? undefined : { label: "Set it again", run: setAgain },
+        });
+      });
+    talk.open({ ...ALARM, onDone: reachSunday, action: { label: "Grab the phone", run: grabPhone } });
   };
 
   /** Without a table, he is eating on the street. */
@@ -437,20 +464,21 @@ const start = () => {
       talk.open({ ...BLACKLOCK_FULL, action: { label: "Book it", run } });
       return;
     }
-    if (game.phonedOn === game.sundays) {
-      talk.open({ ...DEVONSHIRE_TRIED, action: isStuck ? { label: "Wait a week", run: skip(1) } : undefined });
+    if (game.hasAlarm) {
+      const sleep = () => {
+        game.sundays += 1;
+        game.eggs = [];
+        sundaysAhead += 1;
+        leavePub(id);
+      };
+      talk.open({ ...ALARM_SET, action: isStuck ? { label: "Sleep till then", run: sleep } : undefined });
       return;
     }
     const run = () => {
-      // Counted straight away, so closing the game can't get him another go.
-      game.phonedOn = game.sundays;
-      saveNow();
-      bookingSite.open((time) => {
-        if (time) book(game, id);
-        talk.open(time ? devonshireBooked(time) : DEVONSHIRE_MISSED);
-      });
+      game.hasAlarm = true;
+      askForTable(pub, room, wait);
     };
-    talk.open({ ...DEVONSHIRE_FULL, action: { label: "Wait for Thursday", run } });
+    talk.open({ ...DEVONSHIRE_FULL, action: { label: "Set an alarm", run } });
   };
 
   const goToBar = (pub: Pub, room: Visit) => {
@@ -1133,6 +1161,7 @@ const start = () => {
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     setText(find("passport-open"), passport.label());
+    setText(find("reputation"), String(reputationOf(game, quest)));
     setText(find("potatoes"), quest.hasPotato ? "1" : "0");
     const next = objective({
       ...quest,
@@ -1196,6 +1225,10 @@ const start = () => {
       return;
     }
     if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
+    if (isRinging && !visit) {
+      answerAlarm();
+      return;
+    }
     const input = controls.read();
     if (shift) {
       const current = shift;

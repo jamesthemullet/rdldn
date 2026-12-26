@@ -12,6 +12,11 @@ const KEY_DIRECTIONS: Record<string, [number, number]> = {
 };
 const JOYSTICK_RADIUS = 44;
 
+/** Gives the keyboard back to the game, if one of the buttons round the edge has it. */
+const leaveButton = (target: EventTarget | null) => {
+  if (target instanceof HTMLElement) target.closest<HTMLElement>(".hud button, .hud a, .zoom button, .buttons button")?.blur();
+};
+
 type Elements = { stick: HTMLElement; knob: HTMLElement; use: HTMLElement; ladle: HTMLElement };
 
 /** Keyboard and touch both end up as the same Input. */
@@ -65,10 +70,22 @@ export const createControls = ({ stick, knob, use, ladle }: Elements) => {
     ladlePressed = true;
   });
 
+  // Or the space bar would press the same button again, while he stands there being eaten by peas.
+  // Before the click does anything, because a menu gives the focus back to whatever had it.
+  window.addEventListener(
+    "click",
+    ({ target, detail }) => {
+      // Enter and Space count as clicks as well, but anybody using those needs to keep their place.
+      if (detail > 0) leaveButton(target);
+    },
+    true
+  );
+
   window.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (KEY_DIRECTIONS[event.code]) {
       event.preventDefault();
+      leaveButton(event.target);
       held.add(event.code);
     } else if (event.code === "Space") {
       // A focused button or link keeps its normal Space behaviour.

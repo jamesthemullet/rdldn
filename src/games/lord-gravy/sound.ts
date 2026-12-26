@@ -213,11 +213,7 @@ export const createSound = (button: HTMLButtonElement, storage: Storage) => {
     wake();
   };
   show();
-  button.addEventListener("click", () => {
-    toggle();
-    // Or the space bar would switch it off again when he swings his ladle.
-    button.blur();
-  });
+  button.addEventListener("click", toggle);
   window.addEventListener("keydown", ({ key, repeat, ctrlKey, metaKey, altKey }) => {
     if (key.toLowerCase() === "m" && !repeat && !ctrlKey && !metaKey && !altKey) toggle();
   });

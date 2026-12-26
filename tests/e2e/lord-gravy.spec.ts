@@ -176,42 +176,69 @@ test("his passport has a stamp for each roast he has eaten", async ({ page }) =>
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
   await expect(passport.getByRole("listitem")).toHaveCount(13);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
+  await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
   await passport.getByRole("button", { name: "Back to the game" }).click();
   await expect(passport).toBeHidden();
 });
 
 test("he comes out of a Soho pub at the same door, and can go back in for a roast", async ({ page }) => {
-  await startWith({ x: 118, z: 237.6, money: 40 })(page);
+  await startWith({ x: 82, z: 225.6, money: 40 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#ladle")).toBeHidden();
   await page.keyboard.down("ArrowDown");
   await expect(page.locator("#ladle")).toBeVisible();
   await page.keyboard.up("ArrowDown");
-  await expect(page.locator("#prompt")).toHaveText("Sussex Bar & Restaurant");
+  await expect(page.locator("#prompt")).toHaveText("Ember Yard");
   await goToBar(page);
-  await page.getByRole("button", { name: "Buy it (£26)" }).click();
-  await expect(page.locator("#money")).toHaveText("£14");
+  await page.getByRole("button", { name: "Buy it (£35)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5");
 });
 
-test("he only gets one go a week at booking The Devonshire", async ({ page }) => {
-  test.setTimeout(90_000);
+test("he can set an alarm to book The Devonshire", async ({ page }) => {
   await startWith({ x: 95, z: 307.6, money: 40 })(page);
   await page.goto("/games/lord-gravy");
   await goToBar(page);
   await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Wait for Thursday" }).click();
+  await page.getByRole("button", { name: "Set an alarm" }).click();
+  await expect(page.locator("#talk-line")).toContainText("alarm is set for Thursday");
+});
+
+test("his alarm goes off on Thursday, after a roast somewhere else, and the tables go in no time", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 40, z: 29, money: 40, hasAlarm: true })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Order" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Buy it (£8.50)" }).click();
+  const next = page.locator("#talk-next");
+  while (!(await page.getByRole("heading", { name: "Thursday, 10:29am" }).isVisible())) {
+    if (await next.isVisible()) await next.click();
+  }
+  await expect(page.locator("#date")).toHaveText("Sun 18 Dec 2016");
+  await next.click();
+  await page.getByRole("button", { name: "Grab the phone" }).click();
   const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
   await expect(site).toContainText("Bookings will open on Thursday");
   await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
   await site.getByRole("button", { name: "Reload the page" }).click();
   await expect(site).toContainText("Fully booked");
   await site.getByRole("button", { name: "Give up" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Right then" }).click();
-  await page.getByRole("button", { name: "Order" }).click();
-  await expect(page.locator("#talk-line")).toContainText("had his go this week");
+  await next.click();
+  await page.getByRole("button", { name: "Set it again" }).click();
+  await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("the space bar goes back to his ladle after he has looked at his passport", async ({ page }) => {
+  await startWith({ x: 3.5, z: 23, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: /^Passport/ }).click({ timeout: 30_000 });
+  const passport = page.getByRole("dialog", { name: "Roast Passport" });
+  await passport.getByRole("button", { name: "Back to the game" }).click();
+  await expect(passport).toBeHidden();
+  await page.keyboard.press("Space");
+  await expect(passport).toBeHidden();
+  await expect(page.locator("#passport-open")).not.toBeFocused();
 });
 
 test("he can book Blacklock, and has a table there once it comes up", async ({ page }) => {
