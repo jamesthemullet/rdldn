@@ -1,4 +1,6 @@
 import { napOnBench } from "./bench";
+import { book, hasNowhereElse, needsBooking, ONLINE_ONLY, sundaysToWait } from "./booking";
+import { createBookingSite } from "./booking-site";
 import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
@@ -32,6 +34,7 @@ import {
   BENCH_OFFER,
   BIKE_UNLOCKED,
   BLACKBOARD_FACTS,
+  BLACKLOCK_FULL,
   BOOK_HAS_HIM,
   BOOK_SIGNED,
   bikeOffer,
@@ -41,8 +44,12 @@ import {
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
   DECKS_ON,
+  DEVONSHIRE_FULL,
+  DEVONSHIRE_MISSED,
+  DEVONSHIRE_TRIED,
   daveAfter,
   daveWaiting,
+  devonshireBooked,
   EVENT_MUTTERINGS,
   EXTRA_GRAVY_DRUNK,
   eggFound,
@@ -100,6 +107,8 @@ import {
   strutStatus,
   strutWay,
   sundaysLater,
+  TABLE_READY,
+  tableIn,
   tattooDone,
   tattooOffer,
   wokenUp,
@@ -314,6 +323,13 @@ const start = () => {
     },
     meh.showLine
   );
+  const bookingSite = createBookingSite({
+    dialog: find<HTMLDialogElement>("booking"),
+    clock: find("booking-clock"),
+    status: find("booking-status"),
+    tables: find("booking-tables"),
+    reload: find<HTMLButtonElement>("booking-reload"),
+  });
   const passport = createPassport(
     {
       button: find<HTMLButtonElement>("passport-open"),
@@ -325,7 +341,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !shift,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
     }
@@ -400,6 +416,43 @@ const start = () => {
     });
   };
 
+  /** For anywhere he has to book, until his table comes up. */
+  const askForTable = (pub: Pub, room: Visit, wait: number | null) => {
+    const { id } = pub;
+    const skip = (sundays: number) => () => {
+      game.sundays += sundays;
+      game.eggs = [];
+      goToBar(pub, room);
+    };
+    const isStuck = hasNowhereElse(game, quest);
+    if (wait !== null) {
+      talk.open({ ...tableIn(id, wait), action: isStuck ? { label: "Wait for it", run: skip(wait) } : undefined });
+      return;
+    }
+    if (id !== ONLINE_ONLY) {
+      const run = () => {
+        book(game, id);
+        askForTable(pub, room, sundaysToWait(game, id));
+      };
+      talk.open({ ...BLACKLOCK_FULL, action: { label: "Book it", run } });
+      return;
+    }
+    if (game.phonedOn === game.sundays) {
+      talk.open({ ...DEVONSHIRE_TRIED, action: isStuck ? { label: "Wait a week", run: skip(1) } : undefined });
+      return;
+    }
+    const run = () => {
+      // Counted straight away, so closing the game can't get him another go.
+      game.phonedOn = game.sundays;
+      saveNow();
+      bookingSite.open((time) => {
+        if (time) book(game, id);
+        talk.open(time ? devonshireBooked(time) : DEVONSHIRE_MISSED);
+      });
+    };
+    talk.open({ ...DEVONSHIRE_FULL, action: { label: "Wait for Thursday", run } });
+  };
+
   const goToBar = (pub: Pub, room: Visit) => {
     const { id, slug, roast, needs = 0 } = pub;
     if (!roast) {
@@ -432,7 +485,14 @@ const start = () => {
       talk.open(notHeardOfHim(reputation, needs));
       return;
     }
-    const isMothersDay = event === "mothers-day";
+    const isBooked = needsBooking(id);
+    const wait = sundaysToWait(game, id);
+    if (isBooked && wait !== 0) {
+      askForTable(pub, room, wait);
+      return;
+    }
+    // A booking is a booking, whoever's mother it is.
+    const isMothersDay = event === "mothers-day" && !isBooked;
     const tableAt = mothersDayTable(quest, game.eatenAt);
     if (isMothersDay && id !== tableAt) {
       talk.open(mothersDayFull(tableAt));
@@ -441,7 +501,7 @@ const start = () => {
     const offer = roastOffer(id, roast.price, game.money);
     talk.open({
       ...offer,
-      lines: isMothersDay ? [MOTHERS_DAY_TABLE, ...offer.lines] : offer.lines,
+      lines: [...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
       // The review gives the score away, so it is only linked once he has eaten there.
       reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
       action:
@@ -1131,6 +1191,10 @@ const start = () => {
   fps.hidden = !showFps;
 
   const tick = () => {
+    if (bookingSite.isOpen()) {
+      bookingSite.step(STEP_SECONDS);
+      return;
+    }
     if (talk.isOpen() || meh.isOpen() || passport.isOpen()) return;
     const input = controls.read();
     if (shift) {

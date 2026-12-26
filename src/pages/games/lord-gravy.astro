@@ -89,6 +89,17 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         </form>
       </dialog>
 
+      <dialog id="booking" class="booking" aria-labelledby="booking-title">
+        <h2 id="booking-title">The Devonshire: a table for one</h2>
+        <p id="booking-clock" class="booking-clock"></p>
+        <p id="booking-status" role="status"></p>
+        <div id="booking-tables" class="booking-tables"></div>
+        <form method="dialog" class="talk-actions">
+          <button class="meh">Give up</button>
+          <button id="booking-reload" type="button">Reload the page</button>
+        </form>
+      </dialog>
+
       <dialog id="meh-list" class="meh-list" aria-labelledby="meh-title">
         <h2 id="meh-title">Lines that were a bit meh</h2>
         <p>Copy these and send them to Claude.</p>
@@ -399,6 +410,43 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     color: #f8e6bd;
     font-family: inherit;
     pointer-events: auto;
+  }
+  .booking {
+    width: min(420px, calc(100% - 24px));
+    padding: 18px 20px;
+    border: 3px solid #1c2a24;
+    border-radius: 22px;
+    background: #f7f3ea;
+    color: #1c2a24;
+  }
+  .booking h2 {
+    font: 700 20px/1.25 Georgia, serif;
+  }
+  .booking-clock {
+    margin-top: 6px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  #booking-status {
+    min-height: 3em;
+    margin-top: 10px;
+  }
+  .booking-tables {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    min-height: 98px;
+    margin-top: 10px;
+    align-content: start;
+  }
+  .booking-tables :global(button) {
+    font: 700 17px/1 system-ui, sans-serif;
+    min-height: 44px;
+    border-radius: 10px;
+  }
+  .booking.busy .booking-tables,
+  .booking.busy #booking-reload {
+    opacity: 0.5;
   }
   .meh-list {
     width: min(560px, calc(100% - 24px));

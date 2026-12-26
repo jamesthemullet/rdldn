@@ -23,6 +23,8 @@ type Look = {
   baked?: boolean;
   /** Ember Yard is Spanish, so there wasn't one. */
   noYorkshire?: boolean;
+  /** And there was chorizo. */
+  chorizo?: boolean;
   /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
   meat?: string;
   veg?: string;
@@ -107,7 +109,7 @@ const LOOKS: Record<string, Look> = {
   // Brick, painted white a while ago.
   "blacklock-soho": { wall: "#dcd8d0", panel: "#6b4a30", floor: "#5a4a40", picture: "#20242a", gravy: "#5b2c12", meat: "#a8504a" },
   sussex: { wall: "#4a6a5a", panel: "#2f4a3a", floor: "#a8784a", picture: "#f4efe4", gravy: "#4a2210", meat: "#e6bd96", veg: "#5f9a45" },
-  "ember-yard": { wall: "#6a3a2a", panel: "#2b2530", floor: "#6b5240", picture: "#d9652f", gravy: "#5a1c1c", meat: "#d9a860", veg: "#7f9a4a", noYorkshire: true },
+  "ember-yard": { wall: "#6a3a2a", panel: "#2b2530", floor: "#6b5240", picture: "#d9652f", gravy: "#5a1c1c", meat: "#d9a860", veg: "#7f9a4a", noYorkshire: true, chorizo: true },
   // Mustard yellow.
   lescargot: { wall: "#d9a82f", panel: "#8a5a20", floor: "#7a4a2c", picture: "#f7f3ea", gravy: "#a8401f", veg: "#7fae55" },
   // The same room after a few months of house meetings.
@@ -121,7 +123,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -132,6 +134,14 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, meat, veg = "#f08a
     // Greens instead of a carrot, for anyone having the pork.
     part(box, paint(veg), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
   );
+  if (chorizo) {
+    // Where the Yorkshire pudding would have been.
+    for (const [x, z] of [[0.1, -0.3], [0.24, -0.2], [0.38, -0.1]]) {
+      const slice = part(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 8).rotateX(Math.PI / 2), paint("#c0351f"), [x, 0.19, z]);
+      slice.rotation.y = 0.6;
+      root.add(slice);
+    }
+  }
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
   const potato: Vec = pork ? [0.11, 0.08, 0.1] : baked ? [0.21, 0.15, 0.17] : [0.16, 0.13, 0.14];
   const wedge = new THREE.ConeGeometry(0.14, 0.4, 3).rotateZ(Math.PI / 2);

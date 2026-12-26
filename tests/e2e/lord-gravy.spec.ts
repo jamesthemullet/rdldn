@@ -182,17 +182,55 @@ test("his passport has a stamp for each roast he has eaten", async ({ page }) =>
 });
 
 test("he comes out of a Soho pub at the same door, and can go back in for a roast", async ({ page }) => {
-  await startWith({ x: 95, z: 307.6, money: 40 })(page);
+  await startWith({ x: 118, z: 237.6, money: 40 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#ladle")).toBeHidden();
   await page.keyboard.down("ArrowDown");
   await expect(page.locator("#ladle")).toBeVisible();
   await page.keyboard.up("ArrowDown");
-  await expect(page.locator("#prompt")).toHaveText("The Devonshire");
+  await expect(page.locator("#prompt")).toHaveText("Sussex Bar & Restaurant");
   await goToBar(page);
-  await page.getByRole("button", { name: "Buy it (£29.50)" }).click();
-  await expect(page.locator("#money")).toHaveText("£10.50");
+  await page.getByRole("button", { name: "Buy it (£26)" }).click();
+  await expect(page.locator("#money")).toHaveText("£14");
+});
+
+test("he only gets one go a week at booking The Devonshire", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 95, z: 307.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Wait for Thursday" }).click();
+  const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
+  await expect(site).toContainText("Bookings will open on Thursday");
+  await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
+  await site.getByRole("button", { name: "Reload the page" }).click();
+  await expect(site).toContainText("Fully booked");
+  await site.getByRole("button", { name: "Give up" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.getByRole("button", { name: "Order" }).click();
+  await expect(page.locator("#talk-line")).toContainText("had his go this week");
+});
+
+test("he can book Blacklock, and has a table there once it comes up", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startWith({ x: 104, z: 289.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Book it" }).click();
+  await expect(page.locator("#talk-line")).toContainText("6 Sundays");
+  const save = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}");
+  });
+  expect(save.bookings).toEqual({ "blacklock-soho": 6 });
+  await startWith({ ...save, sundays: 7 })(page);
+  await page.reload();
+  await goToBar(page);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("button", { name: "Buy it (£18)" })).toBeVisible();
 });
 
 test("he can buy chips and gravy", async ({ page }) => {
@@ -303,6 +341,7 @@ test("Anita is always up for another Loud Night", async ({ page }) => {
 });
 
 test("the sound is off until he switches it on, and stays on next time", async ({ page }) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await startWith({ x: 77, z: 257, money: 0 })(page);

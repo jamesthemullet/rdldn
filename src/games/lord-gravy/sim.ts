@@ -106,6 +106,10 @@ export type Game = {
   hasSoldBoa: boolean;
   /** Ids of whoever he has rounded up for the Loud Night. */
   acts: string[];
+  /** Which Sunday each of his tables is booked for, by pub. */
+  bookings: Record<string, number>;
+  /** The Sunday he last tried The Devonshire, because he only gets one go a week. */
+  phonedOn: number | null;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
@@ -144,6 +148,8 @@ export type Save = {
   lessons: number;
   hasSoldBoa: boolean;
   acts: string[];
+  bookings: Record<string, number>;
+  phonedOn: number | null;
   eggs: number[];
 };
 
@@ -176,6 +182,8 @@ export const createGame = (world: World, save?: Save): Game => ({
   lessons: save?.lessons ?? 0,
   hasSoldBoa: save?.hasSoldBoa ?? false,
   acts: save?.acts ?? [],
+  bookings: save?.bookings ?? {},
+  phonedOn: save?.phonedOn ?? null,
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
@@ -191,7 +199,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, bookings, phonedOn, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -206,6 +214,8 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   lessons,
   hasSoldBoa,
   acts,
+  bookings,
+  phonedOn,
   eggs,
 });
 
@@ -249,6 +259,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
       hasSoldBoa: data.hasSoldBoa === true,
       acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
+      bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
+      phonedOn: isNumber(data.phonedOn) ? data.phonedOn : null,
       eggs: eggs.filter(isNumber),
     };
   } catch {

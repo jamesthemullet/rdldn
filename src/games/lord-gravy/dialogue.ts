@@ -357,7 +357,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
         speaker: "Somebody with a booking",
         lines: [
           "“The Devonshire has always been fully booked. Always. Even for a Monday afternoon at 3pm, let alone a Sunday roast.”",
-          "“10:30am on a Thursday, remember.” It’s Sunday. Lord Gravy walked in behind a large coat.",
+          "“10:30am on a Thursday, remember.” They say it slowly, like a wizard.",
         ],
       },
       {
@@ -480,6 +480,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
       plate: [
         "“So they were deep fried potatoes like you get for potatoes bravas – they are not traditional roast potatoes.”",
         "“So the chicken was superb – a baby chicken yet plump and you could tell it was a quality cut.”",
+        "“You could taste the paprika, and it was just melt in your mouth.” That’s the chorizo. On a ROAST. Lord Gravy has to sit down, and he’s already sitting down.",
         "“It was a red wine gravy, quite thick”",
       ],
       verdict: "“All the meat was exceptional at Ember Yard.” Lord Gravy shouts “OLÉ” and knocks over a candle.",
@@ -577,6 +578,47 @@ export const EXTRA_GRAVY_DRUNK = ["He drinks it straight from the jug.", "£2.50
 /** For anyone who knows what a real one tastes like. */
 export const KNOCK_OFF_WRAP =
   "Lord Gravy has had the real thing now. He holds this one up to the light, says “forgery” and hands it back. Then he wants it anyway.";
+
+/** What The Devonshire's booking page says. */
+export const BOOKING_SITE = {
+  closed: "Bookings will open on Thursday at 10.30am.",
+  loading: "Loading…",
+  open: "Tables! Pick one! QUICK!",
+  submitting: "Putting in his details. First name: Lord. Surname: Gravy. Allergies: peas…",
+  tooLate: "“Sorry, there are no available tables for this time”",
+  soldOut: "Fully booked. All of it. Gone.",
+};
+export const DEVONSHIRE_FULL: Conversation = {
+  speaker: "The Devonshire",
+  lines: [
+    "“I clocked that they released their tables every week at 10:30am on a Thursday.”",
+    "They’re for three Sundays’ time, and they’ve all gone in a quarter of an hour. Lord Gravy has one bar of signal and very wet thumbs.",
+  ],
+};
+export const DEVONSHIRE_TRIED: Conversation = {
+  speaker: "The Devonshire",
+  lines: ["Lord Gravy has had his go this week. He can eat somewhere else and try again next Thursday, like everybody else in London."],
+};
+export const DEVONSHIRE_MISSED: Conversation = {
+  speaker: "No table",
+  lines: ["All that, and nothing. Lord Gravy lies face down on the bathroom floor until Sunday.", "There’s another Thursday next week. There’s always another Thursday."],
+};
+export const devonshireBooked = (time: string): Conversation => ({
+  speaker: "HE’S GOT A TABLE",
+  lines: [`${time}, in three Sundays’ time. Lord Gravy runs into the street with no trousers on and hugs a postbox.`, "Nobody has ever been this happy about a Sunday in three weeks."],
+});
+export const BLACKLOCK_FULL: Conversation = {
+  speaker: "Blacklock",
+  lines: ["There isn’t a table today. There’s one in six Sundays’ time, though, and nobody has to fight anybody for it."],
+};
+export const tableIn = (id: string, sundays: number): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    `He has a table! It’s in ${sundays === 1 ? "one Sunday" : `${sundays} Sundays`}. He’s asked if he can wait at it. He can’t.`,
+    "He’ll have to eat somewhere else till then. He’s being very brave.",
+  ],
+});
+export const TABLE_READY = "A table for one, under “Gravy, Lord”. He booked it weeks ago, and he hasn’t slept since.";
 
 export const ROAST_ON_ITS_WAY: Conversation = {
   speaker: "Paid for",

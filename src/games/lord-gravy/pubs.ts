@@ -8,6 +8,8 @@ export type Pub = {
   isStall?: boolean;
   /** Gone in real life. It serves him once, and is boarded up and haunted after that. */
   hasClosed?: boolean;
+  /** How many Sundays ahead he has to book. */
+  booksAhead?: number;
   /** Where it is, if it isn't Camden. */
   area?: "soho";
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
@@ -26,8 +28,8 @@ export const PUBS: Pub[] = [
   // It was in Soho when it was reviewed, and has moved to Camden since.
   { id: "yorkshire-burrito", slug: "yorkshire-burrito-soho", roast: { price: 8.5, score: 7.15 }, isStall: true },
   { id: "york-albany", slug: "york-albany-camden", roast: { price: 25, score: 7.03 }, hasClosed: true },
-  { id: "devonshire", slug: "the-devonshire-soho", roast: { price: 29.5, score: 8.64 }, area: "soho" },
-  { id: "blacklock-soho", slug: "blacklock-soho", roast: { price: 18, score: 8.48 }, area: "soho" },
+  { id: "devonshire", slug: "the-devonshire-soho", roast: { price: 29.5, score: 8.64 }, booksAhead: 3, area: "soho" },
+  { id: "blacklock-soho", slug: "blacklock-soho", roast: { price: 18, score: 8.48 }, booksAhead: 6, area: "soho" },
   { id: "sussex", slug: "sussex-bar-restaurant-soho", roast: { price: 26, score: 8.86 }, area: "soho" },
   { id: "ember-yard", slug: "ember-yard-soho", roast: { price: 35, score: 8.4 }, area: "soho" },
   { id: "lescargot", slug: "lescargot-soho", roast: { price: 35, score: 8.27 }, area: "soho" },
