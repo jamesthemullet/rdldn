@@ -4,7 +4,7 @@
 import { BOUNDS, type Point, type Road } from "./camden";
 
 export type Patch = typeof BOUNDS;
-type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster";
+type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster" | "notting-hill";
 type Area = {
   id: AreaId;
   name: string;
@@ -100,6 +100,19 @@ export const AREAS: Area[] = [
       // It's a boat, so it is right beside the river.
       "tattershall-castle": { x: 188, z: 361 },
       "london-business-school": { x: -58, z: 138 },
+    },
+  },
+  {
+    // Moved up from the expansions. The best of its pubs are here, and the rest come later.
+    id: "notting-hill",
+    name: "Notting Hill",
+    patches: [{ minX: -248, maxX: -150, minZ: 194, maxZ: 338 }],
+    pubs: {
+      "duke-of-wellington": { x: -235, z: 228 },
+      "cock-and-bottle": { x: -190, z: 222 },
+      "prince-bonaparte": { x: -176, z: 204 },
+      hillgate: { x: -184, z: 316 },
+      "mall-tavern": { x: -164, z: 326 },
     },
   },
 ];
@@ -202,6 +215,13 @@ export const WALKS: { name: string; from: AreaId; to: AreaId; path: Point[] }[] 
   { name: "Regent’s Park", from: "camden", to: "westminster", path: [{ x: -58, z: 36 }, { x: -58, z: 118 }] },
   { name: "Bloomsbury", from: "soho", to: "kings-cross", path: [{ x: 120, z: 208 }, { x: 200, z: 135 }] },
   { name: "Piccadilly", from: "soho", to: "westminster", path: [{ x: 100, z: 308 }, { x: 100, z: 320 }] },
+  {
+    // Along Oxford Street to Marble Arch, then beside Hyde Park.
+    name: "Oxford Street and Bayswater Road",
+    from: "soho",
+    to: "notting-hill",
+    path: [{ x: 48, z: 211.5 }, { x: -70, z: 211.5 }, { x: -70, z: 300 }, { x: -152, z: 300 }],
+  },
   { name: "Baker Street", from: "westminster", to: "westminster", path: [{ x: -50, z: 158 }, { x: -40, z: 295 }] },
   { name: "City Road", from: "kings-cross", to: "shoreditch", path: [{ x: 370, z: 92 }, { x: 390, z: 112 }] },
   { name: "Over London Bridge", from: "shoreditch", to: "london-bridge", path: [{ x: 376, z: 225 }, { x: 376, z: 348 }] },

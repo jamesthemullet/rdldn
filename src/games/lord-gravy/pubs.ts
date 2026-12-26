@@ -33,6 +33,10 @@ export const PUBS: Pub[] = [
   { id: "sussex", slug: "sussex-bar-restaurant-soho", roast: { price: 26, score: 8.86 }, needs: 60, area: "soho" },
   { id: "ember-yard", slug: "ember-yard-soho", roast: { price: 35, score: 8.4 }, area: "soho" },
   { id: "lescargot", slug: "lescargot-soho", roast: { price: 35, score: 8.27 }, needs: 40, area: "soho" },
+  // As it was in 2017, before it had roast potatoes. He went back in 2026: see temper-soho-2026-re-visit.
+  { id: "temper", slug: "temper-soho", roast: { price: 17, score: 8.21 }, area: "soho" },
+  { id: "ganton-arms", slug: "the-ganton-arms-soho", roast: { price: 23, score: 5.51 }, area: "soho" },
+  { id: "cafe-kitty", slug: "cafe-kitty-soho", roast: { price: 30, score: 6.25 }, hasClosed: true, area: "soho" },
 ];
 
 export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);

@@ -219,6 +219,18 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.deep, hair: { style: "bun", colour: HAIR.grey }, top: "#6a3a7a", bottom: "#3a2a4a", skirt: "long", glasses: true },
     { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.ginger }, headwear: { style: "beret", colour: "#2f3a6a" }, top: "#f4efe4", bottom: "#2f3a6a", holds: "cocktail" },
   ],
+  temper: [
+    { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#b0522f", bottom: BLACK, beard: true, drink: "pint" },
+    { skin: SKIN.light, hair: { style: "bob", colour: HAIR.brown }, top: "#3f6a4a", bottom: DENIM, holds: "phone" },
+  ],
+  "ganton-arms": [
+    { skin: SKIN.pale, hair: { style: "short", colour: HAIR.ginger }, top: "#e08a2a", bottom: DENIM, build: 1.15, drink: "pint" },
+    { skin: SKIN.brown, hair: { style: "long", colour: HAIR.black }, top: "#2f5a7a", bottom: "#26262c", glasses: true },
+  ],
+  "cafe-kitty": [
+    { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.brown }, top: "#c98a9a", bottom: BLACK, skirt: "long", holds: "cocktail" },
+    { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#5a4a8a", bottom: "#3a3a46", glasses: true, drink: "juice" },
+  ],
   "york-albany-squat": [
     { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
@@ -386,6 +398,9 @@ export const BAR_STAFF: Record<string, Person> = {
   sussex: { skin: SKIN.light, hair: { style: "short", colour: HAIR.ginger }, top: "#e8e2d4", bottom: BLACK, beard: true },
   "ember-yard": { skin: SKIN.olive, hair: { style: "braids", colour: HAIR.brown }, top: "#26262c", bottom: BLACK },
   lescargot: { skin: SKIN.brown, hair: { style: "bob", colour: HAIR.black }, top: "#f4f4f4", bottom: BLACK, glasses: true },
+  temper: { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK },
+  "ganton-arms": { skin: SKIN.light, hair: { style: "long", colour: HAIR.blonde }, top: "#24405a", bottom: BLACK },
+  "cafe-kitty": { skin: SKIN.pale, hair: { style: "short", colour: HAIR.grey }, top: "#f4f4f4", bottom: BLACK, beard: true },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 

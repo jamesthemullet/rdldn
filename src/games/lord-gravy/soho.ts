@@ -92,6 +92,9 @@ const OPEN: Record<string, OpenPub> = {
   sussex: { wall: "#e4ddcf", sign: "Sussex Bar & Restaurant", front: { trim: "#2f4a3a", accent: "#d8b45f", features: ["bigWindows", "plants"] } },
   "ember-yard": { wall: "#4a4650", sign: "Ember Yard", front: { trim: "#2b2530", accent: "#d9652f", features: ["awning"] } },
   lescargot: { wall: "#d9b64a", sign: "L’Escargot", front: { trim: "#1f4a38", accent: "#8a2f3a", features: ["awning", "porch"] } },
+  temper: { wall: "#3a3438", sign: "Temper", front: { trim: "#1c1a1c", accent: "#e0702a", features: ["bigWindows", "blackboard"] } },
+  "ganton-arms": { wall: "#a5553a", sign: "The Ganton Arms", front: { trim: "#24405a", accent: "#e8c95a", features: ["hangingSign", "baskets"] } },
+  "cafe-kitty": { wall: "#d8c0c4", sign: "Café Kitty", front: { trim: "#7a2f4a", accent: "#f4d9a0", features: ["porch"] } },
 };
 const soho: District = {
   id: "soho",
@@ -171,7 +174,7 @@ export const SOHO_BUS_STOPS: Point[] = [
 /** Peas get everywhere. */
 export const SOHO_PEA_HOMES: Point[] = [
   { x: 40, z: 154 },
-  { x: 60, z: 270 },
+  { x: 67, z: 275 },
   { x: 122, z: 275 },
   { x: 145, z: 253 },
 ];

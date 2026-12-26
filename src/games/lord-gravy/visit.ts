@@ -36,6 +36,9 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   sussex: { label: "A fancy Yorkshire", verb: "Look" },
   "ember-yard": { label: "A can of beer", verb: "Look" },
   lescargot: { label: "The snails", verb: "Look" },
+  temper: { label: "A potato dauphinoise", verb: "Complain" },
+  "ganton-arms": { label: "A large Malbec", verb: "Sniff" },
+  "cafe-kitty": { label: "A very small piano", verb: "Play" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];

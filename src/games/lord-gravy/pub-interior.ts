@@ -23,6 +23,8 @@ type Look = {
   baked?: boolean;
   /** Ember Yard is Spanish, so there wasn't one. */
   noYorkshire?: boolean;
+  /** Temper served dauphinoise instead of roast potatoes. */
+  dauphinoise?: boolean;
   /** And there was chorizo. */
   chorizo?: boolean;
   /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
@@ -112,6 +114,11 @@ const LOOKS: Record<string, Look> = {
   "ember-yard": { wall: "#6a3a2a", panel: "#2b2530", floor: "#6b5240", picture: "#d9652f", gravy: "#5a1c1c", meat: "#d9a860", veg: "#7f9a4a", noYorkshire: true, chorizo: true },
   // Mustard yellow.
   lescargot: { wall: "#d9a82f", panel: "#8a5a20", floor: "#7a4a2c", picture: "#f7f3ea", gravy: "#a8401f", veg: "#7fae55" },
+  // A dark basement with a fire in the middle.
+  temper: { wall: "#2e2a2c", panel: "#4a2a1c", floor: "#4a3a30", picture: "#e0702a", gravy: "#3f1a0c", meat: "#7a3a24", veg: "#e0b83a", dauphinoise: true },
+  // Bare brick at the front.
+  "ganton-arms": { wall: "#a8c4d4", panel: "#a5553a", floor: "#8a6540", picture: "#24405a", gravy: "#4a2a12", pork: true, veg: "#6f9a4a" },
+  "cafe-kitty": { wall: "#c98a9a", panel: "#7a2f4a", floor: "#6a4630", picture: "#f4d9a0", gravy: "#9a6a4a", meat: "#a84a44", veg: "#4f7a3a" },
   // The same room after a few months of house meetings.
   "york-albany-squat": {
     wall: "#b9a6d0",
@@ -123,7 +130,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -143,6 +150,13 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, meat, veg
     }
   }
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
+  if (dauphinoise) {
+    root.add(
+      part(box, paint("#f7f3ea"), [-0.3, 0.17, -0.03], [0.36, 0.16, 0.56]),
+      part(box, paint("#ecc870"), [-0.3, 0.25, -0.03], [0.3, 0.04, 0.5])
+    );
+    return root;
+  }
   const potato: Vec = pork ? [0.11, 0.08, 0.1] : baked ? [0.21, 0.15, 0.17] : [0.16, 0.13, 0.14];
   const wedge = new THREE.ConeGeometry(0.14, 0.4, 3).rotateZ(Math.PI / 2);
   for (const [x, z] of [[-0.35, 0], [-0.25, -0.3], [-0.3, 0.25]]) {
@@ -306,6 +320,25 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
           part(ball, paint("#8a5a30"), [x, y + 0.13, z], [0.12, 0.12, 0.08]),
         ];
       })
+    ),
+  temper: () =>
+    makeProp(
+      part(box, paint("#8a3a2a"), [0, 0.12, 0], [0.9, 0.24, 0.6]),
+      part(box, paint("#ecc870"), [0, 0.25, 0], [0.78, 0.04, 0.48]),
+      ...[-0.22, 0.05, 0.25].map((x, i) => part(box, paint("#b9803f"), [x, 0.275, (i - 1) * 0.12], [0.16, 0.02, 0.1]))
+    ),
+  "ganton-arms": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 14), paint("#dfe8ea"), [0, 0.02, 0]),
+      part(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), paint("#dfe8ea"), [0, 0.17, 0]),
+      part(ball, paint("#5a1028"), [0, 0.44, 0], [0.22, 0.2, 0.22])
+    ),
+  "cafe-kitty": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.3, -0.14], [1.1, 0.6, 0.24]),
+      part(box, paint("#26262c"), [0, 0.2, 0.1], [1.1, 0.1, 0.34]),
+      part(box, paint("#f7f3ea"), [0, 0.26, 0.12], [1, 0.03, 0.26]),
+      ...[-0.4, -0.26, -0.05, 0.08, 0.22, 0.4].map((x) => part(box, paint("#0c0c0e"), [x, 0.29, 0.06], [0.05, 0.03, 0.14]))
     ),
   // The rota, and a week of what it says nobody has done.
   "york-albany-squat": () =>
