@@ -29,7 +29,7 @@ The dev server starts at `http://localhost:4321`.
 
 ## Internal pages
 
-- **Feature flags:** `/flags` lets a visitor toggle feature flags (defined in `src/lib/featureFlags.ts`) for their own browser via cookies. It's an internal dev tool, not linked from site navigation, and excluded from the sitemap/search engines (`noindex`). No flags are currently defined.
+- **Feature flags:** `/flags` lets a visitor toggle feature flags (defined in `src/lib/featureFlags.ts`) for their own browser via cookies. It's an internal dev tool, not linked from site navigation, and excluded from the sitemap/search engines (`noindex`). The only one at the moment is `lordGravy`: without it, `/games/lord-gravy` is a 404.
 
 ## Commands
 

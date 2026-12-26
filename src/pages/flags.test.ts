@@ -11,7 +11,7 @@ vi.mock("astro:assets", () => ({
 }));
 
 describe("flags page", () => {
-  test("renders the flags page with no toggles when no flags are defined", async () => {
+  test("renders a toggle for each flag, switched off", async () => {
     const container = await AstroContainer.create();
     const { default: Page } = await import("./flags.astro");
     const html = await container.renderToString(Page, {
@@ -19,6 +19,7 @@ describe("flags page", () => {
     });
 
     expect(html).toContain("Feature Flags");
-    expect(html).not.toContain("flag_item");
+    expect(html).toContain('name="flag_lordGravy"');
+    expect(html).not.toMatch(/<input[^>]*\schecked/);
   });
 });

@@ -9,7 +9,7 @@ changed=$(git diff --name-only --no-renames "$@")
 while IFS= read -r file; do
   case "$file" in
     "" | docs/* | .claude/*) ;;
-    src/games/* | src/pages/games/lord-gravy.astro | tests/e2e/lord-gravy.spec.ts) game=true ;;
+    src/games/* | src/pages/games/lord-gravy.* | tests/e2e/lord-gravy.spec.ts) game=true ;;
     # Runs for every page, the game's included.
     .github/* | src/middleware*) game=true; site=true ;;
     */*) site=true ;;
