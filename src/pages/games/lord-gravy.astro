@@ -76,6 +76,7 @@
       <dialog id="passport" class="passport" aria-labelledby="passport-title">
         <h2 id="passport-title">Roast Passport</h2>
         <p id="passport-rank"></p>
+        <p id="passport-reputation" class="reputation"></p>
         <ul id="passport-pages"></ul>
         <form method="dialog" class="talk-actions">
           <button autofocus>Back to the game</button>
@@ -430,6 +431,11 @@
   .passport h2 {
     color: #f0b13e;
     font: 700 24px/1.2 Georgia, serif;
+  }
+  .passport .reputation {
+    margin-top: 6px;
+    color: #f0b13e;
+    font-weight: 700;
   }
   .passport ul {
     display: grid;

@@ -824,6 +824,32 @@ export const FULLY_BOOKED: Conversation = {
   ],
 };
 
+const TITLES: [number, string][] = [
+  [90, "Lord of All Gravies"],
+  [60, "A Big Cheese Sauce"],
+  [30, "Somebody"],
+  [10, "That Bloke in the Crown"],
+];
+export const reputationTitle = (reputation: number) => TITLES.find(([from]) => reputation >= from)?.[1] ?? "Nobody, With a Ladle";
+export const reputationLine = (reputation: number) => `Roast Reputation: ${reputation} (${reputationTitle(reputation)})`;
+export const reputationUp = (reputation: number) => `Lord Gravy is now known as: ${reputationTitle(reputation)}`;
+export const passportNeeds = (needs: number) => `Needs a Roast Reputation of ${needs}`;
+
+const NEVER_HEARD = [
+  "“Lord WHO? Never heard of you. Is it a stag do?”",
+  "“You can’t just walk in here in a cape and expect a table, love. Who’ve you roasted?”",
+  "“Do people know you? No, I mean do they know you in a GOOD way?”",
+];
+/** Said by a customer, so that nothing is made up about the real place. */
+export const notHeardOfHim = (reputation: number, needs: number, random: () => number = Math.random): Conversation => ({
+  speaker: "Somebody with a table",
+  lines: [
+    NEVER_HEARD[Math.floor(random() * NEVER_HEARD.length)],
+    `“Come back when you’ve got a Roast Reputation of ${needs}. You’re on ${reputation}. My nan’s on ${needs + 11}.”`,
+    "“Eat some roasts. Score them properly. Find something golden. And do something about those tights.”",
+  ],
+});
+
 const NO_TABLE = [
   "“Do you seriously think you’ll get a table on Mother’s Day? Fool.”",
   "“A table? On Mother’s Day? I booked this in the womb, you muppet.”",
@@ -951,6 +977,8 @@ export const LOCAL_MUTTERINGS = {
   ],
   "high-street": [
     "“Is that a real boot? Who’s it FOR?”",
+    "“The train’s stopped on the bridge again. I think it likes the view.”",
+    "“That’s the Overground. It goes to Hackney Wick, like everybody’s nephew.”",
     "“I got my nose pierced here in 1994. Went to work Monday. Got sacked.”",
     "“Camden was better before. Before what? Just before.”",
     "“Three number 24s at once. It’s like Christmas.”",
@@ -1136,6 +1164,7 @@ export const QUIPS = {
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
+  peasEaten: ["Some went in his mouth. Energy up. Dignity down.", "Mushy peas count as food. Energy up. Tell nobody.", "He licked the ladle. Energy up. He feels sick."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],

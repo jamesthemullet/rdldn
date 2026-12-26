@@ -55,6 +55,7 @@ import {
   mothersDayFull,
   NO_ARMS_LEFT,
   nightBus,
+  notHeardOfHim,
   objective,
   PHOTO_TAKEN,
   POTATO_FOUND,
@@ -63,6 +64,8 @@ import {
   punkOffer,
   QUIPS,
   ROAST_ON_ITS_WAY,
+  reputationTitle,
+  reputationUp,
   roastEaten,
   roastOffer,
   roastVerdict,
@@ -103,6 +106,7 @@ import {
   toQuestSave,
 } from "./quest";
 import { createRenderer } from "./renderer";
+import { isLetIn, reputationOf } from "./reputation";
 import { type Season, seasonOf } from "./seasons";
 import {
   BIKE_PRICE,
@@ -120,7 +124,7 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canWalk, createAllTraffic, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -263,12 +267,16 @@ const start = () => {
       button: find<HTMLButtonElement>("passport-open"),
       dialog: find<HTMLDialogElement>("passport"),
       rank: find("passport-rank"),
+      reputation: find("passport-reputation"),
       list: find("passport-pages"),
     },
     game,
-    // A shift is against the clock, so it can wait.
-    () => !talk.isOpen() && !meh.isOpen() && !shift,
-    () => controls.release()
+    {
+      // A shift is against the clock, so it can wait.
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !shift,
+      onOpen: () => controls.release(),
+      reputation: () => reputationOf(game, quest),
+    }
   );
   const flash = (lines: string[]) => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
@@ -336,7 +344,8 @@ const start = () => {
     });
   };
 
-  const goToBar = ({ id, slug, roast }: Pub, room: Visit) => {
+  const goToBar = (pub: Pub, room: Visit) => {
+    const { id, slug, roast, needs = 0 } = pub;
     if (!roast) {
       talk.open({
         ...jobOffer(game.shiftsWorked, PAY_PER_GLASS),
@@ -360,6 +369,11 @@ const start = () => {
     }
     if (hasHadRoast(quest, game.eatenAt, id)) {
       talk.open({ ...alreadyEaten(id), reviewSlug: slug });
+      return;
+    }
+    const reputation = reputationOf(game, quest);
+    if (!isLetIn(pub, reputation)) {
+      talk.open(notHeardOfHim(reputation, needs));
       return;
     }
     const isMothersDay = event === "mothers-day";
@@ -750,7 +764,7 @@ const start = () => {
         break;
       case "peaSquashed":
         renderer.splat(event.at, "#5da02f");
-        sayQuip("peaSquashed");
+        sayQuip(event.fed ? "peasEaten" : "peaSquashed");
         break;
       case "gravyBeaten":
         renderer.splat(event.at, "#5b2c12");
@@ -833,7 +847,16 @@ const start = () => {
     renderer.setSeason(season);
   };
 
+  let title = reputationTitle(reputationOf(game, quest));
+  /** Waits its turn, so that it doesn't talk over anything else. */
+  const announceTitle = () => {
+    const reputation = reputationOf(game, quest);
+    if (title === reputationTitle(reputation) || quipLeft > 0 || shift || talk.isOpen()) return;
+    title = reputationTitle(reputation);
+    flash([reputationUp(reputation)]);
+  };
   const updateHud = () => {
+    announceTitle();
     updateDate();
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
@@ -895,9 +918,9 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
-      stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(canWalk));
+      stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
-        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, traffic.map(canWalk)).forEach(handleCyclist);
+        stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
       }
       if (!visit && !talk.isOpen()) {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];

@@ -125,6 +125,9 @@ const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
       // The buses go through the middle of the ones on the High Street.
       .filter(({ at }) => Math.abs(at[0]) > HIGH_STREET.maxZ + 0.3);
   });
+  // And the ones for getting over the High Street, either side of this road.
+  const middle = (minZ + maxZ) / 2;
+  for (const z of [-2.6, -2.1, 2.1, 2.6]) stripes.push({ at: [0, 0.042, middle + z], size: [3.3, 0.02, 0.26] });
   const red = new THREE.MeshBasicMaterial({ color: "#ff3b2f" });
   const green = new THREE.MeshBasicMaterial({ color: "#35e06a" });
   root.add(copies(box, "#f4f4f0", stripes));

@@ -16,6 +16,7 @@ import { makePubInterior, makeStack } from "./pub-interior";
 import { isBoardedUp, PUBS } from "./pubs";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
+import { makeTrain } from "./railway-models";
 import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
@@ -92,6 +93,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
   const roads = ALL_ROADS.map(makeTraffic);
+  const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
@@ -174,7 +176,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(train.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -387,6 +389,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         bicycles[i].position.set(x, 0, z);
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
       });
+      train.draw(time);
       drawSnow(game.player);
       easter.draw(game);
       if (eventNow === "halloween") halloween.draw(time, calm);

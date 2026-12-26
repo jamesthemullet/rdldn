@@ -36,7 +36,10 @@ const stayOnPavement = (at: Point, { side, nearest, furthest }: (typeof PATHS)[n
   at.x = side * Math.min(furthest, Math.max(nearest, at.x * side));
 };
 
-const ride = (cyclist: PavementCyclist, people: Point[], dt: number, greens: boolean[]) => {
+/** Whether it's safe to cross a road, by its place in ROADS, at this far along it. */
+type IsClear = (road: number, x: number) => boolean;
+
+const ride = (cyclist: PavementCyclist, people: Point[], dt: number, isClear: IsClear) => {
   const path = PATHS[cyclist.path];
   const { side, nearest, furthest, minZ, maxZ } = path;
   if (cyclist.stoppedFor > 0) {
@@ -45,8 +48,9 @@ const ride = (cyclist: PavementCyclist, people: Point[], dt: number, greens: boo
     return;
   }
   if (cyclist.direction === 1 ? cyclist.z > maxZ : cyclist.z < minZ) cyclist.direction = cyclist.direction === 1 ? -1 : 1;
-  // Even they stop for buses.
-  if (greens[roadAhead(cyclist)] === false) {
+  // Red lights mean nothing to them, but buses do.
+  const road = roadAhead(cyclist);
+  if (road >= 0 && !isClear(road, cyclist.x)) {
     cyclist.speed = 0;
     return;
   }
@@ -72,13 +76,13 @@ export const stepPavementCyclists = (
   crowd: Crowd,
   world: World,
   dt: number,
-  greens: boolean[] = [],
+  isClear: IsClear = () => true,
   random: () => number = Math.random
 ): CyclistEvent[] => {
   const { player } = game;
   const events: CyclistEvent[] = [];
   for (const cyclist of cyclists) {
-    ride(cyclist, crowd, dt, greens);
+    ride(cyclist, crowd, dt, isClear);
     for (const walker of crowd) {
       const gap = walker.x - cyclist.x;
       if (Math.abs(walker.z - cyclist.z) > PERSONAL_SPACE || Math.abs(gap) > 0.7) continue;

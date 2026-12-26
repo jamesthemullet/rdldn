@@ -122,14 +122,14 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Bring The Lock Tavern and The Spread Eagle up to the five-point standard.
 - [x] Bring The Enterprise and The Lord Southampton up to the five-point standard. Every pub in Camden has its own frontage now as well.
 - [x] The Roast Passport: a stamp for every pub, with the date, the real score and what he scored it. A button on screen opens it.
-- [ ] Roast Reputation, and one pub that turns him away until he has some.
+- [x] Roast Reputation, and one pub that turns him away until he has some. It comes from roasts, good guesses and quests, and Michael Nadra needs 30.
 
 ### The map
 - [x] Put the pubs where they really are, with Primrose Hill and Regent's Park to the west and Parliament Hill to the north.
 
 ### Traffic
 - [x] Traffic and lights on a second road, at the north end.
-- [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, the railway bridge and enormous things stuck on the shops.
+- [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, a railway on arches with trains that stop on the bridge, and enormous things stuck on the shops.
 - [ ] When the calendar reaches 2025, close part of the High Street to traffic, as really happened. Check the dates first.
 - [x] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Traffic lights let people across, and a gravy tanker turns up now and then.
 

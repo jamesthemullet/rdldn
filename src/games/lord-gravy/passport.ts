@@ -1,6 +1,6 @@
 // The Roast Passport: a stamp for every roast he has eaten.
 import { showDate, sundayAfter } from "./calendar";
-import { PASSPORT_EMPTY, PUB_WORDS, passportRank } from "./dialogue";
+import { PASSPORT_EMPTY, PUB_WORDS, passportNeeds, passportRank, reputationLine } from "./dialogue";
 import { moveWithArrows } from "./menu-keys";
 import { PUBS } from "./pubs";
 import type { Game } from "./sim";
@@ -15,12 +15,15 @@ export type Page = {
   isStamped: boolean;
 };
 
-const ROASTS = PUBS.flatMap(({ id, slug, roast }) => (roast ? [{ id, slug, ...roast }] : []));
+const ROASTS = PUBS.flatMap(({ id, slug, roast, needs }) => (roast ? [{ id, slug, needs, ...roast }] : []));
 
 export const pagesOf = ({ eatenAt, stamps }: Pick<Game, "eatenAt" | "stamps">): Page[] =>
-  ROASTS.map(({ id, slug, price, score }) => {
+  ROASTS.map(({ id, slug, price, score, needs }) => {
     const { name } = PUB_WORDS[id];
-    if (!eatenAt.includes(id)) return { id, name, lines: [PASSPORT_EMPTY, `£${price.toFixed(2)}`], isStamped: false };
+    if (!eatenAt.includes(id)) {
+      const lines = [PASSPORT_EMPTY, `£${price.toFixed(2)}`, ...(needs ? [passportNeeds(needs)] : [])];
+      return { id, name, lines, isStamped: false };
+    }
     // Anything eaten before there was a passport has no date.
     const stamp = stamps[id];
     return {
@@ -41,9 +44,15 @@ export const countStamps = ({ eatenAt }: Pick<Game, "eatenAt">) => {
   return { stamped, total: ROASTS.length };
 };
 
-type Elements = { button: HTMLButtonElement; dialog: HTMLDialogElement; rank: HTMLElement; list: HTMLElement };
+type Elements = { button: HTMLButtonElement; dialog: HTMLDialogElement; rank: HTMLElement; reputation: HTMLElement; list: HTMLElement };
 
-export const createPassport = ({ button, dialog, rank, list }: Elements, game: Game, canOpen: () => boolean, onOpen: () => void) => {
+type Hooks = { canOpen: () => boolean; onOpen: () => void; reputation: () => number };
+
+export const createPassport = (
+  { button, dialog, rank, reputation, list }: Elements,
+  game: Game,
+  hooks: Hooks
+) => {
   moveWithArrows(dialog);
   const makePage = ({ name, href, lines, isStamped }: Page) => {
     const page = document.createElement("li");
@@ -68,10 +77,11 @@ export const createPassport = ({ button, dialog, rank, list }: Elements, game: G
     return page;
   };
   const open = () => {
-    if (!canOpen()) return;
-    onOpen();
+    if (!hooks.canOpen()) return;
+    hooks.onOpen();
     const { stamped, total } = countStamps(game);
     rank.textContent = passportRank(stamped, total);
+    reputation.textContent = reputationLine(hooks.reputation());
     list.replaceChildren(...pagesOf(game).map(makePage));
     dialog.showModal();
   };

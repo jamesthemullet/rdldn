@@ -18,7 +18,7 @@ import { EGGS } from "./eggs";
 import { EVENT_PLACES } from "./events";
 import { CUSTOMERS, DAVE } from "./quest";
 import { createGame, MAX_ENERGY, type World } from "./sim";
-import { blockOf, canWalk, createAllTraffic, createTraffic, isInSameLane, jumpsLights, SIZES, stepTraffic, type TrafficEvent } from "./traffic";
+import { blockOf, canCrossHighStreet, canWalk, createAllTraffic, createTraffic, isInSameLane, isSafeToWalk, jumpsLights, SIZES, stepTraffic, type TrafficEvent } from "./traffic";
 
 const frame = 1 / 60;
 const world: World = { start: START, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [START], interactables: [] };
@@ -237,17 +237,37 @@ describe("the lights", () => {
 });
 
 describe("the crossings", () => {
+  it("let people walk alongside whichever traffic is moving, and never across it", () => {
+    const [road] = createAllTraffic(world, seeded(1));
+    const at = (clock: number) => ({ ...road, clock });
+    // The cars go first, then the High Street, with four seconds in between.
+    expect([canWalk(at(5)), canCrossHighStreet(at(5), [])]).toEqual([false, true]);
+    expect([canWalk(at(16)), canCrossHighStreet(at(16), [])]).toEqual([false, false]);
+    expect([canWalk(at(22)), canCrossHighStreet(at(22), [])]).toEqual([true, false]);
+    // Nobody is hurried off when the High Street's turn ends.
+    expect(canWalk(at(30))).toBe(true);
+    expect(canWalk(at(36))).toBe(true);
+    expect(canWalk(at(43))).toBe(false);
+  });
+
   it.each([4, 11, 23, 37, 58])("let everybody over without running anyone down or jamming the road (%i)", (seed) => {
     const random = seeded(seed);
     const game = createGame({ ...world, start: { x: 0, z: 1000 } });
     const crowd = createCrowd(random);
     const roads = createAllTraffic(world, random);
     const crossed = ROADS.map(() => new Set<number>());
+    const paths = crowd.map(({ path }) => path);
+    let overHighStreet = 0;
     const middles = ROADS.map(({ minZ, maxZ }) => (minZ + maxZ) / 2);
     let was = crowd.map(({ z }) => z);
     let hits = 0;
     for (let i = 0; i < 180 * 60; i += 1) {
-      stepCrowd(crowd, game, frame, random, roads.map(canWalk));
+      stepCrowd(crowd, game, frame, random, roads.map(isSafeToWalk), roads.map((road) => canCrossHighStreet(road, roads)));
+      crowd.forEach(({ path, isCrossing }, who) => {
+        if (isCrossing || path === paths[who]) return;
+        paths[who] = path;
+        overHighStreet += 1;
+      });
       for (const road of roads) stepTraffic(road, game, crowd, world, frame, random, roads);
       crowd.forEach(({ z }, who) => {
         middles.forEach((line, road) => {
@@ -264,6 +284,7 @@ describe("the crossings", () => {
       }
     }
     expect(hits).toBe(0);
+    expect(overHighStreet).toBeGreaterThan(5);
     expect(crossed[0].size).toBeGreaterThan(15);
     expect(crossed[1].size).toBeGreaterThan(8);
     for (const { nextId } of roads) expect(nextId).toBeGreaterThan(30);

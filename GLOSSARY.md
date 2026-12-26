@@ -12,11 +12,11 @@ A hostile character or foodstuff that drains Lord Gravy's **Energy**, such as ev
 _Avoid_: Enemy, monster, mob
 
 **Energy**:
-How much more trouble Lord Gravy can take from **Baddies**. Eating a roast restores all of it, and a snack restores a little.
+How much more trouble Lord Gravy can take from **Baddies**. Eating a roast restores all of it, and a snack or a few squashed peas restore a little.
 _Avoid_: Health, HP, hunger
 
 **Roast Reputation**:
-Lord Gravy's standing in London, earned by completing quests and eating roasts.
+Lord Gravy's standing in London, earned by eating roasts, guessing their scores well and completing quests. Fussier pubs won't have him without enough of it.
 _Avoid_: XP, level, rep
 
 **Golden Roast Potato**:

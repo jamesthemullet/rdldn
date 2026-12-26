@@ -2,6 +2,8 @@
 import { type Block, BOUNDS, type Interactable, type Point } from "./camden";
 
 export const MAX_ENERGY = 6;
+/** How many squashed peas make a mouthful. */
+export const PEAS_PER_ENERGY = 3;
 export const STARTING_MONEY = 10;
 export const NIGHT_BUS_FARE = 3;
 export const SWING_SECONDS = 0.3;
@@ -111,7 +113,8 @@ export type Input = { x: number; z: number; use: boolean; ladle: boolean };
 export type GameEvent =
   | { type: "talk"; id: string }
   | { type: "swing" }
-  | { type: "peaSquashed"; at: Point }
+  /** Fed means that it topped up his energy. */
+  | { type: "peaSquashed"; at: Point; fed: boolean }
   | { type: "hurt" }
   | { type: "tin" }
   | { type: "bikeDumped" }
@@ -335,6 +338,14 @@ const catchNightBus = (game: Game, world: World, random: () => number, by: Culpr
   return { type: "nightBus", fare, by };
 };
 
+/** Counts one, and gives him a little energy for every few. */
+export const squashPea = (game: Game, { x, z }: Point): GameEvent => {
+  game.peasSquashed += 1;
+  const fed = game.peasSquashed % PEAS_PER_ENERGY === 0 && game.energy < MAX_ENERGY;
+  if (fed) game.energy += 1;
+  return { type: "peaSquashed", at: { x, z }, fed };
+};
+
 /** Costs him some energy and knocks him back, or puts him on the night bus if that was the last of it. */
 export const hurtPlayer = (game: Game, from: Point, by: Culprit, world: World, random: () => number): GameEvent => {
   const { player } = game;
@@ -470,8 +481,7 @@ export const step = (
 
     if (player.swing > 0 && isInLadleArc(player, pea)) {
       pea.squashedFor = PEA_RESPAWN_SECONDS;
-      game.peasSquashed += 1;
-      events.push({ type: "peaSquashed", at: { x: pea.x, z: pea.z } });
+      events.push(squashPea(game, pea));
       continue;
     }
     const gap = distance(pea, player);

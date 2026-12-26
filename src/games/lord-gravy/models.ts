@@ -24,8 +24,9 @@ import {
   TREES,
 } from "./camden";
 import { makeFrontage } from "./frontage-models";
+import { makeRailway } from "./railway-models";
 import type { Season } from "./seasons";
-import { makeRailwayBridge, makeStuckOn } from "./shop-models";
+import { makeStuckOn } from "./shop-models";
 
 // Flat things on the ground each need their own height. Two at the same height flicker as the
 // camera moves, because the graphics card can't tell which is on top.
@@ -450,7 +451,7 @@ export const makeCamden = () => {
     );
   }
 
-  const buildings: BuildingModel[] = [...BUILDINGS.map(makeBuilding), makeRailwayBridge()];
+  const buildings: BuildingModel[] = [...BUILDINGS.map(makeBuilding), ...makeRailway()];
   /** Everything big enough to be worth not drawing when he is nowhere near it. */
   const scenery = [...buildings.map(({ group }) => group), makeBurritoStall(), round];
   const bikePiles = BIKE_PILES.map(makeBikePile);

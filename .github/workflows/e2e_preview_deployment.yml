@@ -4,9 +4,24 @@ on:
 permissions:
   contents: read
 jobs:
-  preview-smoke-tests:
+  changes:
     # Vercel posts a deployment status for each deploy; only test successful preview builds
     if: github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'Production'
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.sort.outputs.site }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 0
+      - name: Sort the changed files into game and site
+        id: sort
+        run: bash .github/scripts/changed-areas.sh origin/main...HEAD >> "$GITHUB_OUTPUT"
+  preview-smoke-tests:
+    needs: changes
+    # None of these tests are for the game. If the changes can't be sorted, they run anyway.
+    if: ${{ !cancelled() && (needs.changes.result == 'failure' || needs.changes.outputs.site == 'true') }}
     runs-on: ubuntu-latest
     env:
       PREVIEW_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}

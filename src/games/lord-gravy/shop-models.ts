@@ -1,7 +1,7 @@
-// The enormous things stuck to the front of Camden's shops, and the railway bridge.
+// The enormous things stuck to the front of Camden's shops.
 import * as THREE from "three";
-import { RAILWAY_BRIDGE, type StuckOn } from "./camden";
-import { ball, box, makeSign, paint, part, type Vec } from "./models";
+import type { StuckOn } from "./camden";
+import { ball, box, paint, part, type Vec } from "./models";
 
 const spike = new THREE.ConeGeometry(1, 1, 5);
 
@@ -62,24 +62,4 @@ export const makeStuckOn = (thing: StuckOn, at: Vec) => {
   const meshes = THINGS[thing]();
   root.add(...meshes);
   return { root, materials: [...new Set(meshes.map(({ material }) => material))] };
-};
-
-/** Goes over the High Street just past the canal. The trains are delayed. */
-export const makeRailwayBridge = () => {
-  const { x, z, w, d, h, wall, roof: top } = RAILWAY_BRIDGE;
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  const steel = paint(wall);
-  const roof = paint(top);
-  const brick = paint("#8a5a44");
-  const sign = makeSign("CAMDEN LOCK", 8);
-  sign.position.set(0, h - 0.55, d / 2 + 0.35);
-  group.add(
-    part(box, steel, [0, h - 0.6, 0], [w, 1.2, d]),
-    part(box, roof, [0, h + 0.06, 0], [w + 0.2, 0.14, d + 0.2]),
-    ...[-6.2, 6.2].map((side) => part(box, brick, [side, (h - 1.2) / 2, 0], [0.8, h - 1.2, 1.2])),
-    sign
-  );
-  const materials: THREE.Material[] = [steel, roof, brick, sign.material];
-  return { building: RAILWAY_BRIDGE, group, materials, roof };
 };
