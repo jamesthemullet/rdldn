@@ -241,6 +241,20 @@ test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("Anita Basting takes him in hand", async ({ page }) => {
+  await startWith({ x: 77, z: 257, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Do your worst" }).click();
+  await expect(page.locator("#talk-line")).toContainText("boa");
+  const lessons = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").lessons as number;
+  });
+  expect(lessons).toBe(1);
+});
+
 test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {
   await startWith({ x: 89, z: 221, money: 0 })(page);
   await page.goto("/games/lord-gravy");

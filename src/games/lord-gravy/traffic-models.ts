@@ -113,8 +113,8 @@ const makeVehicle = ({ kind, id, direction }: Vehicle, { isNorthbound }: Road) =
 /** Black and white, with a light at each end. */
 const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
   const root = new THREE.Group();
-  // The lights are already there, on the roads it crosses.
-  if (isNorthbound) return { root, show: () => {} };
+  // The lights are already there, on the roads it crosses. Quiet roads don't have any.
+  if (isNorthbound || crossings.length === 0) return { root, show: () => {} };
   const stripes = crossings.flatMap(({ x, halfWidth }) => {
     const across = halfWidth - 0.6;
     const count = Math.floor((across * 2) / 1);

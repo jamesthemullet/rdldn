@@ -10,7 +10,7 @@ import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
-import { isInside, OPEN_GROUND } from "./london";
+import { isInside, OPEN_GROUND, SOHO_ROADS } from "./london";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
@@ -101,7 +101,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = BUILDINGS.find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
-  const roads = ALL_ROADS.map(makeTraffic);
+  const roads = [...ALL_ROADS, ...SOHO_ROADS].map(makeTraffic);
   const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
@@ -423,6 +423,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
+      lord.boa.visible = game.lessons > 0;
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd, game.player);

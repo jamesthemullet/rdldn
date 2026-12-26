@@ -1,6 +1,7 @@
 // Camden, squashed to fit. Units are roughly metres: x runs east, z runs south. The High Street has
 // been straightened out, but everything is on the right side of it, and of the canal, in the right
 // order. map.test.ts checks the pubs against their real coordinates.
+import type { Kind } from "./traffic";
 
 /** A solid rectangle on the ground, given by its centre and full size. */
 export type Block = { x: number; z: number; w: number; d: number };
@@ -52,6 +53,8 @@ export type Road = {
    * z is how far across the map it is, and its x is how far down.
    */
   isNorthbound?: boolean;
+  /** Hardly anything uses it, and there are no lights: what does, how many seconds apart, and between where. */
+  quiet?: { mix: [Kind, number][]; every: [number, number]; ends: [number, number] };
 };
 const HIGH_STREET_CROSSING = { x: 0, halfWidth: 5 };
 const BACK_STREET_CROSSINGS = [-33, 33].map((x) => ({ x, halfWidth: 2.4 }));

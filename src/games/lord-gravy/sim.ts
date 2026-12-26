@@ -100,6 +100,8 @@ export type Game = {
   stamps: Record<string, Stamp>;
   /** Ids of his tattoos. */
   tattoos: string[];
+  /** How many things Anita Basting has taught him. */
+  lessons: number;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
@@ -135,6 +137,7 @@ export type Save = {
   sundays: number;
   stamps: Record<string, Stamp>;
   tattoos: string[];
+  lessons: number;
   eggs: number[];
 };
 
@@ -164,6 +167,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   sundays: save?.sundays ?? 0,
   stamps: save?.stamps ?? {},
   tattoos: save?.tattoos ?? [],
+  lessons: save?.lessons ?? 0,
   eggs: save?.eggs ?? [],
   queasyFor: 0,
   bikeFor: 0,
@@ -179,7 +183,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -191,6 +195,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   sundays,
   stamps,
   tattoos,
+  lessons,
   eggs,
 });
 
@@ -231,6 +236,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       eatenAt: eatenAt.filter((id): id is string => typeof id === "string"),
       stamps: parseStamps(data.stamps),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
+      lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
       eggs: eggs.filter(isNumber),
     };
   } catch {
