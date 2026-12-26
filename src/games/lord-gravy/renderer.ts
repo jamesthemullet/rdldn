@@ -5,10 +5,12 @@ import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
+import { type DistrictModel, makeDistrict } from "./district-models";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
+import { isInside, OPEN_GROUND } from "./london";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
@@ -21,6 +23,7 @@ import { makeTrain } from "./railway-models";
 import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
+import { DISTRICTS } from "./soho";
 import { makeEaster, makeMothersDay } from "./spring-models";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
@@ -31,6 +34,8 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
+/** Built when he is this close, which is before he could see it even from the top of a hill. */
+const BUILD_WITHIN = 90;
 /** How much further back the camera goes for the view from the top of a hill. */
 const HILL_VIEW = 0.6;
 const SPLAT_SECONDS = 6;
@@ -250,6 +255,24 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const isInView = ({ x, z }: Point) =>
     shouldJump || Math.hypot(x - centre.x, z - centre.z) < FURTHEST_SEEN * Math.max(1, reach);
 
+  const districts = new Map<string, DistrictModel>();
+  /** Builds whatever he is getting close to. Once it's there, it stays. */
+  const buildNearby = ({ x, z }: Point) => {
+    for (const district of DISTRICTS) {
+      if (districts.has(district.id)) continue;
+      const { minX, maxX, minZ, maxZ } = district.ground;
+      const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
+      if (away > BUILD_WITHIN) continue;
+      const model = makeDistrict(district);
+      model.setSeason(seasonNow);
+      districts.set(district.id, model);
+      street.add(model.root);
+      scenery.push(...model.scenery);
+      buildings.push(...model.buildings);
+      markers.push(...model.markers);
+    }
+  };
+
   const drawCrowd = (crowd: Crowd) => {
     for (const { root } of passersBy) root.visible = false;
     for (const { look, x, z, facing, speed, pauseFor } of crowd) {
@@ -364,6 +387,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   return {
     draw: ({ game, quest, crowd, traffic, cyclists, run }, dt) => {
       time += dt;
+      buildNearby(game.player);
       showStreet(true);
       stack.root.visible = false;
       const height = heightAt(game.player);
@@ -410,7 +434,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         splat.mesh.material.opacity = Math.min(1, splat.left / 2) * 0.8;
       }
       const { x, z, moving } = game.player;
-      follow(x, z, { edges: BOUNDS, moving, height }, dt);
+      follow(x, z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
     },
     drawVisit: (visit, dt) => {
       time += dt;
@@ -496,6 +520,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     setSeason: (season) => {
       seasonNow = season;
       dressTown(season);
+      for (const district of districts.values()) district.setSeason(season);
       setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";

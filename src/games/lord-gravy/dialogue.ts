@@ -494,6 +494,27 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  "to-soho": {
+    speaker: "Which way to Soho",
+    lines: [
+      "Soho: straight on, left at the bend, then right. Or get the Tube, and be there by Wednesday.",
+      "Somebody has crossed out “20 minutes” and written “not in them shoes”.",
+    ],
+  },
+  soho: {
+    speaker: "Welcome to Soho",
+    lines: [
+      "Famous for its restaurants, theatres and late nights. It’s Sunday lunchtime and everything’s shut.",
+      "“OPENING SOON”, says every door in the street. Lord Gravy has never been so far from a potato.",
+    ],
+  },
+  "soho-square": {
+    speaker: "Soho Square",
+    lines: [
+      "A patch of grass, a tiny crooked house, and four hundred people’s lunch.",
+      "The house looks big enough for one man and one roast. Lord Gravy makes a note.",
+    ],
+  },
   "road-closed": {
     speaker: "Road closed",
     lines: [

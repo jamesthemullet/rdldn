@@ -1,5 +1,6 @@
 // The rules of the game. No graphics, DOM or storage in here, so all of it can be tested.
-import { type Block, BOUNDS, type Interactable, type Point } from "./camden";
+import type { Block, Interactable, Point } from "./camden";
+import { keepOnMap } from "./london";
 
 export const MAX_ENERGY = 6;
 /** How many squashed peas make a mouthful. */
@@ -220,8 +221,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
     const { sundays = eatenAt.length, tattoos = [], eggs = [] } = data;
     if (!isNumber(sundays) || !Array.isArray(tattoos) || !Array.isArray(eggs)) return undefined;
     return {
-      x: clamp(x, BOUNDS.minX, BOUNDS.maxX),
-      z: clamp(z, BOUNDS.minZ, BOUNDS.maxZ),
+      ...keepOnMap({ x, z }),
       energy: clamp(Math.round(energy), 1, MAX_ENERGY),
       money: Math.max(0, money),
       peasSquashed: Math.max(0, Math.round(peasSquashed)),
@@ -261,10 +261,7 @@ export const resolveCollisions = (at: Point, radius: number, solids: Block[]): P
     if (outX < outZ) x += x < block.x ? -outX : outX;
     else z += z < block.z ? -outZ : outZ;
   }
-  return {
-    x: clamp(x, BOUNDS.minX + radius, BOUNDS.maxX - radius),
-    z: clamp(z, BOUNDS.minZ + radius, BOUNDS.maxZ - radius),
-  };
+  return keepOnMap({ x, z }, radius);
 };
 
 const angleBetween = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));

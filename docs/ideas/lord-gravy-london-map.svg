@@ -10,7 +10,7 @@
 <polyline points="184,430 190,411 206,356 219,329 268,312 302,310 330,322 376,334 458,363 496,383" fill="none" stroke="#4a9aa6" stroke-width="16"/>
 <polyline points="-76,0 44,0 148,31 223,47 300,74 348,46 447,17" fill="none" stroke="#4a9aa6" stroke-width="6"/>
 <polyline points="223,47 285,68.7" fill="none" stroke="#efe4c8" stroke-width="4" stroke-dasharray="4 3"/>
-<polyline points="0,36 0,120 75,180 75,208" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
+<polyline points="0,36 0,150 75,150 75,208" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
 <polyline points="44,5 140,34" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
 <polyline points="-58,36 -58,118" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
 <polyline points="120,208 200,135" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>

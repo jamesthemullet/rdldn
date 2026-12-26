@@ -24,6 +24,7 @@ import {
   TREES,
 } from "./camden";
 import { makeFrontage } from "./frontage-models";
+import { isInside, OPEN_GROUND, type Patch } from "./london";
 import { makeRailway } from "./railway-models";
 import type { Season } from "./seasons";
 import { makeStuckOn } from "./shop-models";
@@ -32,6 +33,7 @@ import { makeStuckOn } from "./shop-models";
 // camera moves, because the graphics card can't tell which is on top.
 const CROSS_ROAD = 0.01;
 const ROAD = 0.02;
+export const HEIGHTS = { crossRoad: CROSS_ROAD, road: ROAD };
 const BRIDGE_DECK = 0.05;
 const SHADOW = 0.07;
 export const SPLAT = 0.09;
@@ -125,7 +127,7 @@ export type BuildingModel = {
   roof: THREE.MeshLambertMaterial;
 };
 
-const makeBuilding = (building: Building): BuildingModel => {
+export const makeBuilding = (building: Building): BuildingModel => {
   const { x, z, w, d, h, sign, stuckOn } = building;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
@@ -172,7 +174,7 @@ const makeBuilding = (building: Building): BuildingModel => {
 /** How far the scenery carries on past the roadworks, so the edge of the world stays out of sight. */
 const BEYOND = 40;
 
-const flat = (color: string, minX: number, maxX: number, minZ: number, maxZ: number, y: number, depth = 0.1) =>
+export const flat = (color: string, minX: number, maxX: number, minZ: number, maxZ: number, y: number, depth = 0.1) =>
   part(
     box,
     paint(color),
@@ -180,17 +182,18 @@ const flat = (color: string, minX: number, maxX: number, minZ: number, maxZ: num
     [maxX - minX, depth, maxZ - minZ]
   );
 
-/** Camden is ringed by roadworks. Nobody is working on them. */
-const makeRoadworks = () => {
-  const { minX, maxX, minZ, maxZ } = BOUNDS;
-  const spots: { x: number; z: number; alongX: boolean }[] = [];
-  for (let x = minX + 1; x < maxX; x += 2) {
-    spots.push({ x, z: minZ, alongX: true }, { x, z: maxZ, alongX: true });
+/** London is ringed by roadworks. Nobody is working on them. */
+export const makeRoadworks = (patches: Patch[], isOpen: (at: Point) => boolean) => {
+  const all: { x: number; z: number; alongX: boolean }[] = [];
+  for (const { minX, maxX, minZ, maxZ } of patches) {
+    for (let x = minX + 1; x < maxX; x += 2) {
+      all.push({ x, z: minZ, alongX: true }, { x, z: maxZ, alongX: true });
+    }
+    for (let z = minZ + 1; z < maxZ; z += 2) {
+      all.push({ x: minX, z, alongX: false }, { x: maxX, z, alongX: false });
+    }
   }
-  for (let z = minZ + 1; z < maxZ; z += 2) {
-    if (z > CANAL.minZ - 1 && z < CANAL.maxZ + 1) continue;
-    spots.push({ x: minX, z, alongX: false }, { x: maxX, z, alongX: false });
-  }
+  const spots = all.filter((spot) => !isOpen(spot));
   const barriers = (color: string, keep: (i: number) => boolean) =>
     copies(
       box,
@@ -202,8 +205,19 @@ const makeRoadworks = () => {
   return [barriers("#d2372f", (i) => i % 2 === 0), barriers("#f4efe4", (i) => i % 2 === 1)];
 };
 
+/** Something to read, on a post. */
+export const makeSignpost = ({ x, z }: Point) => {
+  const post = new THREE.Group();
+  post.position.set(x, heightAt({ x, z }), z - 0.6);
+  post.add(
+    part(box, paint("#5a3016"), [0, 0.6, 0], [0.15, 1.2, 0.15]),
+    part(box, paint("#f4efe4"), [0, 1.2, 0], [1.4, 0.8, 0.12])
+  );
+  return post;
+};
+
 type Colours = { ground: string; road: string; park: string; leaves: string; litter: string; roof?: string };
-const SEASONS: Record<Season, Colours> = {
+export const SEASONS: Record<Season, Colours> = {
   snow: {
     ground: "#e9eef2",
     road: "#7d828c",
@@ -221,11 +235,11 @@ const SEASONS: Record<Season, Colours> = {
 };
 
 /** Petals or dead leaves, lying under the trees they came from. */
-const makeLitter = () =>
+const makeLitter = (trees: Point[]) =>
   copies(
     box,
     "#ffffff",
-    TREES.flatMap(({ x, z }) =>
+    trees.flatMap(({ x, z }) =>
       Array.from({ length: 18 }, (_, i) => {
         // Turning by this much each time spreads them evenly, without any rows.
         const angle = i * 2.4;
@@ -236,6 +250,32 @@ const makeLitter = () =>
       })
     )
   );
+
+export const makeTrees = (trees: Point[]) => {
+  const root = new THREE.Group();
+  const litter = makeLitter(trees);
+  const leaves = copies(ball, "#3d7a32", trees.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] })));
+  const branches = new THREE.Group();
+  for (const { x, z } of trees) {
+    for (const lean of [-0.6, 0, 0.6]) {
+      const branch = part(box, paint("#6b4526"), [x - lean * 0.9, 2.2, z], [0.14, 1.6, 0.14]);
+      branch.rotation.z = lean;
+      branches.add(branch);
+    }
+  }
+  const trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 6);
+  root.add(litter, leaves, branches, copies(trunk, "#6b4526", trees.map(({ x, z }) => ({ at: [x, 0.8, z], size: [1, 1.6, 1] }))));
+  const setSeason = (season: Season) => {
+    const colours = SEASONS[season];
+    leaves.material.color.set(colours.leaves);
+    const isBare = season === "winter" || season === "snow";
+    leaves.visible = !isBare;
+    branches.visible = isBare;
+    litter.material.color.set(colours.litter);
+    litter.visible = season === "spring" || season === "autumn";
+  };
+  return { root, setSeason };
+};
 
 const makeHill = (hill: (typeof HILLS)[number]) => {
   const slope = new THREE.RingGeometry(0.01, hill.r, 40, 14).rotateX(-Math.PI / 2);
@@ -363,12 +403,13 @@ export const makeCamden = () => {
     ...PARKS.map((park) => flat("#6aa84f", park.minX, park.maxX, park.minZ, park.maxZ, 0.02)),
     ...HILLS.map(makeHill),
   ];
-  const litter = makeLitter();
+  const trees = makeTrees(TREES);
+  const isWater = ({ x, z }: Point) => (x === minX || x === maxX) && z > CANAL.minZ - 1 && z < CANAL.maxZ + 1;
   town.add(
     ...grounds,
     ...roads,
     ...grass,
-    litter,
+    trees.root,
     // The path through the parks, from Primrose Hill over the canal.
     ...[[-9, CANAL.minZ], [CANAL.maxZ, 17], [20.6, maxZ]].map(([from, to]) => flat("#d8c49a", -60, -56, from, to, 0.03)),
     flat("#2f7f8c", minX - BEYOND, maxX + BEYOND, CANAL.minZ, CANAL.maxZ, -0.6),
@@ -376,7 +417,7 @@ export const makeCamden = () => {
       flat("#b8925e", bridge.minX, bridge.maxX, CANAL.minZ - 0.3, CANAL.maxZ + 0.3, BRIDGE_DECK),
       ...[bridge.minX, bridge.maxX].map((x) => part(box, paint("#3a3a42"), [x, 0.5, 0], [0.3, 1, 6.6])),
     ]),
-    ...makeRoadworks()
+    ...makeRoadworks([BOUNDS], (at) => isWater(at) || OPEN_GROUND.some((patch) => isInside(at, patch)))
   );
   const dashes = [];
   for (let z = minZ + 1; z < maxZ; z += 3) {
@@ -399,19 +440,7 @@ export const makeCamden = () => {
     );
   }
 
-  const leaves = copies(ball, "#3d7a32", TREES.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] })));
-  const branches = new THREE.Group();
-  for (const { x, z } of TREES) {
-    for (const lean of [-0.6, 0, 0.6]) {
-      const branch = part(box, paint("#6b4526"), [x - lean * 0.9, 2.2, z], [0.14, 1.6, 0.14]);
-      branch.rotation.z = lean;
-      branches.add(branch);
-    }
-  }
-  town.add(leaves, branches);
-  const trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 6);
   town.add(
-    copies(trunk, "#6b4526", TREES.map(({ x, z }) => ({ at: [x, 0.8, z], size: [1, 1.6, 1] }))),
     copies(box, "#8a5a30", STALLS.map(({ x, z }) => ({ at: [x, 0.45, z], size: [2.4, 0.9, 1.4] }))),
     copies(ball, "#78c544", STALLS.flatMap(({ x, z }) =>
       [-0.7, 0, 0.7].map((dx) => ({ at: [x + dx, 1, z + 0.3] as Vec, size: [0.28, 0.28, 0.28] as Vec }))
@@ -443,12 +472,7 @@ export const makeCamden = () => {
 
   const markers = [...INTERACTABLES, ...BIKE_PLACES.interactables].map(({ id, x, z }) => makeMarker(id, x, z));
   for (const { id, x, z } of INTERACTABLES) {
-    if (!["canal", "hill", "parliament-hill", "regents-park", "heath"].includes(id)) continue;
-    const y = heightAt({ x, z });
-    town.add(
-      part(box, paint("#5a3016"), [x, y + 0.6, z - 0.6], [0.15, 1.2, 0.15]),
-      part(box, paint("#f4efe4"), [x, y + 1.2, z - 0.6], [1.4, 0.8, 0.12])
-    );
+    if (["canal", "hill", "parliament-hill", "regents-park", "heath"].includes(id)) town.add(makeSignpost({ x, z }));
   }
 
   const buildings: BuildingModel[] = [...BUILDINGS.map(makeBuilding), ...makeRailway()];
@@ -467,12 +491,7 @@ export const makeCamden = () => {
     for (const ground of grounds) ground.material.color.set(colours.ground);
     for (const road of roads) road.material.color.set(colours.road);
     for (const patch of grass) patch.material.color.set(colours.park);
-    leaves.material.color.set(colours.leaves);
-    const isBare = season === "winter" || season === "snow";
-    leaves.visible = !isBare;
-    branches.visible = isBare;
-    litter.material.color.set(colours.litter);
-    litter.visible = season === "spring" || season === "autumn";
+    trees.setSeason(season);
     for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);
   };
   return { town, scenery, bikePiles, buildings, markers, setSeason };

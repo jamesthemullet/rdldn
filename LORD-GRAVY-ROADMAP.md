@@ -142,8 +142,8 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 
 ### Getting there
 - [x] Lay out every area in the first release on one squashed map, from the real coordinates. It's in `london.ts`, and [there is a picture](./docs/ideas/lord-gravy-london-map.svg).
-- [ ] Split the world into areas that load as he reaches them.
-- [ ] The walk from Camden to Soho.
+- [x] Split the world into areas that load as he reaches them.
+- [x] The walk from Camden to Soho, down Hampstead Road. Soho has its streets and plain buildings, with one standing wherever a pub will go.
 - [ ] Soho's streets and crowds, with its own locals. Build it so that each area only needs a list of who lives there.
 - [ ] Trains between areas he has already walked to, for a small fare.
 

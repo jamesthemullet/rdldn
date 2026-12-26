@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { INTERACTABLES, type Point, SOLIDS, START } from "./camden";
+import { SIGNS } from "./dialogue";
+import { AREAS, keepOnMap, OPEN_GROUND } from "./london";
+import { PEA_SIGHT, parseSave, resolveCollisions } from "./sim";
+import { DISTRICTS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+
+const solids = [...SOLIDS, ...SOHO_SOLIDS];
+/** Everywhere he can get to on foot from the start, a step at a time. */
+const reachable = (() => {
+  const key = ({ x, z }: Point) => `${x},${z}`;
+  const seen = new Map([[key(START), START]]);
+  const queue = [START];
+  for (let at = queue.pop(); at; at = queue.pop()) {
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const next = { x: at.x + dx, z: at.z + dz };
+      if (seen.has(key(next))) continue;
+      const free = resolveCollisions(next, 0.5, solids);
+      if (Math.hypot(free.x - next.x, free.z - next.z) > 0.01) continue;
+      seen.set(key(next), next);
+      queue.push(next);
+    }
+  }
+  return [...seen.values()];
+})();
+const canReach = (at: Point) => reachable.some(({ x, z }) => Math.hypot(x - at.x, z - at.z) < 1.5);
+
+describe("the way to Soho", () => {
+  it("can be walked from the start, to every sign, pea and pub door", () => {
+    const doors = Object.values(AREAS.find(({ id }) => id === "soho")?.pubs ?? {}).map(({ x, z }) => ({ x, z: z + 5 }));
+    expect(doors).toHaveLength(8);
+    expect([...SOHO_INTERACTABLES, ...SOHO_PEA_HOMES, ...doors].filter((at) => !canReach(at))).toEqual([]);
+  });
+
+  it("doesn't let him off the edge", () => {
+    expect(keepOnMap({ x: 0, z: 100 })).toEqual({ x: 0, z: 100 });
+    expect(keepOnMap({ x: 30, z: 100 }, 0.5)).toEqual({ x: 6.5, z: 100 });
+    expect(keepOnMap({ x: 75, z: 209 }, 0.5)).toEqual({ x: 75, z: 209 });
+    expect(keepOnMap({ x: 200, z: 400 }, 0.5)).toEqual({ x: 149.5, z: 313.5 });
+  });
+
+  it("remembers that he was in Soho", () => {
+    const save = { x: 100, z: 275, energy: 3, money: 0, peasSquashed: 0 };
+    expect(parseSave(JSON.stringify(save))).toMatchObject({ x: 100, z: 275 });
+  });
+
+  it("has something to say on every sign, with no pea watching him read it", () => {
+    for (const { id, x, z } of SOHO_INTERACTABLES) {
+      expect(id in SIGNS, id).toBe(true);
+      expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
+      for (const home of SOHO_PEA_HOMES) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
+    }
+  });
+});
+
+describe("the buildings", () => {
+  it.each(DISTRICTS)("aren't in a road or on top of each other in $id", ({ buildings, roads, parks }) => {
+    const overlaps = (a: (typeof buildings)[number], minX: number, maxX: number, minZ: number, maxZ: number) =>
+      a.x + a.w / 2 > minX && a.x - a.w / 2 < maxX && a.z + a.d / 2 > minZ && a.z - a.d / 2 < maxZ;
+    buildings.forEach((a, i) => {
+      for (const { minX, maxX, minZ, maxZ } of [...roads.down, ...roads.across, ...parks]) {
+        expect(overlaps(a, minX, maxX, minZ, maxZ), `${a.x}, ${a.z}`).toBe(false);
+      }
+      for (const { x, z, w, d } of buildings.slice(i + 1)) {
+        expect(overlaps(a, x - w / 2, x + w / 2, z - d / 2, z + d / 2), `${a.x}, ${a.z} and ${x}, ${z}`).toBe(false);
+      }
+    });
+  });
+
+  it("don't block Hampstead Road", () => {
+    const [road] = DISTRICTS;
+    for (const { x, z, w, d } of road.buildings) {
+      const isInTheWay = OPEN_GROUND.some((patch) => x + w / 2 > patch.minX && x - w / 2 < patch.maxX && z + d / 2 > patch.minZ && z - d / 2 < patch.maxZ);
+      expect(isInTheWay, `${x}, ${z}`).toBe(false);
+    }
+  });
+});

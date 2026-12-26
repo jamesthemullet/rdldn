@@ -1,9 +1,9 @@
 // Where everything in the first release goes: one squashed London, in the same units as camden.ts and
-// joined on to it. Nothing draws this yet. The areas are built from it one at a time.
+// joined on to it. The areas are built from it one at a time: see OPEN_GROUND for how far that has got.
 // london.test.ts checks it against the real coordinates.
 import { BOUNDS, type Point } from "./camden";
 
-type Patch = typeof BOUNDS;
+export type Patch = typeof BOUNDS;
 type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster";
 type Area = {
   id: AreaId;
@@ -134,6 +134,40 @@ export const REGENTS_CANAL = {
   /** Under Islington, where there is no towpath and he can walk over the top. */
   tunnel: { minX: 223, maxX: 285 },
 };
+/** Down from Camden, east for a bit, and down again. They overlap, so that he can get from one to the next. */
+export const HAMPSTEAD_ROAD: Patch[] = [
+  { minX: -7, maxX: 7, minZ: 34, maxZ: 157 },
+  { minX: -7, maxX: 82, minZ: 143, maxZ: 157 },
+  { minX: 68, maxX: 82, minZ: 143, maxZ: 210 },
+];
+
+/** Everywhere that has been built so far. */
+export const OPEN_GROUND: Patch[] = [
+  BOUNDS,
+  ...HAMPSTEAD_ROAD,
+  ...AREAS.filter(({ id }) => id === "soho").flatMap(({ patches }) => patches),
+];
+
+export const isInside = ({ x, z }: Point, { minX, maxX, minZ, maxZ }: Patch) => x > minX && x < maxX && z > minZ && z < maxZ;
+
+/** The nearest place to this that has been built, and this far from the edge of it. */
+export const keepOnMap = ({ x, z }: Point, margin = 0): Point => {
+  let nearest = { x, z };
+  let shortest = Number.POSITIVE_INFINITY;
+  for (const { minX, maxX, minZ, maxZ } of OPEN_GROUND) {
+    const at = {
+      x: Math.min(maxX - margin, Math.max(minX + margin, x)),
+      z: Math.min(maxZ - margin, Math.max(minZ + margin, z)),
+    };
+    const gap = Math.hypot(at.x - x, at.z - z);
+    if (gap === 0) return at;
+    if (gap >= shortest) continue;
+    shortest = gap;
+    nearest = at;
+  }
+  return nearest;
+};
+
 /** The ways over the Thames. */
 export const RIVER_BRIDGES = [
   { name: "Waterloo Bridge", x: 219, z: 329 },
@@ -146,7 +180,7 @@ export const WALKS: { name: string; from: AreaId; to: AreaId; path: Point[] }[] 
     name: "Hampstead Road",
     from: "camden",
     to: "soho",
-    path: [{ x: 0, z: 36 }, { x: 0, z: 120 }, { x: 75, z: 180 }, { x: 75, z: 208 }],
+    path: [{ x: 0, z: 36 }, { x: 0, z: 150 }, { x: 75, z: 150 }, { x: 75, z: 208 }],
   },
   { name: "The canal towpath", from: "camden", to: "kings-cross", path: [{ x: 44, z: 5 }, { x: 140, z: 34 }] },
   { name: "Regent’s Park", from: "camden", to: "westminster", path: [{ x: -58, z: 36 }, { x: -58, z: 118 }] },
