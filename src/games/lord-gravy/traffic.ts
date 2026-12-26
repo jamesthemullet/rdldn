@@ -91,6 +91,8 @@ export type Traffic = {
   busLane: 0 | 1;
   nextId: number;
   hasSeenTanker: boolean;
+  /** Nothing is allowed along it. Nothing ever turns, either, so closing part of a road empties all of it. */
+  isClosed: boolean;
 };
 export type TrafficEvent =
   | GameEvent
@@ -109,7 +111,13 @@ export const createTraffic = (road: Road = ROADS[0], i = 0): Traffic => ({
   busLane: 0,
   nextId: 0,
   hasSeenTanker: false,
+  isClosed: false,
 });
+
+export const setClosed = (traffic: Traffic, isClosed: boolean) => {
+  traffic.isClosed = isClosed;
+  if (isClosed) traffic.vehicles = [];
+};
 
 /** Some cyclists do. The others are very disappointed in them. */
 export const jumpsLights = ({ kind, id }: Pick<Vehicle, "kind" | "id">) => kind === "cyclist" && id % 2 === 0;
@@ -318,6 +326,7 @@ export const stepTraffic = (
   /** Every road, so that it can give way to the others. */
   all: Traffic[] = [traffic]
 ): TrafficEvent[] => {
+  if (traffic.isClosed) return [];
   const { road } = traffic;
   const { player } = game;
   const crossing = all

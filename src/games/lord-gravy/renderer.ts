@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
 import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
+import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Crowd } from "./crowd";
 import { EVENT_PLACES, type EventId } from "./events";
@@ -61,6 +62,8 @@ export type Renderer = {
   setEvent: (event: EventId | null) => void;
   /** Whether the Lime bikes have reached London yet. */
   setBikes: (haveArrived: boolean) => void;
+  /** Whether the High Street is closed to traffic. */
+  setClosure: (isClosed: boolean) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -93,6 +96,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return building ? [{ closed, ...makeHaunting(building) }] : [];
   });
   const roads = ALL_ROADS.map(makeTraffic);
+  const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
   const boat = makeGravyBoat();
@@ -176,7 +180,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(train.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -395,7 +399,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       if (eventNow === "halloween") halloween.draw(time, calm);
       if (eventNow === "bonfire-night") bonfireNight.draw(time, game.player, calm);
       fadeBuildings(game, dt);
-      for (const marker of [...markers, ...eventMarkers]) {
+      for (const marker of [...markers, ...eventMarkers, ...closure.markers]) {
         // Once he's there, the name above the Talk button takes over.
         const isHere = hasBikes || !marker.name.startsWith("bikes-");
         marker.visible = isHere && game.nearby?.id !== marker.name && isInView(marker.position);
@@ -495,6 +499,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
+    },
+    setClosure: (isClosed) => {
+      closure.root.visible = isClosed;
     },
     setBikes: (haveArrived) => {
       hasBikes = haveArrived;

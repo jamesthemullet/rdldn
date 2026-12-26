@@ -27,6 +27,10 @@ export const sundaysToSleepOff = (sundays: number, random: () => number = Math.r
 const BIKES_ARRIVE = Date.UTC(2018, 11, 16);
 export const hasLimeBikes = (date: Date) => date.getTime() >= BIKES_ARRIVE;
 
+/** Camden Council closed it on bank holiday Monday, 5 May 2025. It was a trial, but it has stayed. */
+const HIGH_STREET_CLOSES = Date.UTC(2025, 4, 5);
+export const isHighStreetClosed = (date: Date) => date.getTime() >= HIGH_STREET_CLOSES;
+
 // Always London's date, wherever the player is.
 const format = new Intl.DateTimeFormat("en-GB", {
   weekday: "short",
