@@ -1,5 +1,6 @@
 // The people going up and down the High Street and the back streets. No graphics in here, so all of it can be tested.
 import { type Point, PUNKS, ROADS, STANDERS } from "./camden";
+import type { SohoLocal } from "./dialogue";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
@@ -29,6 +30,20 @@ export const PATHS: Path[] = [
 /** Which path each person takes, over and over. Most of them are on the High Street. */
 const SHARE_OUT = [0, 1, 2, 0, 1, 3, 0, 4];
 
+type Resident = { old?: boolean; kind?: SohoLocal };
+/** Everything that makes one area's crowd different from another's. */
+export type Town = {
+  paths: Path[];
+  /** Which path each person takes, over and over. */
+  shareOut: number[];
+  people: Resident[];
+  /** The ones who never go anywhere, in pairs who are talking to each other. */
+  standing: (Resident & Point)[];
+  /** Where these people start in the renderer's list of what everybody looks like. */
+  firstLook: number;
+};
+const CAMDEN_TOWN: Town = { paths: PATHS, shareOut: SHARE_OUT, people: PASSERS_BY, standing: STANDERS, firstLook: 0 };
+
 /** How close two people can get, middle to middle. */
 export const PERSONAL_SPACE = 0.9;
 
@@ -45,6 +60,8 @@ const PASSED_SECONDS = 3;
 export type Walker = Point & {
   /** Which of PASSERS_BY this is, or which of STANDER_PEOPLE once those run out. */
   look: number;
+  /** What sort of local they are, if they aren't just anybody. */
+  kind?: SohoLocal;
   /** They never leave it, apart from the odd one who crosses the High Street. */
   path: Path;
   /** On the way over the High Street, to a path on the far side. */
@@ -69,11 +86,11 @@ const between = (min: number, max: number, random: () => number) => min + random
 const pickLane = ({ middle, side, nearest, furthest }: Path, random: () => number) =>
   middle + side * between(nearest + 0.2, furthest, random);
 
-export const createCrowd = (random: () => number = Math.random): Crowd => {
-  const pathOf = (i: number) => PATHS[SHARE_OUT[i % SHARE_OUT.length]];
-  return PASSERS_BY.map(({ old }, i) => {
+export const createCrowd = (random: () => number = Math.random, { paths, shareOut, people, firstLook }: Town = CAMDEN_TOWN): Crowd => {
+  const pathOf = (i: number) => paths[shareOut[i % shareOut.length]];
+  return people.map(({ old, kind }, i) => {
     const path = pathOf(i);
-    const sharing = PASSERS_BY.map((_, other) => other).filter((other) => pathOf(other) === path);
+    const sharing = people.map((_, other) => other).filter((other) => pathOf(other) === path);
     const place = sharing.indexOf(i);
     const direction = place % 2 === 0 ? 1 : -1;
     const lane = pickLane(path, random);
@@ -82,7 +99,8 @@ export const createCrowd = (random: () => number = Math.random): Crowd => {
     const road = ROADS.find(({ minZ, maxZ }) => spread > minZ - KERB && spread < maxZ + KERB);
     const kerb = road && (direction === 1 ? road.minZ - KERB : road.maxZ + KERB);
     return {
-      look: i,
+      look: firstLook + i,
+      kind,
       x: lane,
       z: kerb ?? spread,
       path,
@@ -100,13 +118,14 @@ export const createCrowd = (random: () => number = Math.random): Crowd => {
 };
 
 /** The ones who never go anywhere. They're drawn and overheard like the rest, but not moved. */
-export const createStanders = (): Crowd => {
-  const standers = STANDERS.map(
-    ({ x, z }, i): Walker => ({
-      look: PASSERS_BY.length + i,
+export const createStanders = ({ paths, people, standing, firstLook }: Town = CAMDEN_TOWN): Crowd => {
+  const standers = standing.map(
+    ({ x, z, kind }, i): Walker => ({
+      look: firstLook + people.length + i,
+      kind,
       x,
       z,
-      path: PATHS[0],
+      path: paths[0],
       isCrossing: false,
       direction: 1,
       lane: x,

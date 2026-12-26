@@ -14,7 +14,7 @@ import { isInside, OPEN_GROUND } from "./london";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
-import { makePerson } from "./person-model";
+import { makePerson, type PersonModel } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import { isBoardedUp, PUBS } from "./pubs";
 import type { Quest } from "./quest";
@@ -24,6 +24,7 @@ import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
 import { DISTRICTS } from "./soho";
+import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
@@ -31,7 +32,7 @@ import { DINNER_TABLE, roomOf, type Visit } from "./visit";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -114,17 +115,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return tin;
   });
   const street = new THREE.Group();
-  const passersBy = CROWD_LOOKS.map(makePerson);
+  /** In the order of CROWD_LOOKS, with a gap for anybody he hasn't been near yet. */
+  const passersBy: (PersonModel | undefined)[] = CROWD_LOOKS.map(() => undefined);
   const sunburns = [lord.sunburn];
-  CROWD_LOOKS.forEach((person, i) => {
-    if (!isSunburnt(person)) return;
-    // Lower down and further back for anyone sitting in a wheelchair.
-    const isSeated = person.aid === "wheelchair";
-    const { height = 1 } = person;
-    const nose = makeSunburn((isSeated ? 1.56 : 1.68) * height, (isSeated ? 0.34 : 0.42) * height);
-    passersBy[i].root.add(nose);
-    sunburns.push(nose);
-  });
   const flakes = new Float32Array(SNOW.flakes * 3).map((_, i) => Math.random() * (i % 3 === 1 ? SNOW.high : SNOW.across));
   const flakePlaces = new THREE.BufferAttribute(new Float32Array(flakes.length), 3);
   const snow = new THREE.Points(
@@ -161,19 +154,35 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     punk.add(hat);
     return hat;
   });
-  CROWD_LOOKS.forEach(({ headwear, hair, aid, height = 1 }, i) => {
-    if (i % 2 === 1 || headwear || hair.style === "afro" || aid === "wheelchair") return;
-    const hat = makeSantaHat(2.05 * height);
-    passersBy[i].root.add(hat);
-    hats.push(hat);
-  });
-  const costumes = CROWD_LOOKS.flatMap((person, i) => {
+  const costumes: THREE.Object3D[] = [];
+  const makePasserBy = (i: number) => {
+    const person = CROWD_LOOKS[i];
+    const { headwear, hair, aid, height = 1 } = person;
+    const model = makePerson(person);
+    const isSeated = aid === "wheelchair";
+    if (isSunburnt(person)) {
+      // Lower down and further back for anyone sitting in a wheelchair.
+      const nose = makeSunburn((isSeated ? 1.56 : 1.68) * height, (isSeated ? 0.34 : 0.42) * height);
+      nose.visible = seasonNow === "summer";
+      model.root.add(nose);
+      sunburns.push(nose);
+    }
+    if (i % 2 === 0 && !headwear && hair.style !== "afro" && !isSeated) {
+      const hat = makeSantaHat(2.05 * height);
+      hat.visible = eventNow === "christmas";
+      model.root.add(hat);
+      hats.push(hat);
+    }
     const costume = costumeFor(person, i);
-    if (!costume) return [];
-    const outfit = makeCostume(costume, person, i);
-    passersBy[i].root.add(outfit);
-    return [outfit];
-  });
+    if (costume) {
+      const outfit = makeCostume(costume, person, i);
+      outfit.visible = eventNow === "halloween";
+      model.root.add(outfit);
+      costumes.push(outfit);
+    }
+    passersBy[i] = model;
+    street.add(model.root);
+  };
   // The arrows over whatever an event brings with it.
   const eventSets = Object.entries(EVENT_PLACES).map(([event, { interactables }]) => {
     const dressing = eventRoots[event as EventId];
@@ -185,7 +194,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...passersBy.map(({ root }) => root), ...punks);
+  street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -273,11 +282,18 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
-  const drawCrowd = (crowd: Crowd) => {
-    for (const { root } of passersBy) root.visible = false;
+  const drawCrowd = (crowd: Crowd, player: Point) => {
+    for (const { look, x, z } of crowd) {
+      if (passersBy[look] || Math.hypot(x - player.x, z - player.z) > BUILD_WITHIN) continue;
+      makePasserBy(look);
+      // One at a time, so the game never stutters, unless he has only just appeared.
+      if (!shouldJump) break;
+    }
+    for (const model of passersBy) if (model) model.root.visible = false;
     for (const { look, x, z, facing, speed, pauseFor } of crowd) {
-      if (!isInView({ x, z })) continue;
-      const { root, canHop } = passersBy[look];
+      const model = passersBy[look];
+      if (!model || !isInView({ x, z })) continue;
+      const { root, canHop } = model;
       root.visible = true;
       const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
       root.position.set(x, heightAt({ x, z }) + Math.abs(stride) * 0.07, z);
@@ -409,7 +425,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       drawBaddies(game);
       people.draw(quest, time, calm);
-      drawCrowd(crowd);
+      drawCrowd(crowd, game.player);
       roads.forEach((road, i) => {
         road.draw(traffic[i], isInView);
       });

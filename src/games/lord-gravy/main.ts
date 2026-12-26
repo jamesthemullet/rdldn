@@ -125,6 +125,7 @@ import {
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_TOWN } from "./soho-people";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
@@ -143,6 +144,10 @@ const EXTRA_GRAVY_PRICE = 2.5;
 const PARTY_SECONDS = 12;
 /** For each helping. Less than Dave's customers pay, because nobody can catch him in there. */
 const SQUAT_PRICE = 2;
+/** How far south he has to be before anybody in Soho moves. They're still well out of sight. */
+const SOHO_WAKES = 150;
+/** How close the Soho Silence Society has to be to hear a ladle. */
+const SHUSH_DISTANCE = 6;
 const WORLD: World = {
   start: START,
   solids: [...SOLIDS, ...SOHO_SOLIDS],
@@ -211,6 +216,9 @@ const start = () => {
   const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
+  const sohoCrowd = createCrowd(Math.random, SOHO_TOWN);
+  const sohoStanders = createStanders(SOHO_TOWN);
+  const everyone = () => [...crowd, ...standers, ...sohoCrowd, ...sohoStanders];
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
   const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
@@ -760,6 +768,14 @@ const start = () => {
       case "talk":
         interactOutside(event.id);
         break;
+      case "swing":
+        // Never over the top of what somebody else is saying.
+        if (quipLeft > 0 || overheard.now) break;
+        if ([...sohoCrowd, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
+          sayQuip("shushed");
+          overheard.quietFor = Math.max(overheard.quietFor, QUIP_SECONDS);
+        }
+        break;
       case "nightBus":
         run = null;
         renderer.jumpToPlayer();
@@ -925,6 +941,8 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
+      // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
+      if (game.player.z > SOHO_WAKES) stepCrowd(sohoCrowd, game, STEP_SECONDS);
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
@@ -933,8 +951,8 @@ const start = () => {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
-      if (run && !talk.isOpen()) stepRun(run, game, [...crowd, ...standers], STEP_SECONDS).forEach(handleRun);
-      stepOverheard(overheard, [...crowd, ...standers], game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
+      if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
+      stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
@@ -954,7 +972,8 @@ const start = () => {
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
-      renderer.draw({ game, quest, crowd: [...crowd, ...standers], traffic, cyclists, run }, dt);
+      thinOut(sohoCrowd, pace.size, game.player);
+      renderer.draw({ game, quest, crowd: everyone(), traffic, cyclists, run }, dt);
     }
     updateBubble();
     frames += 1;

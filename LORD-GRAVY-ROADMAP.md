@@ -52,7 +52,7 @@ character with something for Lord Gravy to do.
 | Area | Locals |
 |---|---|
 | Camden | Punks (built), goths (only at Halloween so far), and tourists who have stopped dead |
-| Soho | Theatre types who never stop performing, media people having a “quick catch-up”, and lost hen parties |
+| Soho | Theatre types who never stop performing, media people having a “quick catch-up”, lost hen parties, gorgeous gay men and drag queens with a put-down for everything he's wearing, and **the Soho Silence Society**, who object to all of it and live in Surrey |
 | King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
 | Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |
 | The City | Bankers on a Sunday with nobody to email |
@@ -144,7 +144,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Lay out every area in the first release on one squashed map, from the real coordinates. It's in `london.ts`, and [there is a picture](./docs/ideas/lord-gravy-london-map.svg).
 - [x] Split the world into areas that load as he reaches them.
 - [x] The walk from Camden to Soho, down Hampstead Road. Soho has its streets and plain buildings, with one standing wherever a pub will go.
-- [ ] Soho's streets and crowds, with its own locals. Build it so that each area only needs a list of who lives there.
+- [x] Soho's streets and crowds, with its own locals. Each area only needs a list of who lives there: see `soho-people.ts`.
 - [ ] Trains between areas he has already walked to, for a small fare.
 
 ### Things to do
@@ -152,7 +152,9 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [ ] New baddie: Donald Grump.
 - [ ] New job, on the Tube: teaching tourists which side of the escalator to stand on.
 - [ ] Bookings: some pubs are booked up a random number of Sundays ahead, from 1 to 9, picked for each game. Blacklock is the first. He eats elsewhere until his table comes up, and it comes up early if he has nowhere else left to eat.
-- [ ] A Soho quest.
+- [ ] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
+- [ ] A drag queen who takes him in hand. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at.
+- [ ] A Soho quest: get one loud, glorious night past the Soho Silence Society.
 - [ ] The second golden potato, found by solving a puzzle.
 - [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
 

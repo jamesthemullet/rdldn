@@ -71,12 +71,86 @@ const makeHeadwear = ({ headwear }: Person): Piece[] => {
     fold.rotation.z = -0.2;
     return [wrap, fold];
   }
+  if (style === "wig") {
+    // The higher the hair, the closer to Old Compton Street.
+    return [
+      makeMesh(ball, colour, [0, 1.84, -0.14], [0.52, 0.5, 0.44]),
+      makeMesh(ball, colour, [0, 2.12, -0.08], [0.4, 0.27, 0.38]),
+      ...[-0.4, 0.4].map((x) => makeMesh(ball, colour, [x, 1.5, -0.02], [0.16, 0.26, 0.18])),
+      ...[-0.14, 0.14].map((x) => makeMesh(box, "#5ad0e8", [x, 1.88, 0.37], [0.15, 0.06, 0.05])),
+      makeMesh(ball, "#d0203a", [0, 1.59, 0.36], [0.1, 0.04, 0.05]),
+    ];
+  }
+  if (style === "beret") {
+    const beret = makeMesh(ball, colour, [0.08, 2.1, -0.04], [0.5, 0.15, 0.48]);
+    beret.rotation.z = -0.2;
+    return [beret];
+  }
+  if (style === "veil") {
+    return [
+      makeMesh(tube(0.3, 0.32), "#f2d25a", [0, 2.18, -0.04], [1, 0.1, 1]),
+      makeMesh(box, colour, [0, 1.62, -0.44], [0.8, 1.1, 0.05]),
+    ];
+  }
   return [
     makeMesh(ball, colour, [0, 2.06, -0.02], [0.46, 0.2, 0.46]),
     makeMesh(box, colour, [0, 2.02, 0.42], [0.5, 0.06, 0.28]),
   ];
 };
 
+const makeOver = ({ over, build = 1 }: Person): Piece[] => {
+  if (!over) return [];
+  const { style, colour } = over;
+  if (style === "hiVis") {
+    return [
+      makeMesh(tube(0.35, 0.43), colour, [0, 1.02, 0], [build, 0.66, 1.02]),
+      ...[0.86, 1.12].map((y) => makeMesh(tube(0.4, 0.42), "#e8ecee", [0, y, 0], [build, 0.07, 1.04])),
+    ];
+  }
+  if (style === "sash") {
+    return [0.4, -0.4].map((z) => {
+      const sash = makeMesh(box, colour, [0, 1.04, z], [0.16, 0.86, 0.05]);
+      sash.rotation.z = z > 0 ? 0.6 : -0.6;
+      return sash;
+    });
+  }
+  // Feathers, all the way round and down both sides.
+  const round = Array.from({ length: 10 }, (_, i): Vec => {
+    const angle = (i / 10) * Math.PI * 2;
+    return [Math.sin(angle) * 0.38 * build, 1.4, Math.cos(angle) * 0.36];
+  });
+  const ends = [-0.24, 0.24].flatMap((x) => [1.2, 1, 0.8].map((y): Vec => [x, y, 0.4]));
+  return [...round, ...ends].map((at) => makeMesh(ball, colour, at, [0.14, 0.13, 0.14]));
+};
+
+const makeHeld = ({ holds, build = 1 }: Person): Piece[] => {
+  const x = 0.36 * build + 0.1;
+  if (holds === "phone") return [makeMesh(box, DARK, [x, 1.28, 0.5], [0.16, 0.28, 0.04]), makeMesh(box, "#a8e0f0", [x, 1.28, 0.475], [0.13, 0.23, 0.02])];
+  if (holds === "clipboard") {
+    return [
+      makeMesh(box, "#7a4a24", [x - 0.08, 1.24, 0.52], [0.42, 0.54, 0.04]),
+      makeMesh(box, "#f7f5ee", [x - 0.08, 1.22, 0.55], [0.34, 0.44, 0.02]),
+      makeMesh(box, STEEL, [x - 0.08, 1.49, 0.54], [0.18, 0.06, 0.06]),
+    ];
+  }
+  if (holds === "fan") {
+    return [-0.8, -0.4, 0, 0.4, 0.8].map((lean, i) => {
+      const blade = makeMesh(box, i % 2 === 0 ? "#f05aa8" : "#f2d25a", [x + Math.sin(lean) * 0.2, 1.2 + Math.cos(lean) * 0.2, 0.5], [0.13, 0.4, 0.02]);
+      blade.rotation.z = -lean;
+      return blade;
+    });
+  }
+  if (holds === "cocktail") {
+    return [
+      makeMesh(tube(0.17, 0.02), "#f07a9a", [x, 1.36, 0.48], [1, 0.18, 1]),
+      makeMesh(box, "#e8f4f6", [x, 1.2, 0.48], [0.03, 0.18, 0.03]),
+      makeMesh(ball, "#7ac04a", [x, 1.47, 0.48], [0.05, 0.05, 0.05]),
+    ];
+  }
+  return [];
+};
+
+const LETS_HAIR_SHOW = ["cap", "beret", "veil"];
 const makeHead = (person: Person): Piece[] => {
   const { skin, hair, beard, glasses, headwear } = person;
   return [
@@ -86,8 +160,7 @@ const makeHead = (person: Person): Piece[] => {
       ...(glasses ? [makeMesh(lens, DARK, [x, 1.78, 0.43])] : []),
     ]),
     ...(beard ? [makeMesh(ball, hair.colour, [0, 1.55, 0.14], [0.3, 0.2, 0.28])] : []),
-    // Neither of these leaves any hair showing.
-    ...(headwear && headwear.style !== "cap" ? [] : makeHair(person)),
+    ...(headwear && !LETS_HAIR_SHOW.includes(headwear.style) ? [] : makeHair(person)),
     ...makeHeadwear(person),
   ];
 };
@@ -169,13 +242,15 @@ export type PersonModel = {
 };
 
 export const makePerson = (person: Person): PersonModel => {
-  const { top, build = 1, height = 1, old, aid, drink } = person;
+  const { top, build = 1, height = 1, old, aid, drink, holds } = person;
   const isSeated = aid === "wheelchair";
   const glassAt: Vec = [0.36 * build + 0.1, 1.26, 0.5];
   const upper = [
     makeMesh(tube(0.32, 0.4), top, [0, 0.99, 0], [build, 0.86, 1]),
     ...makeHead(person),
-    ...makeArm(person, 1, Boolean(drink)),
+    ...makeOver(person),
+    ...makeHeld(person),
+    ...makeArm(person, 1, Boolean(drink ?? holds)),
     ...makeArm(person, -1, aid === "stick" || aid === "guideDog"),
     ...(drink ? [makeMesh(tube(0.15, 0.12), drink === "pint" ? "#f3c65a" : "#c9e07a", glassAt, [1, 0.4, 1])] : []),
   ];
