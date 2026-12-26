@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Crowd, createCrowd, createStanders } from "./crowd";
-import { CHATS, EVENT_MUTTERINGS, LOCAL_MUTTERINGS, type Locality, MUTTERINGS } from "./dialogue";
+import { CHATS, EVENT_MUTTERINGS, LOCAL_MUTTERINGS, type Locality, MUTTERINGS, SOHO_LINES } from "./dialogue";
 import { createOverheard, localityOf, type Overheard, parseSaid, stepOverheard } from "./overheard";
 
 const { christmas = [], halloween = [] } = EVENT_MUTTERINGS;
@@ -83,6 +83,7 @@ describe("overhearing people", () => {
     ["primrose-hill", -64, -20],
     ["regents-park", -58, 12],
     ["heath", -30, -56],
+    ["soho", 96, 250],
   ])("hears local talk in %s", (id, x, z) => {
     expect(localityOf({ x, z })).toBe(id);
     const lines = listen(createOverheard(), [{ ...near(), x, z }], 60, { x, z });
@@ -106,6 +107,7 @@ describe("overhearing people", () => {
   });
 
   it("keeps every line short enough for a speech bubble", () => {
-    for (const line of [...MUTTERINGS, ...Object.values(LOCAL_MUTTERINGS).flat(), ...Object.values(EVENT_MUTTERINGS).flat(), ...CHATS.flat()]) expect(line.length).toBeLessThan(75);
+    const soho = Object.values(SOHO_LINES).flatMap(({ mutterings, chats }) => [...mutterings, ...chats.flat()]);
+    for (const line of [...soho, ...MUTTERINGS, ...Object.values(LOCAL_MUTTERINGS).flat(), ...Object.values(EVENT_MUTTERINGS).flat(), ...CHATS.flat()]) expect(line.length).toBeLessThan(75);
   });
 });

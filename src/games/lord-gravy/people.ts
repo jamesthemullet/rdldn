@@ -19,12 +19,16 @@ export type Person = {
   old?: boolean;
   beard?: boolean;
   glasses?: boolean;
-  headwear?: { style: "headscarf" | "turban" | "cap"; colour: string };
+  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil"; colour: string };
+  /** Worn on top of everything else. */
+  over?: { style: "sash" | "boa" | "hiVis"; colour: string };
+  /** In the hand that would have a drink in it. */
+  holds?: "phone" | "clipboard" | "fan" | "cocktail";
   aid?: "wheelchair" | "stick" | "guideDog";
   drink?: "pint" | "juice";
 };
 
-const SKIN = {
+export const SKIN = {
   pale: "#f3cfb3",
   light: "#e3ad85",
   olive: "#c98d62",
@@ -32,7 +36,7 @@ const SKIN = {
   dark: "#7a4a2c",
   deep: "#54321f",
 };
-const HAIR = {
+export const HAIR = {
   black: "#1f1613",
   brown: "#4a2a12",
   blonde: "#d9b25c",
@@ -40,8 +44,8 @@ const HAIR = {
   grey: "#a9a6a0",
   white: "#ece8df",
 };
-const DENIM = "#34496b";
-const BLACK = "#26262c";
+export const DENIM = "#34496b";
+export const BLACK = "#26262c";
 const ARSENAL = { top: "#d2272f", sleeves: "#f4efe4" };
 
 /** Forgets the sun cream every summer. */
@@ -379,7 +383,7 @@ export const PUNK_LOOKS: Person[] = [
   },
 ];
 
-const passerBy = (
+export const passerBy = (
   skin: string,
   [style, colour]: [Hair, string],
   top: string,

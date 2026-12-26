@@ -1034,6 +1034,14 @@ export const LOCAL_MUTTERINGS = {
     "“A goose has got my sandwich. I’m not going back for it.”",
     "“You can’t have a barbecue here. I asked. Then I cried.”",
   ],
+  soho: [
+    "“Everything’s opening soon. It’s been opening soon since Easter.”",
+    "“I came here for one drink in 1987.”",
+    "“That was a legendary nightclub. It’s a salad now.”",
+    "“You can get anything in Soho, except a seat.”",
+    "“Is this a queue or is it art?”",
+    "“I’ve just been charged a cover charge for a doorway.”",
+  ],
   heath: [
     "“I swam in the ponds. I can’t feel anything below the eyebrows.”",
     "“We’ve been lost on the Heath since breakfast. Tuesday’s breakfast.”",
@@ -1076,6 +1084,112 @@ export const EVENT_MUTTERINGS: Partial<Record<EventId, string[]>> = {
     "“He’s never let anyone else light them. That’s why he’s got no fence.”",
   ],
 };
+/**
+ * What each sort of person in Soho says to themselves, or at Lord Gravy, and what two of them say to each
+ * other. The drag queens and the gay men get the jokes. They are never the joke, and he usually is.
+ */
+export const SOHO_LINES = {
+  drag: {
+    mutterings: [
+      "“Nice crown, love. Did it come with a burger?”",
+      "“Is that a cape, or did you lose a fight with some curtains?”",
+      "“Put the ladle away, darling. Buy me a drink first.”",
+      "“Brown? With GOLD? Who hurt you, sweetheart?”",
+      "“I’m not late, darling. Everybody else was early and ugly.”",
+      "“I’ve got tights older than you, and they’ve had more fun.”",
+      "“You’ve something on your chin, love. Oh. It’s another chin.”",
+      "“That’s the biggest spoon I’ve seen since my second husband.”",
+    ],
+    chats: [
+      ["“Is he a king?”", "“Babe, I’ve met queens. That’s a buffet.”"],
+      ["“Does my wig look too big?”", "“There’s no such thing. Get in the lift sideways.”"],
+      ["“What time are you on?”", "“When they’ve suffered enough.”"],
+      ["“He’s got gravy on his cape.”", "“That’s the only thing holding it together.”"],
+    ],
+  },
+  gay: {
+    mutterings: [
+      "“Love the crown. Hate everything under it.”",
+      "“One drink, I said. That was Friday.”",
+      "“He’s wearing gravy. Not the colour. Actual gravy.”",
+      "“I came out for brunch. I also came out in 1998.”",
+      "“That’s not a gym bag. It’s emergency sequins.”",
+      "“My ex is in there. And there. And behind that bar.”",
+      "“Somebody take that man to a mirror.”",
+      "“It’s not a phase, Mum. It’s a jumpsuit.”",
+    ],
+    chats: [
+      ["“Is that a look?”", "“It’s a cry for help with a ladle.”"],
+      ["“Shall we have a quiet one?”", "“Shall we have a WHAT?”"],
+      ["“Would you?”", "“I’d hose him down first.”"],
+      ["“Who’s that waving?”", "“My husband. Keep walking.”"],
+    ],
+  },
+  theatre: {
+    mutterings: [
+      "“I’m resting. Since 2004.”",
+      "“I was third sheep from the left. People WEPT.”",
+      "“I don’t order a sandwich, darling. I DELIVER it.”",
+      "“My Hamlet was four hours long. The audience wasn’t.”",
+      "“That man has PRESENCE. Or is it onions?”",
+      "“And that’s when I said, ‘THIS is my light!’ It was a fridge.”",
+    ],
+    chats: [
+      ["“You were MARVELLOUS.”", "“I was the understudy. For a door.”"],
+      ["“Did you cry?”", "“I saw the ticket price and sobbed.”"],
+      ["“What’s my motivation?”", "“The last train’s at ten.”"],
+    ],
+  },
+  media: {
+    mutterings: [
+      "“Let’s have a quick catch-up about the catch-up.”",
+      "“I love it. Could it be completely different?”",
+      "“We’re not an agency. We’re a feeling.”",
+      "“It’s gravy, but for people who hate gravy.”",
+      "“I’ll circle back. I’ve been circling since March.”",
+      "“Who’s the guy with the ladle? Is he a brand?”",
+    ],
+    chats: [
+      ["“Can we take this offline?”", "“We’re in a park.”"],
+      ["“What if the logo was a smell?”", "“You’re a genius. Beef.”"],
+      ["“Let’s touch base.”", "“Please don’t touch my base.”"],
+    ],
+  },
+  hen: {
+    mutterings: [
+      "“WHERE’S KAREN? WE’VE LOST KAREN!”",
+      "“The map says we’re in Bath.”",
+      "“Is he the stripper? He’s brought a LADLE!”",
+      "“Everyone stay together! Where’s everyone?”",
+      "“I’ve cried twice and it’s not even two o’clock.”",
+    ],
+    chats: [
+      ["“Which way’s the bar?”", "“Which way’s DOWN?”"],
+      ["“I LOVE you.”", "“We met on the train.”"],
+      ["“Have you got the bride?”", "“I thought YOU had the bride.”"],
+    ],
+  },
+  society: {
+    mutterings: [
+      "“I make that forty-one decibels. Somebody LAUGHED.”",
+      "“We’ve objected to the pigeons. They were cooing.”",
+      "“I come in from Surrey specially, to be kept awake.”",
+      "“Is that fun? It looks like fun. Write it down.”",
+      "“This was a nice quiet area. In 1640.”",
+      "“I don’t LIVE here. That’s not the point. Shh.”",
+      "“No music after noon. No noon, ideally.”",
+      "“Is that ladle LICENSED?”",
+    ],
+    chats: [
+      ["“Somebody’s enjoying a sandwich.”", "“Outside? With his MOUTH?”"],
+      ["“Do any of us actually live in Soho?”", "“God, no. It’s far too noisy.”"],
+      ["“What are we against today?”", "“Chairs.”"],
+      ["“I heard a saxophone.”", "“Sit down. Breathe. Did it see you?”"],
+    ],
+  },
+} satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
+export type SohoLocal = keyof typeof SOHO_LINES;
+
 /** Said by two people who have stopped for a chat: a line, and what comes back. */
 export const CHATS: [string, string][] = [
   ["“I’ve started a podcast.”", "“I’m so sorry.”"],
@@ -1190,6 +1304,7 @@ export const QUIPS = {
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  shushed: ["“SHHHH! There’s a FORM for that!”", "“Forty-three decibels! I’m WRITING TO SOMEBODY!”", "“Is that a PERCUSSION INSTRUMENT, sir?”"],
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],

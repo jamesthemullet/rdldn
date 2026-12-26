@@ -22,6 +22,18 @@ const makeHut = () => {
   return hut;
 };
 
+const RAINBOW = ["#e23b3b", "#f08a2f", "#f2d23a", "#3fa85a", "#3a6ad0", "#8a4ab8"];
+/** Hung in dips, about as high as the first-floor windows. One draw call for each colour. */
+const makeBunting = (strings: NonNullable<District["bunting"]>) => {
+  const flags = strings.flatMap(({ minX, maxX, z }) =>
+    Array.from({ length: Math.floor((maxX - minX) / 0.8) }, (_, i): Vec => [minX + i * 0.8, 3.9 - Math.sin(((i % 13) / 13) * Math.PI) * 0.6, z])
+  );
+  const flag = new THREE.ConeGeometry(0.3, 0.6, 3).rotateX(Math.PI);
+  return RAINBOW.map((colour, i) =>
+    copies(flag, colour, flags.filter((_, n) => n % RAINBOW.length === i).map((at) => ({ at, size: [1, 1, 0.2] as Vec })))
+  );
+};
+
 export type DistrictModel = {
   root: THREE.Group;
   /** Big enough to be worth not drawing when he is nowhere near it. */
@@ -31,7 +43,7 @@ export type DistrictModel = {
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, bunting = [] }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -56,7 +68,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
       .filter(({ x, z }) => !roads.across.some((road) => x > road.minX && x < road.maxX && z > road.minZ - 1 && z < road.maxZ + 1))
       .map(({ x, z }) => ({ at: [x, HEIGHTS.road + 0.01, z] as Vec, size: [0.2, 0.02, 1.4] as Vec }))
   );
-  root.add(floor, ...tarmac, ...grass, wood.root, ...scenery, ...makeRoadworks(patches, isOpen), copies(box, "#e9d26a", dashes), ...signs.map(makeSignpost));
+  root.add(floor, ...tarmac, ...grass, wood.root, ...scenery, ...makeRoadworks(patches, isOpen), copies(box, "#e9d26a", dashes), ...signs.map(makeSignpost), ...(bunting.length > 0 ? makeBunting(bunting) : []));
   // None of it ever moves, so work out where it all goes once and not for every frame.
   root.updateMatrixWorld(true);
   root.traverse((thing) => {

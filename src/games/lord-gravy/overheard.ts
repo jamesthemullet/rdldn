@@ -1,7 +1,7 @@
 // Snatches of conversation from the people he passes. No graphics in here, so all of it can be tested.
 import { type Block, CANAL, type Point } from "./camden";
 import type { Crowd, Walker } from "./crowd";
-import { CHATS, LOCAL_MUTTERINGS, type Locality, MUTTERINGS } from "./dialogue";
+import { CHATS, LOCAL_MUTTERINGS, type Locality, MUTTERINGS, SOHO_LINES } from "./dialogue";
 
 const EARSHOT = 5;
 /** Once somebody is talking he can hear them from a little further off. */
@@ -9,6 +9,8 @@ const OUT_OF_EARSHOT = 8;
 const LINE_SECONDS = 3.2;
 const FESTIVE_CHANCE = 0.6;
 const LOCAL_CHANCE = 0.55;
+/** Anybody with a kind mostly talks like one. */
+const IN_CHARACTER_CHANCE = 0.85;
 
 /** The first one he is in counts, so the small ones come before the High Street that runs past them. */
 const LOCALITIES: (Block & { id: Locality })[] = [
@@ -17,6 +19,7 @@ const LOCALITIES: (Block & { id: Locality })[] = [
   { id: "primrose-hill", x: -61, z: -20, w: 30, d: 32 },
   { id: "regents-park", x: -61, z: 20, w: 30, d: 32 },
   { id: "heath", x: -46.5, z: -56, w: 59, d: 28 },
+  { id: "soho", x: 97.5, z: 261, w: 105, d: 106 },
   { id: "high-street", x: 0, z: -17, w: 16, d: 106 },
 ];
 /** What people round here talk about, or null on the back streets. */
@@ -85,14 +88,17 @@ export const stepOverheard = (
     .sort((a, b) => distance(a, player) - distance(b, player));
   if (!speaker) return;
   if (speaker.friend) {
-    const line = pickNew(heard, CHATS.map(([opener]) => opener), random);
-    const answer = CHATS.find(([opener]) => opener === line)?.[1] ?? "";
+    // Two of a kind have plenty to say to each other.
+    const chats = speaker.kind && speaker.kind === speaker.friend.kind ? SOHO_LINES[speaker.kind].chats : CHATS;
+    const line = pickNew(heard, chats.map(([opener]) => opener), random);
+    const answer = chats.find(([opener]) => opener === line)?.[1] ?? "";
     heard.now = { speaker, line, left: LINE_SECONDS };
     heard.reply = { speaker: speaker.friend, line: answer };
     return;
   }
   const place = localityOf(speaker);
   const pickLine = () => {
+    if (speaker.kind && random() < IN_CHARACTER_CHANCE) return pickNew(heard, SOHO_LINES[speaker.kind].mutterings, random);
     if (eventLines && random() < FESTIVE_CHANCE) return pickNew(heard, eventLines, random);
     if (place && random() < LOCAL_CHANCE) return pickNew(heard, LOCAL_MUTTERINGS[place], random);
     return pickNew(heard, MUTTERINGS, random);

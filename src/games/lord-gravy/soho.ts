@@ -2,6 +2,7 @@
 // buildings, with one standing wherever a pub will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { AREAS, HAMPSTEAD_ROAD, type Patch } from "./london";
+import { SOHO_TOWN } from "./soho-people";
 
 /** A part of London that isn't built until he gets near it. */
 export type District = {
@@ -18,6 +19,8 @@ export type District = {
   parks: Patch[];
   trees: Point[];
   signs: Interactable[];
+  /** Strings of little flags over the street. */
+  bunting?: { minX: number; maxX: number; z: number }[];
 };
 
 const WALLS = ["#b5604a", "#d8cba0", "#8a6f9e", "#c98a6a", "#6a86a8", "#e3b7a0", "#7f9a6a", "#a5673d", "#e4ddcf", "#5f8f86"];
@@ -125,12 +128,17 @@ const soho: District = {
     { id: "soho", x: 72.6, z: 215.6, label: "Welcome to Soho", verb: "Read" },
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
+  // Along Old Compton Street, as if it needed telling.
+  bunting: [
+    { minX: 72, maxX: 124, z: 256.4 },
+    { minX: 72, maxX: 124, z: 261.6 },
+  ],
 };
 
 export const DISTRICTS = [hampsteadRoad, soho];
 
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
-export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...soho.trees.map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
+export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
 /** Peas get everywhere. */
 export const SOHO_PEA_HOMES: Point[] = [

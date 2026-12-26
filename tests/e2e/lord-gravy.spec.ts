@@ -241,6 +241,17 @@ test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {
+  await startWith({ x: 89, z: 221, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  // They wait for a gap in the conversation, so it can take a few goes.
+  await expect(async () => {
+    await page.keyboard.press("Space");
+    await expect(page.locator("#quip")).toHaveText(/SHHHH|decibels|PERCUSSION/, { timeout: 500 });
+  }).toPass({ timeout: 20_000 });
+});
+
 test("the streets can be drawn in every season and during every event", async ({ page }) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
