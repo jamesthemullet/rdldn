@@ -144,9 +144,9 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 Moved up from the expansions by James. **Do this before the rest of Chunk 2**, and don't wait for Soho's 🛑 boxes.
 
 - [x] Put it on the map, from the real coordinates, with the walk there. It's in `london.ts` and [the picture](./docs/ideas/lord-gravy-london-map.svg).
-- [ ] The walk and the streets: Oxford Street carries on west to Marble Arch, then Bayswater Road beside Hyde Park. Portobello Road, with its market, pastel houses and its own locals.
+- [x] The walk and the streets: Oxford Street carries on west to Marble Arch, then Bayswater Road beside Hyde Park. Portobello Road, with its market, pastel houses and its own locals.
 - [ ] The first five pubs: The Duke of Wellington (8.40, then 7.71 in 2025), The Mall Tavern (7.99), The Cock & Bottle (7.11), The Prince Bonaparte (7.09) and The Hillgate (7.06). Its other pubs stay in the expansions.
-- [ ] 🛑 James decides whether this replaces King's Cross and Islington in the first release, or is extra. It's extra until he says.
+- [x] 🛑 James decides whether this replaces King's Cross and Islington in the first release, or is extra. It's extra: he wants everything.
 - [ ] 🛑 James reads the new words and plays it.
 
 ## Chunk 2: Soho (17 pubs)
@@ -185,6 +185,33 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [ ] 🛑 James plays the chunk and agrees to carry on.
 - [ ] 🛑 Friends test: about five people who haven't seen it play from the start with no help. Write down where they get stuck and what makes them laugh.
 - [ ] Fix what the friends test finds.
+
+## Livelier walks between areas
+
+James finds the walks a bit quiet. These are ideas, not promises: pick one or two for each walk, and leave some quiet stretches so that the busy bits feel busy. None of them should stop him getting where he's going.
+
+**Any walk**
+- [ ] Small things that happen now and then, and never the same one twice running: a dropped roast potato rolling downhill, a pigeon stealing his crown, a marathon coming the other way, a man who needs help with a sofa.
+- [ ] A busker who only knows one song, and changes the words to be about whatever Lord Gravy did last.
+
+**Hampstead Road**
+- [ ] Roadworks with one man digging and nine watching. Lord Gravy can become the tenth, for £2 a minute, until somebody asks him a question.
+- [ ] A bus replacement bus replacement service.
+
+**Oxford Street**
+- [ ] Go inside an American sweet shop. Nobody has ever bought anything. He tries, and the whole shop panics.
+- [ ] A golden ladle in a closing down sale. It's £500, then £5, then £500 again when he gets his money out.
+- [ ] Get from one end to the other without being handed a leaflet.
+
+**Marble Arch to Bayswater Road** (the quietest, so do this one first)
+- [ ] A rival at Speakers' Corner, who thinks gravy should go on the side. A shouting match: pick the best line each time, and the crowd moves to whoever is winning.
+- [ ] Rickshaws covered in pink fur, playing terrible music. A quick lift to Notting Hill, at a price that changes when he gets there.
+
+**Hyde Park**
+- [ ] The swan with a criminal record. It guards the path beside the pond, and can only be paid off in Yorkshire pudding.
+- [ ] Pedalos on the pond, shaped like gravy boats. Race one.
+- [ ] Deckchairs: sit down for a rest, and a man appears from nowhere wanting £3.
+- [ ] Winter Wonderland every December, where a sausage costs more than a roast.
 
 ## Better graphics
 

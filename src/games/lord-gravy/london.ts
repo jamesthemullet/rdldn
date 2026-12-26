@@ -154,15 +154,25 @@ export const HAMPSTEAD_ROAD: Patch[] = [
   { minX: 68, maxX: 82, minZ: 143, maxZ: 210 },
 ];
 
+/** Along Oxford Street, down past Marble Arch, then west again beside Hyde Park. It bends more than the real one. */
+export const BAYSWATER_ROAD: Patch[] = [
+  { minX: -78, maxX: 46, minZ: 205, maxZ: 218 },
+  { minX: -78, maxX: -62, minZ: 205, maxZ: 307 },
+  { minX: -152, maxX: -62, minZ: 291, maxZ: 336 },
+];
+
 /** Everywhere that has been built so far. */
 export const OPEN_GROUND: Patch[] = [
   BOUNDS,
   ...HAMPSTEAD_ROAD,
-  ...AREAS.filter(({ id }) => id === "soho").flatMap(({ patches }) => patches),
+  ...BAYSWATER_ROAD,
+  ...AREAS.filter(({ id }) => id === "soho" || id === "notting-hill").flatMap(({ patches }) => patches),
 ];
 
 /** Well past the edges of the map, so that nothing is seen turning up. */
 const SOHO_ENDS: [number, number] = [6, 189];
+/** Oxford Street goes on to Marble Arch, and then somewhere that he can't. */
+const OXFORD_STREET_ENDS: [number, number] = [-140, 189];
 /**
  * Oxford Street, which is mostly buses, with a crossing on the way in and another at the far end. Then the one
  * back street that anybody still drives down, now and then. The rest of Soho belongs to its people.
@@ -172,9 +182,19 @@ export const SOHO_ROADS: Road[] = [
     minZ: 209.5,
     maxZ: 213.5,
     crossings: [75, 127].map((x) => ({ x, halfWidth: 2.4 })),
-    flow: { mix: [["bus", 60], ["cab", 25], ["cyclist", 10], ["van", 5]], every: [3.5, 7], ends: SOHO_ENDS },
+    flow: { mix: [["bus", 60], ["cab", 25], ["cyclist", 10], ["van", 5]], every: [3.5, 7], ends: OXFORD_STREET_ENDS },
   },
   { minZ: 290, maxZ: 294, crossings: [], flow: { mix: [["car", 55], ["cab", 45]], every: [45, 100], ends: SOHO_ENDS } },
+];
+/** Oxford Street again, which Soho looks after, and Bayswater Road, which turns into Notting Hill Gate. */
+export const WEST_ROADS: Road[] = [
+  SOHO_ROADS[0],
+  {
+    minZ: 297,
+    maxZ: 301,
+    crossings: [-204, -161, -70].map((x) => ({ x, halfWidth: 2.4 })),
+    flow: { mix: [["car", 35], ["bus", 30], ["cab", 20], ["cyclist", 10], ["van", 5]], every: [6, 12], ends: [-292, -8] },
+  },
 ];
 
 export const isInside = ({ x, z }: Point, { minX, maxX, minZ, maxZ }: Patch) => x > minX && x < maxX && z > minZ && z < maxZ;

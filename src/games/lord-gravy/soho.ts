@@ -26,6 +26,11 @@ export type District = {
   /** Anybody worth talking to, who gets an arrow but not a post. */
   people?: Interactable[];
   /** Strings of little flags over the street. */
+  /** Market stalls, and the odd bit of water. */
+  stalls?: Block[];
+  ponds?: Patch[];
+  /** The middle of Marble Arch. */
+  arch?: Point;
   bunting?: { minX: number; maxX: number; z: number }[];
 };
 
@@ -33,7 +38,7 @@ const WALLS = ["#b5604a", "#d8cba0", "#8a6f9e", "#c98a6a", "#6a86a8", "#e3b7a0",
 const ROOFS = ["#5b5d63", "#6b6e75", "#55575d"];
 type Plot = Block & Partial<Building>;
 /** Different colours and heights, so that a row of them looks like London and not a barracks. */
-const build = (plots: Plot[]): Building[] =>
+export const build = (plots: Plot[]): Building[] =>
   plots.map((plot, i) => ({ h: 4.5 + ((i * 7) % 4) * 0.5, wall: WALLS[(i * 3) % WALLS.length], roof: ROOFS[i % ROOFS.length], ...plot }));
 const TUBE = { h: 4, wall: "#8c1c13" };
 

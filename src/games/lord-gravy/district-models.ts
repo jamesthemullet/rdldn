@@ -1,8 +1,9 @@
 // Draws one of the DISTRICTS, from nothing but its plan.
 import * as THREE from "three";
-import type { Point } from "./camden";
+import type { Block, Point } from "./camden";
 import { isInside, OPEN_GROUND } from "./london";
 import { type BuildingModel, ball, box, copies, flat, HEIGHTS, makeBuilding, makeMarker, makeRoadworks, makeSignpost, makeTrees, paint, part, SEASONS, type Vec } from "./models";
+import { ARCH_LEGS } from "./notting-hill";
 import type { Season } from "./seasons";
 import { type District, SOHO_SQUARE, SQUARE_HUT } from "./soho";
 
@@ -34,6 +35,34 @@ const makeBunting = (strings: NonNullable<District["bunting"]>) => {
   );
 };
 
+const AWNINGS = ["#d2372f", "#2f7a5a", "#e0a030", "#3a6ab0"];
+/** All of the same colour are one draw call. */
+const makeStalls = (stalls: Block[]) => {
+  const some = (i: number) => stalls.filter((_, n) => n % AWNINGS.length === i);
+  return [
+    copies(box, "#8a5a30", stalls.map(({ x, z, w, d }) => ({ at: [x, 0.45, z] as Vec, size: [w, 0.9, d] as Vec }))),
+    copies(box, "#5a3a20", stalls.flatMap(({ x, z, w, d }) => [-1, 1].map((end) => ({ at: [x, 1.2, z + end * (d / 2 - 0.08)] as Vec, size: [w * 0.8, 2.2, 0.1] as Vec })))),
+    copies(ball, "#d8b45f", stalls.flatMap(({ x, z }) => [-0.7, 0, 0.7].map((along) => ({ at: [x, 1, z + along] as Vec, size: [0.3, 0.22, 0.24] as Vec })))),
+    ...AWNINGS.map((colour, i) => copies(box, colour, some(i).map(({ x, z, w, d }) => ({ at: [x, 2.35, z] as Vec, size: [w + 0.2, 0.12, d + 0.2] as Vec })))),
+    copies(box, "#f7f3ea", stalls.flatMap(({ x, z, w, d }) => [-0.3, 0.3].map((part) => ({ at: [x, 2.37, z + part * d] as Vec, size: [w + 0.22, 0.12, d * 0.18] as Vec })))),
+  ];
+};
+
+const makeArch = ({ x, z }: Point) => {
+  const arch = new THREE.Group();
+  arch.position.set(x, 0, z);
+  const marble = paint("#f2efe8");
+  const shade = paint("#d8d3c6");
+  arch.add(
+    ...ARCH_LEGS.map((out) => part(box, marble, [out, 1.9, 0], [1.4, 3.8, 2.4])),
+    part(box, marble, [0, 4.6, 0], [12.8, 1.6, 2.6]),
+    part(box, shade, [0, 3.75, 0], [13.1, 0.2, 2.8]),
+    part(box, shade, [0, 5.5, 0], [13.2, 0.25, 2.9]),
+    part(box, marble, [0, 5.9, 0], [6, 0.7, 2.2])
+  );
+  return arch;
+};
+
 export type DistrictModel = {
   root: THREE.Group;
   /** Big enough to be worth not drawing when he is nowhere near it. */
@@ -43,7 +72,7 @@ export type DistrictModel = {
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [] }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], ponds = [], arch }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -56,7 +85,8 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
   const wood = makeTrees(trees);
   const buildings = plans.map(makeBuilding);
   const hut = parks.includes(SOHO_SQUARE) ? [makeHut()] : [];
-  const scenery = [...buildings.map(({ group }) => group), ...hut];
+  const water = ponds.map((pond) => lay("#5aa8c0", pond, HEIGHTS.road + 0.03));
+  const scenery = [...buildings.map(({ group }) => group), ...hut, ...(arch ? [makeArch(arch)] : [])];
 
   // None in front of a building, which is enough to stop anybody.
   const isBlocked = ({ x, z }: Point) => plans.some((plan) => Math.abs(x - plan.x) < plan.w / 2 + 1.3 && Math.abs(z - plan.z) < plan.d / 2 + 1.3);
@@ -68,7 +98,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
       .filter(({ x, z }) => !roads.across.some((road) => x > road.minX && x < road.maxX && z > road.minZ - 1 && z < road.maxZ + 1))
       .map(({ x, z }) => ({ at: [x, HEIGHTS.road + 0.01, z] as Vec, size: [0.2, 0.02, 1.4] as Vec }))
   );
-  root.add(floor, ...tarmac, ...grass, wood.root, ...scenery, ...makeRoadworks(patches, isOpen), copies(box, "#e9d26a", dashes), ...signs.map(makeSignpost), ...(bunting.length > 0 ? makeBunting(bunting) : []));
+  root.add(floor, ...tarmac, ...grass, ...water, ...(stalls.length > 0 ? makeStalls(stalls) : []), wood.root, ...scenery, ...makeRoadworks(patches, isOpen), copies(box, "#e9d26a", dashes), ...signs.map(makeSignpost), ...(bunting.length > 0 ? makeBunting(bunting) : []));
   // None of it ever moves, so work out where it all goes once and not for every frame.
   root.updateMatrixWorld(true);
   root.traverse((thing) => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { START } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
-import { SOHO_LINES } from "./dialogue";
+import { LOCAL_LINES, SOHO_LINES } from "./dialogue";
 import { createOverheard, stepOverheard } from "./overheard";
 import { createGame, resolveCollisions } from "./sim";
 import { SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
@@ -93,7 +93,7 @@ describe("the people of Soho", () => {
       const heard = createOverheard();
       for (let i = 0; i < 40; i += 1) stepOverheard(heard, [stander], stander, 0.1, null, () => 0);
       const { kind = "society" } = stander;
-      expect(heard.now?.line).toBe(SOHO_LINES[kind].chats[0][0]);
+      expect(heard.now?.line).toBe(LOCAL_LINES[kind].chats[0][0]);
     }
   });
 
