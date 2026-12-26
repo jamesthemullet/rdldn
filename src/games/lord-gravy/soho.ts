@@ -1,8 +1,9 @@
 // Hampstead Road, which goes from Camden down to Soho, and Soho itself. Bare for now: streets and plain
 // buildings, with one standing wherever a pub will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
-import { AREAS, HAMPSTEAD_ROAD, type Patch } from "./london";
+import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { SOHO_TOWN } from "./soho-people";
+import { ANITA } from "./strut";
 
 /** A part of London that isn't built until he gets near it. */
 export type District = {
@@ -19,6 +20,8 @@ export type District = {
   parks: Patch[];
   trees: Point[];
   signs: Interactable[];
+  /** Anybody worth talking to, who gets an arrow but not a post. */
+  people?: Interactable[];
   /** Strings of little flags over the street. */
   bunting?: { minX: number; maxX: number; z: number }[];
 };
@@ -76,6 +79,8 @@ const [patch] = area.patches;
 export const SOHO_SQUARE: Patch = { minX: 132, maxX: 148, minZ: 215.5, maxZ: 238 };
 /** The little timbered one in the middle of the square. */
 export const SQUARE_HUT = { x: 140, z: 226.5, w: 3, d: 3 };
+/** The hen party, who will buy anything pink. */
+const HENS: Interactable = { id: "hens", x: 113, z: 254.8, label: "A hen party", verb: "Talk" };
 const soho: District = {
   id: "soho",
   patches: [patch],
@@ -95,7 +100,7 @@ const soho: District = {
       { minX: 5, maxX: 190, minZ: 308.5, maxZ: 312.5 },
     ],
   },
-  gaps: [],
+  gaps: SOHO_ROADS.map(({ minZ, maxZ }) => ({ minX: patch.minX - 1, maxX: patch.maxX + 1, minZ, maxZ })),
   buildings: build([
     // The pubs, before anybody has opened them.
     ...Object.values(area.pubs).map(({ x, z }) => ({ x, z, w: 10, d: 8 })),
@@ -128,6 +133,7 @@ const soho: District = {
     { id: "soho", x: 72.6, z: 215.6, label: "Welcome to Soho", verb: "Read" },
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
+  people: [ANITA, HENS],
   // Along Old Compton Street, as if it needed telling.
   bunting: [
     { minX: 72, maxX: 124, z: 256.4 },
@@ -140,6 +146,7 @@ export const DISTRICTS = [hampsteadRoad, soho];
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
 export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
+export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);
 /** Peas get everywhere. */
 export const SOHO_PEA_HOMES: Point[] = [
   { x: 40, z: 154 },

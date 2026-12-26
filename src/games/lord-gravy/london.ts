@@ -1,7 +1,7 @@
 // Where everything in the first release goes: one squashed London, in the same units as camden.ts and
 // joined on to it. The areas are built from it one at a time: see OPEN_GROUND for how far that has got.
 // london.test.ts checks it against the real coordinates.
-import { BOUNDS, type Point } from "./camden";
+import { BOUNDS, type Point, type Road } from "./camden";
 
 export type Patch = typeof BOUNDS;
 type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster";
@@ -146,6 +146,22 @@ export const OPEN_GROUND: Patch[] = [
   BOUNDS,
   ...HAMPSTEAD_ROAD,
   ...AREAS.filter(({ id }) => id === "soho").flatMap(({ patches }) => patches),
+];
+
+/** Well past the edges of the map, so that nothing is seen turning up. */
+const SOHO_ENDS: [number, number] = [6, 189];
+/**
+ * Oxford Street, which is mostly buses, with a crossing on the way in and another at the far end. Then the one
+ * back street that anybody still drives down, now and then. The rest of Soho belongs to its people.
+ */
+export const SOHO_ROADS: Road[] = [
+  {
+    minZ: 209.5,
+    maxZ: 213.5,
+    crossings: [75, 127].map((x) => ({ x, halfWidth: 2.4 })),
+    flow: { mix: [["bus", 60], ["cab", 25], ["cyclist", 10], ["van", 5]], every: [3.5, 7], ends: SOHO_ENDS },
+  },
+  { minZ: 290, maxZ: 294, crossings: [], flow: { mix: [["car", 55], ["cab", 45]], every: [45, 100], ends: SOHO_ENDS } },
 ];
 
 export const isInside = ({ x, z }: Point, { minX, maxX, minZ, maxZ }: Patch) => x > minX && x < maxX && z > minZ && z < maxZ;

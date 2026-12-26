@@ -1190,6 +1190,88 @@ export const SOHO_LINES = {
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type SohoLocal = keyof typeof SOHO_LINES;
 
+const ANITA_NAME = "Anita Basting";
+/** She gets the laughs. He is what she's laughing at. */
+export const ANITA_MEETS: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“Well, well. A king. I’ve sat on better thrones in a service station.”",
+    "“Anita Basting, darling. And I do, since you ask. Twice on Sundays.”",
+    "“Brown hat, brown cape, brown spoon. You’re not a king, you’re a cowpat with ambition.”",
+    "“I’m taking you in hand. Don’t look so excited, it’s an expression.”",
+  ],
+};
+export const ANITA_BOA: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“There. My second-best boa. It’s been round some of the finest necks in London, and one or two ankles.”",
+    "“Now you’re a gravy stain with somewhere to be. Keith! Doesn’t he look nearly washed?”",
+    "“Come back when you’re ready to learn to walk. At the moment you move like a wardrobe being delivered.”",
+  ],
+};
+export const ANITA_STRUT: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“Down Old Compton Street, all the way to the far end, and back to me. Head up. Bum out. Ladle wherever you like.”",
+    "“And don’t STOP. Stand still in Soho and you’re a bollard. People will chain things to you.”",
+    "“It’s longer than it looks, darling. I say that to all the boys, and this time it’s true.”",
+  ],
+};
+export const ANITA_NO_BOATS: Conversation = {
+  speaker: ANITA_NAME,
+  lines: ["“Not while you’re holding that. I’ve been caught out by a man with a full jug before.”"],
+};
+export const ANITA_VERDICTS = {
+  stopped: {
+    speaker: ANITA_NAME,
+    lines: ["“You STOPPED! I’ve had more movement out of a jacket potato. Go and stand over there and think about your hips.”"],
+  },
+  late: {
+    speaker: ANITA_NAME,
+    lines: ["“Too SLOW, darling. I’ve had whole marriages quicker than that, and I finished those early as well.”"],
+  },
+} satisfies Record<string, Conversation>;
+export const anitaImpressed = (pay: number): Conversation => ({
+  speaker: ANITA_NAME,
+  lines: [
+    "“OH, he can WALK! There isn’t a dry seat in the street!”",
+    "“You’ve got it, darling. I don’t know what it is, but I’d get some cream for it.”",
+    `“Here’s ${money(pay)} from my tips. It’s warm. Don’t ask.”`,
+  ],
+});
+/** One at a time, once she has nothing left to teach him. */
+export const ANITA_LATER: Conversation[] = [
+  "“My door’s always open, darling. Somebody broke the lock, and I married him.”",
+  "“Don’t hug me, you’re damp. Oh, go on then. Ooh. You ARE damp.”",
+  "“Keith wants to know if you’re single. I’ve told him you’re barely a whole one.”",
+  "“I’m planning one LOUD night, if that Silence lot don’t stop it. They’ve already had a word with the wind.”",
+].map((line) => ({ speaker: ANITA_NAME, lines: [line] }));
+export const ANITA_ON_BOA: Conversation = {
+  speaker: ANITA_NAME,
+  lines: [
+    "“Where’s my boa? You SOLD it? To a HEN PARTY? It’ll be in a kebab by midnight.”",
+    "“I’m not angry, darling. It had fleas. I was wondering when you’d notice.”",
+  ],
+};
+const HENS_NAME = "A hen party";
+export const HENS_LOST: Conversation = {
+  speaker: HENS_NAME,
+  lines: ["“Have you seen Karen? She’s about this tall and she’s been sick in a hat.”", "“Ooh, is that a ladle? Is it REAL? Can I hold it?”"],
+};
+export const hensOffer = (price: number): Conversation => ({
+  speaker: HENS_NAME,
+  lines: [
+    "“OH MY GOD, that BOA! The bride NEEDS it! She’s only got a sash and a rash!”",
+    `“We’ll give you ${money(price)}. It’s the kitty. It was for Karen’s taxi, but we’ve lost Karen.”`,
+  ],
+});
+export const HENS_AFTER: Conversation = {
+  speaker: HENS_NAME,
+  lines: ["“She LOVES the boa. She’s sneezed eleven times and she won’t take it off.”"],
+};
+export const strutWay = (hasTurned: boolean) => (hasTurned ? "Strut back to Anita" : "Strut to the far end of Old Compton Street");
+export const strutStatus = (left: number) => `${Math.ceil(left)}s left · Don’t stop!`;
+
 /** Said by two people who have stopped for a chat: a line, and what comes back. */
 export const CHATS: [string, string][] = [
   ["“I’ve started a podcast.”", "“I’m so sorry.”"],
@@ -1304,6 +1386,8 @@ export const QUIPS = {
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],
   tanker: ["A GRAVY TANKER. An actual GRAVY TANKER.", "Six thousand litres of gravy. Lord Gravy weeps."],
   gravyBump: ["Mind the GRAVY!", "“You’ve got some on my shoes.”", "That’ll stain.", "“Is this beef or chicken?”"],
+  boaSold: ["Sold! His neck feels naked.", "Sold. One careful lady owner, and Anita."],
+  turned: ["“And TURN! Ooh, he’s got HIPS!”", "“TURN! Mind that cape, it’s got MOMENTUM!”"],
   shushed: ["“SHHHH! There’s a FORM for that!”", "“Forty-three decibels! I’m WRITING TO SOMEBODY!”", "“Is that a PERCUSSION INSTRUMENT, sir?”"],
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],

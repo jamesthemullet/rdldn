@@ -15,12 +15,20 @@ import {
 } from "./camden";
 import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
-import { createCrowd, createStanders, stepCrowd, thinOut } from "./crowd";
+import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
 import {
   ALL_EGGS,
   ALREADY_ORDERED,
+  ANITA_BOA,
+  ANITA_LATER,
+  ANITA_MEETS,
+  ANITA_NO_BOATS,
+  ANITA_ON_BOA,
+  ANITA_STRUT,
+  ANITA_VERDICTS,
   alreadyEaten,
+  anitaImpressed,
   BENCH_OFFER,
   BIKE_UNLOCKED,
   BLACKBOARD_FACTS,
@@ -48,6 +56,9 @@ import {
   gravyRunWay,
   HAUNTED,
   HECKLES,
+  HENS_AFTER,
+  HENS_LOST,
+  hensOffer,
   INTRO,
   jobDone,
   jobOffer,
@@ -76,6 +87,8 @@ import {
   sameAgain,
   snackOffer,
   squatDeal,
+  strutStatus,
+  strutWay,
   sundaysLater,
   tattooDone,
   tattooOffer,
@@ -85,6 +98,7 @@ import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
+import { SOHO_ROADS } from "./london";
 import { createMeh } from "./meh";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
@@ -112,23 +126,26 @@ import { isLetIn, reputationOf } from "./reputation";
 import { type Season, seasonOf } from "./seasons";
 import {
   BIKE_PRICE,
+  canSellBoa,
   createGame,
   FIERY_SECONDS,
   hireBike,
   MAX_ENERGY,
   parseSave,
   pay,
+  sellBoa,
   sellGranules,
   step,
   toSave,
   type World,
 } from "./sim";
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
-import { SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
-import { SOHO_TOWN } from "./soho-people";
+import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
+import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -148,6 +165,7 @@ const SQUAT_PRICE = 2;
 const SOHO_WAKES = 150;
 /** How close the Soho Silence Society has to be to hear a ladle. */
 const SHUSH_DISTANCE = 6;
+const BOA_PRICE = 12;
 const WORLD: World = {
   start: START,
   solids: [...SOLIDS, ...SOHO_SOLIDS],
@@ -155,7 +173,7 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: NIGHT_BUS_STOPS,
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -217,8 +235,11 @@ const start = () => {
   const crowd = createCrowd();
   const standers = createStanders();
   const sohoCrowd = createCrowd(Math.random, SOHO_TOWN);
+  const oldCompton = createAcross(Math.random, OLD_COMPTON);
   const sohoStanders = createStanders(SOHO_TOWN);
-  const everyone = () => [...crowd, ...standers, ...sohoCrowd, ...sohoStanders];
+  const everyone = () => [...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders];
+  const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
+  const [, backStreet] = sohoTraffic;
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
   const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
@@ -231,6 +252,9 @@ const start = () => {
   let shift: Shift | null = null;
   /** The gravy he is carrying. Not saved: it would only have gone cold. */
   let run: Run | null = null;
+  /** The walking lesson he is in the middle of. */
+  let strut: Strut | null = null;
+  let anitaSays = 0;
   let runsDone = 0;
   /** Sundays his latest roast will take to sleep off. They go by as he leaves the pub. */
   let sundaysAhead = 0;
@@ -623,7 +647,72 @@ const start = () => {
     runsDone += 1;
   };
 
+  const talkToAnita = () => {
+    if (strut) return;
+    if (game.lessons === 0) {
+      const dressUp = () => {
+        game.lessons = 1;
+        talk.open(ANITA_BOA);
+      };
+      talk.open({ ...ANITA_MEETS, action: { label: "Do your worst", run: dressUp } });
+    } else if (game.hasSoldBoa && anitaSays === 0) {
+      talk.open(ANITA_ON_BOA);
+      anitaSays += 1;
+    } else if (game.lessons > 1) {
+      talk.open(ANITA_LATER[anitaSays % ANITA_LATER.length]);
+      anitaSays += 1;
+    } else if (run) talk.open(ANITA_NO_BOATS);
+    else {
+      const go = () => {
+        // She did say walk.
+        game.bikeFor = 0;
+        strut = startStrut();
+      };
+      talk.open({ ...ANITA_STRUT, action: { label: "Strut", run: go } });
+    }
+  };
+
+  const talkToHens = () => {
+    if (strut) return;
+    if (!canSellBoa(game)) {
+      talk.open(game.hasSoldBoa ? HENS_AFTER : HENS_LOST);
+      return;
+    }
+    const sell = () => {
+      sellBoa(game, BOA_PRICE);
+      // So that it's the first thing Anita brings up.
+      anitaSays = 0;
+      sayQuip("boaSold");
+      saveNow();
+    };
+    talk.open({ ...hensOffer(BOA_PRICE), action: { label: `Sell the boa (£${BOA_PRICE})`, run: sell } });
+  };
+
+  const handleStrut = (event: StrutEvent | null) => {
+    if (!event) return;
+    if (event === "turned") {
+      sayQuip("turned");
+      return;
+    }
+    strut = null;
+    if (event !== "done") {
+      talk.open(ANITA_VERDICTS[event]);
+      return;
+    }
+    game.lessons = 2;
+    game.money += STRUT_PAY;
+    talk.open(anitaImpressed(STRUT_PAY));
+  };
+
   const interactOutside = (id: string) => {
+    if (id === "hens") {
+      talkToHens();
+      return;
+    }
+    if (id === "anita") {
+      talkToAnita();
+      return;
+    }
     if (id === "gravy-cook") {
       talkToCook();
       return;
@@ -771,13 +860,14 @@ const start = () => {
       case "swing":
         // Never over the top of what somebody else is saying.
         if (quipLeft > 0 || overheard.now) break;
-        if ([...sohoCrowd, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
+        if ([...sohoCrowd, ...oldCompton, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
           sayQuip("shushed");
           overheard.quietFor = Math.max(overheard.quietFor, QUIP_SECONDS);
         }
         break;
       case "nightBus":
         run = null;
+        strut = null;
         renderer.jumpToPlayer();
         talk.open(nightBus(event.fare, event.by));
         break;
@@ -895,10 +985,11 @@ const start = () => {
       granules: game.granules,
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
-    const goal = run ? gravyRunWay(run.to) : next;
+    const goal = run ? gravyRunWay(run.to) : strut ? strutWay(strut.hasTurned) : next;
     setText(find("objective"), goal);
     find("objective").hidden = shift !== null || goal === "";
-    jobStatus.hidden = !shift && !run;
+    jobStatus.hidden = !shift && !run && !strut;
+    if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : game.nearby;
@@ -942,7 +1033,11 @@ const start = () => {
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
-      if (game.player.z > SOHO_WAKES) stepCrowd(sohoCrowd, game, STEP_SECONDS);
+      if (game.player.z > SOHO_WAKES) {
+        stepCrowd(sohoCrowd, game, STEP_SECONDS, Math.random, [true, true, isStreetClear(backStreet, sohoCrowd)]);
+        stepAcross(oldCompton, game, STEP_SECONDS);
+        if (!talk.isOpen()) for (const road of sohoTraffic) stepTraffic(road, game, sohoCrowd, world, STEP_SECONDS).forEach(handleTraffic);
+      }
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
@@ -951,6 +1046,7 @@ const start = () => {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
+      if (strut && !talk.isOpen()) handleStrut(stepStrut(strut, game, STEP_SECONDS));
       if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
       stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
@@ -973,7 +1069,8 @@ const start = () => {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
       thinOut(sohoCrowd, pace.size, game.player);
-      renderer.draw({ game, quest, crowd: everyone(), traffic, cyclists, run }, dt);
+      thinOut(oldCompton, pace.size / 2, game.player);
+      renderer.draw({ game, quest, crowd: everyone(), traffic: [...traffic, ...sohoTraffic], cyclists, run }, dt);
     }
     updateBubble();
     frames += 1;

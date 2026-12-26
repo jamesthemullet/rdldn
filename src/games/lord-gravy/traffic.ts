@@ -26,8 +26,9 @@ const lanesOf = ({ minZ, maxZ, isNorthbound }: Road) =>
 /** Past the bend in Hampstead Road, so that he can walk all the way down it without seeing where they start. */
 const FAR_SOUTH = 210;
 /** Where they come from and go to, well out of sight. */
-const endsOf = ({ isNorthbound }: Road) =>
-  isNorthbound ? [BOUNDS.minZ - 24, FAR_SOUTH] : [BOUNDS.minX - 24, BOUNDS.maxX + 24];
+const endsOf = ({ isNorthbound, flow }: Road) =>
+  flow?.ends ??
+  (isNorthbound ? [BOUNDS.minZ - 24, FAR_SOUTH] : [BOUNDS.minX - 24, BOUNDS.maxX + 24]);
 /** From the map to the road, or back again. */
 const turned = <P extends Point>({ isNorthbound }: Road, { x, z }: P): Point => (isNorthbound ? { x: z, z: x } : { x, z });
 const BUSES_AT_ONCE = 3;
@@ -107,7 +108,7 @@ export const createTraffic = (road: Road = ROADS[0], i = 0): Traffic => ({
   road,
   vehicles: [],
   clock: (i * 11) % CYCLE,
-  nextIn: [0.5, 1.5],
+  nextIn: road.flow ? [road.flow.every[0] / 4, road.flow.every[0]] : [0.5, 1.5],
   busesIn: road.isNorthbound ? 8 : 25 + i * 30,
   busesDue: 0,
   busLane: 0,
@@ -168,12 +169,18 @@ const DASH_SECONDS = 2;
 const DASH_PULL_AWAY = 4;
 /** Whether somebody could cross here without being flattened, whatever the lights say. */
 export const isClearAt = (traffic: Traffic, x: number) =>
-  canWalk(traffic) ||
+  (traffic.road.crossings.length > 0 && canWalk(traffic)) ||
   traffic.vehicles.every(({ kind, x: at, direction, speed }) => {
     const ahead = (x - at) * direction;
     const half = SIZES[kind].length / 2 + 0.8;
     return ahead < -half || ahead > half + speed * DASH_SECONDS + DASH_PULL_AWAY;
   });
+
+/** Whether everybody near a road without any lights can set off over it. */
+export const isStreetClear = (traffic: Traffic, people: Point[]) => {
+  const { minZ, maxZ } = traffic.road;
+  return people.every(({ x, z }) => z < minZ - 2 || z > maxZ + 2 || isClearAt(traffic, x));
+};
 
 const pickKind = (mix: [Kind, number][], random: () => number): Kind => {
   let left = random() * mix.reduce((total, [, share]) => total + share, 0);
@@ -185,11 +192,11 @@ const pickKind = (mix: [Kind, number][], random: () => number): Kind => {
 };
 
 const arrive = (traffic: Traffic, dt: number, random: () => number) => {
-  const { isNorthbound } = traffic.road;
+  const { isNorthbound, flow } = traffic.road;
   const [low, high] = endsOf(traffic.road);
   // The last three have to be out of the way first, or there would be six.
   const isWaiting = isNorthbound || !traffic.vehicles.some(({ kind }) => kind === "bus");
-  if (isWaiting) traffic.busesIn -= dt;
+  if (isWaiting && !flow) traffic.busesIn -= dt;
   if (traffic.busesIn <= 0) {
     // Nothing for ages, and then.
     traffic.busesIn = isNorthbound ? 30 + random() * 15 : 60 + random() * 40;
@@ -202,7 +209,7 @@ const arrive = (traffic: Traffic, dt: number, random: () => number) => {
     if (traffic.nextIn[lane] > 0 && !isBusLane) continue;
     const { z, direction } = lanesOf(traffic.road)[lane];
     const start = direction === 1 ? low : high;
-    const kind = isBusLane ? "bus" : pickKind(isNorthbound ? HIGH_STREET_MIX : MIX, random);
+    const kind = isBusLane ? "bus" : pickKind(flow?.mix ?? (isNorthbound ? HIGH_STREET_MIX : MIX), random);
     const hasRoom = traffic.vehicles.every(
       (other) =>
         other.lane !== lane ||
@@ -210,6 +217,7 @@ const arrive = (traffic: Traffic, dt: number, random: () => number) => {
     );
     if (!hasRoom) continue;
     if (isBusLane) traffic.busesDue -= 1;
+    else if (flow) traffic.nextIn[lane] = flow.every[0] + random() * (flow.every[1] - flow.every[0]);
     else traffic.nextIn[lane] = isNorthbound ? 7 + random() * 8 : 4 + random() * 6;
     traffic.vehicles.push({
       id: traffic.nextId,
@@ -370,8 +378,8 @@ export const stepTraffic = (
 };
 
 /** Every road, already busy, so that he doesn't turn up to an empty town. */
-export const createAllTraffic = (world: World, random: () => number = Math.random): Traffic[] => {
-  const all = ALL_ROADS.map(createTraffic);
+export const createAllTraffic = (world: World, random: () => number = Math.random, roads: Road[] = ALL_ROADS): Traffic[] => {
+  const all = roads.map(createTraffic);
   const nobody = createGame({ ...world, start: { x: 0, z: 1000 }, peaHomes: [], puddleHomes: [] });
   // Once right through the lights, so that the queue on the first road is just about to move.
   for (let i = 0; i < CYCLE * 30; i += 1) {

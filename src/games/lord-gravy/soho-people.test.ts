@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { START } from "./camden";
-import { createCrowd, createStanders, PERSONAL_SPACE, stepCrowd } from "./crowd";
+import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
 import { SOHO_LINES } from "./dialogue";
 import { createOverheard, stepOverheard } from "./overheard";
 import { createGame, resolveCollisions } from "./sim";
 import { SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
-import { SOHO_LOOKS, SOHO_TOWN } from "./soho-people";
+import { OLD_COMPTON, SOHO_LOOKS, SOHO_TOWN } from "./soho-people";
 
 const seeded = (seed: number) => {
   let n = seed;
@@ -24,7 +24,7 @@ describe("the people of Soho", () => {
       expect([...new Set(lot.flatMap(({ kind }) => kind ?? []))].sort()).toEqual(kinds);
     }
     expect(people.filter(({ kind }) => !kind).length).toBeGreaterThanOrEqual(8);
-    expect([...people, ...standing]).toHaveLength(SOHO_LOOKS.length);
+    expect([...people, ...standing, ...OLD_COMPTON.people]).toHaveLength(SOHO_LOOKS.length);
   });
 
   it("has a path for everyone, clear of every wall and anybody standing about", () => {
@@ -37,6 +37,29 @@ describe("the people of Soho", () => {
         }
       }
     }
+  });
+
+  it("keeps Old Compton Street clear for everyone too, and keeps them moving", () => {
+    for (const { middle, side, nearest, furthest, minZ, maxZ } of OLD_COMPTON.paths) {
+      for (const out of [nearest, furthest]) {
+        for (let x = minZ; x <= maxZ; x += 0.5) {
+          const at = { x, z: middle + side * out };
+          expect(resolveCollisions(at, 0.4, SOHO_SOLIDS)).toEqual(at);
+        }
+      }
+    }
+    const random = seeded(4);
+    const crowd = createAcross(random, OLD_COMPTON);
+    const game = createGame({ start: START, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] });
+    const range = crowd.map(({ x }) => ({ min: x, max: x }));
+    for (let i = 0; i < 120 * 60; i += 1) {
+      stepAcross(crowd, game, 1 / 60, random);
+      crowd.forEach(({ x, z }, who) => {
+        range[who] = { min: Math.min(range[who].min, x), max: Math.max(range[who].max, x) };
+        expect(Math.abs(z - 259)).toBeLessThan(2.5);
+      });
+    }
+    for (const { min, max } of range) expect(max - min).toBeGreaterThan(20);
   });
 
   it("keeps moving for three minutes without anyone getting stuck", () => {

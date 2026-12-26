@@ -111,10 +111,10 @@ const makeVehicle = ({ kind, id, direction }: Vehicle, { isNorthbound }: Road) =
 };
 
 /** Black and white, with a light at each end. */
-const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
+const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound, flow }: Road) => {
   const root = new THREE.Group();
-  // The lights are already there, on the roads it crosses.
-  if (isNorthbound) return { root, show: () => {} };
+  // The lights are already there, on the roads it crosses. Some roads don't have any.
+  if (isNorthbound || crossings.length === 0) return { root, show: () => {} };
   const stripes = crossings.flatMap(({ x, halfWidth }) => {
     const across = halfWidth - 0.6;
     const count = Math.floor((across * 2) / 1);
@@ -127,7 +127,7 @@ const makeCrossings = ({ minZ, maxZ, crossings, isNorthbound }: Road) => {
   });
   // And the ones for getting over the High Street, either side of this road.
   const middle = (minZ + maxZ) / 2;
-  for (const z of [-2.6, -2.1, 2.1, 2.6]) stripes.push({ at: [0, 0.042, middle + z], size: [3.3, 0.02, 0.26] });
+  if (!flow) for (const z of [-2.6, -2.1, 2.1, 2.6]) stripes.push({ at: [0, 0.042, middle + z], size: [3.3, 0.02, 0.26] });
   const red = new THREE.MeshBasicMaterial({ color: "#ff3b2f" });
   const green = new THREE.MeshBasicMaterial({ color: "#35e06a" });
   root.add(copies(box, "#f4f4f0", stripes));

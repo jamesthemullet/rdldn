@@ -43,7 +43,7 @@ export type DistrictModel = {
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, bunting = [] }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, people = [], bunting = [] }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -74,7 +74,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
   root.traverse((thing) => {
     thing.matrixAutoUpdate = false;
   });
-  const markers = signs.map(({ id, x, z }) => makeMarker(id, x, z));
+  const markers = [...signs, ...people].map(({ id, x, z }) => makeMarker(id, x, z));
   root.add(...markers);
 
   const setSeason = (season: Season) => {

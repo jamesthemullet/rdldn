@@ -1,6 +1,7 @@
 // The people going up and down the High Street and the back streets. No graphics in here, so all of it can be tested.
 import { type Point, PUNKS, ROADS, STANDERS } from "./camden";
 import type { SohoLocal } from "./dialogue";
+import { SOHO_ROADS } from "./london";
 import { PASSERS_BY } from "./people";
 import type { Game } from "./sim";
 
@@ -29,6 +30,9 @@ export const PATHS: Path[] = [
 ];
 /** Which path each person takes, over and over. Most of them are on the High Street. */
 const SHARE_OUT = [0, 1, 2, 0, 1, 3, 0, 4];
+
+/** Every road that somebody walks over, with Camden's first so that each has the same place in both lists. */
+const WALKED_OVER = [...ROADS, SOHO_ROADS[1]];
 
 type Resident = { old?: boolean; kind?: SohoLocal };
 /** Everything that makes one area's crowd different from another's. */
@@ -96,7 +100,7 @@ export const createCrowd = (random: () => number = Math.random, { paths, shareOu
     const lane = pickLane(path, random);
     // Spread out evenly to start with, but with nobody already standing in a road.
     const spread = path.minZ + ((place + 0.5) / sharing.length) * (path.maxZ - path.minZ);
-    const road = ROADS.find(({ minZ, maxZ }) => spread > minZ - KERB && spread < maxZ + KERB);
+    const road = WALKED_OVER.find(({ minZ, maxZ }) => spread > minZ - KERB && spread < maxZ + KERB);
     const kerb = road && (direction === 1 ? road.minZ - KERB : road.maxZ + KERB);
     return {
       look: firstLook + i,
@@ -153,10 +157,10 @@ const stayOnSide = (walker: Walker) => {
 
 /** How far back from the road they wait. */
 const KERB = 0.7;
-const isInRoad = ({ z }: Point) => ROADS.some(({ minZ, maxZ }) => z > minZ - KERB && z < maxZ + KERB);
+const isInRoad = ({ z }: Point) => WALKED_OVER.some(({ minZ, maxZ }) => z > minZ - KERB && z < maxZ + KERB);
 /** The road that the next step would take them into, or -1 if they aren't at a kerb. */
 export const roadAhead = ({ z, direction }: Pick<Walker, "z" | "direction">) =>
-  ROADS.findIndex(({ minZ, maxZ }) => {
+  WALKED_OVER.findIndex(({ minZ, maxZ }) => {
     const past = direction === 1 ? z - (minZ - KERB) : maxZ + KERB - z;
     return past > -0.05 && past < KERB;
   });
@@ -256,6 +260,20 @@ const maybeChat = (a: Walker, b: Walker, random: () => number) => {
   }
 };
 
+/** Swaps along for across, or back again. */
+const turn = (walker: Walker) => {
+  Object.assign(walker, { x: walker.z, z: walker.x, facing: Math.PI / 2 - walker.facing });
+};
+/**
+ * A crowd on a street that runs from west to east. The paths of its town are turned on their side, so
+ * that the same rules work: their middle is how far down the map they are.
+ */
+export const createAcross = (random: () => number, town: Town): Crowd => {
+  const crowd = createCrowd(random, town);
+  crowd.forEach(turn);
+  return crowd;
+};
+
 /** Far enough away that nobody sees them go, even zoomed out. */
 const OUT_OF_SIGHT = 45;
 
@@ -288,7 +306,7 @@ export const stepCrowd = (
   { player }: Pick<Game, "player">,
   dt: number,
   random: () => number = Math.random,
-  /** Whether the green man is showing on each of ROADS. */
+  /** Whether it's safe to go over each of WALKED_OVER. */
   greens: boolean[] = [],
   /** Whether it's safe to cross the High Street beside each of ROADS. */
   sideGreens: boolean[] = []
@@ -315,11 +333,20 @@ export const stepCrowd = (
     walker.z = Math.min(line + CROSS_WOBBLE, Math.max(line - CROSS_WOBBLE, walker.z));
   }
   // Nobody gets shoved off the kerb by the queue behind them.
-  ROADS.forEach(({ minZ, maxZ }, road) => {
+  WALKED_OVER.forEach(({ minZ, maxZ }, road) => {
     if (greens[road] !== false) return;
     crowd.forEach((walker, i) => {
       if (before[i] < minZ) walker.z = Math.min(walker.z, minZ - 0.01);
       else if (before[i] > maxZ) walker.z = Math.max(walker.z, maxZ + 0.01);
     });
   });
+};
+
+/** stepCrowd, for a crowd made by createAcross. */
+export const stepAcross = (crowd: Crowd, game: Pick<Game, "player">, dt: number, random: () => number = Math.random) => {
+  crowd.forEach(turn);
+  const player = { ...game.player, x: game.player.z, z: game.player.x };
+  stepCrowd(crowd, { player }, dt, random);
+  Object.assign(game.player, { x: player.z, z: player.x });
+  crowd.forEach(turn);
 };

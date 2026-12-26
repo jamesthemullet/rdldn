@@ -2,12 +2,66 @@
 import type { Town } from "./crowd";
 import type { SohoLocal } from "./dialogue";
 import { BLACK, DENIM, HAIR, PASSERS_BY, type Person, passerBy, SKIN, STANDER_PEOPLE } from "./people";
+import { ANITA } from "./strut";
 
 type Local = Person & { kind?: SohoLocal };
 const as = (kind: SohoLocal, ...details: Parameters<typeof passerBy>): Local => ({ ...passerBy(...details), kind });
 const PINK = "#f05aa8";
 const HIGH_VIS = { over: { style: "hiVis", colour: "#d9f02a" }, holds: "clipboard" } as const;
 const hen = (colour = PINK) => ({ over: { style: "sash", colour }, skirt: "short" }) as const;
+
+/** Who turns up, over and over. The blanks are just anybody. */
+const CAST: (SohoLocal | null)[] = ["gay", null, "media", null, "drag", "gay", "theatre", null, "hen", "gay", null, "society"];
+const SKINS = Object.values(SKIN);
+const HAIRS = Object.values(HAIR);
+const TOPS = ["#e0702f", "#3f8a8a", "#d8c23a", "#8a3ad0", "#f4efe4", "#c23a5a", "#2f5aa8", "#26262c", "#5a9a5a", "#e8a0c0", "#7a5a3a"];
+const BOTTOMS = [DENIM, BLACK, "#5a4a3a", "#7a7466", "#4a3a5a"];
+const GLITTER = ["#d92f8a", "#2a6ad2", "#8a3ad0", "#1fa87a", "#e0522f", "#f2c02a", "#c0c6d0"];
+const WIGS = ["#f2d25a", "#f05aa8", "#26262c", "#e0522f", "#5ad0e8"];
+
+/** Every one of these is different, because the lists they are picked from are all different lengths. */
+const makeLocal = (i: number): Local => {
+  const kind = CAST[i % CAST.length];
+  const round = Math.floor(i / CAST.length);
+  const n = i + round * 5;
+  const skin = SKINS[(n * 5 + round) % SKINS.length];
+  const hair = HAIRS[(n + round) % HAIRS.length];
+  const top = TOPS[(n * 3) % TOPS.length];
+  const bottom = BOTTOMS[(n * 2) % BOTTOMS.length];
+  const height = 0.94 + ((n * 4) % 7) * 0.02;
+  if (kind === "drag") {
+    const frock = GLITTER[n % GLITTER.length];
+    const over = round % 2 === 0 ? ({ style: "boa", colour: TOPS[(n + 4) % TOPS.length] } as const) : undefined;
+    return as(kind, skin, ["bald", HAIR.black], frock, frock, {
+      headwear: { style: "wig", colour: WIGS[(n + 1) % WIGS.length] },
+      skirt: round % 2 === 0 ? "long" : "short",
+      holds: round % 2 === 0 ? "cocktail" : "fan",
+      height: 1.05,
+      over,
+    });
+  }
+  if (kind === "gay") {
+    const holds = n % 3 === 0 ? "cocktail" : undefined;
+    return as(kind, skin, [n % 5 === 0 ? "bald" : "short", hair], top, bottom, { beard: n % 2 === 0, build: 0.9 + (n % 4) * 0.1, height, holds });
+  }
+  if (kind === "media") return as(kind, skin, [n % 2 === 0 ? "short" : "bob", hair], top, bottom, { glasses: n % 3 > 0, holds: "phone", height });
+  if (kind === "theatre") {
+    return as(kind, skin, ["long", hair], top, bottom, { headwear: { style: "beret", colour: TOPS[(n + 5) % TOPS.length] }, height });
+  }
+  if (kind === "hen") return as(kind, skin, ["long", hair], "#f7d0e4", GLITTER[n % 3], { ...hen("#ffffff"), height });
+  if (kind === "society") return as(kind, skin, ["short", HAIR.grey], top, bottom, { ...HIGH_VIS, old: true, glasses: n % 2 === 0, height: height - 0.04 });
+  const extras: Partial<Person>[] = [
+    { glasses: true },
+    { skirt: "long", headwear: { style: "headscarf", colour: TOPS[(n + 2) % TOPS.length] } },
+    { aid: "wheelchair" },
+    { build: 1.15 },
+    { headwear: { style: "cap", colour: TOPS[(n + 6) % TOPS.length] } },
+    { skirt: "short" },
+    { old: true, aid: "stick" },
+  ];
+  return passerBy(skin, [(["bob", "braids", "short", "bun"] as const)[n % 4], hair], top, bottom, { height, ...extras[n % extras.length] });
+};
+const makeLocals = (from: number, count: number) => Array.from({ length: count }, (_, i) => makeLocal(from + i));
 
 const PEOPLE: Local[] = [
   as("drag", SKIN.dark, ["bald", HAIR.black], "#d92f8a", "#d92f8a", {
@@ -53,7 +107,24 @@ const PEOPLE: Local[] = [
   passerBy(SKIN.light, ["long", HAIR.ginger], "#8a4ab0", DENIM, { glasses: true }),
 ];
 
+/** As many as a fast phone gets. See CROWD_SIZES. */
+const EVERYBODY = [...PEOPLE, ...makeLocals(0, 18)];
+
 const STANDING: (Local & { x: number; z: number })[] = [
+  // Anita Basting, and Keith, who carries her bags. He does a turn himself on Tuesdays.
+  {
+    x: ANITA.x,
+    z: ANITA.z,
+    ...as("drag", SKIN.light, ["bald", HAIR.black], "#c9202f", "#c9202f", {
+      headwear: { style: "wig", colour: "#f7f2e8" },
+      over: { style: "boa", colour: "#26262c" },
+      skirt: "long",
+      height: 1.08,
+      build: 1.2,
+      holds: "cocktail",
+    }),
+  },
+  { x: 78.3, z: 255, ...as("drag", SKIN.dark, ["short", HAIR.grey], "#26262c", "#26262c", { glasses: true, height: 0.9, holds: "clipboard" }) },
   // Welcoming everybody to Soho, by asking them to leave.
   { x: 89.4, z: 218, ...as("society", SKIN.pale, ["bun", HAIR.grey], "#7a8a7a", "#5a4a5a", { ...HIGH_VIS, skirt: "long", glasses: true }) },
   { x: 90.6, z: 218, ...as("society", SKIN.light, ["short", HAIR.grey], "#4a4a6a", "#6a6a5a", { ...HIGH_VIS, height: 1.05 }) },
@@ -100,9 +171,17 @@ export const SOHO_TOWN: Town = {
   // The narrow one in the middle is the busiest, as it should be.
   paths: [...street(68, 4, 306), ...street(96.25, 2.1, 288), ...street(127, 3.2, 306)],
   shareOut: [2, 0, 4, 3, 1, 5],
-  people: PEOPLE,
+  people: EVERYBODY,
   standing: STANDING,
   firstLook: PASSERS_BY.length + STANDER_PEOPLE.length,
 };
+/** Up and down Old Compton Street, which has been given over to them completely. See createAcross. */
+export const OLD_COMPTON: Town = {
+  paths: ([1, -1] as const).map((side) => ({ middle: 259, side, nearest: 0.4, furthest: 2.4, minZ: 68, maxZ: 127 })),
+  shareOut: [0, 1],
+  people: makeLocals(18, 24),
+  standing: [],
+  firstLook: SOHO_TOWN.firstLook + EVERYBODY.length + STANDING.length,
+};
 /** In the order that their looks are counted. */
-export const SOHO_LOOKS: Person[] = [...PEOPLE, ...STANDING];
+export const SOHO_LOOKS: Person[] = [...EVERYBODY, ...STANDING, ...OLD_COMPTON.people as Local[]];

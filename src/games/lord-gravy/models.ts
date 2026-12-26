@@ -505,6 +505,8 @@ export type LordGravyModel = {
   /** By id, all hidden until he gets them. */
   tattoos: Record<string, THREE.Mesh>;
   sunburn: THREE.Mesh;
+  /** A present from Anita Basting. */
+  boa: THREE.Object3D;
 };
 
 const makeTattoo = (draw: (context: CanvasRenderingContext2D) => void, at: Vec) => {
@@ -614,9 +616,19 @@ export const makeLordGravy = (): LordGravyModel => {
   );
   body.add(arm);
   const sunburn = makeSunburn(1.79, 0.47);
-  body.add(sunburn);
+  // All the way round his neck, and down both sides at the front.
+  const feathers = [
+    ...Array.from({ length: 12 }, (_, i): Vec => {
+      const angle = (i / 12) * Math.PI * 2;
+      return [Math.sin(angle) * 0.47, 1.46, Math.cos(angle) * 0.45];
+    }),
+    ...[-0.28, 0.28].flatMap((x) => [1.28, 1.08, 0.88, 0.68].map((y): Vec => [x, y, 0.56])),
+  ];
+  const boa = copies(ball, "#f05aa8", feathers.map((at) => ({ at, size: [0.18, 0.16, 0.18] as Vec })));
+  boa.visible = false;
+  body.add(sunburn, boa);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos, sunburn };
+  return { root, body, arm, legs, tattoos, sunburn, boa };
 };
 
 const peaSkin = paint("#78c544");

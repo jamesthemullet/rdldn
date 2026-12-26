@@ -224,10 +224,12 @@ test("he can carry the gravy to a picnic", async ({ page }) => {
 test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await startWith({ x: 80, z: 203, money: 0 })(page);
+  test.setTimeout(60_000);
+  await startWith({ x: 75, z: 205, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
-  // Over Oxford Street, until he walks into the first building in Soho.
+  // Oxford Street is full of buses, so he waits for the lights at the crossing.
+  await page.waitForTimeout(22_000);
   await page.keyboard.down("ArrowDown");
   await expect
     .poll(() =>
@@ -236,9 +238,32 @@ test("he can walk down Hampstead Road into Soho", async ({ page }) => {
         return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").z as number;
       })
     )
-    .toBeCloseTo(215.5);
+    .toBeGreaterThan(216);
   await page.keyboard.up("ArrowDown");
   expect(errors).toEqual([]);
+});
+
+test("Anita Basting takes him in hand", async ({ page }) => {
+  await startWith({ x: 77, z: 257, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Do your worst" }).click();
+  await expect(page.locator("#talk-line")).toContainText("boa");
+  const lessons = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").lessons as number;
+  });
+  expect(lessons).toBe(1);
+});
+
+test("he can sell his boa to the hen party", async ({ page }) => {
+  await startWith({ x: 113, z: 257, money: 0, lessons: 2 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Sell the boa (£12)" }).click();
+  await expect(page.locator("#money")).toHaveText("£12");
 });
 
 test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {
