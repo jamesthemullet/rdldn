@@ -172,9 +172,9 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/13" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/16" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(13);
+  await expect(passport.getByRole("listitem")).toHaveCount(16);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -228,6 +228,16 @@ test("his alarm goes off on Thursday, after a roast somewhere else, and the tabl
   await next.click();
   await page.getByRole("button", { name: "Set it again" }).click();
   await expect(page.locator("#date")).not.toHaveText("Sun 18 Dec 2016");
+});
+
+test("Café Kitty is boarded up after its roast, and haunted by a piano", async ({ page }) => {
+  await startWith({ x: 110, z: 272.6, money: 0, eatenAt: ["cafe-kitty"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "The ghost of a very small piano" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Close the lid" }).click();
+  await expect(page.locator("#talk-line")).toContainText("eats the fish finger");
 });
 
 test("he can look in his diary, and cancel a table", async ({ page }) => {

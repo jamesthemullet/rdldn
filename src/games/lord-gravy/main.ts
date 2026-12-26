@@ -72,6 +72,8 @@ import {
   INTRO,
   jobDone,
   jobOffer,
+  KITTY_AT_REST,
+  KITTY_HAUNTED,
   KNOCK_OFF_WRAP,
   LOUD_GOAL,
   LOUD_LOST,
@@ -970,7 +972,8 @@ const start = () => {
       return visit;
     };
     if (isBoardedUp(pub, game.eatenAt)) {
-      talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
+      if (id === "cafe-kitty") talk.open({ ...KITTY_HAUNTED, action: { label: "Close the lid", run: () => talk.open(KITTY_AT_REST) } });
+      else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
       return;
     }
     const room = enter(false);

@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-95 -85 610 520" font-family="system-ui, sans-serif" fill="#2a1508">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-265 -85 780 520" font-family="system-ui, sans-serif" fill="#2a1508">
 <title>The first release of The Adventures of Lord Gravy, on one map</title>
-<rect x="-95" y="-85" width="610" height="520" fill="#efe4c8"/>
+<rect x="-265" y="-85" width="780" height="520" fill="#efe4c8"/>
+<rect x="-146" y="308" width="70" height="78" fill="#7fae55" fill-opacity="0.45"/><text x="-111" y="350" font-size="7" text-anchor="middle">Hyde Park</text>
+<rect x="-248" y="194" width="98" height="144" fill="#c2447a" fill-opacity="0.16"/>
 <rect x="-76" y="-70" width="120" height="106" fill="#8c1c13" fill-opacity="0.16"/>
 <rect x="45" y="208" width="105" height="106" fill="#d2372f" fill-opacity="0.16"/>
 <rect x="140" y="5" width="250" height="87" fill="#2f6a5a" fill-opacity="0.16"/><rect x="140" y="92" width="90" height="43" fill="#2f6a5a" fill-opacity="0.16"/>
@@ -10,6 +12,8 @@
 <polyline points="184,430 190,411 206,356 219,329 268,312 302,310 330,322 376,334 458,363 496,383" fill="none" stroke="#4a9aa6" stroke-width="16"/>
 <polyline points="-76,0 44,0 148,31 223,47 300,74 348,46 447,17" fill="none" stroke="#4a9aa6" stroke-width="6"/>
 <polyline points="223,47 285,68.7" fill="none" stroke="#efe4c8" stroke-width="4" stroke-dasharray="4 3"/>
+<polyline points="48,211.5 -70,211.5 -70,300 -152,300" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
+<text x="-14" y="207" font-size="5.5" text-anchor="middle">Oxford Street</text><text x="-111" y="296" font-size="5.5" text-anchor="middle">Bayswater Road</text><text x="-74" y="208" font-size="5.5" text-anchor="middle">Marble Arch</text>
 <polyline points="0,36 0,150 75,150 75,208" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
 <polyline points="44,5 140,34" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
 <polyline points="-58,36 -58,118" fill="none" stroke="#2a1508" stroke-width="1.8" stroke-dasharray="4 3"/>
@@ -70,4 +74,10 @@
 <text x="392" y="88" font-size="9" font-weight="700" fill="#7a5a9a">Shoreditch and the City</text>
 <text x="257" y="433" font-size="9" font-weight="700" fill="#b5742c">London Bridge and Borough</text>
 <text x="-53" y="370" font-size="9" font-weight="700" fill="#2f5a9a">Westminster and Mayfair</text>
+<rect x="-239" y="224.5" width="8" height="7" fill="#c2447a"/><text x="-235" y="237" font-size="4.6" text-anchor="middle">The Duke of Wellington</text>
+<rect x="-194" y="218.5" width="8" height="7" fill="#c2447a"/><text x="-190" y="231" font-size="4.6" text-anchor="middle">The Cock &amp; Bottle</text>
+<rect x="-180" y="200.5" width="8" height="7" fill="#c2447a"/><text x="-176" y="213" font-size="4.6" text-anchor="middle">The Prince Bonaparte</text>
+<rect x="-188" y="312.5" width="8" height="7" fill="#c2447a"/><text x="-184" y="325" font-size="4.6" text-anchor="middle">The Hillgate</text>
+<rect x="-168" y="322.5" width="8" height="7" fill="#c2447a"/><text x="-164" y="335" font-size="4.6" text-anchor="middle">The Mall Tavern</text>
+<text x="-246" y="190" font-size="9" font-weight="700" fill="#c2447a">Notting Hill</text>
 </svg>

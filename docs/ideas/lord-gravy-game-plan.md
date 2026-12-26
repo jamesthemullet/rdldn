@@ -51,7 +51,7 @@ Not included: hunger, XP, strict one roast a day, or choosing another main chara
 ## Releases
 
 1. **Camden test (private).** Built.
-2. **First release:** 46 pubs and 3 potatoes, in six areas that join up, played a chunk at a time.
+2. **First release:** 51 pubs and 3 potatoes, in seven areas that join up, played a chunk at a time.
 3. **Expansions:** about 15 pubs and 1 potato at a time, in the order James reviewed them, up to all 394 places. Existing games carry on.
 
 ## The Camden test

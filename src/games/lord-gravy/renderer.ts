@@ -24,7 +24,7 @@ import { makeTrain } from "./railway-models";
 import { BAR, ROOM } from "./room";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
-import { DISTRICTS } from "./soho";
+import { DISTRICTS, SOHO_DOORS } from "./soho";
 import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
 import type { Traffic } from "./traffic";
@@ -103,9 +103,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const potato = makeGoldenPotato();
   const bike = makeBike();
   const hauntings = PUBS.filter(({ hasClosed }) => hasClosed).flatMap((closed) => {
-    const spot = INTERACTABLES.find(({ id }) => id === closed.id);
-    const building = BUILDINGS.find(({ sign }) => sign === spot?.label);
-    return building ? [{ closed, ...makeHaunting(building) }] : [];
+    const spot = [...INTERACTABLES, ...SOHO_DOORS].find(({ id }) => id === closed.id);
+    const building = [...BUILDINGS, ...DISTRICTS.flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
+    return building ? [{ closed, ...makeHaunting(building, closed.id === "cafe-kitty") }] : [];
   });
   const roads = [...ALL_ROADS, ...SOHO_ROADS].map(makeTraffic);
   const closure = makeClosure();

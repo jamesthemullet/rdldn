@@ -25,5 +25,5 @@ it("sells every helping of granules at once", () => {
 it("only boards up a closed pub once he has eaten there", () => {
   const boarded = (eatenAt: string[]) => PUBS.filter((pub) => isBoardedUp(pub, eatenAt)).map(({ id }) => id);
   expect(boarded([])).toEqual([]);
-  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany"]);
+  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty"]);
 });

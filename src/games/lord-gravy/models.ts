@@ -354,7 +354,7 @@ const makeBurritoStall = () => {
 };
 
 /** Planks over the door and windows of a pub that has closed, and whatever won't leave. */
-export const makeHaunting = ({ x, z, w, d, h }: Building) => {
+export const makeHaunting = ({ x, z, w, d, h }: Building, isPiano = false) => {
   const root = new THREE.Group();
   root.position.set(x, 0, z + d / 2 + 0.14);
   const plank = paint("#9a7a50");
@@ -368,7 +368,14 @@ export const makeHaunting = ({ x, z, w, d, h }: Building) => {
   const upstairs = [-w / 4, w / 4].map((dx) => part(box, plank, [dx, h - 0.9, 0], [w / 2.4, 0.3, 0.1]));
   const ghost = new THREE.Group();
   const mist = new THREE.MeshLambertMaterial({ color: "#e9f2f5", transparent: true, opacity: 0.6 });
-  ghost.add(
+  if (isPiano) {
+    ghost.add(
+      part(box, mist, [0, 0.1, -0.1], [1.4, 0.9, 0.35]),
+      part(box, mist, [0, -0.1, 0.22], [1.4, 0.14, 0.4]),
+      ...[-0.5, -0.32, -0.08, 0.1, 0.28, 0.52].map((dx) => part(box, paint("#26262c"), [dx, -0.02, 0.24], [0.08, 0.04, 0.26])),
+      ...[-0.3, 0.3].map((dx) => part(ball, paint("#26262c"), [dx, 0.28, 0.1], [0.07, 0.12, 0.05]))
+    );
+  } else ghost.add(
     part(ball, mist, [0, 0, 0], [0.7, 0.5, 0.45]),
     // A baked potato, so it has a cross cut in the top.
     part(box, paint("#f0dfa0"), [0, 0.46, 0], [0.5, 0.05, 0.08]),

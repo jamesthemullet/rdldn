@@ -525,6 +525,102 @@ export const PUB_WORDS: Record<string, PubWords> = {
       lines: ["“And oui, the snails were better than in Paris. I merde you not.”", "One of them is making a run for it. It should reach the door by Thursday."],
     },
   },
+  temper: {
+    name: "Temper",
+    people: [
+      {
+        speaker: "Somebody watching the fire",
+        lines: ["“It was lively, it was noisy, it was dark and it smelt beautiful.”", "That’s how Lord Gravy describes himself on dating profiles."],
+      },
+      {
+        speaker: "Somebody still thinking about the gravy",
+        lines: ["“The gravy was sexual.”", "They need a minute. They’ve asked for the window to be opened. It’s a basement."],
+      },
+    ],
+    wall: {
+      speaker: "A review from the future",
+      lines: [
+        "It’s dated 2026. “In 2017, they didn’t even have roast potatoes (except on their Instagram posts).”",
+        "“5 roast potatoes. Yes, 5. This is not within acceptable parameters.”",
+        "Lord Gravy asks if he can wait here for nine years.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The smoked flavour was sensational, and by this point I was feeling pretty damn horny.” That’s the lamb. Lord Gravy crosses his legs.",
+        "“The biggest controversy was having potato dauphinoise instead of roast potatoes.”",
+        "“there was some kind of bright yellow thing.” Nobody has ever found out what.",
+        "“I haven’t had a better gravy in London.”",
+      ],
+      verdict: "“I cannot give top score for a roast dinner without roast potatoes, no matter how amazing the gravy was.”",
+    },
+    extra: {
+      speaker: "A potato dauphinoise",
+      lines: ["“I WANT MY ROAST POTATOES BACK.”", "The dauphinoise says nothing. It’s French, and it’s heard worse."],
+    },
+  },
+  "ganton-arms": {
+    name: "The Ganton Arms",
+    people: [
+      {
+        speaker: "Somebody off the train from Hull",
+        lines: ["“Gosh why are Sundays so complicated when your football team is in the Premier League?”", "Lord Gravy supports Bisto. They’ve never been relegated."],
+      },
+      {
+        speaker: "Somebody who has been waiting",
+        lines: ["“And then we waited.”", "They were clean-shaven when they ordered. So was she."],
+      },
+    ],
+    wall: {
+      speaker: "Soho’s finest roasts, in order",
+      lines: [
+        "“Soho’s finest roast dinner, don’t you know.”",
+        "“Except for Sussex Bar & Restaurant. And except for The Devonshire. And Blacklock.”",
+        "It carries on round the corner and into the toilets.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The carrot was huge, but hugely cooked earlier and a bit on the chilly side to eat.” Lord Gravy has had the same said about him.",
+        "“Except for the fact that the crackling was sooooo salty.” He drinks the flower vase.",
+        "“Finally the gravy – thick gravy, woohoo! But aniseed-flavoured again – WASTED.”",
+      ],
+      verdict: "“the pork belly was structurally and texturally perfect” Lord Gravy taps it, and says it would hold up a small bridge.",
+    },
+    extra: {
+      speaker: "A large Malbec",
+      lines: ["“not quite Tesco Express levels of naff, but it certainly wasn’t good.”", "Lord Gravy sniffs it. It sniffs him back. Neither of them is keen."],
+    },
+  },
+  "cafe-kitty": {
+    name: "Café Kitty",
+    people: [
+      {
+        speaker: "A parent of toddlers",
+        lines: ["“If I wanted entertaining by children whilst eating a roast dinner, I would go to a Hungry Horse pub.”", "Lord Gravy has been asked to leave a Hungry Horse. By the horse."],
+      },
+      {
+        speaker: "Somebody who found the place",
+        lines: ["“strangely located on the first floor of a theatre with no sign outside”", "They only came in for a wee. That was in March."],
+      },
+    ],
+    wall: {
+      speaker: "THIS WAY TO THE TOILETS",
+      lines: ["“for some reason the theatre toilets involve walking through Café Kitty.”", "A queue of very small people goes past. One of them salutes him."],
+    },
+    roast: {
+      plate: [
+        "“MAKE CAULIFLOWER CHEESE with GRATED CHEESE AGAIN.”",
+        "“mine was distinctly chewy and fatty” That’s the beef. Lord Gravy says at least they’ve got something in common.",
+        "“the gravy was just pretty watery, both in terms of viscosity and flavour.” He looks into it and sees his own sad face.",
+      ],
+      verdict: "“The Yorkshire pudding looked overwhelming, but I’d say it was probably the best part of the roast dinner.”",
+    },
+    extra: {
+      speaker: "A very small piano",
+      lines: ["Lord Gravy plays something from the heart. It’s Chopsticks. It takes eleven minutes.", "“the waiter/manager glanced a knowing look to us, and closed the lid to the piano.”"],
+    },
+  },
 };
 
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
@@ -546,6 +642,23 @@ export const HAUNTED: Conversation = {
   lines: [
     "It’s boarded up. It was open a minute ago. There’s a cold wind, and a smell of butter.",
     "“OoooOOOoooh,” says the potato. “They said I was ROASTED. And now there’s squatters. They’re lovely, actually. The window’s open.”",
+  ],
+};
+
+/** Café Kitty, once he has had its roast. It has closed in real life too. */
+export const KITTY_HAUNTED: Conversation = {
+  speaker: "The ghost of a very small piano",
+  lines: [
+    "It’s boarded up. Upstairs, in the dark, a piano is playing itself. Badly.",
+    "“PLINK,” says the piano. “I’m doomed to play Chopsticks until somebody closes my lid. It’s been stuck since a boy called Hugo put a fish finger in it.”",
+  ],
+};
+export const KITTY_AT_REST: Conversation = {
+  speaker: "The ghost of a very small piano",
+  lines: [
+    "Lord Gravy reaches through the planks and eats the fish finger. The lid comes down on his thumb.",
+    "“Free,” sighs the piano. “At last I can rest.” Then, very quietly: “Plink.”",
+    "It’s going to be at it again by teatime.",
   ],
 };
 
