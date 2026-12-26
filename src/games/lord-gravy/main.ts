@@ -1,8 +1,10 @@
 import { napOnBench } from "./bench";
-import { hasLimeBikes, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
+  CLOSURE_PLACES,
   GRANULE_TINS,
+  HIGH_STREET,
   INTERACTABLES,
   NIGHT_BUS_STOPS,
   PEA_HOMES,
@@ -124,7 +126,7 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -825,8 +827,9 @@ const start = () => {
     renderer.setEvent(next);
   };
   let hasBikes: boolean | null = null;
+  let isClosed: boolean | null = null;
   const fillStreets = () => {
-    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : [])];
+    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : []), ...(isClosed ? [CLOSURE_PLACES] : [])];
     world = {
       ...WORLD,
       solids: [...WORLD.solids, ...extras.flatMap(({ solids }) => solids)],
@@ -836,10 +839,13 @@ const start = () => {
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
-    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today)) {
+    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today) || isClosed !== isHighStreetClosed(today)) {
       hasBikes = hasLimeBikes(today);
       holdEvent(eventOn(today));
       renderer.setBikes(hasBikes);
+      isClosed = isHighStreetClosed(today);
+      renderer.setClosure(isClosed);
+      for (const each of traffic) if (each.road === HIGH_STREET) setClosed(each, isClosed);
       fillStreets();
     }
     if (season === seasonOf(today)) return;

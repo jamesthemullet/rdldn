@@ -3,6 +3,7 @@ import {
   BIKE_PLACES,
   BOUNDS,
   BRIDGES,
+  CLOSURE_PLACES,
   GRANULE_TINS,
   HILLS,
   heightAt,
@@ -272,7 +273,7 @@ describe("Camden", () => {
     for (let at = queue.pop(); at; at = queue.pop()) {
       for (const [dx, dz] of [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]]) {
         const next = { x: at.x + dx, z: at.z + dz };
-        const free = resolveCollisions(next, 0.5, [...SOLIDS, ...BIKE_PLACES.solids]);
+        const free = resolveCollisions(next, 0.5, [...SOLIDS, ...BIKE_PLACES.solids, ...CLOSURE_PLACES.solids]);
         if (seen.has(key(next)) || Math.hypot(free.x - next.x, free.z - next.z) > 0.01) continue;
         seen.add(key(next));
         queue.push(next);
@@ -283,7 +284,7 @@ describe("Camden", () => {
   const canReach = (point: Point, within: number) =>
     reachable.some(([x, z]) => Math.hypot(x - point.x, z - point.z) <= within);
 
-  it.each([...INTERACTABLES, ...BIKE_PLACES.interactables])("lets him walk up to $label", (thing) => {
+  it.each([...INTERACTABLES, ...BIKE_PLACES.interactables, ...CLOSURE_PLACES.interactables])("lets him walk up to $label", (thing) => {
     expect(canReach(thing, 1)).toBe(true);
   });
 

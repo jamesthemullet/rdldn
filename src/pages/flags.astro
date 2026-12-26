@@ -1,11 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import "../styles/flags.css";
-import { FLAG_DEFINITIONS } from "../lib/featureFlags";
+import { FLAG_DEFINITIONS, FLAG_KEYS, isFlagOn } from "../lib/featureFlags";
 
 if (Astro.request.method === "POST") {
   const formData = await Astro.request.formData();
-  for (const key of Object.keys(FLAG_DEFINITIONS)) {
+  for (const key of FLAG_KEYS) {
     const value = formData.get(`flag_${key}`) === "on";
     Astro.cookies.set(`flag_${key}`, String(value), {
       path: "/",
@@ -17,13 +17,10 @@ if (Astro.request.method === "POST") {
   return Astro.redirect("/flags");
 }
 
-const flags = Object.entries(FLAG_DEFINITIONS).map(([key, def]) => ({
+const flags = FLAG_KEYS.map((key) => ({
   key,
-  ...def,
-  current: (() => {
-    const cookie = Astro.cookies.get(`flag_${key}`);
-    return cookie ? cookie.value === "true" : false;
-  })(),
+  ...FLAG_DEFINITIONS[key],
+  current: isFlagOn(Astro.cookies, key),
 }));
 ---
 

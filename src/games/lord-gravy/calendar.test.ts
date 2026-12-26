@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasLimeBikes, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import { eventOn } from "./events";
 
 it("has no Lime bikes until December 2018, and then always has", () => {
@@ -8,6 +8,13 @@ it("has no Lime bikes until December 2018, and then always has", () => {
   expect(on("2018-12-09")).toBe(false);
   expect(on("2018-12-16")).toBe(true);
   expect(on("2024-07-07")).toBe(true);
+});
+
+it("closes the High Street in May 2025, for good", () => {
+  const on = (date: string) => isHighStreetClosed(new Date(date));
+  expect(on("2025-05-04")).toBe(false);
+  expect(on("2025-05-11")).toBe(true);
+  expect(on("2026-12-20")).toBe(true);
 });
 
 describe("the calendar", () => {

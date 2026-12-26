@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_ROADS,
   BIKE_PLACES,
+  CLOSURE_PLACES,
   GRANULE_TINS,
   HIGH_STREET,
   INTERACTABLES,
@@ -18,7 +19,7 @@ import { EGGS } from "./eggs";
 import { EVENT_PLACES } from "./events";
 import { CUSTOMERS, DAVE } from "./quest";
 import { createGame, MAX_ENERGY, type World } from "./sim";
-import { blockOf, canCrossHighStreet, canWalk, createAllTraffic, createTraffic, isInSameLane, isSafeToWalk, jumpsLights, SIZES, stepTraffic, type TrafficEvent } from "./traffic";
+import { blockOf, canCrossHighStreet, canWalk, createAllTraffic, createTraffic, isInSameLane, isSafeToWalk, jumpsLights, SIZES, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 
 const frame = 1 / 60;
 const world: World = { start: START, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [START], interactables: [] };
@@ -58,6 +59,8 @@ describe("the roads", () => {
       ...CUSTOMERS,
       ...INTERACTABLES,
       ...BIKE_PLACES.interactables,
+      // They're only in the High Street when there is no traffic on it.
+      ...(road.isNorthbound ? [] : CLOSURE_PLACES.interactables),
       ...events.flatMap(({ interactables }) => interactables),
       ...EGGS,
       ...STANDERS,
@@ -67,7 +70,7 @@ describe("the roads", () => {
       ...GRANULE_TINS,
     ];
     expect(spots.filter((spot) => !isClear(spot))).toEqual([]);
-    const solids = [...SOLIDS, ...BIKE_PLACES.solids, ...events.flatMap((event) => event.solids)];
+    const solids = [...SOLIDS, ...BIKE_PLACES.solids, ...(road.isNorthbound ? [] : CLOSURE_PLACES.solids), ...events.flatMap((event) => event.solids)];
     expect(solids.filter((solid) => {
       const size = road.isNorthbound ? solid.w : solid.d;
       return across(solid) + size / 2 > road.minZ && across(solid) - size / 2 < road.maxZ;
@@ -199,6 +202,22 @@ describe("the High Street", () => {
     expect(events.filter(({ type }) => type !== "tanker")).toEqual([]);
     expect(roads[2].road).toBe(HIGH_STREET);
     expect(new Set(roads[2].vehicles.map(({ direction }) => direction))).toEqual(new Set([-1]));
+  });
+
+  it("is empty once it's closed, while the other roads carry on", () => {
+    const random = seeded(6);
+    const game = createGame({ ...world, start: { x: 0.9, z: 10 } });
+    const roads = createAllTraffic(world, random);
+    const [first, second, highStreet] = roads;
+    const before = [first.nextId, second.nextId];
+    setClosed(highStreet, true);
+    for (let i = 0; i < 120 * 60; i += 1) {
+      for (const road of roads) stepTraffic(road, game, [], world, frame, random, roads);
+    }
+    expect(highStreet.vehicles).toEqual([]);
+    expect(game.energy).toBe(MAX_ENERGY);
+    expect(first.nextId).toBeGreaterThan(before[0] + 10);
+    expect(second.nextId).toBeGreaterThan(before[1] + 10);
   });
 
   it("knocks him sideways if he stands in it", () => {

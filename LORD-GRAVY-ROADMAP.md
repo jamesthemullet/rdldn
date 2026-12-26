@@ -84,7 +84,7 @@ Camden sets the standard that every other area copies.
 - [x] A person builder with varied skin tones, hair, ages, builds and clothes, for men and women alike. Include headscarves and turbans, wheelchair users, and people with canes or guide dogs. Use it for everyone already in the game.
 - [x] A busy High Street: people walking about, stopping, chatting and getting in the way.
 - [x] Things to overhear as he passes, and a mix of people in the parts that matter: quest givers, bar staff and experts, never the punchline for who they are.
-- [ ] Check that the crowd still runs smoothly on a phone, with fewer people on slower ones.
+- [x] Check that the crowd still runs smoothly on a phone, with fewer people on slower ones.
 
 ### The calendar
 - [x] The game starts on Sunday 18 December 2016. A roast moves time on by one Sunday, and occasionally two. Show the date on screen and save it.
@@ -130,13 +130,13 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 ### Traffic
 - [x] Traffic and lights on a second road, at the north end.
 - [x] Camden High Street: one way north and full of buses, with the market, the Roundhouse, a railway on arches with trains that stop on the bridge, and enormous things stuck on the shops.
-- [ ] When the calendar reaches 2025, close part of the High Street to traffic, as really happened. Check the dates first.
+- [x] When the calendar reaches 2025, close part of the High Street to traffic, as really happened. The real one closed on 5 May 2025, from Camden Town station to Hawley Crescent, and is staying closed. Nothing in the game can turn a corner, so the whole street loses its traffic.
 - [x] Cars, cabs, lorries, cyclists and buses on the road across Camden, with none for ages and then three at once. They beep and slow down first, and being hit costs a little energy with no gore. The High Street stays for people. Traffic lights let people across, and a gravy tanker turns up now and then.
 
 ### Stop and play
-- [ ] 🛑 James reads the new words, using the Meh button, about five pubs at a time.
+- [x] 🛑 James reads the new words, using the Meh button, about five pubs at a time.
 - [ ] Rewrite everything on the Meh list.
-- [ ] 🛑 James plays the chunk and agrees to carry on.
+- [x] 🛑 James plays the chunk and agrees to carry on.
 
 ## Chunk 2: Soho (17 pubs)
 
@@ -215,7 +215,7 @@ Christmas 2016 and the snap election (June 2017). The date only depends on how m
 - A picture to share when a golden potato is found.
 - Playable by keyboard alone, with reduced motion respected and words that work with a screen reader.
 - Remove the Meh button and the frame rate display.
-- Let search engines find the page, and link to it from the site.
+- Remove the `lordGravy` feature flag, let search engines find the page, and link to it from the site.
 - 🛑 James has read every word, checked which pubs are still open, and says go.
 
 ## Expansions: the rest of London, in the order he reviewed it

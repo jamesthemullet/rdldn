@@ -494,6 +494,14 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  "road-closed": {
+    speaker: "Road closed",
+    lines: [
+      "No traffic on the High Street. All those years of being flattened, and NOW they close it.",
+      "“This is a trial.” It’s Camden, so there’s already been a complaint, a petition and a drum circle.",
+      "The buses go round the back now. All three of them, together.",
+    ],
+  },
   goths: {
     speaker: "Two goths",
     lines: [

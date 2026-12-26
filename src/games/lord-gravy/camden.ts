@@ -336,6 +336,27 @@ export const BIKE_PLACES: Places = {
   interactables: BIKE_PILES.map(({ id, x, z }) => ({ id, x, z: z + 1.4, label: "A heap of Lime bikes", verb: "Look" })),
 };
 
+/**
+ * What is in the road once the High Street is closed, from the first junction up to the canal. The real
+ * one is closed from Camden Town station to Hawley Crescent.
+ */
+export const CLOSURE = {
+  /** From south to north. */
+  barriers: [
+    { x: 0, z: 15, w: 3.4, d: 0.5 },
+    { x: 0, z: 4.6, w: 3.4, d: 0.5 },
+  ],
+  planters: [
+    { x: 0, z: 12.6, w: 1.8, d: 0.9 },
+    { x: 0, z: 7, w: 1.8, d: 0.9 },
+  ],
+  table: { x: 0, z: 9.8, w: 2.2, d: 1.5 },
+} satisfies Record<string, Block | Block[]>;
+export const CLOSURE_PLACES: Places = {
+  solids: [...CLOSURE.barriers, ...CLOSURE.planters, CLOSURE.table],
+  interactables: [{ id: "road-closed", x: 0, z: 16.3, label: "Road closed", verb: "Read" }],
+};
+
 /** The water either side of each bridge. */
 const WATER: Block[] = [...BRIDGES.map(({ minX }) => minX), BOUNDS.maxX].map((end, i) => {
   const from = i === 0 ? BOUNDS.minX : BRIDGES[i - 1].maxX;

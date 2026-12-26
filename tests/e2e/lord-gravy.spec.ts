@@ -2,6 +2,18 @@
 // unit tests in src/games/lord-gravy, which are far quicker, so most new features don't need a test here.
 import { expect, type Page, test } from "@playwright/test";
 
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "flag_lordGravy", value: "true", url: baseURL }]);
+});
+
+test("the game isn't there without its flag", async ({ page, context }) => {
+  await context.clearCookies();
+  const response = await page.goto("/games/lord-gravy");
+  expect(response?.status()).toBe(404);
+  await expect(page.locator("#view")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Return to Safety/ })).toBeVisible();
+});
+
 test("Lord Gravy can start the game, walk about and keep his progress", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -223,6 +235,7 @@ test("the streets can be drawn in every season and during every event", async ({
     ["2017-10-29", "Sun 29 Oct 2017"],
     ["2017-11-05", "Sun 5 Nov 2017"],
     ["2018-12-16", "Sun 16 Dec 2018"],
+    ["2025-05-11", "Sun 11 May 2025"],
   ]) {
     await page.goto(`/games/lord-gravy?date=${date}`);
     await expect(page.locator("#date")).toHaveText(shown, { timeout: 30_000 });

@@ -1,6 +1,11 @@
 ---
 // The game fills the whole screen, so it doesn't use the site's layout.
 // It's a private test for now: noindex here, and left out of the sitemap in src/lib/sitemapFilter.ts.
+// It isn't there at all until the flag is switched on at /flags.
+import { isFlagOn } from "../../lib/featureFlags";
+
+// An empty 404, which Astro fills in with the site's own 404 page.
+if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 404 });
 ---
 
 <!doctype html>
