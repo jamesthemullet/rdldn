@@ -212,7 +212,7 @@ Christmas 2016 and the snap election (June 2017). The date only depends on how m
 
 ## Public release
 
-- Sound, off until switched on.
+- [x] Sound, off until switched on: people, traffic, splats, and music for the Loud Night. Done early, because the Loud Night was silent without it.
 - Saves that follow the player between devices when signed in.
 - A picture to share when a golden potato is found.
 - Playable by keyboard alone, with reduced motion respected and words that work with a screen reader.

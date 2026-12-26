@@ -278,6 +278,32 @@ test("Anita's Loud Night starts once he has all her acts, and is lost if he does
   await expect(page.locator("#talk-line")).toContainText("They got the plug", { timeout: 60_000 });
 });
 
+test("the sound is off until he switches it on, and stays on next time", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 77, z: 257, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  const button = page.locator("#sound");
+  await expect(page.locator("#money")).toHaveText("£0", { timeout: 30_000 });
+  // Playwright's WebKit has no sound on some computers, so there is nothing to switch on.
+  if (!(await page.evaluate(() => "AudioContext" in window))) {
+    await expect(button).toBeHidden();
+    await page.keyboard.press("m");
+    expect(errors).toEqual([]);
+    return;
+  }
+  await expect(button).toHaveText("Sound: off");
+  await button.click();
+  await expect(button).toHaveText("Sound: on");
+  // Something to hear.
+  await page.keyboard.press("Space");
+  await page.reload();
+  await expect(button).toHaveText("Sound: on");
+  await page.keyboard.press("m");
+  await expect(button).toHaveText("Sound: off");
+  expect(errors).toEqual([]);
+});
+
 test("the Soho Silence Society shush him for using his ladle", async ({ page }) => {
   await startWith({ x: 89, z: 221, money: 0 })(page);
   await page.goto("/games/lord-gravy");

@@ -38,6 +38,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
         <button id="passport-open" type="button" class="stat hud-button">Passport</button>
+        <button id="sound" type="button" class="stat hud-button">Sound: off</button>
         <button id="meh-open" type="button" class="stat hud-button" hidden></button>
         <a class="stat leave" href="/">Leave</a>
       </div>
@@ -54,7 +55,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
 
       <div class="controls">
         <div id="stick" class="stick" aria-hidden="true"><div id="knob" class="knob"></div></div>
-        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · P for passport · Drag to look, scroll to zoom</p>
+        <p class="keys">Arrow keys or WASD to walk · Space for ladle · E to talk or go in · P for passport · M for sound · Drag to look, scroll to zoom</p>
         <div class="buttons">
           <p id="prompt" class="prompt" aria-live="polite"></p>
           <button id="use" type="button" class="round" disabled>Talk</button>

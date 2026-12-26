@@ -152,10 +152,11 @@ import {
 import { buySnack, isTooFullFor, SNACKS, type Snack } from "./snacks";
 import { SOHO_CHARACTERS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
 import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
+import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
+import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -163,6 +164,9 @@ const QUEST_KEY = "lord-gravy-quest-v1";
 const MEH_KEY = "lord-gravy-meh-v1";
 const HEARD_KEY = "lord-gravy-heard-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
+const SOUND_KEY = "lord-gravy-sound";
+/** How far away he can hear people and traffic. */
+const HEARING = 14;
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
 const HECKLE_SECONDS = 6;
@@ -329,7 +333,11 @@ const start = () => {
     setText(quip, lines[Math.floor(Math.random() * lines.length)]);
     quipLeft = QUIP_SECONDS;
   };
-  const sayQuip = (kind: keyof typeof QUIPS) => flash(QUIPS[kind]);
+  const sound = createSound(find<HTMLButtonElement>("sound"), { read: () => read(SOUND_KEY), write: (value) => write(SOUND_KEY, value) });
+  const sayQuip = (kind: keyof typeof QUIPS) => {
+    sound.play(kind);
+    flash(QUIPS[kind]);
+  };
   const heckle = () => {
     heckleIn -= STEP_SECONDS;
     if (heckleIn > 0 || quipLeft > 0) return;
@@ -935,6 +943,7 @@ const start = () => {
         interactOutside(event.id);
         break;
       case "swing":
+        sound.play("swing");
         // Never over the top of what somebody else is saying.
         if (quipLeft > 0 || overheard.now || loud) break;
         if ([...sohoCrowd, ...oldCompton, ...sohoStanders].some(({ kind, x, z }) => kind === "society" && Math.hypot(x - game.player.x, z - game.player.z) < SHUSH_DISTANCE)) {
@@ -1081,6 +1090,17 @@ const start = () => {
     setText(find("prompt"), nearby && !talk.isOpen() && !shift ? nearby.label : "");
   };
 
+  /** Indoors is always busy, and always a bit too warm. */
+  const updateSound = () => {
+    const isNear = ({ x, z }: { x: number; z: number }) => Math.hypot(x - game.player.x, z - game.player.z) < HEARING;
+    const isParty = visit !== null && visit.partyFor > 0;
+    sound.update({
+      people: visit ? 10 : everyone().filter(isNear).length,
+      traffic: visit ? 0 : [...traffic, ...sohoTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
+      music: loud?.volume ?? (isParty ? 60 : 0),
+    });
+  };
+
   /** Puts the speech bubble over whoever is talking. */
   const updateBubble = () => {
     const speech = visit || talk.isOpen() ? null : overheard.now;
@@ -1157,6 +1177,7 @@ const start = () => {
       renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic], cyclists, run }, dt);
     }
     updateBubble();
+    updateSound();
     frames += 1;
     if (showFps && now - countedFrom >= 1000) {
       setText(fps, `${Math.round((frames * 1000) / (now - countedFrom))} fps`);
