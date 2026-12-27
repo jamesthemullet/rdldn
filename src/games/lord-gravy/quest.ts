@@ -1,6 +1,7 @@
 // The Camden story: deal granules for Dave, beat King Elon, then find the golden potato.
 // No graphics, DOM or storage in here, so all of it can be tested.
 import type { Block, Interactable, Point } from "./camden";
+import { type Hunt, mayGoBack, parseHunt } from "./potato-puzzle";
 import { POTATO_PUBS, PUBS } from "./pubs";
 import {
   type Game,
@@ -80,8 +81,10 @@ export type Quest = {
   /** The pub hiding Camden's golden potato in this game. */
   potatoAt: string;
   hasPotato: boolean;
+  /** The search for the second one, once somebody has told him about it. See potato-puzzle.ts. */
+  hunt: Hunt | null;
 };
-export type QuestSave = Pick<Quest, "stage" | "served" | "elonHits" | "potatoAt" | "hasPotato">;
+export type QuestSave = Pick<Quest, "stage" | "served" | "elonHits" | "potatoAt" | "hasPotato" | "hunt">;
 export type QuestEvent =
   | GameEvent
   | { type: "dave" }
@@ -103,14 +106,16 @@ export const createQuest = (save?: QuestSave, random: () => number = Math.random
   elonHits: save?.elonHits ?? 0,
   potatoAt: save?.potatoAt ?? POTATO_PUBS[Math.floor(random() * POTATO_PUBS.length)],
   hasPotato: save?.hasPotato ?? false,
+  hunt: save?.hunt ?? null,
 });
 
-export const toQuestSave = ({ stage, served, elonHits, potatoAt, hasPotato }: Quest): QuestSave => ({
+export const toQuestSave = ({ stage, served, elonHits, potatoAt, hasPotato, hunt }: Quest): QuestSave => ({
   stage,
   served,
   elonHits,
   potatoAt,
   hasPotato,
+  hunt,
 });
 
 /** Reads a save made by toQuestSave. Anything damaged is ignored, so the story starts again. */
@@ -128,6 +133,7 @@ export const parseQuestSave = (raw: string | null): QuestSave | undefined => {
       elonHits: Math.min(ELON_HITS_NEEDED - 1, Math.max(0, Math.round(elonHits) || 0)),
       potatoAt,
       hasPotato: data.hasPotato === true,
+      hunt: parseHunt(data.hunt),
     };
   } catch {
     return undefined;
@@ -142,11 +148,12 @@ export const isWaiting = (quest: Quest, customer: number) => isDealing(quest) &&
 export const isBookedUp = ({ stage }: Quest, pubId: string) => pubId === BOOKED_PUB && stage !== "clue";
 
 /**
- * Never the same roast twice. The exception is a pub still hiding the potato, which only happens in
- * saves from before the potato existed, or if the game was closed halfway through the meal.
+ * Never the same roast twice. The exception is a pub still hiding a potato, which only happens in
+ * saves from before the potato existed, if the game was closed halfway through the meal, or if he had
+ * already been everywhere that the second one could be.
  */
-export const hasHadRoast = ({ potatoAt, hasPotato }: Quest, eatenAt: string[], pubId: string) =>
-  eatenAt.includes(pubId) && (hasPotato || pubId !== potatoAt);
+export const hasHadRoast = ({ potatoAt, hasPotato, hunt }: Quest, eatenAt: string[], pubId: string) =>
+  eatenAt.includes(pubId) && (hasPotato || pubId !== potatoAt) && !mayGoBack(hunt, eatenAt, pubId);
 
 /** The one pub with a table on Mother's Day: the first he could still have a roast at, so he's never stuck. Anywhere that takes bookings weeks ahead went weeks ago, and stalls don't have tables to run out of. */
 export const mothersDayTable = (quest: Quest, eatenAt: string[]) =>

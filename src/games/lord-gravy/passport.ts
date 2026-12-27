@@ -44,12 +44,12 @@ export const countStamps = ({ eatenAt }: Pick<Game, "eatenAt">) => {
   return { stamped, total: ROASTS.length };
 };
 
-type Elements = { button: HTMLButtonElement; dialog: HTMLDialogElement; rank: HTMLElement; reputation: HTMLElement; list: HTMLElement };
+type Elements = { button: HTMLButtonElement; dialog: HTMLDialogElement; rank: HTMLElement; reputation: HTMLElement; notes: HTMLElement; list: HTMLElement };
 
-type Hooks = { canOpen: () => boolean; onOpen: () => void; reputation: () => number };
+type Hooks = { canOpen: () => boolean; onOpen: () => void; reputation: () => number; notes: () => string[] };
 
 export const createPassport = (
-  { button, dialog, rank, reputation, list }: Elements,
+  { button, dialog, rank, reputation, notes, list }: Elements,
   game: Game,
   hooks: Hooks
 ) => {
@@ -82,8 +82,19 @@ export const createPassport = (
     const { stamped, total } = countStamps(game);
     rank.textContent = passportRank(stamped, total);
     reputation.textContent = reputationLine(hooks.reputation());
+    const written = hooks.notes();
+    notes.hidden = written.length === 0;
+    notes.replaceChildren(
+      ...written.map((note) => {
+        const text = document.createElement("p");
+        text.textContent = note;
+        return text;
+      })
+    );
     list.replaceChildren(...pagesOf(game).map(makePage));
     dialog.showModal();
+    // The button at the bottom has the focus, which would scroll him straight past his notes.
+    dialog.scrollTop = 0;
   };
   button.addEventListener("click", open);
   window.addEventListener("keydown", (event) => {

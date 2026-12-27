@@ -51,6 +51,7 @@ import {
   CHIP_NICKED,
   CHIPS_GUARDED,
   caneLady,
+  clueFrom,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -90,7 +91,12 @@ import {
   HECKLES,
   HENS_AFTER,
   HENS_LOST,
+  HUNT_PLACES,
   hensOffer,
+  huntBegins,
+  huntNotes,
+  huntObjective,
+  huntReminder,
   INES_STORY,
   INTRO,
   jobDone,
@@ -129,6 +135,7 @@ import {
   roastEaten,
   roastOffer,
   roastVerdict,
+  SECOND_POTATO_FOUND,
   SIGNS,
   SNACK_WORDS,
   sameAgain,
@@ -145,6 +152,7 @@ import {
   tattooDone,
   tattooOffer,
   tubeJourney,
+  WRONG_PUB,
   willMissTable,
   wokenUp,
 } from "./dialogue";
@@ -163,6 +171,7 @@ import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
+import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
@@ -412,6 +421,7 @@ const start = () => {
       dialog: find<HTMLDialogElement>("passport"),
       rank: find("passport-rank"),
       reputation: find("passport-reputation"),
+      notes: find("passport-notes"),
       list: find("passport-pages"),
     },
     game,
@@ -420,6 +430,7 @@ const start = () => {
       canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
+      notes: () => (quest.hunt && !quest.hunt.isFound ? [HUNT_PLACES, ...huntNotes(quest.hunt)] : []),
     }
   );
   /** Starts somewhere different each time he plays. */
@@ -466,9 +477,13 @@ const start = () => {
 
   /** The potato turns up at the end of the meal, if this is the right pub. */
   const checkForPotato = (id: string, table: Visit | null) => {
-    if (!findPotato(quest, id)) return;
+    const isFirst = findPotato(quest, id);
+    if (!isFirst && !findHidden(quest.hunt, id)) {
+      if (quest.hunt && !quest.hunt.isFound && SUSPECTS.includes(id)) talk.open(WRONG_PUB);
+      return;
+    }
     if (table) table.isTriumphant = true;
-    talk.open(POTATO_FOUND);
+    talk.open(isFirst ? POTATO_FOUND : SECOND_POTATO_FOUND);
   };
 
   /** Shows the date that his latest roast has taken him to. */
@@ -1061,6 +1076,10 @@ const start = () => {
       if (!strut) talkToAct(id);
       return;
     }
+    if (isWitness(id) && !strut && quest.hunt && hear(quest.hunt, id)) {
+      talk.open(clueFrom(id, says(quest.hunt, id)));
+      return;
+    }
     if (id === "speakers-corner") {
       visitSpeakersCorner();
       return;
@@ -1090,7 +1109,10 @@ const start = () => {
       return;
     }
     if (id === "cane-lady") {
-      talk.open(caneLady(game.beanie === "on"));
+      if (quest.hasPotato && !quest.hunt) {
+        quest.hunt = startHunt(game.eatenAt);
+        talk.open(huntBegins());
+      } else talk.open(quest.hunt && !quest.hunt.isFound ? huntReminder(quest.hunt) : caneLady(game.beanie === "on"));
       return;
     }
     if (id === BEANIE_SELLER.id) {
@@ -1414,7 +1436,7 @@ const start = () => {
     setText(find("passport-open"), passport.label());
     diary.update();
     setText(find("reputation"), String(reputationOf(game, quest)));
-    setText(find("potatoes"), quest.hasPotato ? "1" : "0");
+    setText(find("potatoes"), String(Number(quest.hasPotato) + Number(quest.hunt?.isFound ?? false)));
     const next = objective({
       ...quest,
       sales: salesMade(quest),
@@ -1422,7 +1444,7 @@ const start = () => {
       granules: game.granules,
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
-    const planning = game.lessons === 3 && game.player.z > SOHO_WAKES ? loudWay(game.acts.length, ACTS.length) : next;
+    const planning = game.lessons === 3 && game.player.z > SOHO_WAKES ? loudWay(game.acts.length, ACTS.length) : next || (quest.hasPotato ? huntObjective(quest.hunt) : "");
     const errand = strut ? strutWay(strut.hasTurned) : planning;
     const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);

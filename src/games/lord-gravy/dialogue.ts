@@ -6,8 +6,12 @@ import type { Comeback } from "./debate";
 import type { EventId } from "./events";
 import type { DancerId } from "./flamenco";
 import { TOO_WOBBLY } from "./gravy-run";
+import { type Hunt, says, stillToAsk, WITNESSES, type Witness } from "./potato-puzzle";
 import { PUBS } from "./pubs";
 import type { StationId, Trip } from "./trains";
+
+const ANITA_NAME = "Anita Basting";
+const RIVAL = "Sir Justin Jugg";
 
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
@@ -1635,7 +1639,91 @@ export const POTATO_FOUND: Conversation = {
   lines: [
     "There, under the last bit of Yorkshire. Crispy. Golden. Fluffy in the middle. Lord Gravy makes a noise that clears the next table.",
     "He weeps. He proposes to it. He is asked to keep it down.",
-    "That’s Camden’s golden potato. The rest are out there, somewhere in London, going cold.",
+    "That’s Camden’s golden potato. The rest are out there, somewhere in London, going cold. Somebody by Oxford Circus must have smelt something.",
+  ],
+};
+
+/** From the woman with the white cane, once he has the first one. */
+export const huntBegins = (): Conversation => ({
+  speaker: "A woman with a white cane",
+  lines: [
+    "“That’s a golden potato in your pocket. Or you’re very pleased to smell me. There’s ANOTHER one, you know.”",
+    "“It’s in one of the five best roasts round here: The Devonshire, Blacklock, Sussex Bar & Restaurant, Ember Yard or The Duke of Wellington.”",
+    "“I heard somebody run past with it in a napkin. Five people SAW them: Anita Basting, the man with the terrible hats, Sharon in Soho Square, Rafael in Notting Hill and Sir Justin Jugg.”",
+    "“Four of them will tell you the truth. One’s a liar. It’ll be the one who’s never enjoyed a potato.”",
+  ],
+});
+const WITNESS_NAMES: Record<Witness, string> = {
+  anita: ANITA_NAME,
+  beanies: "The hat man",
+  "flamenco-soho": "Sharon",
+  "flamenco-notting-hill": "Rafael",
+  "speakers-corner": RIVAL,
+};
+const WHERE_THEY_ARE: Record<Witness, string> = {
+  anita: "Anita Basting, on Old Compton Street",
+  beanies: "the hat man, outside Oxford Circus",
+  "flamenco-soho": "Sharon, in Soho Square",
+  "flamenco-notting-hill": "Rafael, in Notting Hill",
+  "speakers-corner": "Sir Justin Jugg, at Speakers’ Corner",
+};
+type Clue = { line: string; note: string };
+const WITNESS_CLUES: Record<Witness, { yes: Clue; no: Clue }> = {
+  anita: {
+    yes: { line: "“It never left Soho, darling. Neither do I, except for the court dates.”", note: "it’s in Soho" },
+    no: { line: "“It’s not in Soho. Nothing that hot gets past me, darling. I’ve got a LIST.”", note: "it’s not in Soho" },
+  },
+  beanies: {
+    yes: { line: "“Went somewhere dear. More than twenty quid for a DINNER! That’s four hats, that is.”", note: "the roast costs more than £20" },
+    no: { line: "“Went somewhere cheap. Under twenty quid for the lot. I’d have gone in myself, but who’d watch the hats?”", note: "the roast costs less than £20" },
+  },
+  "flamenco-soho": {
+    yes: { line: "“They’d BOOKED, love. Weeks ahead. I can’t get my hips seen that quick.”", note: "you have to book weeks ahead" },
+    no: { line: "“Walked straight in, no booking. Cheeky, I thought. Nice bum, though.”", note: "you don’t have to book" },
+  },
+  "flamenco-notting-hill": {
+    yes: { line: "“The menu was in Spanish. I had a little cry. Then I saw the price, and I had a big one.”", note: "the menu’s in Spanish" },
+    no: { line: "“There was no Spanish on the menu. Not one word. I asked for ‘patatas’, and they called somebody.”", note: "there’s no Spanish on the menu" },
+  },
+  "speakers-corner": {
+    yes: { line: "“It’s in SOHO. I would never lie about a potato. I’ve never even LIKED one.”", note: "it’s in Soho" },
+    no: { line: "“It is NOT in Soho. I would never lie about a potato. I’ve never even LIKED one.”", note: "it’s not in Soho" },
+  },
+};
+const clueOf = (witness: Witness, isYes: boolean) => WITNESS_CLUES[witness][isYes ? "yes" : "no"];
+export const clueFrom = (witness: Witness, isYes: boolean): Conversation => ({
+  speaker: WITNESS_NAMES[witness],
+  lines: ["Lord Gravy asks about a golden potato. He does the actions.", clueOf(witness, isYes).line],
+});
+/** For the front of his passport, so that he doesn't have to remember it all. */
+export const huntNotes = (hunt: Hunt): string[] =>
+  WITNESSES.filter((witness) => hunt.heard.includes(witness)).map((witness) => `${WITNESS_NAMES[witness]} says ${clueOf(witness, says(hunt, witness)).note}.`);
+export const HUNT_PLACES = "The potato’s in The Devonshire, Blacklock, Sussex, Ember Yard or The Duke of Wellington. One witness is lying.";
+export const huntReminder = (hunt: Hunt): Conversation => {
+  const [next] = stillToAsk(hunt);
+  return {
+    speaker: "A woman with a white cane",
+    lines: next
+      ? [`“Found it yet? No. I’d have heard the crying. Try ${WHERE_THEY_ARE[next]}.”`]
+      : ["“That’s all five. Now bin the liar, and see which pub’s left. It’s all in your passport.”", "“Use your head. It’s the thing holding the crown up.”"],
+  };
+};
+export const huntObjective = (hunt: Hunt | null): string => {
+  if (!hunt) return "Ask the woman with the white cane, by Oxford Circus, about potatoes";
+  if (hunt.isFound) return "";
+  const [next] = stillToAsk(hunt);
+  return next ? `Potato witnesses ${hunt.heard.length}/${WITNESSES.length} · Ask ${WHERE_THEY_ARE[next]}` : "Who’s lying? Check your passport, then eat at the pub that’s left";
+};
+export const WRONG_PUB: Conversation = {
+  speaker: "No potato",
+  lines: ["He checks under the Yorkshire, in the gravy and down the back of the chair. It’s not here. He’s found a pound, though, and somebody’s tooth."],
+};
+export const SECOND_POTATO_FOUND: Conversation = {
+  speaker: "ANOTHER Golden Roast Potato!",
+  lines: [
+    "There, at the bottom of the gravy, wrapped in a napkin. Golden. Crackling. Lord Gravy screams, and somebody’s wine goes off.",
+    "He takes out the first one, and introduces them. They don’t get on.",
+    "Two! Somewhere on Oxford Street, a woman with a white cane says “Told you” to nobody at all.",
   ],
 };
 
@@ -1965,7 +2053,6 @@ export type WestLocal = keyof typeof WEST_LINES;
 export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES };
 export type LocalKind = keyof typeof LOCAL_LINES;
 
-const RIVAL = "Sir Justin Jugg";
 export const speakersCorner = (rounds: number): Conversation => ({
   speaker: "Speakers’ Corner",
   lines: [
@@ -2082,7 +2169,6 @@ export const LAMP_BOUGHT: Conversation = {
 
 
 
-const ANITA_NAME = "Anita Basting";
 /** She gets the laughs. He is what she's laughing at. */
 export const ANITA_MEETS: Conversation = {
   speaker: ANITA_NAME,

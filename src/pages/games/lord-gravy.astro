@@ -87,6 +87,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         <h2 id="passport-title">Roast Passport</h2>
         <p id="passport-rank"></p>
         <p id="passport-reputation" class="reputation"></p>
+        <div id="passport-notes" class="passport-notes" hidden></div>
         <ul id="passport-pages"></ul>
         <form method="dialog" class="talk-actions">
           <button autofocus>Back to the game</button>
@@ -624,6 +625,12 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
   .passport h2 {
     color: #f0b13e;
     font: 700 24px/1.2 Georgia, serif;
+  }
+  .passport-notes {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 2px dashed #f0b13e;
+    border-radius: 10px;
   }
   .passport .reputation {
     margin-top: 6px;

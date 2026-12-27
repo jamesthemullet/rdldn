@@ -167,7 +167,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
 - [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
 - [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug. After that she'll do an encore whenever he likes, for less money.
-- [ ] The second golden potato, found by solving a puzzle.
+- [x] The second golden potato, found by solving a puzzle. It's in one of the five best roasts in Soho and Notting Hill (8.4 or more, so The Devonshire is one of them), and different in each game. Five people saw where it went, one of them is lying, and what they say is written in his passport. See `potato-puzzle.ts`.
 - [x] The running joke that Lord Gravy wants a Spanish wife. It's only ever a line here and there, in every area, and always on him. There's no wife hunt to play. Sharon from Basildon, in Soho Square, gets his hopes up.
 - [x] The ongoing story of Inés, a flamenco dancer who really is from Seville. He finds her somewhere different each time, makes a mess of it, and she walks off and isn't seen for eight weeks. Her brother Rafael, in Notting Hill, knows where she is. There are six parts so far (see `flamenco.ts`), and in the last one she tells him to come back when he's had 350 roasts.
 
@@ -357,11 +357,11 @@ The George, Fitzrovia (8.31); Simon’s Kitchen @ The Flowerpot, Wood Street (7.
 
 ## The end
 
-Every golden potato found, about ten years after he started. Lord Gravy finally meets her, cooks the perfect roast dinner, and waits for her score.
+Every golden potato found, about ten years after he started. Lord Gravy cooks the perfect roast dinner, and waits for the score. James to decide whether Inés is the one giving it.
 
 ## Assumed, so shout if any of these are wrong
 
 - **Second visits:** the only places he eats at twice are the seven you really did review twice, because it isn't the same roast.
 - **Pop-ups:** they appear on a street for a while, then vanish and turn up somewhere else, so nobody can miss one for good.
 - **The calendar's limit:** each release covers events up to a certain date. When a player gets there, it stays that Sunday until the next release.
-- **Potato pubs:** outside Camden, a pub needs 8 or more to hide a golden potato.
+- **Potato pubs:** outside Camden, a pub needs 8 or more to hide a golden potato, because they come from some of the best roasts.
