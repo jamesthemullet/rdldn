@@ -7,6 +7,7 @@ import { ACTS } from "./loud-night";
 import type { Person } from "./people";
 import { SOHO_TOWN } from "./soho-people";
 import { ANITA } from "./strut";
+import { ROOFER } from "./yorkies";
 
 /** A part of London that isn't built until he gets near it. */
 export type District = {
@@ -176,7 +177,7 @@ const soho: District = {
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
   doors: Object.entries(OPEN).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [ANITA, HENS, ...ACTS, talkTo(DANCERS["flamenco-soho"])],
+  people: [ANITA, HENS, ROOFER, ...ACTS, talkTo(DANCERS["flamenco-soho"])],
   dancer: DANCERS["flamenco-soho"],
   // Along Old Compton Street, as if it needed telling.
   bunting: [
@@ -188,7 +189,7 @@ const soho: District = {
 export const DISTRICTS = [hampsteadRoad, soho];
 
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
-export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing, DANCERS["flamenco-soho"]].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
+export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing, DANCERS["flamenco-soho"], ROOFER].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
 export const SOHO_DOORS = DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);

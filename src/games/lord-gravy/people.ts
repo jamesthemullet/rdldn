@@ -485,6 +485,8 @@ export const HAT_SELLER_LOOK: Person = passerBy(SKIN.olive, ["short", HAIR.grey]
 });
 /** Outside Oxford Circus too. She knows exactly where everything is, unlike him. */
 export const CANE_LOOK: Person = passerBy(SKIN.brown, ["bob", HAIR.black], "#e0a02a", "#2f3a5a", { skirt: "long", glasses: true, aid: "whiteCane" });
+/** The man in Soho who mends his roof with Yorkshire puddings. */
+export const ROOFER_LOOK: Person = { skin: "#a86f48", hair: { style: "short", colour: "#9a9a9a" }, top: "#e8b23a", bottom: "#3d5a80", beard: true, build: 1.1 };
 export const DANCER_LOOKS: Record<DancerId | "ines", Person> = {
   "flamenco-soho": passerBy(SKIN.pale, ["bun", HAIR.blonde], "#d0202a", "#d0202a", { skirt: "ruffled", headwear: { style: "rose", colour: "#f7e39a" }, holds: "castanets" }),
   "flamenco-notting-hill": passerBy(SKIN.olive, ["short", HAIR.black], "#26262c", BLACK, { sleeves: "#f4efe4", over: { style: "sash", colour: "#d0202a" }, holds: "castanets", height: 1.04 }),

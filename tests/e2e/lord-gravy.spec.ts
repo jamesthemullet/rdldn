@@ -169,6 +169,27 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   expect(JSON.parse(saved)).toMatchObject({ hasPotato: true });
 });
 
+test("somebody by Oxford Circus knows about a second golden potato, and he keeps notes", async ({ page }) => {
+  await startWith({ x: 22, z: 206.8, money: 0 })(page);
+  await withQuest({ stage: "clue", hasPotato: true })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#objective")).toContainText("white cane", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Talk", exact: true }).click();
+  for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#objective")).toContainText("Potato witnesses 0/5");
+  // The hat man is just along the road.
+  await page.keyboard.down("ArrowRight");
+  await expect(page.locator("#prompt")).toHaveText("A man selling hats");
+  await page.keyboard.up("ArrowRight");
+  await page.getByRole("button", { name: "Browse" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#objective")).toContainText("Potato witnesses 1/5");
+  await page.locator("#passport-open").click();
+  await expect(page.locator("#passport-notes")).toContainText("The hat man says the roast costs");
+});
+
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");

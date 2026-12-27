@@ -49,13 +49,13 @@ describe("the Roast Passport", () => {
   });
 
   it("opens with P, but not while somebody is talking", () => {
-    document.body.innerHTML = "<button></button><dialog><p></p><strong></strong><ul></ul></dialog>";
+    document.body.innerHTML = "<button></button><dialog><p></p><strong></strong><div></div><ul></ul></dialog>";
     const find = <T extends Element>(name: string) => document.querySelector(name) as T;
     let isBusy = true;
     const passport = createPassport(
-      { button: find("button"), dialog: find("dialog"), rank: find("p"), reputation: find("strong"), list: find("ul") },
+      { button: find("button"), dialog: find("dialog"), rank: find("p"), reputation: find("strong"), notes: find("div"), list: find("ul") },
       createGame(world),
-      { canOpen: () => !isBusy, onOpen: () => {}, reputation: () => 12 }
+      { canOpen: () => !isBusy, onOpen: () => {}, reputation: () => 12, notes: () => ["Sharon says so."] }
     );
     const press = () => window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyP" }));
     press();
@@ -64,6 +64,8 @@ describe("the Roast Passport", () => {
     press();
     expect(passport.isOpen()).toBe(true);
     expect(find("strong").textContent).toContain("12");
+    expect(find<HTMLElement>("div").hidden).toBe(false);
+    expect(find("div").textContent).toBe("Sharon says so.");
     expect(document.querySelectorAll("li")).toHaveLength(countStamps(createGame(world)).total);
     press();
     expect(passport.isOpen()).toBe(false);

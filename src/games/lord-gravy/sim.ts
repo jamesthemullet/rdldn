@@ -69,7 +69,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist";
+export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "yorkie";
 /** When he ate a roast, and what he scored it. */
 export type Stamp = { sundays: number; guess?: number };
 export type Game = {
@@ -114,6 +114,9 @@ export type Game = {
   inesSunday: number | null;
   /** Whether he has flogged the boa she gave him. */
   hasSoldBoa: boolean;
+  /** Flattened Yorkshire puddings in his pocket, and how many are already on somebody's roof. See yorkies.ts. */
+  yorkies: number;
+  tilesSold: number;
   /** Ids of whoever he has rounded up for the Loud Night. */
   acts: string[];
   /** Which Sunday each of his tables is booked for, by pub. */
@@ -165,6 +168,8 @@ export type Save = {
   inesMet: number;
   inesSunday: number | null;
   hasSoldBoa: boolean;
+  yorkies: number;
+  tilesSold: number;
   acts: string[];
   bookings: Record<string, number>;
   hasAlarm: boolean;
@@ -205,6 +210,8 @@ export const createGame = (world: World, save?: Save): Game => ({
   inesMet: save?.inesMet ?? 0,
   inesSunday: save?.inesSunday ?? null,
   hasSoldBoa: save?.hasSoldBoa ?? false,
+  yorkies: save?.yorkies ?? 0,
+  tilesSold: save?.tilesSold ?? 0,
   acts: save?.acts ?? [],
   bookings: save?.bookings ?? {},
   hasAlarm: save?.hasAlarm ?? false,
@@ -223,7 +230,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, escalatorSunday, debateSunday, debatesWon, inesMet, inesSunday, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, escalatorSunday, debateSunday, debatesWon, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -243,6 +250,8 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   inesMet,
   inesSunday,
   hasSoldBoa,
+  yorkies,
+  tilesSold,
   acts,
   bookings,
   hasAlarm,
@@ -294,6 +303,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
       inesMet: isNumber(data.inesMet) ? Math.max(0, Math.round(data.inesMet)) : 0,
       inesSunday: isNumber(data.inesSunday) ? data.inesSunday : null,
       hasSoldBoa: data.hasSoldBoa === true,
+      yorkies: isNumber(data.yorkies) ? Math.max(0, Math.round(data.yorkies)) : 0,
+      tilesSold: isNumber(data.tilesSold) ? Math.max(0, Math.round(data.tilesSold)) : 0,
       acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
       hasAlarm: data.hasAlarm === true,
