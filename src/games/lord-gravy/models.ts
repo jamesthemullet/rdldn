@@ -1,5 +1,6 @@
 // Everything on screen is built from simple shapes, so there are no models or images to download.
 import * as THREE from "three";
+import { makeBeanie } from "./beanie-model";
 import {
   BENCH,
   BIKE_PILES,
@@ -25,6 +26,7 @@ import {
 } from "./camden";
 import { makeFrontage } from "./frontage-models";
 import { isInside, OPEN_GROUND, type Patch } from "./london";
+import { merge } from "./person-model";
 import { makeRailway } from "./railway-models";
 import type { Season } from "./seasons";
 import { makeStuckOn } from "./shop-models";
@@ -79,19 +81,21 @@ export const copies = (geometry: THREE.BufferGeometry, color: string, places: { 
   return mesh;
 };
 
-const signTexture = (text: string) => {
+type SignLook = { board: string; ink: string; font: string };
+const PAINTED: SignLook = { board: DARK, ink: GOLD, font: "bold 44px Georgia, serif" };
+const signTexture = (text: string, { board, ink, font } = PAINTED) => {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 80;
   const context = canvas.getContext("2d");
   if (context) {
-    context.fillStyle = DARK;
+    context.fillStyle = board;
     context.fillRect(0, 0, 512, 80);
-    context.strokeStyle = GOLD;
+    context.strokeStyle = ink;
     context.lineWidth = 6;
-    context.strokeRect(5, 5, 502, 70);
-    context.fillStyle = GOLD;
-    context.font = "bold 44px Georgia, serif";
+    if (board === DARK) context.strokeRect(5, 5, 502, 70);
+    context.fillStyle = ink;
+    context.font = font;
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(text, 256, 43, 470);
@@ -128,7 +132,7 @@ export type BuildingModel = {
 };
 
 export const makeBuilding = (building: Building): BuildingModel => {
-  const { x, z, w, d, h, sign, stuckOn } = building;
+  const { x, z, w, d, h, sign, stuckOn, shop } = building;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const wall = paint(building.wall);
@@ -140,9 +144,10 @@ export const makeBuilding = (building: Building): BuildingModel => {
   group.add(
     part(box, wall, [0, h / 2, 0], [w, h, d]),
     part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
-    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9]),
-    part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1])
+    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9])
   );
+  // A shop has a front of its own, or has its back to him.
+  if (!shop) group.add(part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1]));
   const frontage = makeFrontage(building);
   if (frontage) {
     materials.push(frontage.material);
@@ -151,14 +156,14 @@ export const makeBuilding = (building: Building): BuildingModel => {
   const windowCount = Math.floor(w / 2.2);
   for (let i = 0; i < windowCount; i += 1) {
     const at = (i - (windowCount - 1) / 2) * 2.1;
-    if (Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
-    group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
+    if (!shop && Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
+    if (!shop?.isOnRoof) group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
   }
   if (sign) {
-    const board = new THREE.MeshBasicMaterial({ map: signTexture(sign) });
+    const board = new THREE.MeshBasicMaterial({ map: signTexture(sign, shop && { board: shop.colour, ink: shop.ink ?? "#ffffff", font: "bold 52px Arial, sans-serif" }) });
     materials.push(board);
     const width = Math.min(w - 0.5, 8);
-    const mesh = part(new THREE.PlaneGeometry(1, 1), board, [0, 2.95, front + 0.35], [width, width * 0.156, 1]);
+    const mesh = part(new THREE.PlaneGeometry(1, 1), board, shop?.isOnRoof ? [0, h + 1, 0] : [0, 2.95, front + (shop ? 0.6 : 0.35)], [width, width * 0.156, 1]);
     // Tipped back towards the camera so that it can be read from above.
     mesh.rotation.x = -0.5;
     group.add(mesh);
@@ -513,6 +518,7 @@ export type LordGravyModel = {
   tattoos: Record<string, THREE.Mesh>;
   sunburn: THREE.Mesh;
   /** A present from Anita Basting. */
+  beanie: THREE.Object3D;
   boa: THREE.Object3D;
 };
 
@@ -633,9 +639,12 @@ export const makeLordGravy = (): LordGravyModel => {
   ];
   const boa = copies(ball, "#f05aa8", feathers.map((at) => ({ at, size: [0.18, 0.16, 0.18] as Vec })));
   boa.visible = false;
-  body.add(sunburn, boa);
+  // Over the crown, which has gone straight through it.
+  const beanie = merge(makeBeanie([0, 2.32, 0]));
+  beanie.visible = false;
+  body.add(sunburn, boa, beanie);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos, sunburn, boa };
+  return { root, body, arm, legs, tattoos, sunburn, boa, beanie };
 };
 
 const peaSkin = paint("#78c544");

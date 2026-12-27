@@ -1,7 +1,7 @@
 // What makes each pub look like itself from the street. Purely for show, so nothing here sticks out
 // far enough to walk into.
 import * as THREE from "three";
-import type { Building, FrontFeature } from "./camden";
+import type { Building, FrontFeature, Goods } from "./camden";
 import { ball, box, type Vec } from "./models";
 import { makeMesh, merge, type Piece, tube } from "./person-model";
 
@@ -71,9 +71,74 @@ const BUILD: Record<FrontFeature, (building: Building, trim: string, accent: str
     ]),
 };
 
+/** Each window's worth, from the middle of the window at the bottom. */
+const GOODS: Record<Goods, (at: Vec) => Piece[]> = {
+  sweets: ([x, y, z]) =>
+    [0.25, 0.75, 1.25].flatMap((up, row) =>
+      [-1.2, -0.6, 0, 0.6, 1.2].map((dx, i) => makeMesh(ball, ["#e23b3b", "#5ad0e8", "#f2d23a", "#e95fa8", "#7ac04a"][(i + row * 2) % 5], [x + dx, y + up, z], [0.22, 0.2, 0.08]))
+    ),
+  clothes: ([x, y, z]) =>
+    [-1, 0, 1].flatMap((dx, i) => [
+      makeMesh(ball, "#f0e6d8", [x + dx, y + 1.45, z], [0.16, 0.19, 0.08]),
+      slab(["#c03a5a", "#2a4a8a", "#d8a030"][i], [x + dx, y + 0.95, z], [0.5, 0.65, 0.08]),
+      slab(["#3a3438", "#d8cba0", "#2f5a4a"][i], [x + dx, y + 0.35, z], [0.36, 0.6, 0.08]),
+    ]),
+  // Too many of them for the window.
+  fridges: ([x, y, z]) =>
+    [-1.05, 0, 1.05].flatMap((dx) => [
+      slab("#ffffff", [x + dx, y + 0.8, z + 0.12], [0.85, 1.6, 0.4]),
+      slab("#a8b0b8", [x + dx, y + 1.05, z + 0.33], [0.85, 0.05, 0.02]),
+      slab("#5a626a", [x + dx - 0.3, y + 0.75, z + 0.35], [0.06, 0.4, 0.05]),
+    ]),
+  phones: ([x, y, z]) =>
+    [0.35, 1.1].flatMap((up, row) =>
+      [-1.2, -0.6, 0, 0.6, 1.2].map((dx, i) => slab(["#e95fa8", "#26262c", "#5ad0e8", "#f2d23a"][(i + row) % 4], [x + dx, y + up, z], [0.32, 0.55, 0.06]))
+    ),
+  bags: ([x, y, z]) =>
+    [-1, 0, 1].flatMap((dx, i) => {
+      const colour = ["#f06a3a", "#3a8a6a", "#8a4ab8"][i];
+      return [slab(colour, [x + dx, y + 0.5, z + 0.08], [0.7, 0.95, 0.25]), slab("#5a626a", [x + dx, y + 1.15, z + 0.05], [0.35, 0.35, 0.05])];
+    }),
+  toys: ([x, y, z]) =>
+    [-0.9, 0.9].flatMap((dx) => [
+      makeMesh(ball, "#a5673d", [x + dx, y + 0.5, z], [0.45, 0.5, 0.1]),
+      makeMesh(ball, "#a5673d", [x + dx, y + 1.2, z], [0.34, 0.34, 0.1]),
+      ...[-0.26, 0.26].map((ear) => makeMesh(ball, "#7a4a24", [x + dx + ear, y + 1.48, z], [0.13, 0.13, 0.1])),
+    ]),
+  shoes: ([x, y, z]) =>
+    [0.3, 0.9, 1.5].flatMap((up, row) => [
+      slab("#d8d8dc", [x, y + up - 0.12, z], [3, 0.05, 0.1]),
+      ...[-1, 0, 1].map((dx, i) => slab(["#e23b3b", "#26262c", "#7ac04a"][(i + row) % 3], [x + dx, y + up, z], [0.6, 0.2, 0.1])),
+    ]),
+  sale: ([x, y, z]) => [-0.8, 0.8].map((dx, i) => {
+    const poster = slab(i ? "#f2d23a" : "#d0202a", [x + dx, y + 0.95, z], [1.3, 1.1, 0.06]);
+    poster.rotation.z = i ? -0.12 : 0.1;
+    return poster;
+  }),
+};
+
+/** Nearly all window, as they are when the rent is that high. */
+const makeShopFront = ({ w, d }: Building, { colour, goods }: NonNullable<Building["shop"]>): Piece[] => {
+  const front = d / 2;
+  const glass = w / 2 - 1.2;
+  return [
+    slab("#e8e4da", [0, 1.25, front + 0.06], [w, 2.5, 0.12]),
+    slab(colour, [0, 2.95, front + 0.12], [w + 0.1, 1.05, 0.26]),
+    slab("#3a3f48", [0, 1.1, front + 0.13], [1.5, 2.2, 0.06]),
+    slab("#cfe8ee", [0, 1.15, front + 0.17], [1.2, 1.9, 0.04]),
+    ...[-1, 1].flatMap((side) => {
+      const x = side * (w / 4 + 0.35);
+      return [slab("#cfe8ee", [x, 1.3, front + 0.13], [glass, 1.95, 0.06]), slab(colour, [x, 0.2, front + 0.15], [glass, 0.25, 0.1]), ...GOODS[goods]([x, 0.35, front + 0.2])];
+    }),
+  ];
+};
+
 /** One shape for the whole frontage, or nothing for a building that hasn't got one. */
 export const makeFrontage = (building: Building) => {
-  const { w, d, front } = building;
+  const { w, d, front, shop } = building;
+  // Its own, because the front fades out when he walks behind the building.
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  if (shop && !shop.isOnRoof) return merge(makeShopFront(building, shop), material);
   if (!front) return null;
   const { trim, accent, features } = front;
   return merge(
@@ -84,7 +149,6 @@ export const makeFrontage = (building: Building) => {
       slab(accent, [0, 1.05, d / 2 + 0.1], [1.2, 2, 0.06]),
       ...features.flatMap((feature) => BUILD[feature](building, trim, accent)),
     ],
-    // Its own, because the front fades out when he walks behind the building.
-    new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+    material
   );
 };

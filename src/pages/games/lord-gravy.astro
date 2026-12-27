@@ -53,6 +53,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
       <div id="camera-flash" class="camera-flash" aria-hidden="true"></div>
       <p id="overheard" class="overheard" hidden></p>
       <p id="quip" class="quip" aria-live="polite"></p>
+      <p id="announcement" class="announcement" aria-live="polite" hidden><span id="announcement-words"></span></p>
       <p id="loading" class="loading" role="status">Warming the plates…</p>
 
       <div class="controls">
@@ -103,9 +104,11 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
       <dialog id="tube" class="meh-list" aria-labelledby="tube-title">
         <h2 id="tube-title"></h2>
         <p id="tube-note"></p>
+        <p id="tube-announcement" class="departures"></p>
         <p id="tube-fare"></p>
         <ul id="tube-trips" class="diary-tables tube-trips"></ul>
         <form method="dialog" class="talk-actions">
+          <button id="tube-work" type="button" class="meh" hidden></button>
           <button>Stay here</button>
         </form>
       </dialog>
@@ -239,6 +242,62 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     background: #fff;
     opacity: 0;
     pointer-events: none;
+  }
+  .announcement,
+  .departures {
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #14110c;
+    color: #ffb52e;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .departures {
+    margin: 8px 0;
+  }
+  .announcement {
+    position: absolute;
+    left: 50%;
+    /* Under the stats, and at the far end from everybody getting on. */
+    top: 84px;
+    width: min(420px, 94%);
+    margin: 0;
+    padding-inline: 0;
+    overflow: hidden;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .announcement span {
+    display: inline-block;
+    padding-left: min(420px, 94vw);
+    animation: scroll-past 8s linear both;
+  }
+  @keyframes scroll-past {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @media (max-width: 700px) {
+    .announcement {
+      top: 164px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .announcement {
+      padding-inline: 12px;
+      white-space: normal;
+      text-align: center;
+    }
+    .announcement span {
+      padding-left: 0;
+      animation: none;
+    }
+  }
+  .announcement[hidden] {
+    display: none;
   }
   .overheard {
     position: absolute;

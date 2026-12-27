@@ -399,6 +399,28 @@ test("he can get the Tube from Oxford Circus to Notting Hill once he has had a r
   await expect(page.locator("#prompt")).toHaveText("Notting Hill Gate station");
 });
 
+test("he can get a job on the escalators, even where he hasn't had a roast", async ({ page }) => {
+  await startWith({ x: 40, z: 206.4, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  const next = page.getByRole("button", { name: "Next" });
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: "Ask about the job" }).click();
+  await next.click();
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: "Start a shift" }).click();
+  await expect(page.locator("#job")).toContainText("s left · Earned £0");
+  await expect(page.locator("#use")).toBeHidden();
+  await expect(page.locator("#announcement")).toContainText("See it. Say it. Sorted.", { timeout: 15_000 });
+  // Somebody will be on the left before long.
+  await expect(async () => {
+    await page.locator("#ladle").click();
+    await expect(page.locator("#quip")).not.toBeEmpty({ timeout: 300 });
+  }).toPass({ timeout: 20_000 });
+});
+
 test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -19,12 +19,14 @@ export type Person = {
   old?: boolean;
   beard?: boolean;
   glasses?: boolean;
-  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil"; colour: string };
+  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil" | "sunHat" | "flagHat" | "beanie" | "slogan"; colour: string };
   /** Worn on top of everything else. */
   over?: { style: "sash" | "boa" | "hiVis"; colour: string };
+  /** What gives a tourist away. */
+  kit?: ("backpack" | "camera" | "bumbag" | "suitcase" | "heart")[];
   /** In the hand that would have a drink in it. */
-  holds?: "phone" | "clipboard" | "fan" | "cocktail" | "placard";
-  aid?: "wheelchair" | "stick" | "guideDog";
+  holds?: "phone" | "clipboard" | "fan" | "cocktail" | "placard" | "map" | "selfieStick";
+  aid?: "wheelchair" | "stick" | "guideDog" | "whiteCane";
   drink?: "pint" | "juice";
 };
 
@@ -456,6 +458,50 @@ export const passerBy = (
   extras: Partial<Person> = {}
 ): Person => ({ skin, hair: { style, colour }, top, bottom, ...extras });
 
+/** On the escalator, in bright colours, looking the wrong way. */
+export const TOURIST_LOOKS: Person[] = [
+  passerBy(SKIN.pale, ["short", HAIR.blonde], "#f0703a", "#d8cba0", { headwear: { style: "cap", colour: "#3aa0e0" }, holds: "phone", kit: ["backpack", "camera"] }),
+  passerBy(SKIN.brown, ["long", HAIR.black], "#f7f7f7", DENIM, { holds: "selfieStick", kit: ["heart", "suitcase"] }),
+  passerBy(SKIN.light, ["bob", HAIR.brown], "#5ac0a0", "#f4efe4", { glasses: true, headwear: { style: "sunHat", colour: "#f2dfa8" }, kit: ["camera"], holds: "map" }),
+  passerBy(SKIN.deep, ["short", HAIR.black], "#f0d03e", "#3a5a8a", { build: 1.15, holds: "selfieStick", kit: ["backpack", "bumbag"] }),
+  passerBy(SKIN.olive, ["bald", HAIR.brown], "#8ad04a", "#d8cba0", { beard: true, build: 1.2, headwear: { style: "flagHat", colour: "#24408a" }, kit: ["camera", "bumbag"] }),
+  passerBy(SKIN.pale, ["bun", HAIR.ginger], "#4a9ae0", "#e8b0a0", { skirt: "short", kit: ["backpack"], holds: "map" }),
+  passerBy(SKIN.dark, ["braids", HAIR.black], "#f7f7f7", "#5a4a8a", { height: 1.05, headwear: { style: "beanie", colour: "#24408a" }, kit: ["heart", "backpack"] }),
+  passerBy(SKIN.light, ["short", HAIR.white], "#d2372f", "#d8cba0", { old: true, headwear: { style: "cap", colour: "#f4f4f4" }, kit: ["camera", "bumbag"], holds: "map" }),
+  passerBy(SKIN.olive, ["long", HAIR.brown], "#b07ae0", DENIM, { headwear: { style: "beret", colour: "#d2372f" }, kit: ["suitcase"], holds: "phone" }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#3ad0d0", "#4a5a3a", { headwear: { style: "turban", colour: "#f0a030" }, beard: true, kit: ["camera", "backpack"] }),
+  passerBy(SKIN.pale, ["afro", HAIR.brown], "#f7b0c8", "#3a5a8a", { glasses: true, build: 0.9, headwear: { style: "sunHat", colour: "#ffd0e0" }, kit: ["suitcase"] }),
+  passerBy(SKIN.deep, ["bob", HAIR.black], "#f7f7f7", "#e8e2d4", { skirt: "long", kit: ["heart", "camera"], holds: "map" }),
+  passerBy(SKIN.light, ["short", HAIR.ginger], "#f4e06a", DENIM, { height: 1.08, holds: "phone", headwear: { style: "flagHat", colour: "#24408a" }, kit: ["backpack"] }),
+  passerBy(SKIN.brown, ["bun", HAIR.grey], "#e0508a", "#5a4a5a", { headwear: { style: "headscarf", colour: "#5ad0e8" }, skirt: "long", old: true, kit: ["bumbag", "suitcase"] }),
+];
+/** Outside Oxford Circus, and wearing the stock. */
+export const HAT_SELLER_LOOK: Person = passerBy(SKIN.olive, ["short", HAIR.grey], "#3a5a3a", "#34343c", {
+  headwear: { style: "beanie", colour: "#24408a" },
+  over: { style: "hiVis", colour: "#f0a030" },
+  beard: true,
+  build: 1.15,
+});
+/** Outside Oxford Circus too. She knows exactly where everything is, unlike him. */
+export const CANE_LOOK: Person = passerBy(SKIN.brown, ["bob", HAIR.black], "#e0a02a", "#2f3a5a", { skirt: "long", glasses: true, aid: "whiteCane" });
+/** He isn't moving. The hat says why. */
+export const STUBBORN_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.blonde], "#f4f4f4", "#d8cba0", {
+  headwear: { style: "slogan", colour: "#d0202a" },
+  build: 1.35,
+  kit: ["camera", "bumbag"],
+});
+/** In dark coats, looking at the train they've just missed. */
+export const COMMUTER_LOOKS: Person[] = [
+  passerBy(SKIN.pale, ["short", HAIR.brown], "#22242c", BLACK, { height: 1.12, build: 0.9 }),
+  passerBy(SKIN.deep, ["bun", HAIR.black], "#2a2a38", BLACK, { height: 1.08, glasses: true }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#30303a", BLACK, { height: 1.1, beard: true }),
+  passerBy(SKIN.light, ["bob", HAIR.blonde], "#26262c", BLACK, { height: 1.1, skirt: "short" }),
+  passerBy(SKIN.olive, ["bald", HAIR.black], "#1f2430", BLACK, { height: 1.14, glasses: true }),
+  passerBy(SKIN.dark, ["short", HAIR.black], "#2c2c34", BLACK, { height: 1.12 }),
+  passerBy(SKIN.pale, ["long", HAIR.ginger], "#24262e", BLACK, { height: 1.06 }),
+  passerBy(SKIN.brown, ["bob", HAIR.black], "#2e3038", BLACK, { height: 1.08, glasses: true }),
+];
+
 /** Everybody going up and down the High Street. */
 export const PASSERS_BY: Person[] = [
   passerBy(SKIN.brown, ["long", HAIR.black], "#e0702f", DENIM),
@@ -504,7 +550,7 @@ export const PASSERS_BY: Person[] = [
   passerBy(SKIN.deep, ["bun", HAIR.black], "#f2c4d0", DENIM, { height: 1.03 }),
   passerBy(SKIN.olive, ["long", HAIR.black], "#7a2f5a", BLACK, { skirt: "long", glasses: true }),
   passerBy(SKIN.pale, ["short", "#5ab04a"], "#26262c", "#7a7466", { height: 1.07, build: 0.88 }),
-  passerBy(SKIN.dark, ["afro", HAIR.black], "#d84a3a", "#2f3a5a", { height: 0.98 }),
+  passerBy(SKIN.dark, ["afro", HAIR.black], "#d84a3a", "#2f3a5a", { height: 0.98, aid: "whiteCane" }),
   passerBy(SKIN.brown, ["bob", HAIR.brown], "#8ac0a0", "#5a3a5a", { skirt: "short" }),
   passerBy(SKIN.light, ["short", HAIR.brown], "#e8e2d4", BLACK, { beard: true, height: 1.09 }),
   passerBy(SKIN.olive, ["bald", HAIR.grey], "#3a6a9a", "#7a7466", { old: true, build: 1.2, height: 0.96 }),

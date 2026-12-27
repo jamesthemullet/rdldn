@@ -51,14 +51,15 @@ const SPLAT: Effect = {
   tones: [{ from: 220, to: 60, seconds: 0.16, loud: 0.3 }],
   hisses: [{ filter: "lowpass", at: 900, seconds: 0.18, loud: 0.5 }],
 };
+const BING_BONG_SECONDS = 0.9;
 const KERCHING: Effect = {
   tones: [
     { from: 1320, seconds: 0.08, loud: 0.12, wave: "square" },
     { from: 1980, seconds: 0.3, loud: 0.12, wave: "square", after: 0.08 },
   ],
 };
-/** What goes with each of QUIPS, and with a swing of the ladle. Most of them say enough on their own. */
-export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing", Effect>> = {
+/** What goes with each of QUIPS, with a swing of the ladle, and before an announcement. Most of them say enough on their own. */
+export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced", Effect>> = {
   swing: { hisses: [{ filter: "bandpass", at: 1400, seconds: 0.14, loud: 0.12 }] },
   peaSquashed: SPLAT,
   peasEaten: SPLAT,
@@ -66,6 +67,10 @@ export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing", Effect>> = {
   gravyBeaten: SPLAT,
   gravied: SPLAT,
   elonHit: SPLAT,
+  told: KERCHING,
+  // Bing bong.
+  announced: { tones: [{ from: 660, seconds: 0.5, loud: 0.2 }, { from: 520, seconds: 0.6, loud: 0.2, after: 0.35 }] },
+  tut: { hisses: [{ filter: "highpass", at: 2600, seconds: 0.07, loud: 0.5 }] },
   sold: KERCHING,
   delivered: KERCHING,
   boaSold: KERCHING,
@@ -187,6 +192,30 @@ const makePlayer = () => {
   };
 };
 
+/** Reads things out in whatever voice the browser has. If it hasn't got one, there's still the bing bong. */
+const makeAnnouncer = () => {
+  const voice = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let waiting = 0;
+  const stop = () => {
+    window.clearTimeout(waiting);
+    voice?.cancel();
+  };
+  return {
+    stop,
+    /** iPhones only let a page talk once it has said something, even nothing, during a tap. */
+    unlock: () => voice?.speak(new SpeechSynthesisUtterance("")),
+    say: (words: string) => {
+      stop();
+      waiting = window.setTimeout(() => {
+        const speech = new SpeechSynthesisUtterance(words);
+        speech.lang = "en-GB";
+        speech.volume = 0.8;
+        voice?.speak(speech);
+      }, BING_BONG_SECONDS * 1000);
+    },
+  };
+};
+
 type Storage = { read: () => string | null; write: (value: string) => void };
 export const createSound = (button: HTMLButtonElement, storage: Storage) => {
   // Nearly everything can, but the game has to carry on without it.
@@ -194,15 +223,20 @@ export const createSound = (button: HTMLButtonElement, storage: Storage) => {
   button.hidden = !canPlay;
   let isOn = canPlay && storage.read() === "on";
   let player: ReturnType<typeof makePlayer> | null = null;
+  const announcer = makeAnnouncer();
   const show = () => {
     button.textContent = isOn ? "Sound: on" : "Sound: off";
   };
   const wake = () => {
     if (!isOn || document.hidden) {
       player?.context.suspend();
+      announcer.stop();
       return;
     }
-    player ??= makePlayer();
+    if (!player) {
+      player = makePlayer();
+      announcer.unlock();
+    }
     player.context.resume();
   };
   const toggle = () => {
@@ -224,10 +258,15 @@ export const createSound = (button: HTMLButtonElement, storage: Storage) => {
     });
   }
   document.addEventListener("visibilitychange", wake);
+  const play = (name: keyof typeof EFFECTS) => {
+    const effect = EFFECTS[name];
+    if (isOn && effect && player?.context.state === "running") player.effect(effect);
+  };
   return {
-    play: (name: keyof typeof EFFECTS) => {
-      const effect = EFFECTS[name];
-      if (isOn && effect && player?.context.state === "running") player.effect(effect);
+    play,
+    announce: (words: string) => {
+      play("announced");
+      if (isOn && player?.context.state === "running") announcer.say(words);
     },
     update: (around: Around) => {
       if (isOn && player?.context.state === "running") player.update(around);

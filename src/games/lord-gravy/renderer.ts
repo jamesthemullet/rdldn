@@ -6,6 +6,8 @@ import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Walker } from "./crowd";
 import { type DistrictModel, makeDistrict } from "./district-models";
+import { BOTTOM, type Duty, SIDE, TOP } from "./escalator";
+import { escalatorHeight, makeEscalator } from "./escalator-models";
 import { EVENT_PLACES, type EventId } from "./events";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
@@ -68,6 +70,7 @@ export type Renderer = {
   draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
+  drawDuty: (duty: Duty, dt: number) => void;
   splat: (at: Point, color: string) => void;
   /** Where a spot just above somebody's head is on the screen, in pixels. */
   toScreen: (at: Point) => { x: number; y: number };
@@ -397,7 +400,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     camera.lookAt(centre);
     renderer.render(scene, camera);
   };
+  /** Not built until he takes the job. */
+  let escalator: ReturnType<typeof makeEscalator> | null = null;
   const showStreet = (visible: boolean) => {
+    if (escalator) escalator.root.visible = false;
     scene.background = visible ? SKY : INDOORS;
     street.visible = visible;
     pub.root.visible = !visible;
@@ -408,6 +414,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     for (const { mesh, left } of splats) mesh.visible = visible && left > 0;
   };
 
+  const ESCALATOR_EDGES = { minX: -SIDE, maxX: SIDE, minZ: TOP, maxZ: BOTTOM };
   const ROOM_EDGES = { minX: -ROOM.w / 2, maxX: ROOM.w / 2, minZ: -ROOM.d / 2, maxZ: ROOM.d / 2 };
   // The room is small, so the camera only drifts after him.
   const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
@@ -442,6 +449,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
+      lord.beanie.visible = game.beanie === "on";
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       drawBaddies(game);
       people.draw(quest, time, calm);
@@ -525,6 +533,24 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         glass.position.x = calm ? 0 : Math.sin(time * 6 + i * 0.5) * 0.03 * i;
       });
       followIndoors(shift.player, dt);
+    },
+    drawDuty: (duty, dt) => {
+      time += dt;
+      showStreet(false);
+      pub.root.visible = false;
+      stack.root.visible = false;
+      if (!escalator) {
+        escalator = makeEscalator();
+        scene.add(escalator.root);
+      }
+      escalator.root.visible = true;
+      escalator.draw(duty, time, calm);
+      const { player } = duty;
+      drawLord(player, player.swing);
+      lord.root.position.y = escalatorHeight(player.z);
+      lord.arm.visible = true;
+      // Far enough to keep him out from under the stats when he gets to the top.
+      follow(0, (BOTTOM + TOP) / 2 + 1 + player.z * 0.5, { edges: ESCALATOR_EDGES, moving: player.moving }, dt);
     },
     splat: ({ x, z }, color) => {
       let splat = splats.find(({ left }) => left === 0);
