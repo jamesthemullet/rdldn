@@ -2,7 +2,7 @@
 import { TUBE_WORDS } from "./dialogue";
 import { moveWithArrows } from "./menu-keys";
 import type { Game } from "./sim";
-import { hasFound, STATIONS, type StationId, type Trip, TUBE_FARE, tripsFrom } from "./trains";
+import { isStationOpen, STATIONS, type StationId, type Trip, TUBE_FARE, tripsFrom } from "./trains";
 
 type Elements = { dialog: HTMLDialogElement; title: HTMLElement; note: HTMLElement; fare: HTMLElement; list: HTMLElement };
 
@@ -16,8 +16,8 @@ export const createTubeBoard = ({ dialog, title, note, fare, list }: Elements, g
     name.textContent = to.name;
     const way = document.createElement("p");
     row.append(name, way);
-    if (!hasFound(game, to)) {
-      way.textContent = TUBE_WORDS.notFound;
+    if (!isStationOpen(game, to)) {
+      way.textContent = TUBE_WORDS.notOpen;
       return row;
     }
     way.textContent = TUBE_WORDS.way(trip);

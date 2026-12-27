@@ -40,7 +40,7 @@ London is squashed, but everything is in the right direction from everything els
 river and the canal.
 
 - Work out where each new area and pub goes from the coordinates behind the site's [maps page](https://rdldn.co.uk/maps/), never from memory or whichever plot is free. Test it, as `map.test.ts` does for Camden.
-- Areas join up, so he can walk between them. The first visit is always on foot, then he can take the train.
+- Areas join up, so he can walk between them. The first visit is on foot, and he can take the train once he has had a roast there.
 - The canal towpath is the back way across London, built a stretch at a time: Camden to King's Cross, then Islington, over the top past Angel because the tunnel has no towpath, then Hackney and Victoria Park, and the turning for Hackney Wick.
 
 ## Every area has its own locals
@@ -156,7 +156,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] Split the world into areas that load as he reaches them.
 - [x] The walk from Camden to Soho, down Hampstead Road. Soho has its streets and plain buildings, with one standing wherever a pub will go.
 - [x] Soho's streets and crowds, with its own locals. Each area only needs a list of who lives there: see `soho-people.ts`.
-- [x] Trains between areas he has already walked to, for a small fare.
+- [x] Trains between areas, for a small fare. A station opens once he has had a roast in its area, and Camden’s is always open.
 
 ### Things to do
 - [ ] New baddie: burnt Yorkshire puddings.

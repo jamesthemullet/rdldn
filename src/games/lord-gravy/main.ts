@@ -113,6 +113,7 @@ import {
   sameAgain,
   snackOffer,
   squatDeal,
+  stationShut,
   strutStatus,
   strutWay,
   sundaysLater,
@@ -182,7 +183,7 @@ import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from ".
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
-import { isStation, noticeStation, travel } from "./trains";
+import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
@@ -972,6 +973,7 @@ const start = () => {
     if (isStation(id)) {
       if (strut) sayQuip("noPubsMidStrut");
       else if (run) sayQuip("noTubeWithGravy");
+      else if (!isStationOpen(game, STATIONS[id])) talk.open(stationShut(STATIONS[id].name));
       else {
         controls.release();
         tubeBoard.open(id);
@@ -1331,7 +1333,6 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
-      if (!visit && noticeStation(game)) sayQuip("stationFound");
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
         const { x } = game.player;

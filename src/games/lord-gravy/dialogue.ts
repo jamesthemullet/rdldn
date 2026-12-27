@@ -2151,7 +2151,7 @@ export const TUBE_WORDS = {
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
   } satisfies Record<StationId, string>,
-  notFound: "He hasn’t found this one yet. He’ll have to walk there first, like a peasant.",
+  notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
   way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
   go: (fare: number) => `Get on (${money(fare)})`,
   fare: (fare: number, purse: number) =>
@@ -2159,6 +2159,15 @@ export const TUBE_WORDS = {
       ? `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}.`
       : `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}, and the barrier can smell it. He’ll have to walk.`,
 };
+
+/** Before he has had a roast in the area. */
+export const stationShut = (name: string): Conversation => ({
+  speaker: `${name} station`,
+  lines: [
+    "“Sorry, sir. Nobody gets on here until they’ve had a roast round here. It’s in the small print.”",
+    "The small print is in gravy. Lord Gravy checks it with his tongue. It’s legally binding.",
+  ],
+});
 
 const CHANGES: Record<string, string> = {
   "Warren Street": "He changes at Warren Street, which turns out to be one long corridor with a rumour of a train at the end.",
@@ -2184,7 +2193,6 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
-  stationFound: ["A Tube station! He can get the train here from now on.", "Tube station found. His feet start to cry."],
   noTubeWithGravy: ["Not on the Tube with that. Think of the seats."],
   noPubsMidStrut: ["“A PUB? You’re mid-STRUT!”", "“Eyes FRONT, gravy boy! Dinner’s AFTER!”"],
   stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],

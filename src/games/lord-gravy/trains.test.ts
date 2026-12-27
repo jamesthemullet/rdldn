@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { INTERACTABLES } from "./camden";
 import { MISHAPS, tubeJourney } from "./dialogue";
 import { WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
-import { createGame, PEA_SIGHT, parseSave, resolveCollisions, toSave } from "./sim";
+import { createGame, PEA_SIGHT, resolveCollisions } from "./sim";
 import { SOHO_SOLIDS } from "./soho";
-import { hasFound, noticeStation, STATIONS, TUBE_FARE, travel, tripsFrom } from "./trains";
+import { isStationOpen, STATIONS, TUBE_FARE, travel, tripsFrom } from "./trains";
 
 const { "camden-town": camden, "oxford-circus": oxford, "notting-hill-gate": notting } = STATIONS;
 const newGame = (changes = {}) =>
@@ -36,40 +36,30 @@ describe("the stations", () => {
   });
 });
 
-describe("where he can go", () => {
-  it("is only Camden, until he has walked to the others", () => {
-    const game = newGame();
-    expect(Object.values(STATIONS).filter((station) => hasFound(game, station))).toEqual([camden]);
-    Object.assign(game.player, { x: oxford.x + 3, z: oxford.z });
-    expect(noticeStation(game)).toBe(oxford);
-    expect(noticeStation(game)).toBeUndefined();
-    expect(hasFound(game, oxford)).toBe(true);
-    expect(hasFound(game, notting)).toBe(false);
+describe("which stations are open", () => {
+  const open = (eatenAt: string[]) => Object.values(STATIONS).filter((station) => isStationOpen({ eatenAt }, station));
+
+  it("is only Camden until he has eaten somewhere else", () => {
+    expect(open([])).toEqual([camden]);
+    expect(open(["lock-tavern"])).toEqual([camden]);
   });
 
-  it("includes anywhere he did something before there were trains", () => {
-    expect(hasFound(newGame({ eatenAt: ["temper"] }), oxford)).toBe(true);
-    expect(hasFound(newGame({ eatenAt: ["temper"] }), notting)).toBe(false);
-    expect(hasFound(newGame({ eatenAt: ["hillgate"] }), notting)).toBe(true);
-    expect(hasFound(newGame({ lessons: 1 }), oxford)).toBe(true);
-  });
-
-  it("is remembered, and older saves still work", () => {
-    const save = toSave(newGame({ stations: ["oxford-circus"] }));
-    expect(parseSave(JSON.stringify(save))?.stations).toEqual(["oxford-circus"]);
-    expect(parseSave(JSON.stringify({ ...save, stations: undefined }))?.stations).toEqual([]);
+  it("includes anywhere he has had a roast", () => {
+    expect(open(["temper"])).toEqual([camden, oxford]);
+    expect(open(["hillgate"])).toEqual([camden, notting]);
+    expect(open(["temper", "hillgate"])).toEqual([camden, oxford, notting]);
   });
 });
 
 describe("getting on", () => {
   it("takes the fare and drops him outside, without his bike", () => {
-    const game = newGame({ money: 5, bikeFor: 10, stations: ["oxford-circus"] });
+    const game = newGame({ money: 5, bikeFor: 10, eatenAt: ["temper"] });
     expect(travel(game, oxford)).toBe(true);
     expect(game).toMatchObject({ money: 5 - TUBE_FARE, bikeFor: 0, player: { x: oxford.x, z: oxford.z + 0.6 } });
   });
 
-  it("goes nowhere if he's skint, or hasn't been there", () => {
-    const skint = newGame({ money: TUBE_FARE - 1, stations: ["oxford-circus"] });
+  it("goes nowhere if he's skint, or hasn't had a roast there", () => {
+    const skint = newGame({ money: TUBE_FARE - 1, eatenAt: ["temper"] });
     expect(travel(skint, oxford)).toBe(false);
     expect(travel(newGame({ money: 50 }), notting)).toBe(false);
     expect(skint).toMatchObject({ money: TUBE_FARE - 1, player: { x: 0, z: 0 } });

@@ -1,11 +1,9 @@
-// The Tube, between areas he has already found his own way to. The board on the screen is in tube-board.ts.
+// The Tube, between areas where he has had a roast. The board on the screen is in tube-board.ts.
 import type { Point } from "./camden";
 import { PUBS, type Pub } from "./pubs";
 import type { Game } from "./sim";
 
 export const TUBE_FARE = 2;
-/** How near he has to get to a station to know that it's there. */
-const NOTICES = 9;
 
 type Line = "Northern" | "Victoria" | "Central";
 export type StationId = "camden-town" | "oxford-circus" | "notting-hill-gate";
@@ -31,25 +29,13 @@ export const tripsFrom = (from: StationId): Trip[] =>
     return b === from ? [{ to: STATIONS[a], lines: [...lines].reverse(), change }] : [];
   });
 
-type Travels = Pick<Game, "stations" | "eatenAt" | "lessons">;
-/** Saves from before there were trains don't list any, so having done something there counts as well. */
-export const hasFound = ({ stations, eatenAt, lessons }: Travels, { id, area }: Station) =>
-  !area ||
-  stations.includes(id) ||
-  (area === "soho" && lessons > 0) ||
-  PUBS.some((pub) => pub.area === area && eatenAt.includes(pub.id));
-
-/** The station he has just come across for the first time, if there is one. */
-export const noticeStation = (game: Travels & Pick<Game, "player">) => {
-  const { x, z } = game.player;
-  const found = Object.values(STATIONS).find((station) => Math.hypot(station.x - x, station.z - z) < NOTICES && !hasFound(game, station));
-  if (found) game.stations.push(found.id);
-  return found;
-};
+/** A station opens once he has had a roast in its area. Camden's always is, so that he can get home. */
+export const isStationOpen = ({ eatenAt }: Pick<Game, "eatenAt">, { area }: Station) =>
+  !area || PUBS.some((pub) => pub.area === area && eatenAt.includes(pub.id));
 
 /** Pays, and gets off outside the other one. Returns whether he went. */
 export const travel = (game: Game, to: Station) => {
-  if (game.money < TUBE_FARE || !hasFound(game, to)) return false;
+  if (game.money < TUBE_FARE || !isStationOpen(game, to)) return false;
   game.money -= TUBE_FARE;
   // Not allowed on the train.
   game.bikeFor = 0;

@@ -381,17 +381,16 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await expect(page.locator("#money")).toHaveText("£5.50");
 });
 
-test("he can get the Tube from Oxford Circus to Notting Hill once he has walked there", async ({ page }) => {
+test("he can get the Tube from Oxford Circus to Notting Hill once he has had a roast in both", async ({ page }) => {
   await startWith({ x: 40, z: 206.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
-  const board = page.getByRole("dialog", { name: "Oxford Circus station" });
-  await expect(board.getByRole("listitem").filter({ hasText: "Notting Hill Gate" })).toContainText("hasn’t found this one yet");
-  await expect(board.getByRole("button", { name: /Notting Hill Gate/ })).toHaveCount(0);
+  await expect(page.locator("#talk-line")).toContainText("until they’ve had a roast");
 
-  await startWith({ x: 40, z: 206.4, money: 5, stations: ["notting-hill-gate"] })(page);
+  await startWith({ x: 40, z: 206.4, money: 5, eatenAt: ["temper", "hillgate"] })(page);
   await page.reload();
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  const board = page.getByRole("dialog", { name: "Oxford Circus station" });
   await board.getByRole("button", { name: "Notting Hill Gate: Get on (£2)" }).click();
   await expect(page.getByRole("heading", { name: "The Tube to Notting Hill Gate" })).toBeVisible();
   await expect(page.locator("#money")).toHaveText("£3");
