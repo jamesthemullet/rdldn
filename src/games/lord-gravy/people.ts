@@ -484,6 +484,21 @@ export const HAT_SELLER_LOOK: Person = passerBy(SKIN.olive, ["short", HAIR.grey]
 });
 /** Outside Oxford Circus too. She knows exactly where everything is, unlike him. */
 export const CANE_LOOK: Person = passerBy(SKIN.brown, ["bob", HAIR.black], "#e0a02a", "#2f3a5a", { skirt: "long", glasses: true, aid: "whiteCane" });
+/** Sir Justin Jugg, who thinks gravy goes on the side. */
+export const RIVAL_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.white], "#6a2f4a", "#3a3a44", { glasses: true, build: 0.9, height: 1.05, over: { style: "sash", colour: "#f4efe4" } });
+/** Who turns up to listen at Speakers' Corner. */
+export const LISTENER_LOOKS: Person[] = [
+  passerBy(SKIN.brown, ["short", HAIR.black], "#e8a030", DENIM, { glasses: true }),
+  passerBy(SKIN.pale, ["bun", HAIR.white], "#7a5ab0", "#5a5a6a", { old: true, aid: "stick", skirt: "long" }),
+  passerBy(SKIN.deep, ["braids", HAIR.black], "#3aa07a", "#26262c", { skirt: "short" }),
+  passerBy(SKIN.light, ["bald", HAIR.brown], "#d8604a", "#c9b48a", { beard: true, build: 1.2 }),
+  passerBy(SKIN.olive, ["long", HAIR.brown], "#f4efe4", DENIM, { holds: "phone" }),
+  passerBy(SKIN.dark, ["afro", HAIR.black], "#3a6ad0", "#c9b48a", { height: 1.05 }),
+  passerBy(SKIN.pale, ["short", HAIR.ginger], "#4a8a4a", BLACK, { aid: "wheelchair" }),
+  passerBy(SKIN.brown, ["long", HAIR.black], "#c84a80", "#5a3a6a", { headwear: { style: "headscarf", colour: "#e8c85a" }, skirt: "long" }),
+  passerBy(SKIN.olive, ["short", HAIR.grey], "#26262c", "#26262c", { glasses: true, height: 0.96 }),
+  passerBy(SKIN.light, ["bob", HAIR.blonde], "#5ac0d8", "#f4efe4", { headwear: { style: "beret", colour: "#d0202a" } }),
+];
 /** He isn't moving. The hat says why. */
 export const STUBBORN_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.blonde], "#f4f4f4", "#d8cba0", {
   headwear: { style: "slogan", colour: "#d0202a" },

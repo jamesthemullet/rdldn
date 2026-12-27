@@ -168,7 +168,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
 - [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug. After that she'll do an encore whenever he likes, for less money.
 - [ ] The second golden potato, found by solving a puzzle.
-- [ ] The wife hunt begins: a dating profile, terrible advice and the first bad date. The joke is always on Lord Gravy.
+- [x] The running joke that Lord Gravy wants a Spanish wife. It's only ever a line here and there, in every area, and always on him. There's no wife hunt to play.
 
 ### Pubs
 - [x] The Devonshire, Soho (8.64)
@@ -205,7 +205,7 @@ James finds the walks a bit quiet. These are ideas, not promises: pick one or tw
 - [ ] Get from one end to the other without being handed a leaflet.
 
 **Marble Arch to Bayswater Road** (the quietest, so do this one first)
-- [ ] A rival at Speakers' Corner, who thinks gravy should go on the side. A shouting match: pick the best line each time, and the crowd moves to whoever is winning.
+- [x] A rival at Speakers' Corner, Sir Justin Jugg, who thinks gravy should go on the side. A shouting match: pick the best line each time, and the crowd moves to whoever is winning. Once a week.
 - [ ] Rickshaws covered in pink fur, playing terrible music. A quick lift to Notting Hill, at a price that changes when he gets there.
 
 **Hyde Park**
@@ -244,7 +244,6 @@ From here, main missions send him right across the city, not just round one area
 - The George, The Strand (9.02), Kerridge’s Bar & Grill (8.88), The Connaught Grill (8.22, £78), The Footman (8.15, then 4.99), The Grill At The Dorchester (7.80, £80), Tattershall Castle (5.07) and London Business School (2.30, £5.85).
 - Jobs that pay enough for an £80 roast, as a ridiculous life achievement.
 - The third golden potato, hidden at random somewhere in chunks 3 to 6, and won with a heist or a chase.
-- A near miss in the wife hunt, to end the first release.
 
 ### Events the first release can reach
 Christmas 2016 and the snap election (June 2017). The date only depends on how many roasts he has eaten, so about 45 of them reach the end of 2017, wherever he has been.
@@ -267,6 +266,8 @@ That makes 394 places and 26 golden potatoes. At one or two Sundays a roast, eat
 Lord Gravy from December 2016 to about December 2026, which is how long it really took.
 
 Players carry on with the same game, and the new potato is hidden in the new batch if a pub there scores 8 or more, or anywhere in London if not.
+
+She turns up at last when he has about 350 roasts in his passport: the Spanish wife he has been going on about since Camden. Maybe. James to decide who she is and what happens.
 
 Dated events to use along the way:
 

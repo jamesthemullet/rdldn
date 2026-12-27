@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { makeBeanieStall } from "./beanie-stall-model";
 import type { Block, Point } from "./camden";
+import { makeSpeakersCorner } from "./debate-models";
 import { isInside, OPEN_GROUND } from "./london";
 import { type BuildingModel, ball, box, copies, flat, HEIGHTS, makeBuilding, makeMarker, makeRoadworks, makeSignpost, makeTrees, paint, part, SEASONS, type Vec } from "./models";
 import { ARCH_LEGS } from "./notting-hill";
@@ -80,7 +81,7 @@ export type DistrictModel = {
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], beanieStall, ponds = [], arch }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], beanieStall, hasSpeakers, ponds = [], arch }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -94,7 +95,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
   const buildings = plans.map(makeBuilding);
   const hut = parks.includes(SOHO_SQUARE) ? [makeHut()] : [];
   const water = ponds.map((pond) => lay("#5aa8c0", pond, HEIGHTS.road + 0.03));
-  const scenery = [...buildings.map(({ group }) => group), ...hut, ...(arch ? [makeArch(arch)] : []), ...(beanieStall ? [makeBeanieStall(beanieStall)] : []), ...locals.map(makeLocal)];
+  const scenery = [...buildings.map(({ group }) => group), ...hut, ...(arch ? [makeArch(arch)] : []), ...(beanieStall ? [makeBeanieStall(beanieStall)] : []), ...(hasSpeakers ? [makeSpeakersCorner()] : []), ...locals.map(makeLocal)];
 
   // None in front of a building, which is enough to stop anybody.
   const isBlocked = ({ x, z }: Point) => plans.some((plan) => Math.abs(x - plan.x) < plan.w / 2 + 1.3 && Math.abs(z - plan.z) < plan.d / 2 + 1.3);

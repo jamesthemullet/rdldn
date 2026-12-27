@@ -421,6 +421,26 @@ test("he can get a job on the escalators, even where he hasn't had a roast", asy
   }).toPass({ timeout: 20_000 });
 });
 
+test("he can have a shouting match at Speakers' Corner", async ({ page }) => {
+  await startWith({ x: -66, z: 308.4, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Listen" }).click({ timeout: 30_000 });
+  const next = page.getByRole("button", { name: "Next" });
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: "Get on the crate" }).click();
+  await expect(page.locator("#job")).toContainText("Round 1/5 · 4 for on top");
+  await expect(page.locator("#talk-choices button")).toHaveCount(3);
+  await expect(next).toBeHidden();
+  // The keys that walk also go up and down the list.
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#talk-choices button").nth(1)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#talk-speaker")).toHaveText("The crowd");
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#job")).toContainText("Round 2/5");
+});
+
 test("he can walk down Hampstead Road into Soho", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

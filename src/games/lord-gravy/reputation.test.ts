@@ -4,7 +4,7 @@ import { PUBS } from "./pubs";
 import { createQuest, mothersDayTable } from "./quest";
 import { isLetIn, reputationOf } from "./reputation";
 
-const nobody = { eatenAt: [] as string[], stamps: {} };
+const nobody = { eatenAt: [] as string[], stamps: {}, debatesWon: 0 };
 const quest = createQuest(undefined, () => 0);
 const fussy = PUBS.filter(({ needs }) => needs);
 
@@ -15,6 +15,7 @@ describe("Roast Reputation", () => {
     const guessing = (guess: number) => reputationOf({ ...nobody, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess } } }, quest);
     expect([3.5, 4.5, 5.5, 9].map(guessing)).toEqual([15, 13, 11, 10]);
     expect(reputationOf(nobody, { stage: "clue", hasPotato: true })).toBe(20);
+    expect([1, 3, 9].map((debatesWon) => reputationOf({ ...nobody, debatesWon }, quest))).toEqual([5, 15, 15]);
   });
 
   it("keeps him out of a few pubs, until he has had roasts at the others", () => {

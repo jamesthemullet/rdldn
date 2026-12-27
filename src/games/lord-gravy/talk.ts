@@ -4,6 +4,8 @@ import { moveWithArrows } from "./menu-keys";
 /** What the last line of a conversation offers, besides leaving. */
 export type Panel = Conversation & {
   action?: { label: string; run: () => void };
+  /** Instead of just leaving, he has to pick one of these. */
+  choices?: { label: string; run: () => void }[];
   onGuess?: (score: number) => void;
   /** Runs once the last line has been read. */
   onDone?: () => void;
@@ -16,6 +18,7 @@ type Elements = {
   review: HTMLAnchorElement;
   action: HTMLButtonElement;
   next: HTMLButtonElement;
+  choices: HTMLElement;
   guess: HTMLElement;
   guessInput: HTMLInputElement;
   guessValue: HTMLElement;
@@ -27,7 +30,7 @@ export const createTalk = (
   /** Told about each line as it appears. */
   onLine: (line: string) => void
 ) => {
-  const { box, speaker, line, review, action, next, guess, guessInput, guessValue } = elements;
+  const { box, speaker, line, review, action, next, choices, guess, guessInput, guessValue } = elements;
   let current: { panel: Panel; at: number } | null = null;
 
   const showGuess = () => {
@@ -46,10 +49,26 @@ export const createTalk = (
     action.hidden = !isLast || !panel.action;
     action.textContent = panel.action?.label ?? "";
     guess.hidden = !isGuessing;
+    const options = (isLast && panel.choices) || [];
+    choices.hidden = options.length === 0;
+    next.hidden = options.length > 0;
+    choices.replaceChildren(
+      ...options.map(({ label, run }) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.textContent = label;
+        option.addEventListener("click", () => {
+          close();
+          run();
+        });
+        return option;
+      })
+    );
     if (!isLast) next.textContent = "Next";
     else if (isGuessing) next.textContent = "That’s my score";
     else next.textContent = panel.action ? "Not now" : "Right then";
-    if (isGuessing) guessInput.focus({ preventScroll: true });
+    if (options.length > 0) choices.querySelector("button")?.focus({ preventScroll: true });
+    else if (isGuessing) guessInput.focus({ preventScroll: true });
     else if (!action.hidden) action.focus({ preventScroll: true });
     else next.focus({ preventScroll: true });
   };

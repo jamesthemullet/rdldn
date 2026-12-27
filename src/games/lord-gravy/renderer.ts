@@ -5,6 +5,8 @@ import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Walker } from "./crowd";
+import { type Debate, HIS_CRATE, RIVAL_CRATE } from "./debate";
+import { CRATE_HEIGHT, makeListeners } from "./debate-models";
 import { type DistrictModel, makeDistrict } from "./district-models";
 import { BOTTOM, type Duty, SIDE, TOP } from "./escalator";
 import { escalatorHeight, makeEscalator } from "./escalator-models";
@@ -67,7 +69,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -402,6 +404,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
   /** Not built until he takes the job. */
   let escalator: ReturnType<typeof makeEscalator> | null = null;
+  /** Nor are these, until he gets on the crate. */
+  let listeners: ReturnType<typeof makeListeners> | null = null;
   const showStreet = (visible: boolean) => {
     if (escalator) escalator.root.visible = false;
     scene.background = visible ? SKY : INDOORS;
@@ -421,7 +425,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -434,7 +438,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       stack.root.visible = false;
       const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
-      lord.root.position.y = height;
+      lord.root.position.y = height + (debate ? CRATE_HEIGHT : 0);
+      if (debate && !listeners) {
+        listeners = makeListeners();
+        street.add(listeners.root);
+      }
+      listeners?.draw(debate, dt, time, calm);
       bike.visible = game.bikeFor > 0;
       if (bike.visible) lord.body.position.y += 0.2;
       boat.root.visible = run !== null;
@@ -478,7 +487,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         splat.mesh.material.opacity = Math.min(1, splat.left / 2) * 0.8;
       }
       const { x, z, moving } = game.player;
-      follow(x, z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
+      // Low enough down to see both of them over the top of what they're saying.
+      const middle = debate ? { x: (HIS_CRATE.x + RIVAL_CRATE.x) / 2, z: HIS_CRATE.z + 5 } : { x, z };
+      follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
     },
     drawVisit: (visit, dt) => {
       time += dt;

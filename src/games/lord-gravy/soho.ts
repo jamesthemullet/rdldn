@@ -32,6 +32,8 @@ export type District = {
   locals?: (Point & { look: Person })[];
   /** Where he can buy a hat. */
   beanieStall?: Point;
+  /** Whether Speakers' Corner is in it. See debate.ts. */
+  hasSpeakers?: boolean;
   ponds?: Patch[];
   /** The middle of Marble Arch. */
   arch?: Point;

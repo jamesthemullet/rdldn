@@ -41,7 +41,7 @@ export const chargeNoShow = (game: Pick<Game, "bookings" | "money">, id: string)
 };
 
 /** When there isn't another roast left in London, he can sit and wait, so that he never gets stuck. */
-export const hasNowhereElse = (game: Pick<Game, "eatenAt" | "stamps">, quest: Quest) => {
+export const hasNowhereElse = (game: Pick<Game, "eatenAt" | "stamps" | "debatesWon">, quest: Quest) => {
   const reputation = reputationOf(game, quest);
   const canEatAt = (pub: Pub) =>
     pub.roast && !needsBooking(pub.id) && !isBookedUp(quest, pub.id) && !hasHadRoast(quest, game.eatenAt, pub.id) && isLetIn(pub, reputation);

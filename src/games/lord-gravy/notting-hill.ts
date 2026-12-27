@@ -2,6 +2,7 @@
 // beside Hyde Park. Where it all is comes from london.ts.
 import { BEANIE_SELLER, BEANIE_STALL } from "./beanie";
 import type { Block, Building, Interactable, Point } from "./camden";
+import { HIS_CRATE, RIVAL_CRATE } from "./debate";
 import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
 import { WEST_STANDING } from "./notting-hill-people";
 import { CANE_LOOK } from "./people";
@@ -101,8 +102,9 @@ const theWayThere: District = {
     { id: "hyde-park", x: -86, z: 306, label: "Hyde Park", verb: "Read" },
   ],
   beanieStall: BEANIE_STALL,
+  hasSpeakers: true,
   locals: [{ ...CANE_LADY, look: CANE_LOOK }],
-  people: [wayIn("oxford-circus"), BEANIE_SELLER, { id: "cane-lady", x: CANE_LADY.x, z: 206.6, label: "A woman with a white cane", verb: "Talk" }, { id: "speakers-corner", x: -66, z: 307, label: "Speakers’ Corner", verb: "Listen" }],
+  people: [wayIn("oxford-circus"), BEANIE_SELLER, { id: "cane-lady", x: CANE_LADY.x, z: 206.6, label: "A woman with a white cane", verb: "Talk" }, { id: "speakers-corner", ...RIVAL_CRATE, label: "Speakers’ Corner", verb: "Listen" }],
 };
 
 const PASTELS = ["#f4b8c4", "#a8d8e8", "#f7e39a", "#b8e0b0", "#d8b8e8", "#f7c9a0", "#f4efe4", "#8ac8c0"];
@@ -175,6 +177,7 @@ export const WEST_SOLIDS: Block[] = [
   ...WEST_DISTRICTS.flatMap(({ buildings }) => buildings),
   ...STALLS,
   { ...BEANIE_STALL, w: 3.5, d: 1.3 },
+  ...[HIS_CRATE, RIVAL_CRATE].map((at) => ({ ...at, w: 1, d: 1 })),
   // Him, and her.
   { ...CANE_LADY, w: 0.8, d: 0.8 },
   { x: BEANIE_STALL.x + 2.4, z: BEANIE_STALL.z + 0.2, w: 0.8, d: 0.8 },

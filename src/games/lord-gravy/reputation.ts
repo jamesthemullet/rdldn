@@ -8,15 +8,18 @@ const PER_ROAST = 10;
 const PER_GUESS: Record<number, number> = { 8: 5, 4: 3, 2: 1 };
 const FOR_ELON = 10;
 const FOR_POTATO = 10;
+const PER_DEBATE = 5;
+/** After that, everybody has heard the speech. */
+const MOST_DEBATES = 3;
 
-type Deeds = Pick<Game, "eatenAt" | "stamps">;
-export const reputationOf = ({ eatenAt, stamps }: Deeds, { stage, hasPotato }: Pick<Quest, "stage" | "hasPotato">) => {
+type Deeds = Pick<Game, "eatenAt" | "stamps" | "debatesWon">;
+export const reputationOf = ({ eatenAt, stamps, debatesWon }: Deeds, { stage, hasPotato }: Pick<Quest, "stage" | "hasPotato">) => {
   const roasts = PUBS.reduce((total, { id, roast }) => {
     if (!roast || !eatenAt.includes(id)) return total;
     const guess = stamps[id]?.guess;
     return total + PER_ROAST + (guess === undefined ? 0 : (PER_GUESS[guessBonus(guess, roast.score)] ?? 0));
   }, 0);
-  return roasts + (stage === "clue" ? FOR_ELON : 0) + (hasPotato ? FOR_POTATO : 0);
+  return roasts + (stage === "clue" ? FOR_ELON : 0) + (hasPotato ? FOR_POTATO : 0) + Math.min(MOST_DEBATES, debatesWon) * PER_DEBATE;
 };
 
 /** Whether a pub has heard of him. Most don't care. */
