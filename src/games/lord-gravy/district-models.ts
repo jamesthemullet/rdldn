@@ -6,6 +6,7 @@ import { makeSpeakersCorner } from "./debate-models";
 import { isInside, OPEN_GROUND } from "./london";
 import { type BuildingModel, ball, box, copies, flat, HEIGHTS, makeBuilding, makeMarker, makeRoadworks, makeSignpost, makeTrees, paint, part, SEASONS, type Vec } from "./models";
 import { ARCH_LEGS } from "./notting-hill";
+import { DANCER_LOOKS } from "./people";
 import { makePerson } from "./person-model";
 import type { Season } from "./seasons";
 import { type District, SOHO_SQUARE, SQUARE_HUT } from "./soho";
@@ -77,11 +78,13 @@ export type DistrictModel = {
   /** Big enough to be worth not drawing when he is nowhere near it. */
   scenery: THREE.Group[];
   buildings: BuildingModel[];
+  /** These never keep still. */
+  dancers: THREE.Group[];
   markers: ReturnType<typeof makeMarker>[];
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], beanieStall, hasSpeakers, ponds = [], arch }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], dancer, beanieStall, hasSpeakers, ponds = [], arch }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -113,6 +116,8 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
   root.traverse((thing) => {
     thing.matrixAutoUpdate = false;
   });
+  const dancers = dancer ? [makeLocal({ ...dancer, look: DANCER_LOOKS[dancer.id] })] : [];
+  root.add(...dancers);
   const markers = [...signs, ...doors, ...people].map(({ id, x, z }) => makeMarker(id, x, z));
   root.add(...markers);
 
@@ -124,5 +129,5 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
     wood.setSeason(season);
     for (const { building, roof } of buildings) roof.color.set(colours.roof ?? building.roof);
   };
-  return { root, scenery, buildings, markers, setSeason };
+  return { root, scenery, buildings, dancers, markers, setSeason };
 };

@@ -1,6 +1,7 @@
 // Hampstead Road, which goes from Camden down to Soho, and Soho itself. Some of the pubs
 // are open, and there is a plain building standing wherever the others will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
+import { DANCERS, type Dancer, talkTo } from "./flamenco";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { ACTS } from "./loud-night";
 import type { Person } from "./people";
@@ -30,6 +31,7 @@ export type District = {
   stalls?: Block[];
   /** Anybody he can talk to who isn't part of the crowd. */
   locals?: (Point & { look: Person })[];
+  dancer?: Dancer;
   /** Where he can buy a hat. */
   beanieStall?: Point;
   /** Whether Speakers' Corner is in it. See debate.ts. */
@@ -174,7 +176,8 @@ const soho: District = {
     { id: "soho-square", x: 140, z: 239.6, label: "Soho Square", verb: "Read" },
   ],
   doors: Object.entries(OPEN).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [ANITA, HENS, ...ACTS],
+  people: [ANITA, HENS, ...ACTS, talkTo(DANCERS["flamenco-soho"])],
+  dancer: DANCERS["flamenco-soho"],
   // Along Old Compton Street, as if it needed telling.
   bunting: [
     { minX: 72, maxX: 124, z: 256.4 },
@@ -185,7 +188,7 @@ const soho: District = {
 export const DISTRICTS = [hampsteadRoad, soho];
 
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
-export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
+export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing, DANCERS["flamenco-soho"]].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
 export const SOHO_DOORS = DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);

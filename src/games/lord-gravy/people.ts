@@ -1,5 +1,6 @@
 // Who is who, and what they look like. London as it is, and nobody is the punchline for who they are.
 // No graphics in here: person-model.ts turns these descriptions into something to look at.
+import type { DancerId } from "./flamenco";
 
 type Hair = "short" | "bob" | "long" | "braids" | "afro" | "bun" | "bald" | "mohawk";
 
@@ -9,7 +10,7 @@ export type Person = {
   top: string;
   /** Trousers, unless there is a skirt. */
   bottom: string;
-  skirt?: "short" | "long";
+  skirt?: "short" | "long" | "ruffled";
   sleeves?: string;
   /** How wide, where 1 is average. */
   build?: number;
@@ -19,13 +20,13 @@ export type Person = {
   old?: boolean;
   beard?: boolean;
   glasses?: boolean;
-  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil" | "sunHat" | "flagHat" | "beanie" | "slogan"; colour: string };
+  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil" | "sunHat" | "flagHat" | "beanie" | "slogan" | "rose"; colour: string };
   /** Worn on top of everything else. */
   over?: { style: "sash" | "boa" | "hiVis"; colour: string };
   /** What gives a tourist away. */
   kit?: ("backpack" | "camera" | "bumbag" | "suitcase" | "heart")[];
   /** In the hand that would have a drink in it. */
-  holds?: "phone" | "clipboard" | "fan" | "cocktail" | "placard" | "map" | "selfieStick";
+  holds?: "phone" | "clipboard" | "fan" | "cocktail" | "placard" | "map" | "selfieStick" | "castanets";
   aid?: "wheelchair" | "stick" | "guideDog" | "whiteCane";
   drink?: "pint" | "juice";
 };
@@ -484,6 +485,11 @@ export const HAT_SELLER_LOOK: Person = passerBy(SKIN.olive, ["short", HAIR.grey]
 });
 /** Outside Oxford Circus too. She knows exactly where everything is, unlike him. */
 export const CANE_LOOK: Person = passerBy(SKIN.brown, ["bob", HAIR.black], "#e0a02a", "#2f3a5a", { skirt: "long", glasses: true, aid: "whiteCane" });
+export const DANCER_LOOKS: Record<DancerId | "ines", Person> = {
+  "flamenco-soho": passerBy(SKIN.pale, ["bun", HAIR.blonde], "#d0202a", "#d0202a", { skirt: "ruffled", headwear: { style: "rose", colour: "#f7e39a" }, holds: "castanets" }),
+  "flamenco-notting-hill": passerBy(SKIN.olive, ["short", HAIR.black], "#26262c", BLACK, { sleeves: "#f4efe4", over: { style: "sash", colour: "#d0202a" }, holds: "castanets", height: 1.04 }),
+  ines: passerBy(SKIN.olive, ["bun", HAIR.black], "#c8202a", "#e8b83a", { skirt: "ruffled", headwear: { style: "rose", colour: "#d0202a" }, holds: "castanets" }),
+};
 /** Sir Justin Jugg, who thinks gravy goes on the side. */
 export const RIVAL_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.white], "#6a2f4a", "#3a3a44", { glasses: true, build: 0.9, height: 1.05, over: { style: "sash", colour: "#f4efe4" } });
 /** Who turns up to listen at Speakers' Corner. */

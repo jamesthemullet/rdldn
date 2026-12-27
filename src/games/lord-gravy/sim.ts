@@ -109,6 +109,9 @@ export type Game = {
   /** The Sunday he last got on the crate at Speakers' Corner, counted like sundays. */
   debateSunday: number | null;
   debatesWon: number;
+  /** How many times he has made a fool of himself in front of Inés, and the Sunday he last did it. See flamenco.ts. */
+  inesMet: number;
+  inesSunday: number | null;
   /** Whether he has flogged the boa she gave him. */
   hasSoldBoa: boolean;
   /** Ids of whoever he has rounded up for the Loud Night. */
@@ -159,6 +162,8 @@ export type Save = {
   escalatorSunday: number | null;
   debateSunday: number | null;
   debatesWon: number;
+  inesMet: number;
+  inesSunday: number | null;
   hasSoldBoa: boolean;
   acts: string[];
   bookings: Record<string, number>;
@@ -197,6 +202,8 @@ export const createGame = (world: World, save?: Save): Game => ({
   escalatorSunday: save?.escalatorSunday ?? null,
   debateSunday: save?.debateSunday ?? null,
   debatesWon: save?.debatesWon ?? 0,
+  inesMet: save?.inesMet ?? 0,
+  inesSunday: save?.inesSunday ?? null,
   hasSoldBoa: save?.hasSoldBoa ?? false,
   acts: save?.acts ?? [],
   bookings: save?.bookings ?? {},
@@ -216,7 +223,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, escalatorSunday, debateSunday, debatesWon, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, escalatorSunday, debateSunday, debatesWon, inesMet, inesSunday, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -233,6 +240,8 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   escalatorSunday,
   debateSunday,
   debatesWon,
+  inesMet,
+  inesSunday,
   hasSoldBoa,
   acts,
   bookings,
@@ -282,6 +291,8 @@ export const parseSave = (raw: string | null): Save | undefined => {
       escalatorSunday: isNumber(data.escalatorSunday) ? data.escalatorSunday : null,
       debateSunday: isNumber(data.debateSunday) ? data.debateSunday : null,
       debatesWon: isNumber(data.debatesWon) ? Math.max(0, Math.round(data.debatesWon)) : 0,
+      inesMet: isNumber(data.inesMet) ? Math.max(0, Math.round(data.inesMet)) : 0,
+      inesSunday: isNumber(data.inesSunday) ? data.inesSunday : null,
       hasSoldBoa: data.hasSoldBoa === true,
       acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),

@@ -4,6 +4,7 @@
 
 import type { Comeback } from "./debate";
 import type { EventId } from "./events";
+import type { DancerId } from "./flamenco";
 import { TOO_WOBBLY } from "./gravy-run";
 import { PUBS } from "./pubs";
 import type { StationId, Trip } from "./trains";
@@ -1335,6 +1336,94 @@ export const caneLady = (isWearingBeanie: boolean): Conversation => ({
       : "“The Tube’s eighteen steps to my left, past the man with the terrible hats. I’m blind, love. You’re just lost.”",
   ],
 });
+
+const DANCER = "A flamenco dancer";
+/** Rafael is her brother, so he always knows where Inés is. `where` is null while she's keeping away. */
+export const dancerWords = (id: DancerId, { met, where }: { met: number; where: string | null }): Conversation => {
+  if (id === "flamenco-soho") {
+    return {
+      speaker: DANCER,
+      lines: [
+        "Stamp. Clack. Stamp. Lord Gravy’s knees go. This is IT. “Señorita,” he says. “¿Dónde está la gravy?”",
+        "“You what, love? I’m Sharon. I’m from Basildon. It’s for my hips.”",
+        "He asks if she’s ever BEEN to Spain. “Once. I had a fry-up.” He’s going to need a minute.",
+      ],
+    };
+  }
+  if (met === 0) {
+    return {
+      speaker: DANCER,
+      lines: [
+        "His name’s Rafael, he’s from Seville, and he’s better looking than anybody has a right to be. Lord Gravy asks if he’s got a sister.",
+        "“I have four. I showed them your photo.” And? “Three of them moved to Portugal.”",
+        `“The other one laughed. She’s dancing in ${where ?? "London"}. I didn’t tell you that.”`,
+      ],
+    };
+  }
+  if (where) {
+    return { speaker: "Rafael", lines: ["“You again. She said you’d be damp.”", `“She’s dancing in ${where} today. Please have a wash first.”`] };
+  }
+  return {
+    speaker: "Rafael",
+    lines: [
+      met < INES_STORY.length
+        ? "“She’s gone away for a few weeks. It’s not because of you.” He thinks about it. “It’s completely because of you.”"
+        : "“She said 350 roasts. I said that would kill you. She said, ‘We’ll see.’ That’s nearly a yes, from her.”",
+    ],
+  };
+};
+
+/** One part each time he finds her, weeks apart. She walks off at the end of every one. */
+export const INES_STORY: Conversation[] = [
+  {
+    speaker: DANCER,
+    lines: [
+      "She’s from Seville. She’s single. She’s just told a pigeon she’d marry the first man who could make a decent gravy.",
+      "Lord Gravy has practised for this every day for eleven years. He opens his mouth. “Potato,” he says.",
+      "She waits, in case there’s more. There isn’t. She picks up her skirts and goes. He thinks it went really well.",
+    ],
+  },
+  {
+    speaker: DANCER,
+    lines: [
+      "It’s HER. He’s spent weeks on a speech, and written it on his hand in gravy. He looks at his hand. He has licked his hand.",
+      "“You’re the potato man,” she says. She REMEMBERS him. He nods so hard that his crown falls down a drain.",
+      "By the time he’s fished it out, she’s halfway down the street.",
+    ],
+  },
+  {
+    speaker: DANCER,
+    lines: [
+      "“I’m Inés,” she says. It’s the most beautiful thing anybody has ever told him. “And you are?”",
+      "He panics. “ALSO Inés.”",
+      "She looks at him for a long time. “Adiós, Inés.” And she’s off.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "“So, Other Inés. What do you do?” He tells her about gravy granules. He shuts his eyes, for feeling.",
+      "He does the early years. He does THICKNESS. After forty minutes he opens them again. She left during the introduction.",
+      "She’s dropped a castanet. He’s going to give it back. He’s going to be NORMAL about it.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "He gives her the castanet. He’s polished it. It’s the only clean thing he’s ever owned.",
+      "She clacks it, and gravy goes up the wall. He’d been keeping some in there for emergencies. She licks her thumb. “Needs salt.”",
+      "NOBODY has ever talked to him like that. He has to sit down on a stranger. When he looks up, she’s going.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "“My brother says you’re a strange, damp man who’ll never stop eating.” Lord Gravy asks which part was the warning.",
+      "“Then prove it. Have 350 roasts. If you still want to talk to me about potatoes after that, I’ll listen to ONE sentence.”",
+      "She goes. 350. He works it out on his fingers, then on a pigeon’s. He’s already got the sentence. It’s “Potato.”",
+    ],
+  },
+];
 
 export const beanieOffer = (price: number, purse: number): Conversation => ({
   speaker: "A man selling hats",

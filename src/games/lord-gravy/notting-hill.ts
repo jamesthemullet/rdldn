@@ -3,6 +3,7 @@
 import { BEANIE_SELLER, BEANIE_STALL } from "./beanie";
 import type { Block, Building, Interactable, Point } from "./camden";
 import { HIS_CRATE, RIVAL_CRATE } from "./debate";
+import { DANCERS, talkTo } from "./flamenco";
 import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
 import { WEST_STANDING } from "./notting-hill-people";
 import { CANE_LOOK } from "./people";
@@ -168,7 +169,8 @@ const nottingHill: District = {
     { id: "blue-door", x: BLUE_DOOR.x, z: 269, label: "A blue door", verb: "Knock" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [wayIn("notting-hill-gate"), { id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }],
+  people: [wayIn("notting-hill-gate"), { id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }, talkTo(DANCERS["flamenco-notting-hill"])],
+  dancer: DANCERS["flamenco-notting-hill"],
   bunting: [217, 233, 243, 274].map((z) => ({ minX: -208.6, maxX: -199.4, z })),
 };
 
@@ -183,7 +185,7 @@ export const WEST_SOLIDS: Block[] = [
   { x: BEANIE_STALL.x + 2.4, z: BEANIE_STALL.z + 0.2, w: 0.8, d: 0.8 },
   ...ARCH_LEGS.map((out) => ({ x: MARBLE_ARCH.x + out, z: MARBLE_ARCH.z, w: 1.4, d: 2.4 })),
   { x: (POND.minX + POND.maxX) / 2, z: (POND.minZ + POND.maxZ) / 2, w: POND.maxX - POND.minX, d: POND.maxZ - POND.minZ },
-  ...[...TREES, ...WEST_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+  ...[...TREES, ...WEST_STANDING, DANCERS["flamenco-notting-hill"]].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const WEST_INTERACTABLES: Interactable[] = WEST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
 export const WEST_DOORS: Interactable[] = WEST_DISTRICTS.flatMap(({ doors = [] }) => doors);

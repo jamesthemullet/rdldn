@@ -168,7 +168,8 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] A drag queen who takes him in hand: Anita Basting. Camp, filthy and much quicker than he is: she gets the laughs, and he is what she's laughing at. She gives him a feather boa, then teaches him to strut. Once he can, the hen party will buy the boa off him.
 - [x] A Soho quest: get one loud, glorious night past the Soho Silence Society. He rounds up three acts for Anita Basting, then ladles gravy over the marchers' placards before they reach the plug. After that she'll do an encore whenever he likes, for less money.
 - [ ] The second golden potato, found by solving a puzzle.
-- [x] The running joke that Lord Gravy wants a Spanish wife. It's only ever a line here and there, in every area, and always on him. There's no wife hunt to play.
+- [x] The running joke that Lord Gravy wants a Spanish wife. It's only ever a line here and there, in every area, and always on him. There's no wife hunt to play. Sharon from Basildon, in Soho Square, gets his hopes up.
+- [x] The ongoing story of Inés, a flamenco dancer who really is from Seville. He finds her somewhere different each time, makes a mess of it, and she walks off and isn't seen for eight weeks. Her brother Rafael, in Notting Hill, knows where she is. There are six parts so far (see `flamenco.ts`), and in the last one she tells him to come back when he's had 350 roasts.
 
 ### Pubs
 - [x] The Devonshire, Soho (8.64)
@@ -267,7 +268,7 @@ Lord Gravy from December 2016 to about December 2026, which is how long it reall
 
 Players carry on with the same game, and the new potato is hidden in the new batch if a pub there scores 8 or more, or anywhere in London if not.
 
-She turns up at last when he has about 350 roasts in his passport: the Spanish wife he has been going on about since Camden. Maybe. James to decide who she is and what happens.
+Inés comes back when he has 350 roasts in his passport, to hear one sentence about potatoes. James to decide what happens next. She can also have more parts along the way, as each area opens.
 
 Dated events to use along the way:
 

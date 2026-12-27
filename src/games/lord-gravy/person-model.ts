@@ -94,6 +94,7 @@ const makeHeadwear = ({ headwear }: Person): Piece[] => {
     beret.rotation.z = -0.2;
     return [beret];
   }
+  if (style === "rose") return [[0, 0], [0.12, 0.08], [-0.12, 0.08]].map(([x, y]) => makeMesh(ball, colour, [0.32 + x, 1.98 + y, 0.12], [0.13, 0.12, 0.12]));
   if (style === "veil") {
     return [
       makeMesh(tube(0.3, 0.32), "#f2d25a", [0, 2.18, -0.04], [1, 0.1, 1]),
@@ -240,7 +241,7 @@ const makeHeld = ({ holds, build = 1 }: Person): Piece[] => {
   return [];
 };
 
-const LETS_HAIR_SHOW = ["cap", "beret", "veil"];
+const LETS_HAIR_SHOW = ["cap", "beret", "veil", "rose"];
 const makeHead = (person: Person): Piece[] => {
   const { skin, hair, beard, glasses, headwear } = person;
   return [
@@ -270,12 +271,26 @@ const makeArm = ({ skin, top, sleeves = top, build = 1 }: Person, side: 1 | -1, 
   ];
 };
 
+/** Up over the head, with castanets. */
+const makeRaisedArms = ({ skin, top, sleeves = top, build = 1 }: Person): Piece[] =>
+  [-1, 1].flatMap((side) => {
+    const shoulder = side * (0.36 * build + 0.1);
+    const upper = makeMesh(box, sleeves, [shoulder + side * 0.12, 1.5, 0.02], [0.18, 0.56, 0.2]);
+    const lower = makeMesh(box, sleeves, [shoulder + side * 0.08, 1.98, 0.04], [0.15, 0.56, 0.17]);
+    upper.rotation.z = -side * 0.5;
+    lower.rotation.z = side * 0.55;
+    return [upper, lower, makeMesh(ball, skin, [shoulder - side * 0.08, 2.3, 0.05], [0.11, 0.11, 0.11]), makeMesh(ball, DARK, [shoulder - side * 0.08, 2.32, 0.16], [0.13, 0.13, 0.06])];
+  });
+
 const makeLegs = ({ bottom, skirt, build = 1 }: Person): Piece[] => {
   const legs = [-0.17, 0.17].flatMap((x) => [
     makeMesh(box, skirt ? "#3a2f35" : bottom, [x * build, 0.34, 0], [0.22 * build, 0.6, 0.26]),
     makeMesh(box, DARK, [x * build, 0.06, 0.06], [0.22, 0.12, 0.38]),
   ]);
   if (!skirt) return legs;
+  if (skirt === "ruffled") {
+    return [...legs, ...[0, 1, 2, 3].map((tier) => makeMesh(tube(0.38 + tier * 0.09, 0.52 + tier * 0.1), tier % 2 === 0 ? bottom : "#26262c", [0, 0.68 - tier * 0.15, 0], [build, 0.18, 1]))];
+  }
   const length = skirt === "long" ? 0.6 : 0.35;
   return [...legs, makeMesh(tube(0.38, 0.56), bottom, [0, 0.76 - length / 2, 0], [build, length, 1])];
 };
@@ -355,8 +370,9 @@ export const makePerson = (person: Person): PersonModel => {
     ...makeOver(person),
     ...makeKit(person),
     ...makeHeld(person),
-    ...makeArm(person, 1, Boolean(drink ?? holds)),
-    ...makeArm(person, -1, aid !== undefined && aid !== "wheelchair"),
+    ...(holds === "castanets"
+      ? makeRaisedArms(person)
+      : [...makeArm(person, 1, Boolean(drink ?? holds)), ...makeArm(person, -1, aid !== undefined && aid !== "wheelchair")]),
     ...(drink ? [makeMesh(tube(0.15, 0.12), drink === "pint" ? "#f3c65a" : "#c9e07a", glassAt, [1, 0.4, 1])] : []),
   ];
   const lean = new THREE.Matrix4().makeRotationX(old ? 0.1 : 0);
