@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { START } from "./camden";
-import { BOTTOM, canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST, MOST_TUTS, PAY_PER_BAG, type Rider, SIDE, startDuty, stepDuty, TOP } from "./escalator";
+import { ANNOUNCEMENTS } from "./dialogue";
+import { BOTTOM, canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST, MOST_TUTS, type Rider, SIDE, startDuty, stepDuty, TOP } from "./escalator";
 import { COMMUTER_LOOKS, TOURIST_LOOKS } from "./people";
 import { createGame, type Input, parseSave, toSave, type World } from "./sim";
 
@@ -22,11 +23,11 @@ const seeded = (seed: number) => {
     return n / 2147483647;
   };
 };
-const rider = (changes: Partial<Rider>): Rider => ({ kind: "tourist", slot: 0, side: -1, x: -SIDE, z: 0, pays: true, stuckFor: 0, isSqueezing: false, heard: 0, ...changes });
+const rider = (changes: Partial<Rider>): Rider => ({ kind: "tourist", slot: 0, side: -1, x: -SIDE, z: 0, pays: true, stuckFor: 0, isSqueezing: false, ...changes });
 /** Nobody else gets on. */
 const quiet = (riders: Rider[], player: Partial<Duty["player"]> = {}): Duty => {
   const duty = startDuty();
-  return { ...duty, riders, nextIn: { tourist: 99, commuter: 99, stubborn: 99, bag: 99 }, player: { ...duty.player, ...player } };
+  return { ...duty, riders, nextIn: { tourist: 99, commuter: 99, stubborn: 99 }, announceIn: 99, player: { ...duty.player, ...player } };
 };
 const run = (duty: Duty, seconds: number, input: Partial<Input> = {}) =>
   Array.from({ length: Math.round(seconds / dt) }, () => stepDuty(duty, { ...still, ...input }, dt)).flat();
@@ -109,17 +110,16 @@ describe("the man in the hat", () => {
   });
 });
 
-describe("a bag on its own", () => {
-  it("is sorted in three, for a bonus", () => {
-    const duty = quiet([rider({ kind: "bag", pays: false, z: 1 })], { x: 0, z: 1 });
-    expect([1, 2, 3].flatMap(() => [...run(duty, dt, { ladle: true }), ...run(duty, 0.6)])).toEqual(["seeIt", "sayIt", "sorted"]);
-    expect(duty).toMatchObject({ earned: PAY_PER_BAG, riders: [], tuts: 0 });
+describe("the announcement", () => {
+  it("goes off again and again, and does nothing else", () => {
+    const duty = { ...quiet([]), announceIn: 1 };
+    expect(run(duty, 30)).toEqual(["announced", "announced", "announced", "announced"]);
+    expect(duty).toMatchObject({ announced: 4, tuts: 0, earned: 0, riders: [] });
   });
 
-  it("counts as a tut if it gets to the top", () => {
-    const duty = quiet([rider({ kind: "bag", pays: false, z: TOP + 1 })], { x: SIDE, z: 5 });
-    expect(run(duty, 2)).toEqual(["bagMissed"]);
-    expect(duty).toMatchObject({ tuts: 1, earned: 0, riders: [] });
+  it("always gets the slogan in, and never the same way twice running", () => {
+    for (const line of ANNOUNCEMENTS) expect(line).toContain("See it. Say it. Sorted.");
+    expect(new Set(ANNOUNCEMENTS).size).toBe(ANNOUNCEMENTS.length);
   });
 });
 
@@ -170,6 +170,6 @@ describe("a shift", () => {
   it("has a look for everybody who could be on there", () => {
     expect(TOURIST_LOOKS).toHaveLength(MOST.tourist);
     expect(COMMUTER_LOOKS).toHaveLength(MOST.commuter);
-    expect([MOST.stubborn, MOST.bag]).toEqual([1, 1]);
+    expect(MOST.stubborn).toBe(1);
   });
 });

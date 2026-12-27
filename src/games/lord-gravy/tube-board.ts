@@ -4,9 +4,9 @@ import { moveWithArrows } from "./menu-keys";
 import type { Game } from "./sim";
 import { isStationOpen, STATIONS, type StationId, type Trip, TUBE_FARE, tripsFrom } from "./trains";
 
-type Elements = { dialog: HTMLDialogElement; title: HTMLElement; note: HTMLElement; fare: HTMLElement; list: HTMLElement; work: HTMLButtonElement };
+type Elements = { dialog: HTMLDialogElement; title: HTMLElement; note: HTMLElement; announcement: HTMLElement; fare: HTMLElement; list: HTMLElement; work: HTMLButtonElement };
 
-export const createTubeBoard = ({ dialog, title, note, fare, list, work }: Elements, game: Game, { onGo, onWork }: { onGo: (trip: Trip) => void; onWork: () => void }) => {
+export const createTubeBoard = ({ dialog, title, note, announcement, fare, list, work }: Elements, game: Game, { onGo, onWork, announce }: { onGo: (trip: Trip) => void; onWork: () => void; announce: () => string }) => {
   moveWithArrows(dialog);
   work.textContent = ASK_FOR_JOB;
   work.addEventListener("click", () => {
@@ -43,6 +43,7 @@ export const createTubeBoard = ({ dialog, title, note, fare, list, work }: Eleme
     open: (from: StationId) => {
       title.textContent = `${STATIONS[from].name} station`;
       note.textContent = TUBE_WORDS.notes[from];
+      announcement.textContent = announce();
       fare.textContent = TUBE_WORDS.fare(TUBE_FARE, game.money);
       list.replaceChildren(...tripsFrom(from).map(makeRow));
       // Camden has The Enterprise for that.

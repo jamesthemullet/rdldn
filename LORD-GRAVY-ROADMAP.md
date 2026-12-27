@@ -161,7 +161,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 ### Things to do
 - [ ] New baddie: burnt Yorkshire puddings.
 - [ ] New baddie: Donald Grump.
-- [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with bags to see, say and sort, and a man in a hat who won't move.
+- [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with a man in a hat who won't move, and "See it. Say it. Sorted." going off every few seconds. It's in every station, and read out loud if the sound is on.
 - [x] Oxford Street has proper shops, from Sparks & Mencers to We Sell Fridges, and a stall that sells Union Jack beanies.
 - [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week, when his alarm goes off between one Sunday and the next. His tables go in a diary, where he can cancel them. If he eats elsewhere on the day it costs him £20, or £50 somewhere really posh. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
 - [x] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.

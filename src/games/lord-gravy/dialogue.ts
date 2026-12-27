@@ -2189,6 +2189,18 @@ export const TUBE_WORDS = {
       : `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}, and the barrier can smell it. He’ll have to walk.`,
 };
 
+/** In order, in every station, for ever. Read out loud as well, if the sound is on. */
+export const ANNOUNCEMENTS = [
+  "If you see something that doesn’t look right, speak to a member of staff. See it. Say it. Sorted.",
+  "If you see a man in a crown with a ladle, that’s just Sunday. See it. Say it. Sorted.",
+  "If you see a carrot that’s still crunchy, text the British Transport Police. See it. Say it. Sorted.",
+  "If you’re sick of this announcement, tell a member of staff. He’s sick of it too. See it. Say it. Sorted.",
+  "This is a reminder of the last reminder. See it. Say it. Sorted.",
+  "See it. Say it. Sorted. See it. Say it. Sorted. Sorry. I sat on the button.",
+  "If you see cauliflower cheese for nine pounds, run. See it. Say it. Sorted.",
+  "Nobody has ever sorted anything. I’ve only got the one tape. See it. Say it. Sorted.",
+];
+
 /** Before he has had a roast in the area. */
 export const stationShut = (name: string): Conversation => ({
   speaker: `${name} station`,
@@ -2200,35 +2212,36 @@ export const stationShut = (name: string): Conversation => ({
 });
 
 export const ASK_FOR_JOB = "Ask about the job";
-export const escalatorOffer = (pay: number, mostTuts: number, bagPay: number): Conversation => ({
+export const escalatorOffer = (pay: number, mostTuts: number): Conversation => ({
   speaker: "A job on the escalator",
   lines: [
     "“Stand on the right, walk on the left. It’s the only rule London’s got. Tourists think it’s a rumour.”",
     `Get close to anybody standing on the left and use the ladle. It’s ${money(pay)} for each one. Don’t do it to anybody who’s already on the right, or they’ll panic.`,
     `“Watch out for commuters coming up the left. If they get stuck behind anybody, YOU included, they’ll tut. ${mostTuts} tuts and you’re sacked, on half pay.”`,
-    `“And if you see a bag on its own, hit it three times before it gets to the top. See it. Say it. Sorted. ${money(bagPay)} for that. Miss it, and it counts as a tut.”`,
+    "“And you’ll hear the announcement. See it, say it, sorted. You can’t turn it off. Brian tried. We don’t have Brian any more.”",
   ],
 });
 export const escalatorStatus = (left: number, earned: number, tuts: number, mostTuts: number) =>
   `${Math.ceil(left)}s left · Earned ${money(earned)} · Tuts ${tuts}/${mostTuts}`;
 export const ESCALATOR_REST: Conversation = {
   speaker: "A job on the escalator",
-  lines: ["“Once a week, that’s the rule. Any more and you start talking like the announcements.”", "“Come back next Sunday. Mind the gap.”"],
+  lines: ["“Once a week, that’s the rule. Any more and you start talking like the announcements.”", "“Come back next Sunday. See it. Say it. Go home.”"],
 };
 export const escalatorSacked = (earned: number): Conversation => ({
   speaker: "Sacked",
   lines: [
-    "Three tuts. In London that’s basically a riot.",
+    "Three tuts. In London that’s basically a riot. “See it. Say it. SACKED.”",
     `${earned > 0 ? `He gets half his pay, which is ${money(earned)}.` : "Half of nothing is nothing. They made him sign for it."} “Try again next week. Try HARDER.”`,
   ],
 });
-export const escalatorDone = (earned: number, wasGood: boolean): Conversation => ({
+export const escalatorDone = (earned: number, wasGood: boolean, announced: number): Conversation => ({
   speaker: "Clocking off",
   lines: [
     earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing. He mostly went up.",
     wasGood
       ? "For one shining moment, everybody stood on the right. A commuter nearly smiled. She’s been sent home to rest."
       : "There’s now a queue on the left going all the way back to Heathrow. Several of them have started families.",
+    `He heard “See it. Say it. Sorted.” ${announced} times. Tonight he’ll whisper it to a parsnip.`,
   ],
 });
 
@@ -2245,6 +2258,8 @@ export const MISHAPS = [
   "“MIND THE GAP.” Lord Gravy minds it for ten minutes. Nobody comes to take over.",
   "He sits down, and the seat’s still warm. He and the last bottom will never meet, but they’ll always have this.",
   "A busker plays Wonderwall. Lord Gravy gives him a roast potato to stop. Now he’s playing it with the potato.",
+  "“See it. Say it. Sorted.” Lord Gravy sees it. He says it. A woman moves seats. Sorted.",
+  "“See it. Say it. Sorted.” A toddler joins in. Then his mum. By the next stop it’s in harmony.",
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
 export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation => ({
@@ -2256,13 +2271,8 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
-  told: ["“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
+  told: ["“SEE it! SAY it! SHIFT IT!”", "“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
   confused: ["“But I WAS on the right!”", "“Left? LEFT? You people are IMPOSSIBLE!”", "They were fine where they were. They aren’t now."],
-  bag: ["“If you see something that doesn’t look right…”", "Bing bong. There’s a BAG. On its OWN."],
-  seeIt: ["SEE IT."],
-  sayIt: ["SAY IT."],
-  sorted: ["SORTED. It was full of fudge.", "SORTED. It was forty tiny red buses.", "SORTED. Somebody in Ohio has no pants."],
-  bagMissed: ["He saw it. He didn’t say it. It ISN’T SORTED.", "The bag’s got off by itself. TUT."],
   stubborn: ["“I’m ALWAYS on the right.”", "Bonk. Nothing. It’s like ladling a wardrobe.", "“Back home, the escalator moves for ME.”", "The hat’s taken the impact. There was nothing underneath."],
   squeezed: ["They’ve gone round him. He thinks he won.", "“He’s not worth it, Susan.”"],
   tut: ["TUT.", "“Some of us have got JOBS!”", "“Oh, for GOD’S sake!”", "A sigh. A really long one."],
@@ -2285,7 +2295,7 @@ export const QUIPS = {
   shushed: ["“SHHHH! There’s a FORM for that!”", "“Forty-three decibels! I’m WRITING TO SOMEBODY!”", "“Is that a PERCUSSION INSTRUMENT, sir?”"],
   noPubsWithGravy: ["Not with a full gravy boat."],
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
-  peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat."],
+  peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat.", "See it. Say it. Splatted."],
   peasEaten: ["Some went in his mouth. Energy up. Dignity down.", "Mushy peas count as food. Energy up. Tell nobody.", "He licked the ladle. Energy up. He feels sick."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],
@@ -2296,7 +2306,7 @@ export const QUIPS = {
   noGranules: ["No granules left. Find a tin."],
   spotted: ["“OI! What’s in your POCKETS?”", "“STOP! In the name of GRAVY!”", "She’s seen you. LEG IT!"],
   gotAway: ["Lost her. Look casual.", "“I’ll remember that CROWN!”", "Got away. Smells of beef, but free."],
-  caught: ["NICKED! She’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
+  caught: ["“See it. Say it. CONFISCATED.”", "NICKED! She’s confiscated your granules!", "“Is that UNLICENSED GRAVY, sir?” All confiscated!"],
   elonCrashed: ["Full self-crashing! Ladle him!", "He’s hit something! Ladle him!"],
   elonShrugged: ["Bounced off. Wait for him to crash."],
   elonHit: ["Straight in the crown!", "He’s posting about it.", "That’s going to stain."],

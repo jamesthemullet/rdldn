@@ -32,6 +32,7 @@ import {
   ANITA_ON_BOA,
   ANITA_STRUT,
   ANITA_VERDICTS,
+  ANNOUNCEMENTS,
   ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
@@ -139,7 +140,7 @@ import {
 } from "./dialogue";
 import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
-import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_BAG, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
+import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
@@ -209,6 +210,8 @@ const SOUND_KEY = "lord-gravy-sound";
 const HEARING = 14;
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
+/** As long as it takes to scroll past, which is set in lord-gravy.astro. */
+const ANNOUNCEMENT_SECONDS = 8;
 const HECKLE_SECONDS = 6;
 const PHOTO_PRICE = 1;
 const EXTRA_GRAVY_PRICE = 2.5;
@@ -330,6 +333,7 @@ const start = () => {
   /** It's Thursday, and he has a table to book. */
   let isRinging = false;
   let quipLeft = 0;
+  let announcementLeft = 0;
   let heckleIn = 0;
 
   const pubNow = (): Pub | undefined => PUBS.find(({ id }) => id === visit?.pubId);
@@ -403,10 +407,11 @@ const start = () => {
   /** Starts somewhere different each time he plays. */
   let trips = Math.floor(Math.random() * MISHAPS.length);
   const tubeBoard = createTubeBoard(
-    { dialog: find<HTMLDialogElement>("tube"), title: find("tube-title"), note: find("tube-note"), fare: find("tube-fare"), list: find("tube-trips"), work: find<HTMLButtonElement>("tube-work") },
+    { dialog: find<HTMLDialogElement>("tube"), title: find("tube-title"), note: find("tube-note"), announcement: find("tube-announcement"), fare: find("tube-fare"), list: find("tube-trips"), work: find<HTMLButtonElement>("tube-work") },
     game,
     {
     onWork: () => offerEscalator(),
+    announce: () => announce(),
     onGo: (trip) => {
       if (!travel(game, trip.to)) return;
       controls.release();
@@ -425,6 +430,14 @@ const start = () => {
   const sayQuip = (kind: keyof typeof QUIPS) => {
     sound.play(kind);
     flash(QUIPS[kind]);
+  };
+  let announcements = 0;
+  /** See it. Say it. Sorted. */
+  const announce = () => {
+    const words = ANNOUNCEMENTS[announcements % ANNOUNCEMENTS.length];
+    announcements += 1;
+    sound.announce(words);
+    return `Bing bong. “${words}”`;
   };
   const heckle = () => {
     heckleIn -= STEP_SECONDS;
@@ -784,9 +797,14 @@ const start = () => {
       controls.release();
       renderer.jumpToPlayer();
     };
-    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, MOST_TUTS, PAY_PER_BAG), action: { label: "Start a shift", run: begin } });
+    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, MOST_TUTS), action: { label: "Start a shift", run: begin } });
   };
-  const handleDuty = (event: DutyEvent, { earned }: Duty) => {
+  const handleDuty = (event: DutyEvent, { earned, announced }: Duty) => {
+    if (event === "announced") {
+      setText(find("announcement-words"), announce());
+      announcementLeft = ANNOUNCEMENT_SECONDS;
+      return;
+    }
     if (event !== "finished" && event !== "sacked") {
       sayQuip(event);
       return;
@@ -796,7 +814,7 @@ const start = () => {
     game.money += earned;
     controls.release();
     renderer.jumpToPlayer();
-    talk.open(event === "sacked" ? escalatorSacked(earned) : escalatorDone(earned, earned >= GOOD_DUTY));
+    talk.open(event === "sacked" ? escalatorSacked(earned) : escalatorDone(earned, earned >= GOOD_DUTY, announced));
   };
   const sitOnBench = () => {
     talk.open({
@@ -1442,6 +1460,8 @@ const start = () => {
     for (owed += dt; owed >= STEP_SECONDS; owed -= STEP_SECONDS) tick();
     quipLeft = Math.max(0, quipLeft - dt);
     if (quipLeft === 0) setText(quip, "");
+    announcementLeft = duty ? Math.max(0, announcementLeft - dt) : 0;
+    find("announcement").hidden = announcementLeft === 0;
     updateHud();
     if (duty) renderer.drawDuty(duty, dt);
     else if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);

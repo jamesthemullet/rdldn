@@ -29,13 +29,10 @@ const TOURISTS_EVERY = [2, 1.2];
 const COMMUTERS_EVERY = [4.5, 2.6];
 /** Only one of these a shift. That's plenty. */
 const STUBBORN_EVERY = [99, 99];
-const BAGS_EVERY = [15, 15];
-/** For all three goes with the ladle. */
-export const PAY_PER_BAG = 3;
-/** What he shouts, one for each go. */
-const SLOGAN = ["seeIt", "sayIt", "sorted"] as const;
+/** Seconds between goes of "See it. Say it. Sorted." It does nothing at all, except grate. */
+const ANNOUNCED_EVERY = 9;
 /** There is one look for each of them, and nobody is ever on there twice. */
-export const MOST = { tourist: 14, commuter: 8, stubborn: 1, bag: 1 };
+export const MOST = { tourist: 14, commuter: 8, stubborn: 1 };
 
 /** Once each Sunday. The rest of the week he's asleep. */
 export const canWorkEscalator = ({ sundays, escalatorSunday }: Pick<Game, "sundays" | "escalatorSunday">) => escalatorSunday !== sundays;
@@ -50,8 +47,6 @@ export type Rider = Point & {
   stuckFor: number;
   /** A commuter who has given up on something that won't move, and is squeezing round it. */
   isSqueezing: boolean;
-  /** How much of the slogan a bag has had. */
-  heard: number;
 };
 export type Duty = {
   player: Point & { facing: number; moving: boolean; safe: number; swing: number };
@@ -60,8 +55,11 @@ export type Duty = {
   earned: number;
   tuts: number;
   nextIn: Record<Rider["kind"], number>;
+  announceIn: number;
+  /** How many times he has had to listen to it. */
+  announced: number;
 };
-export type DutyEvent = "told" | "confused" | "tut" | "barged" | "stubborn" | "squeezed" | "bag" | (typeof SLOGAN)[number] | "bagMissed" | "sacked" | "finished";
+export type DutyEvent = "told" | "confused" | "tut" | "barged" | "stubborn" | "squeezed" | "announced" | "sacked" | "finished";
 
 export const startDuty = (): Duty => ({
   player: { x: 0, z: 1, facing: 0, moving: false, safe: 0, swing: 0 },
@@ -69,17 +67,19 @@ export const startDuty = (): Duty => ({
   left: DUTY_SECONDS,
   earned: 0,
   tuts: 0,
-  nextIn: { tourist: 0.5, commuter: 5, stubborn: 7, bag: 15 },
+  nextIn: { tourist: 0.5, commuter: 5, stubborn: 7 },
+  announceIn: 2,
+  announced: 0,
 });
 
 const getOn = ({ riders }: Duty, kind: Rider["kind"], random: () => number) => {
   const slot = Array.from({ length: MOST[kind] }, (_, i) => i).find((i) => !riders.some((rider) => rider.kind === kind && rider.slot === i));
   if (slot === undefined) return;
   const side = kind !== "tourist" || random() < WRONG_SIDE ? -1 : 1;
-  riders.push({ kind, slot, side, x: side * SIDE, z: BOTTOM, pays: kind === "tourist" && side === -1, stuckFor: 0, isSqueezing: false, heard: 0 });
+  riders.push({ kind, slot, side, x: side * SIDE, z: BOTTOM, pays: kind === "tourist" && side === -1, stuckFor: 0, isSqueezing: false });
 };
 
-const isImmovable = ({ kind }: Rider) => kind === "stubborn" || kind === "bag";
+const isImmovable = ({ kind }: Rider) => kind === "stubborn";
 
 /** Whoever is next to him gets told, whichever side they're on. */
 const pointLadle = ({ player, riders }: Duty): Rider | undefined => {
@@ -144,14 +144,6 @@ export const stepDuty = (duty: Duty, input: Input, dt: number, random: () => num
     player.swing = SWING_SECONDS;
     const tourist = pointLadle(duty);
     if (tourist?.kind === "stubborn") events.push("stubborn");
-    else if (tourist?.kind === "bag") {
-      events.push(SLOGAN[tourist.heard]);
-      tourist.heard += 1;
-      if (tourist.heard === SLOGAN.length) {
-        duty.earned += PAY_PER_BAG;
-        duty.riders = duty.riders.filter((rider) => rider !== tourist);
-      }
-    }
     else if (tourist?.side === -1) {
       tourist.side = 1;
       if (tourist.pays) duty.earned += PAY_PER_TOURIST;
@@ -164,12 +156,17 @@ export const stepDuty = (duty: Duty, input: Input, dt: number, random: () => num
   }
 
   const soFar = 1 - duty.left / DUTY_SECONDS;
-  for (const [kind, [slow, fast]] of [["tourist", TOURISTS_EVERY], ["commuter", COMMUTERS_EVERY], ["stubborn", STUBBORN_EVERY], ["bag", BAGS_EVERY]] as const) {
+  for (const [kind, [slow, fast]] of [["tourist", TOURISTS_EVERY], ["commuter", COMMUTERS_EVERY], ["stubborn", STUBBORN_EVERY]] as const) {
     duty.nextIn[kind] -= dt;
     if (duty.nextIn[kind] > 0) continue;
     duty.nextIn[kind] = (slow + (fast - slow) * soFar) * (0.8 + random() * 0.4);
     getOn(duty, kind, random);
-    if (kind === "bag") events.push("bag");
+  }
+  duty.announceIn -= dt;
+  if (duty.announceIn <= 0) {
+    duty.announceIn = ANNOUNCED_EVERY;
+    duty.announced += 1;
+    events.push("announced");
   }
 
   for (const rider of duty.riders) {
@@ -187,10 +184,6 @@ export const stepDuty = (duty: Duty, input: Input, dt: number, random: () => num
       (other) => other !== rider && other.kind !== "commuter" && other.side === rider.side && rider.z - other.z >= 0 && rider.z - other.z < ROOM_EACH && (rider.z > other.z || rider.slot > other.slot)
     );
     if (!isCrowded || rider.z >= BOTTOM) rider.z -= UP_SPEED * dt;
-  }
-  if (duty.riders.some(({ kind, z }) => kind === "bag" && z <= TOP)) {
-    duty.tuts += 1;
-    events.push("bagMissed");
   }
   duty.riders = duty.riders.filter(({ z }) => z > TOP);
   if (duty.tuts >= MOST_TUTS) {

@@ -413,6 +413,7 @@ test("he can get a job on the escalators, even where he hasn't had a roast", asy
   await page.getByRole("button", { name: "Start a shift" }).click();
   await expect(page.locator("#job")).toContainText("s left · Earned £0");
   await expect(page.locator("#use")).toBeHidden();
+  await expect(page.locator("#announcement")).toContainText("See it. Say it. Sorted.", { timeout: 15_000 });
   // Somebody will be on the left before long.
   await expect(async () => {
     await page.locator("#ladle").click();
