@@ -40,7 +40,7 @@ type Plot = Block & Partial<Building>;
 /** Different colours and heights, so that a row of them looks like London and not a barracks. */
 export const build = (plots: Plot[]): Building[] =>
   plots.map((plot, i) => ({ h: 4.5 + ((i * 7) % 4) * 0.5, wall: WALLS[(i * 3) % WALLS.length], roof: ROOFS[i % ROOFS.length], ...plot }));
-const TUBE = { h: 4, wall: "#8c1c13" };
+export const TUBE = { h: 4, wall: "#8c1c13" };
 
 const [upper, corner, lower] = HAMPSTEAD_ROAD;
 const DOWN_THE_SIDES = [54, 66, 78, 90, 102, 114, 126];

@@ -86,6 +86,7 @@ import {
   loudWaiting,
   loudWay,
   loudWon,
+  MISHAPS,
   MOTHERS_DAY_TABLE,
   money,
   mothersDayFull,
@@ -120,6 +121,7 @@ import {
   tableReminder,
   tattooDone,
   tattooOffer,
+  tubeJourney,
   willMissTable,
   wokenUp,
 } from "./dialogue";
@@ -180,6 +182,8 @@ import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from ".
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
+import { isStation, noticeStation, travel } from "./trains";
+import { createTubeBoard } from "./tube-board";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -376,9 +380,23 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
+    }
+  );
+  /** Starts somewhere different each time he plays. */
+  let trips = Math.floor(Math.random() * MISHAPS.length);
+  const tubeBoard = createTubeBoard(
+    { dialog: find<HTMLDialogElement>("tube"), title: find("tube-title"), note: find("tube-note"), fare: find("tube-fare"), list: find("tube-trips") },
+    game,
+    (trip) => {
+      if (!travel(game, trip.to)) return;
+      controls.release();
+      renderer.jumpToPlayer();
+      fadeIn();
+      talk.open(tubeJourney(trip, trips));
+      trips += 1;
     }
   );
   const flash = (lines: string[]) => {
@@ -734,6 +752,9 @@ const start = () => {
     });
   };
 
+  const fadeIn = () => {
+    if (!calm) find("camera-flash").animate([{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }], 1500);
+  };
   const sitOnBench = () => {
     talk.open({
       ...BENCH_OFFER,
@@ -741,12 +762,7 @@ const start = () => {
         label: "Have a kip",
         run: () => {
           const thrown = napOnBench(game);
-          if (!calm) {
-            find("camera-flash").animate(
-              [{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }],
-              1500
-            );
-          }
+          fadeIn();
           talk.open(wokenUp(thrown));
         },
       },
@@ -951,6 +967,15 @@ const start = () => {
     }
     if (id.startsWith("bikes-")) {
       lookAtBikes();
+      return;
+    }
+    if (isStation(id)) {
+      if (strut) sayQuip("noPubsMidStrut");
+      else if (run) sayQuip("noTubeWithGravy");
+      else {
+        controls.release();
+        tubeBoard.open(id);
+      }
       return;
     }
     if (id === "bench") {
@@ -1285,7 +1310,7 @@ const start = () => {
       bookingSite.step(STEP_SECONDS);
       return;
     }
-    if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen()) return;
+    if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen() || tubeBoard.isOpen()) return;
     if (isRinging && !visit) {
       answerAlarm();
       return;
@@ -1306,6 +1331,7 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       step(game, input, STEP_SECONDS, world).forEach(handle);
+      if (!visit && noticeStation(game)) sayQuip("stationFound");
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
         const { x } = game.player;

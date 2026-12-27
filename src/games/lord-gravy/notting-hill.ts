@@ -3,7 +3,8 @@
 import type { Block, Interactable, Point } from "./camden";
 import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
 import { WEST_STANDING } from "./notting-hill-people";
-import { build, type District, type OpenPub } from "./soho";
+import { build, type District, type OpenPub, TUBE } from "./soho";
+import { STATIONS, type StationId } from "./trains";
 
 const area = AREAS.find(({ id }) => id === "notting-hill");
 if (!area) throw new Error("Notting Hill is missing from london.ts");
@@ -30,6 +31,10 @@ const SHOPS: Record<number, { sign: string; wall: string }> = {
 };
 const [oxfordStreet, bayswaterRoad] = WEST_ROADS;
 
+const wayIn = (id: StationId): Interactable => ({ id, x: STATIONS[id].x, z: STATIONS[id].z, label: `${STATIONS[id].name} station`, verb: "Go in" });
+/** The building behind the way in, given how deep it is. */
+const stationAt = (id: StationId, z: number) => ({ x: STATIONS[id].x, z, d: 8, ...TUBE, sign: STATIONS[id].name });
+
 const theWayThere: District = {
   id: "marble-arch",
   patches: BAYSWATER_ROAD,
@@ -47,7 +52,8 @@ const theWayThere: District = {
   ],
   buildings: build([
     // Both sides of Oxford Street.
-    ...eastwards(-103, 40, 11).map((x) => ({ x, z: 200, w: 10, d: 8 })),
+    ...eastwards(-103, 29, 11).map((x) => ({ x, z: 200, w: 10, d: 8 })),
+    { ...stationAt("oxford-circus", 200), w: 10 },
     ...eastwards(-50, 38, 11).map((x) => ({ x, z: 222.5, w: 10, d: 8, ...SHOPS[x] })),
     { x: -84, z: 222.5, w: 10, d: 8 },
     { x: -95, z: 222.5, w: 10, d: 8 },
@@ -70,13 +76,14 @@ const theWayThere: District = {
     { id: "marble-arch", x: -64.4, z: 224.4, label: "Marble Arch", verb: "Read" },
     { id: "hyde-park", x: -86, z: 306, label: "Hyde Park", verb: "Read" },
   ],
-  people: [{ id: "speakers-corner", x: -66, z: 307, label: "Speakers’ Corner", verb: "Listen" }],
+  people: [wayIn("oxford-circus"), { id: "speakers-corner", x: -66, z: 307, label: "Speakers’ Corner", verb: "Listen" }],
 };
 
 const PASTELS = ["#f4b8c4", "#a8d8e8", "#f7e39a", "#b8e0b0", "#d8b8e8", "#f7c9a0", "#f4efe4", "#8ac8c0"];
 const terrace = (columns: number[], rows: { z: number; d: number }[]) => rows.flatMap(({ z, d }) => columns.map((x) => ({ x, z, w: 8, d })));
 const BLUE_DOOR = { x: -213, z: 261.5, w: 8, d: 12 };
 const isBlueDoor = ({ x, z }: Point) => x === BLUE_DOOR.x && z === BLUE_DOOR.z;
+const isStationSite = ({ x, z }: Point) => x === STATIONS["notting-hill-gate"].x && z === 287;
 /** Either side of the Portobello Road, with a gap for the man with the lamps. */
 const STALLS = [219, 225, 231, 246, 251, 259, 264, 277, 283, 289].flatMap((z) => [-208, -200].map((x) => ({ x, z, w: 1.6, d: 2.6 })));
 
@@ -111,7 +118,8 @@ const nottingHill: District = {
     { x: -244.5, z: 228, w: 6, d: 8 },
     ...terrace([-224], [{ z: 228, d: 8 }]),
     ...terrace([-213, -174, -164], [{ z: 220, d: 7 }, { z: 230, d: 8 }]),
-    ...terrace([-244, -234, -224, -213, -195, -185, -174, -164], [{ z: 246.5, d: 12 }, { z: 261.5, d: 12 }, { z: 277, d: 8 }, { z: 287, d: 8 }]).filter((at) => !isBlueDoor(at)),
+    ...terrace([-244, -234, -224, -213, -195, -185, -174, -164], [{ z: 246.5, d: 12 }, { z: 261.5, d: 12 }, { z: 277, d: 8 }, { z: 287, d: 8 }]).filter((at) => !isBlueDoor(at) && !isStationSite(at)),
+    { ...stationAt("notting-hill-gate", 287), w: 8 },
     { ...BLUE_DOOR, h: 5.5, front: { trim: "#f4efe4", accent: "#1f5ad0", features: ["porch"] } },
     ...terrace([-241, -230, -219, -208, -197], [{ z: 312, d: 8 }, { z: 329, d: 8 }]),
     { x: -183, z: 330, w: 8, d: 7 },
@@ -126,7 +134,7 @@ const nottingHill: District = {
     { id: "blue-door", x: BLUE_DOOR.x, z: 269, label: "A blue door", verb: "Knock" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [{ id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }],
+  people: [wayIn("notting-hill-gate"), { id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }],
   bunting: [217, 233, 243, 274].map((z) => ({ minX: -208.6, maxX: -199.4, z })),
 };
 

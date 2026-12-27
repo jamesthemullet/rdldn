@@ -112,6 +112,8 @@ export type Game = {
   hasAlarm: boolean;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
+  /** Ids of the Tube stations he has come across. See trains.ts. */
+  stations: string[];
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
   queasyFor: number;
   /** Seconds left on a hired bike. Not saved. */
@@ -151,6 +153,7 @@ export type Save = {
   bookings: Record<string, number>;
   hasAlarm: boolean;
   eggs: number[];
+  stations: string[];
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -185,6 +188,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   bookings: save?.bookings ?? {},
   hasAlarm: save?.hasAlarm ?? false,
   eggs: save?.eggs ?? [],
+  stations: save?.stations ?? [],
   queasyFor: 0,
   bikeFor: 0,
   fieryFor: 0,
@@ -199,7 +203,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, bookings, hasAlarm, eggs, stations }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -217,6 +221,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   bookings,
   hasAlarm,
   eggs,
+  stations,
 });
 
 const parseStamps = (data: unknown): Record<string, Stamp> => {
@@ -262,6 +267,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
       hasAlarm: data.hasAlarm === true,
       eggs: eggs.filter(isNumber),
+      stations: Array.isArray(data.stations) ? data.stations.filter((id): id is string => typeof id === "string") : [],
     };
   } catch {
     return undefined;

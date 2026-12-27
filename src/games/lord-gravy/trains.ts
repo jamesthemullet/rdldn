@@ -1,0 +1,58 @@
+// The Tube, between areas he has already found his own way to. The board on the screen is in tube-board.ts.
+import type { Point } from "./camden";
+import { PUBS, type Pub } from "./pubs";
+import type { Game } from "./sim";
+
+export const TUBE_FARE = 2;
+/** How near he has to get to a station to know that it's there. */
+const NOTICES = 9;
+
+type Line = "Northern" | "Victoria" | "Central";
+export type StationId = "camden-town" | "oxford-circus" | "notting-hill-gate";
+/** Where he stands to go in, and the area it's in, if it isn't Camden. */
+export type Station = Point & { id: StationId; name: string; area?: Pub["area"] };
+export const STATIONS: Record<StationId, Station> = {
+  "camden-town": { id: "camden-town", name: "Camden Town", x: 12, z: 32.5 },
+  "oxford-circus": { id: "oxford-circus", name: "Oxford Circus", area: "soho", x: 40, z: 205.6 },
+  "notting-hill-gate": { id: "notting-hill-gate", name: "Notting Hill Gate", area: "notting-hill", x: -185, z: 292 },
+};
+export const isStation = (id: string): id is StationId => id in STATIONS;
+
+/** As on the real map. The lines are in order from the first station to the second. */
+const ROUTES: { between: [StationId, StationId]; lines: Line[]; change?: string }[] = [
+  { between: ["camden-town", "oxford-circus"], lines: ["Northern", "Victoria"], change: "Warren Street" },
+  { between: ["camden-town", "notting-hill-gate"], lines: ["Northern", "Central"], change: "Tottenham Court Road" },
+  { between: ["oxford-circus", "notting-hill-gate"], lines: ["Central"] },
+];
+export type Trip = { to: Station; lines: Line[]; change?: string };
+export const tripsFrom = (from: StationId): Trip[] =>
+  ROUTES.flatMap(({ between: [a, b], lines, change }) => {
+    if (a === from) return [{ to: STATIONS[b], lines, change }];
+    return b === from ? [{ to: STATIONS[a], lines: [...lines].reverse(), change }] : [];
+  });
+
+type Travels = Pick<Game, "stations" | "eatenAt" | "lessons">;
+/** Saves from before there were trains don't list any, so having done something there counts as well. */
+export const hasFound = ({ stations, eatenAt, lessons }: Travels, { id, area }: Station) =>
+  !area ||
+  stations.includes(id) ||
+  (area === "soho" && lessons > 0) ||
+  PUBS.some((pub) => pub.area === area && eatenAt.includes(pub.id));
+
+/** The station he has just come across for the first time, if there is one. */
+export const noticeStation = (game: Travels & Pick<Game, "player">) => {
+  const { x, z } = game.player;
+  const found = Object.values(STATIONS).find((station) => Math.hypot(station.x - x, station.z - z) < NOTICES && !hasFound(game, station));
+  if (found) game.stations.push(found.id);
+  return found;
+};
+
+/** Pays, and gets off outside the other one. Returns whether he went. */
+export const travel = (game: Game, to: Station) => {
+  if (game.money < TUBE_FARE || !hasFound(game, to)) return false;
+  game.money -= TUBE_FARE;
+  // Not allowed on the train.
+  game.bikeFor = 0;
+  Object.assign(game.player, { x: to.x, z: to.z + 0.6, facing: 0, push: { x: 0, z: 0 } });
+  return true;
+};

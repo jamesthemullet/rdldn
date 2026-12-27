@@ -315,7 +315,7 @@ export const INTERACTABLES: Interactable[] = [
   { id: "yorkshire-burrito", x: BURRITO_STALL.x, z: BURRITO_STALL.z + 2, label: "Yorkshire Burrito", verb: "Order" },
   { id: "burrito-bench", x: BURRITO_BENCH.x, z: BURRITO_BENCH.z + 1.6, label: "A picnic bench", verb: "Look" },
   { id: "burrito-bin", x: 42.8, z: BURRITO_BIN.z + 1.4, label: "A bin", verb: "Look" },
-  { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Read" },
+  { id: "camden-town", x: 12, z: 32.5, label: "Camden Town station", verb: "Go in" },
   { id: "chalk-farm", x: -11, z: -28.5, label: "Chalk Farm station", verb: "Read" },
   { id: "canal", x: 6.5, z: 5, label: "Canal sign", verb: "Read" },
   { id: "punks", x: 4.3, z: 0, label: "Two punks", verb: "Talk" },
