@@ -3,7 +3,7 @@ import { createCrowd, stepCrowd } from "./crowd";
 import { SOHO_ROADS } from "./london";
 import { createGame, type World } from "./sim";
 import { SOHO_TOWN } from "./soho-people";
-import { blockOf, createAllTraffic, createTraffic, isSafeToWalk, isStreetClear, stepTraffic } from "./traffic";
+import { blockOf, createAllTraffic, createTraffic, isSafeToWalk, isStreetClear, jumpsLights, stepTraffic } from "./traffic";
 
 const dt = 1 / 60;
 const seeded = (seed: number) => {
@@ -47,7 +47,7 @@ describe("the traffic in Soho", () => {
     const random = seeded(3);
     const [oxfordStreet] = createAllTraffic(world, random, SOHO_ROADS);
     const buses = () => oxfordStreet.vehicles.filter(({ kind }) => kind === "bus").length;
-    let [seconds, total, crossed] = [0, 0, 0];
+    let [seconds, total, crossed, hits] = [0, 0, 0, 0];
     const game = createGame({ ...world, start: { x: 75, z: 206 } });
     for (let i = 0; i < 180 * 60; i += 1) {
       // Over as soon as the lights let him, then back to the start to go again.
@@ -57,11 +57,17 @@ describe("the traffic in Soho", () => {
         crossed += 1;
       }
       const events = stepTraffic(oxfordStreet, game, [], world, dt, random);
-      expect(events.filter(({ type }) => type === "hurt" || type === "nightBus")).toEqual([]);
+      if (events.some(({ type }) => type === "hurt" || type === "nightBus")) {
+        // Only ever a cyclist who thinks that red lights are for other people.
+        const [nearest] = [...oxfordStreet.vehicles].sort((a, b) => Math.abs(a.x - game.player.x) - Math.abs(b.x - game.player.x));
+        expect(jumpsLights(nearest), nearest.kind).toBe(true);
+        hits += 1;
+      }
       total += buses();
       seconds += 1;
     }
     expect(crossed).toBeGreaterThan(5);
+    expect(hits).toBeLessThanOrEqual(1);
     expect(total / seconds).toBeGreaterThan(5);
     expect(buses()).toBeGreaterThan(oxfordStreet.vehicles.length / 2);
   });

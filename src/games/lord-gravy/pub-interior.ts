@@ -27,6 +27,13 @@ type Look = {
   dauphinoise?: boolean;
   /** And there was chorizo. */
   chorizo?: boolean;
+  /** The Duke of Wellington's one ball of stuffing. */
+  stuffing?: boolean;
+  /** The Hillgate, and the only time he has ever had the vegetarian option. */
+  wellington?: boolean;
+  /** Strung along the back wall. */
+  bunting?: boolean;
+  neon?: string;
   /** The colours of the meat and the vegetable, where they aren't beef and a carrot. */
   meat?: string;
   veg?: string;
@@ -119,6 +126,13 @@ const LOOKS: Record<string, Look> = {
   // Bare brick at the front.
   "ganton-arms": { wall: "#a8c4d4", panel: "#a5553a", floor: "#8a6540", picture: "#24405a", gravy: "#4a2a12", pork: true, veg: "#6f9a4a" },
   "cafe-kitty": { wall: "#c98a9a", panel: "#7a2f4a", floor: "#6a4630", picture: "#f4d9a0", gravy: "#9a6a4a", meat: "#a84a44", veg: "#4f7a3a" },
+  // Bright and modern.
+  "duke-of-wellington": { wall: "#eee6d2", panel: "#22344f", floor: "#b98a58", picture: "#2a5ad0", gravy: "#6b3a1a", meat: "#ecd3a4", veg: "#8a1f4a", stuffing: true },
+  "mall-tavern": { wall: "#5a4a48", panel: "#2b2530", floor: "#6b5240", picture: "#e95fa8", gravy: "#3a1a0a", meat: "#8a3f34", veg: "#e8d8a0", neon: "#ff6ac0" },
+  "cock-and-bottle": { wall: "#c9a86a", panel: "#5a2a20", floor: "#8a5c33", picture: "#2a4a8a", gravy: "#5a3a18", meat: "#9a5a48", veg: "#3f8a35", tallPanels: true, bunting: true },
+  "prince-bonaparte": { wall: "#7a8088", panel: "#3a2a3a", floor: "#a8784a", picture: "#f7f3ea", gravy: "#5a1c1c", meat: "#a84a44", veg: "#7a2a5a" },
+  // The carrot was the best thing on the plate, so it's the usual orange.
+  hillgate: { wall: "#dfe8e6", panel: "#2f5a6a", floor: "#a57a4c", picture: "#f4efe4", gravy: "#a8794a", wellington: true },
   // The same room after a few months of house meetings.
   "york-albany-squat": {
     wall: "#b9a6d0",
@@ -130,7 +144,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -150,6 +164,14 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
     }
   }
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
+  if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
+  if (wellington) {
+    root.add(
+      part(box, paint("#d99a4a"), [0.2, 0.22, 0.2], [0.56, 0.26, 0.34]),
+      part(box, paint("#4f7a3a"), [0.2, 0.22, 0.375], [0.46, 0.17, 0.02]),
+      part(box, paint("#7a5a44"), [0.2, 0.22, 0.385], [0.36, 0.1, 0.02])
+    );
+  }
   if (dauphinoise) {
     root.add(
       part(box, paint("#f7f3ea"), [-0.3, 0.17, -0.03], [0.36, 0.16, 0.56]),
@@ -340,6 +362,43 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(box, paint("#f7f3ea"), [0, 0.26, 0.12], [1, 0.03, 0.26]),
       ...[-0.4, -0.26, -0.05, 0.08, 0.22, 0.4].map((x) => part(box, paint("#0c0c0e"), [x, 0.29, 0.06], [0.05, 0.03, 0.14]))
     ),
+  // It leans, whatever he does to it.
+  "duke-of-wellington": () => {
+    const table = makeProp(
+      part(box, paint("#8a5a30"), [0, 0.5, 0], [1, 0.08, 0.7]),
+      ...[-0.4, 0.4].flatMap((x) => [-0.25, 0.25].map((z) => part(box, paint("#6b3e1f"), [x, 0.25, z], [0.08, 0.5, 0.08])))
+    );
+    table.rotation.z = 0.12;
+    return makeProp(table, part(box, paint("#f4efe4"), [0.4, 0.03, 0.25], [0.24, 0.05, 0.24]));
+  },
+  // Longer than it needs to be.
+  "mall-tavern": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.03, 0], [0.8, 0.05, 1]),
+      part(box, paint("#ffffff"), [0, 0.07, 0], [0.44, 0.02, 0.9]),
+      ...[-0.3, -0.16, -0.02].map((z) => part(box, paint("#8a8d94"), [0, 0.085, z], [0.32, 0.01, 0.05])),
+      part(box, paint("#d2372f"), [0, 0.085, 0.24], [0.34, 0.01, 0.1])
+    ),
+  "cock-and-bottle": () =>
+    makeProp(
+      part(box, paint("#f0dfa0"), [0, 0.03, 0], [0.7, 0.05, 0.9]),
+      part(box, paint("#26262c"), [-0.08, 0.06, -0.25], [0.4, 0.01, 0.05]),
+      part(box, paint("#2a4a8a"), [0.5, 0.05, 0], [0.06, 0.06, 0.7])
+    ),
+  "prince-bonaparte": () =>
+    makeProp(
+      part(box, paint("#8a8d94"), [0, 0.04, 0.15], [1, 0.06, 0.6]),
+      part(box, paint("#26262c"), [0, 0.42, -0.16], [1, 0.7, 0.05]),
+      part(box, paint("#dfeaf2"), [0, 0.42, -0.13], [0.9, 0.58, 0.02]),
+      part(box, paint("#26262c"), [0, 0.08, 0.1], [0.84, 0.02, 0.3])
+    ),
+  hillgate: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.5, 0.42, 0.06, 14), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(ball, paint("#d98a2f"), [-0.05, 0.22, 0], [0.24, 0.18, 0.2]),
+      part(ball, paint("#d98a2f"), [0.18, 0.26, 0], [0.15, 0.13, 0.14]),
+      part(box, paint("#5a7a3a"), [0.36, 0.3, 0], [0.12, 0.06, 0.06])
+    ),
   // The rota, and a week of what it says nobody has done.
   "york-albany-squat": () =>
     makeProp(
@@ -383,6 +442,17 @@ const makePubDressing = (id: string, look: Look) => {
       size: [0.4, 1.7, 0.04] as Vec,
     }));
     root.add(copies(box, look.stripes, strips));
+  }
+  if (look.bunting) {
+    const flag = new THREE.ConeGeometry(0.22, 0.4, 3).rotateX(Math.PI);
+    for (const [i, colour] of ["#c8202f", "#f7f3ea", "#22408a"].entries()) {
+      const flags = Array.from({ length: 11 }, (_, n) => n * 3 + i).filter((n) => n < 31);
+      root.add(copies(flag, colour, flags.map((n) => ({ at: [(n / 30 - 0.5) * (ROOM.w - 0.6), 2.95 - Math.sin(((n % 10) / 10) * Math.PI) * 0.25, -ROOM.d / 2 + 0.2] as Vec, size: [1, 1, 0.2] as Vec }))));
+    }
+  }
+  if (look.neon) {
+    const glow = new THREE.MeshBasicMaterial({ color: look.neon });
+    root.add(...[1.75, 2.85].map((y) => part(box, glow, [0, y, -ROOM.d / 2 + 0.08], [ROOM.w - 1, 0.07, 0.05])));
   }
   if (id === "spread-eagle") root.add(makeBeards());
   const extra = EXTRA_PROPS[id]?.() ?? new THREE.Group();

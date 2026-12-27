@@ -171,8 +171,11 @@ export const OPEN_GROUND: Patch[] = [
 
 /** Well past the edges of the map, so that nothing is seen turning up. */
 const SOHO_ENDS: [number, number] = [6, 189];
-/** Oxford Street goes on to Marble Arch, and then somewhere that he can't. */
-const OXFORD_STREET_ENDS: [number, number] = [-140, 189];
+/**
+ * Oxford Street goes on past Marble Arch, to somewhere that he can't. It stops about halfway to Notting Hill, so
+ * that nobody sees the buses turning up from either side.
+ */
+export const OXFORD_STREET_ENDS: [number, number] = [-116, 189];
 /**
  * Oxford Street, which is mostly buses, with a crossing on the way in and another at the far end. Then the one
  * back street that anybody still drives down, now and then. The rest of Soho belongs to its people.

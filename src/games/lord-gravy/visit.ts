@@ -39,6 +39,11 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   temper: { label: "A potato dauphinoise", verb: "Complain" },
   "ganton-arms": { label: "A large Malbec", verb: "Sniff" },
   "cafe-kitty": { label: "A very small piano", verb: "Play" },
+  "duke-of-wellington": { label: "A wonky table", verb: "Fix" },
+  "mall-tavern": { label: "The receipt", verb: "Read" },
+  "cock-and-bottle": { label: "Some very short notes", verb: "Read" },
+  "prince-bonaparte": { label: "A review he hasn’t saved", verb: "Save" },
+  hillgate: { label: "The squash", verb: "Sniff" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];

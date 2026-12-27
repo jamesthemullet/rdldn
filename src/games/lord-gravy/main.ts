@@ -131,7 +131,7 @@ import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEv
 import { SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
-import { WEST_BUS_STOPS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
+import { WEST_BUS_STOPS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
 import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
@@ -216,7 +216,7 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -1008,7 +1008,7 @@ const start = () => {
 
   const leavePub = (id: string) => {
     visit = null;
-    const door = [...INTERACTABLES, ...SOHO_DOORS].find((thing) => thing.id === id);
+    const door = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS].find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
     wakeUp();
     controls.release();

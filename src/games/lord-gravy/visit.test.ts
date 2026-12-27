@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES } from "./camden";
 import { PUB_WORDS } from "./dialogue";
+import { WEST_DOORS } from "./notting-hill";
 import { PUBS } from "./pubs";
 import { DOORMAT } from "./room";
 import type { Input } from "./sim";
@@ -58,7 +59,7 @@ describe("visiting a pub", () => {
   it.each(PUBS.filter(({ isStall }) => !isStall))("has people and a wall worth reading in $id", ({ id }) => {
     expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
     expect(PUB_WORDS[id].wall?.lines.length).toBeGreaterThan(0);
-    expect([...INTERACTABLES, ...SOHO_DOORS].find((thing) => thing.id === id)?.verb).toBe("Go in");
+    expect([...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS].find((thing) => thing.id === id)?.verb).toBe("Go in");
   });
 });
 

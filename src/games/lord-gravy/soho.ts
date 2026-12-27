@@ -25,12 +25,12 @@ export type District = {
   doors?: Interactable[];
   /** Anybody worth talking to, who gets an arrow but not a post. */
   people?: Interactable[];
-  /** Strings of little flags over the street. */
   /** Market stalls, and the odd bit of water. */
   stalls?: Block[];
   ponds?: Patch[];
   /** The middle of Marble Arch. */
   arch?: Point;
+  /** Strings of little flags over the street. */
   bunting?: { minX: number; maxX: number; z: number }[];
 };
 
@@ -89,7 +89,7 @@ export const SOHO_SQUARE: Patch = { minX: 132, maxX: 148, minZ: 215.5, maxZ: 238
 export const SQUARE_HUT = { x: 140, z: 226.5, w: 3, d: 3 };
 /** The hen party, who will buy anything pink. */
 const HENS: Interactable = { id: "hens", x: 113, z: 254.8, label: "A hen party", verb: "Talk" };
-type OpenPub = Pick<Building, "wall" | "sign" | "front">;
+export type OpenPub = Pick<Building, "wall" | "sign" | "front">;
 /** The ones he can go in. The rest of area.pubs are plain buildings until they open. */
 const OPEN: Record<string, OpenPub> = {
   devonshire: { wall: "#7a3a2e", sign: "The Devonshire", front: { trim: "#1c2a24", accent: "#c9a23a", features: ["hangingSign", "baskets", "blackboard"] } },
