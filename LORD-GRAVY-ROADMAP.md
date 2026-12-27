@@ -161,7 +161,6 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 ### Things to do
 - [x] New baddie: burnt Yorkshire puddings. They charge like bulls and are too hard for the ladle, so he gets one to roll through some spilt gravy, then flattens it. A man in Soho buys them as roof tiles, until his roof is done. See `yorkies.ts`.
 - [x] Pigeons, in every area. They fly off when he gets close, and come running for the crumbs. See `pigeons.ts`.
-- [ ] New baddie: Donald Grump.
 - [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with a man in a hat who won't move, and "See it. Say it. Sorted." going off every few seconds. It's in every station, and read out loud if the sound is on.
 - [x] Oxford Street has proper shops, from Sparks & Mencers to We Sell Fridges, and a stall that sells Union Jack beanies.
 - [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week, when his alarm goes off between one Sunday and the next. His tables go in a diary, where he can cancel them. If he eats elsewhere on the day it costs him £20, or £50 somewhere really posh. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
@@ -241,6 +240,8 @@ From here, main missions send him right across the city, not just round one area
 ### Chunk 5: London Bridge and Borough (44 pubs)
 - Elliot’s (8.82), The Gladstone Arms (8.47), Oblix @ The Shard (8.11), The Laughing Gravy † (7.97), Roast (7.35), Swan At The Globe (6.16) and The Market Porter (6.07).
 - The Laughing Gravy is the star haunting. It is a real pub, and it had to be done.
+
+- [ ] New baddie: Donald Grump, moved here from Soho. He's building a wall of mashed potato along the Thames, to stop people from south London getting into north London, and says that the peas will pay for it. His weakness is being ignored.
 
 ### Chunk 6: Westminster and Mayfair (51 pubs)
 - The George, The Strand (9.02), Kerridge’s Bar & Grill (8.88), The Connaught Grill (8.22, £78), The Footman (8.15, then 4.99), The Grill At The Dorchester (7.80, £80), Tattershall Castle (5.07) and London Business School (2.30, £5.85).

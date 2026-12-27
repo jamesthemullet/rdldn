@@ -8,36 +8,69 @@ import { type Bird, type Crumb, heightOf } from "./pigeons";
 import { DISTRICTS } from "./soho";
 import { ROOFER, SPILL_RADIUS, SPILLS, TILES_NEEDED, type Yorkie } from "./yorkies";
 
-const ring = new THREE.TorusGeometry(0.62, 0.27, 7, 14).rotateY(Math.PI / 2);
 const disc = new THREE.CylinderGeometry(1, 1, 1, 14);
-const burnt = "#33241a";
-const soggy = "#8a5a30";
 const white = paint("#ffffff");
 const black = paint("#160d08");
-const crust = paint("#6b431f");
+
+/** From the middle of the bottom, up the outside, over the rim and down into the hollow: how far out, how high, and how well done. */
+const PROFILE: [number, number, string][] = [
+  [0.01, 0, "#b06f2c"],
+  [0.5, 0, "#c98838"],
+  [0.7, 0.16, "#eab057"],
+  [0.8, 0.42, "#e0a046"],
+  [1.02, 0.66, "#cf8630"],
+  [1.12, 0.86, "#b56a22"],
+  [1, 1.04, "#a4581a"],
+  [0.78, 0.98, "#c47a2c"],
+  [0.62, 0.66, "#e2a448"],
+  [0.42, 0.42, "#f2c878"],
+  [0.01, 0.38, "#f7d48c"],
+];
+const SIDES = 18;
+const BURNT = new THREE.Color("#1c100a");
+/** Puffed up, and never evenly. */
+const pudding = (() => {
+  const shape = new THREE.LatheGeometry(PROFILE.map(([out, up]) => new THREE.Vector2(out, up)), SIDES);
+  const { position } = shape.attributes;
+  const colours = new Float32Array(position.count * 3);
+  const colour = new THREE.Color();
+  for (let i = 0; i < position.count; i += 1) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const turn = Math.atan2(x, z);
+    const puff = Math.sin(turn * 3 + 0.6) * 0.17 + Math.sin(turn * 5) * 0.12;
+    const out = 1 + puff * 0.55 * y;
+    position.setXYZ(i, x * out, y * (1 + puff), z * out);
+    // Burnt wherever it has risen the most.
+    const char = y > 0.6 && Math.hypot(x, z) > 0.7 ? Math.min(1, Math.max(0, puff * 4 + 0.15)) : 0;
+    colour.set(PROFILE[i % PROFILE.length][2]).lerp(BURNT, char).toArray(colours, i * 3);
+  }
+  shape.setAttribute("color", new THREE.BufferAttribute(colours, 3));
+  shape.computeVertexNormals();
+  return shape;
+})();
+const crispy = () => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+/** What gravy does to it. */
+const SOGGY = "#b98a68";
+/** Half its height, which is what it tumbles around. */
+const MIDDLE = 0.55;
 
 const makeYorkie = () => {
   const root = new THREE.Group();
-  const wheel = new THREE.Group();
-  const skin = paint(burnt);
-  const middle = part(disc, crust, [0, 0, 0], [0.55, 0.18, 0.55]);
-  middle.rotation.z = Math.PI / 2;
-  // The burnt bits, which also show that it's rolling.
-  const lumps = Array.from({ length: 7 }, (_, i) => {
-    const turn = (i / 7) * Math.PI * 2;
-    return part(ball, i % 3 === 0 ? crust : skin, [(i % 2) * 0.24 - 0.12, Math.cos(turn) * 0.8, Math.sin(turn) * 0.8], [0.24, 0.2, 0.2]);
-  });
-  wheel.add(part(ring, skin, [0, 0, 0]), middle, ...lumps);
+  const tumbler = new THREE.Group();
+  const skin = crispy();
   const face = new THREE.Group();
   for (const side of [-1, 1]) {
-    const brow = part(box, black, [side * 0.2, 0.32, 0.12], [0.32, 0.09, 0.08]);
+    const brow = part(box, black, [side * 0.24, 0.3, 0.1], [0.36, 0.1, 0.1]);
     brow.rotation.z = side * 0.5;
-    face.add(part(ball, white, [side * 0.19, 0.1, 0], [0.17, 0.19, 0.12]), part(ball, black, [side * 0.16, 0.1, 0.1], [0.08, 0.1, 0.06]), brow);
+    face.add(part(ball, white, [side * 0.23, 0.06, 0], [0.19, 0.21, 0.14]), part(ball, black, [side * 0.2, 0.06, 0.12], [0.09, 0.11, 0.07]), brow);
   }
+  // Up on the rim, like a frog, so they can be seen from above.
+  face.position.set(0, 1.12 - MIDDLE, 0.92);
+  tumbler.add(part(pudding, skin, [0, -MIDDLE, 0]), face);
   const haze = new THREE.MeshLambertMaterial({ color: "#4a4a4a", transparent: true, opacity: 0.45 });
   const smoke = [0, 1, 2].map(() => part(ball, haze, [0, 0, 0]));
-  root.add(shadow(0.8), wheel, face, ...smoke);
-  return { root, wheel, face, skin, smoke, rolled: 0, x: 0, z: 0 };
+  root.add(shadow(0.9), tumbler, ...smoke);
+  return { root, tumbler, skin, smoke, rolled: 0, x: 0, z: 0 };
 };
 
 const instanced = (geometry: THREE.BufferGeometry, color: string, count: number) => {
@@ -113,11 +146,11 @@ const makeRoof = () => {
   const at = ROOFER.x + 1.6;
   const rungs = Array.from({ length: Math.floor(house.h / 0.6) }, (_, i) => part(box, wood, [at, 0.5 + i * 0.6, front], [0.7, 0.08, 0.08]));
   root.add(...[-0.35, 0.35].map((side) => part(box, wood, [at + side, house.h / 2 + 0.3, front], [0.1, house.h + 0.6, 0.1])), ...rungs);
-  const burntPaint = paint(burnt);
+  const skin = crispy();
   const tiles = Array.from({ length: TILES_NEEDED }, (_, i) => {
-    const tile = new THREE.Group();
-    tile.add(part(disc, burntPaint, [0, 0, 0], [0.75, 0.3, 0.75]), part(disc, crust, [0, 0.12, 0], [0.5, 0.14, 0.5]));
-    tile.position.set(house.x - house.w / 2 + 1.4 + (i % 6) * 2, house.h + 0.3, house.z + 2.6 - Math.floor(i / 6) * 1.9);
+    const tile = part(pudding, skin, [0, 0, 0], [0.85, 0.7, 0.85]);
+    tile.rotation.y = i * 1.3;
+    tile.position.set(house.x - house.w / 2 + 1.4 + (i % 6) * 2, house.h + 0.12, house.z + 2.6 - Math.floor(i / 6) * 1.9);
     root.add(tile);
     return tile;
   });
@@ -157,18 +190,21 @@ export const makeStreetLife = (birdCount: number) => {
       model.root.visible = yorkie.goneFor === 0 && isInView(yorkie);
       model.rolled += Math.hypot(yorkie.x - model.x, yorkie.z - model.z);
       Object.assign(model, { x: yorkie.x, z: yorkie.z });
+      if (yorkie.mode === "aiming") model.rolled = 0;
       const shiver = yorkie.mode === "aiming" && !calm ? Math.sin(time * 45) * 0.07 : 0;
       model.root.position.set(yorkie.x + shiver, 0, yorkie.z);
       model.root.rotation.y = yorkie.heading;
-      // Soggy ones flop over on their side.
-      model.wheel.rotation.set(isSoggy ? 0 : model.rolled / 0.9, 0, isSoggy ? Math.PI / 2 : 0);
-      model.wheel.position.y = isSoggy ? 0.32 : 0.92;
-      model.face.position.set(0, isSoggy ? 0.55 : 1, isSoggy ? 0.6 : 0.95);
-      model.skin.color.set(isSoggy ? soggy : burnt);
+      const isTumbling = yorkie.mode === "charging";
+      // Head over heels when it charges, and the right way up for everything else.
+      model.tumbler.rotation.x = isTumbling ? model.rolled / 0.9 : 0;
+      model.tumbler.scale.y = isSoggy ? 0.55 : 1;
+      const hop = isTumbling || isSoggy || calm ? 0 : Math.abs(Math.sin(model.rolled * 3)) * 0.2;
+      model.tumbler.position.y = (isTumbling ? 1 : isSoggy ? MIDDLE * 0.55 : MIDDLE) + hop + 0.04;
+      model.skin.color.set(isSoggy ? SOGGY : "#ffffff");
       model.smoke.forEach((puff, j) => {
         const age = calm ? j / 3 : (time * (yorkie.mode === "resting" ? 0.5 : 1.1) + j / 3) % 1;
         puff.visible = !isSoggy;
-        puff.position.set(Math.sin(j * 2 + time) * 0.15, 1.8 + age * 1.5, -0.2 - age * 0.5);
+        puff.position.set(Math.sin(j * 2 + time) * 0.15, 1.2 + age * 1.6, -age * 0.5);
         puff.scale.setScalar(0.14 + age * 0.3);
       });
     });
