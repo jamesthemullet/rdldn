@@ -159,7 +159,8 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] Trains between areas, for a small fare. A station opens once he has had a roast in its area, and Camden’s is always open.
 
 ### Things to do
-- [ ] New baddie: burnt Yorkshire puddings.
+- [x] New baddie: burnt Yorkshire puddings. They charge like bulls and are too hard for the ladle, so he gets one to roll through some spilt gravy, then flattens it. A man in Soho buys them as roof tiles, until his roof is done. See `yorkies.ts`.
+- [x] Pigeons, in every area. They fly off when he gets close, and come running for the crumbs. See `pigeons.ts`.
 - [ ] New baddie: Donald Grump.
 - [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with a man in a hat who won't move, and "See it. Say it. Sorted." going off every few seconds. It's in every station, and read out loud if the sound is on.
 - [x] Oxford Street has proper shops, from Sparks & Mencers to We Sell Fridges, and a stall that sells Union Jack beanies.

@@ -61,6 +61,12 @@ const KERCHING: Effect = {
 /** What goes with each of QUIPS, with a swing of the ladle, and before an announcement. Most of them say enough on their own. */
 export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" | "castanets", Effect>> = {
   swing: { hisses: [{ filter: "bandpass", at: 1400, seconds: 0.14, loud: 0.12 }] },
+  yorkieClonk: { tones: [{ from: 410, to: 380, seconds: 0.25, loud: 0.25, wave: "triangle" }, { from: 1130, seconds: 0.12, loud: 0.08, wave: "square" }] },
+  yorkieCharge: { hisses: [{ filter: "lowpass", at: 260, seconds: 0.9, loud: 0.6 }] },
+  yorkieSoggy: SPLAT,
+  yorkieFlattened: SPLAT,
+  // Wings.
+  scattered: { hisses: [0, 0.08, 0.15, 0.23, 0.32, 0.42].map((after) => ({ filter: "bandpass", at: 900, seconds: 0.06, loud: 0.3, after })) },
   peaSquashed: SPLAT,
   peasEaten: SPLAT,
   peaRunOver: SPLAT,

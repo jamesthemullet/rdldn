@@ -23,6 +23,7 @@ import { WEST_LOOKS } from "./notting-hill-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { DANCER_LOOKS, isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
+import { FLOCKS } from "./pigeons";
 import { makePubInterior, makeStack } from "./pub-interior";
 import { isBoardedUp, PUBS } from "./pubs";
 import type { Quest } from "./quest";
@@ -37,6 +38,7 @@ import { makeEaster, makeMothersDay } from "./spring-models";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, roomOf, type Visit } from "./visit";
+import { makeStreetLife, type StreetLife } from "./yorkie-models";
 
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
@@ -70,7 +72,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -208,7 +210,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     return { event, root, arrows };
   });
   const loudNight = makeLoudNight();
-  street.add(loudNight.root);
+  const streetLife = makeStreetLife(FLOCKS.reduce((total, { birds }) => total + birds, 0));
+  street.add(loudNight.root, streetLife.root);
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
   street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...punks);
   scene.add(street, pub.root, lord.root);
@@ -445,7 +448,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -491,6 +494,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
       });
       drawInes(game, inesExit);
+      streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {
           dancer.visible = isInView(dancer.position);

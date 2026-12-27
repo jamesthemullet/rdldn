@@ -135,6 +135,7 @@ import {
   roastEaten,
   roastOffer,
   roastVerdict,
+  rooferTalk,
   SECOND_POTATO_FOUND,
   SIGNS,
   SNACK_WORDS,
@@ -171,6 +172,7 @@ import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
 import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
+import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
 import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
@@ -219,6 +221,7 @@ import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreet
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
 import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
+import { createYorkies, ROOFER, sellTiles, stepYorkies, tilesWanted, type YorkieEvent } from "./yorkies";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
@@ -330,6 +333,9 @@ const start = () => {
   const westTraffic = createAllTraffic(WORLD, Math.random, WEST_ROADS.slice(1));
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
+  const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
+  /** Seconds until the pigeons are worth another joke. */
+  let pigeonJokeIn = 8;
   const overheard = createOverheard(parseSaid(read(HEARD_KEY)));
   const pace = createPace();
   /** The pub he is in, or null when he is out on the street. */
@@ -1119,6 +1125,15 @@ const start = () => {
       browseBeanies();
       return;
     }
+    if (id === ROOFER.id) {
+      const isSelling = tilesWanted(game) > 0;
+      const sell = () => {
+        sellTiles(game);
+        sayQuip("sold");
+      };
+      talk.open({ ...rooferTalk(game), action: isSelling ? { label: "Sell", run: sell } : undefined });
+      return;
+    }
     if (id === "hens") {
       talkToHens();
       return;
@@ -1301,7 +1316,7 @@ const start = () => {
     if (event.type === "hurt") sayQuip("cyclistHit");
   };
 
-  const handle = (event: QuestEvent | EggEvent) => {
+  const handle = (event: QuestEvent | EggEvent | YorkieEvent) => {
     switch (event.type) {
       case "hurt":
         if (run) {
@@ -1336,6 +1351,10 @@ const start = () => {
         renderer.splat(event.at, "#5b2c12");
         sayQuip("gravyBeaten");
         break;
+      case "yorkieFlattened":
+        renderer.splat(event.at, "#6b431f");
+        sayQuip("yorkieFlattened");
+        break;
       case "dave":
         talkToDave();
         break;
@@ -1363,6 +1382,9 @@ const start = () => {
       case "elonShrugged":
       case "tin":
       case "bikeDumped":
+      case "yorkieCharge":
+      case "yorkieClonk":
+      case "yorkieSoggy":
       case "tooWatery":
       case "thickened":
         sayQuip(event.type);
@@ -1548,6 +1570,17 @@ const start = () => {
         const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
+      if (!visit && !talk.isOpen()) {
+        // Even a burnt Yorkshire pudding knows not to interrupt Anita Basting.
+        if (!loud && !strut) stepYorkies(life.yorkies, game, life.crumbs, world, STEP_SECONDS).forEach(handle);
+        pigeonJokeIn -= STEP_SECONDS;
+        if (stepPigeons(life.birds, life.crumbs, game.player, STEP_SECONDS, world.solids) > 0) {
+          if (pigeonJokeIn <= 0 && quipLeft === 0 && !overheard.now && !loud) {
+            pigeonJokeIn = 45;
+            sayQuip("scattered");
+          } else sound.play("scattered");
+        }
+      }
       if (loud && !talk.isOpen()) stepLoud(loud, game, STEP_SECONDS).forEach(handleLoud);
       if (strut && !talk.isOpen()) handleStrut(stepStrut(strut, game, STEP_SECONDS));
       if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
@@ -1580,7 +1613,7 @@ const start = () => {
       thinOut(portobello, pace.size * 0.6, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life }, dt);
     }
     updateBubble();
     updateSound();

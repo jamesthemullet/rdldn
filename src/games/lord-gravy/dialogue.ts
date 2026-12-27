@@ -9,6 +9,7 @@ import { TOO_WOBBLY } from "./gravy-run";
 import { type Hunt, says, stillToAsk, WITNESSES, type Witness } from "./potato-puzzle";
 import { PUBS } from "./pubs";
 import type { StationId, Trip } from "./trains";
+import { TILE_PRICE, TILES_NEEDED } from "./yorkies";
 
 const ANITA_NAME = "Anita Basting";
 const RIVAL = "Sir Justin Jugg";
@@ -1481,6 +1482,7 @@ const BEATEN_BY = {
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
   cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
+  yorkie: "Run down by a Yorkshire pudding that somebody forgot about in 2009. Lord Gravy wakes on the top deck, smelling of toast.",
 };
 
 export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
@@ -2248,6 +2250,32 @@ export const hensOffer = (price: number): Conversation => ({
     `“We’ll give you ${money(price)}. It’s the kitty. It was for Karen’s taxi, but we’ve lost Karen.”`,
   ],
 });
+const ROOFER_NAME = "A man fixing his roof";
+export const rooferTalk = ({ yorkies, tilesSold }: { yorkies: number; tilesSold: number }): Conversation => {
+  const left = TILES_NEEDED - tilesSold;
+  if (left <= 0) {
+    return {
+      speaker: ROOFER_NAME,
+      lines: ["“Roof’s finished! Bone dry. Mind you, when it rains, the whole street gets hungry.”", "“The pigeons have moved in. They’ve asked me to turn the telly down.”"],
+    };
+  }
+  if (yorkies > 0) {
+    const sold = Math.min(yorkies, left);
+    return {
+      speaker: ROOFER_NAME,
+      lines: [`“Ooh, lovely. Hard as nails. You can’t get slate like that. I’ll give you ${money(sold * TILE_PRICE)} for ${sold === 1 ? "it" : `the ${sold}`}.”`],
+    };
+  }
+  if (tilesSold > 0) return { speaker: ROOFER_NAME, lines: [`“${left} more and I can take the bucket off my wife.”`, "“There’s three about. Up by Ember Yard, and one at each end of this road. Follow the smoke.”"] };
+  return {
+    speaker: ROOFER_NAME,
+    lines: [
+      "“You know what a new roof costs in Soho? I asked for a quote and he sent me a photo of himself laughing.”",
+      "“Then a burnt Yorkshire pudding went through my window. Not a mark on it. The window was a write-off. That’s a ROOF TILE, that is.”",
+      `“They charge at you, mind. In a straight line, like a bull. Stand behind some spilt gravy, step aside, and give it a wallop while it’s soggy. ${money(TILE_PRICE)} each.”`,
+    ],
+  };
+};
 export const HENS_AFTER: Conversation = {
   speaker: HENS_NAME,
   lines: ["“She LOVES the boa. She’s sneezed eleven times and she won’t take it off.”"],
@@ -2534,6 +2562,11 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
+  yorkieCharge: ["It’s seen him. It’s SMOKING.", "It’s pawing the ground. It hasn’t got paws.", "“Nice pudding. GOOD pudding.”", "Here it comes! MOVE!"],
+  yorkieClonk: ["CLONK. That’s bent the ladle.", "CLONK. It didn’t feel a thing. He did.", "Too hard! It needs GRAVY.", "Like hitting a manhole cover. Get it in some gravy!"],
+  yorkieSoggy: ["It’s gone SOGGY! Hit it!", "Straight in the gravy! Now, while it’s soft!"],
+  yorkieFlattened: ["FLATTENED! He’s put it in his pocket. It’s ruined the pocket.", "SPLAT. Still better than Aunt Bessie’s.", "Got it! That’d make a lovely roof tile.", "Down it goes. The pigeons have been informed."],
+  scattered: ["The pigeons think he’s common.", "“COO.” That was personal.", "One of them’s got his chip. He didn’t have a chip.", "“Fly, my beauties!” They were going anyway.", "A feather in the gravy. He’s had worse."],
   told: ["“SEE it! SAY it! SHIFT IT!”", "“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
   confused: ["“But I WAS on the right!”", "“Left? LEFT? You people are IMPOSSIBLE!”", "They were fine where they were. They aren’t now."],
   stubborn: ["“I’m ALWAYS on the right.”", "Bonk. Nothing. It’s like ladling a wardrobe.", "“Back home, the escalator moves for ME.”", "The hat’s taken the impact. There was nothing underneath."],
