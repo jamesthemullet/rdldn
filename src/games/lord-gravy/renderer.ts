@@ -322,12 +322,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
 
   /** Not built until he's near the way to Soho, which he nearly always is. */
   let hampstead: ReturnType<typeof makeHampstead> | null = null;
-  const drawHampstead = (walk: Walk, player: Point, dt: number) => {
+  const drawHampstead = (walk: Walk, player: Point) => {
     if (!hampstead && player.x > -60 && player.x < 140 && player.z > -20 && player.z < 270) {
       hampstead = makeHampstead();
       street.add(hampstead.root);
     }
-    hampstead?.draw(walk, player, time, dt, calm, isInView);
+    hampstead?.draw(walk, player, time, calm, isInView);
   };
 
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
@@ -522,7 +522,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
-      drawHampstead(walk, game.player, dt);
+      drawHampstead(walk, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {

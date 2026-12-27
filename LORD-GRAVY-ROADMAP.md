@@ -202,7 +202,7 @@ James finds the walks a bit quiet. These are ideas, not promises: pick one or tw
 - [x] Roadworks with one man digging and nine watching. Lord Gravy can become the tenth, for £2 a minute, until somebody asks him a question. Once a week. See `roadworks.ts`.
 - [x] The two giant black cats outside the old cigarette factory, whose eyes follow him, and who go for his crown. See `hampstead.ts`.
 - [x] Sofa shops on Tottenham Court Road, with one he can sit on for some energy, once a week.
-- [x] The BT Tower, which he thinks is a pepper grinder.
+- [x] The BT Tower, where he's 37 years late for the revolving restaurant.
 - [x] A runaway roast potato to chase, before a pigeon gets it.
 - [ ] Two old men on a bench, playing Mornington Crescent.
 - [ ] Jeremy Bentham in his glass case, who is a very good listener.

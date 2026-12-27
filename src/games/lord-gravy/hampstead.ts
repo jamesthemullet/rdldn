@@ -67,7 +67,6 @@ export const THEFT_SECONDS = 2;
 const SWIPE_DISTANCE = 2.2;
 export const SWIPE_SECONDS = 0.6;
 const CAT_SULKS = 25;
-export const TWIST_SECONDS = 2.5;
 
 export type Walk = {
   potato: (Point & { along: number; direction: 1 | -1; left: number }) | null;
@@ -77,12 +76,10 @@ export type Walk = {
   waitFor: number;
   swipe: { cat: number; left: number } | null;
   catsWaitFor: number;
-  /** Seconds left of grinding pepper over Fitzrovia. */
-  twistFor: number;
 };
 export type WalkEvent = { type: "potatoLoose" } | { type: "potatoCaught" } | { type: "potatoStolen" } | { type: "catSwipe" };
 
-export const createWalk = (random: () => number = Math.random): Walk => ({ potato: null, theft: null, waitFor: 4 + random() * 8, swipe: null, catsWaitFor: 0, twistFor: 0 });
+export const createWalk = (random: () => number = Math.random): Walk => ({ potato: null, theft: null, waitFor: 4 + random() * 8, swipe: null, catsWaitFor: 0 });
 
 const gapTo = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const less = (seconds: number, dt: number) => Math.max(0, seconds - dt);
@@ -123,7 +120,6 @@ const stepPotato = (walk: Walk, game: Game, dt: number, random: () => number): W
 /** Runs after step. */
 export const stepWalk = (walk: Walk, game: Game, dt: number, random: () => number = Math.random): WalkEvent[] => {
   const events = stepPotato(walk, game, dt, random);
-  walk.twistFor = less(walk.twistFor, dt);
   walk.catsWaitFor = less(walk.catsWaitFor, dt);
   for (const passing of ["theft", "swipe"] as const) {
     const thing = walk[passing];

@@ -20,7 +20,7 @@ describe("the sights on the way to Soho", () => {
       for (const other of HAMPSTEAD_SIGHTS.slice(i + 1)) expect(gap(sight, other)).toBeGreaterThan(14);
       for (const home of SOHO_PEA_HOMES) expect(gap(sight, home), sight.id).toBeGreaterThan(PEA_SIGHT);
     });
-    expect("black-cats" in SIGNS).toBe(true);
+    for (const id of ["black-cats", "bt-tower"]) expect(id in SIGNS, id).toBe(true);
     expect(WATCHERS).toHaveLength(9);
   });
 

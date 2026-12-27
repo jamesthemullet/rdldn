@@ -1137,15 +1137,16 @@ export const sofaSat = (hasRested: boolean): Conversation => ({
         "“It does NOW, sir. Off. OFF the sofa.”",
       ],
 });
-export const BT_TOWER_WORDS: Conversation = {
-  speaker: "The BT Tower",
-  lines: [
-    "The tallest pepper grinder he’s ever seen. It was an official secret until 1993, which is odd, as it’s 177 metres tall.",
-    "Somewhere up there is the biggest Sunday roast in the world, waiting for its pepper.",
-  ],
-};
 
 export const SIGNS: Record<string, Conversation> = {
+  "bt-tower": {
+    speaker: "The BT Tower",
+    lines: [
+      "It was an official secret until 1993. It’s 177 metres tall. Nobody was to mention it.",
+      "There used to be a restaurant at the top that went round and round. It shut in 1980.",
+      "Lord Gravy’s only 37 years late. He asks if they’ve kept him a plate.",
+    ],
+  },
   "black-cats": {
     speaker: "Two enormous black cats",
     lines: [
@@ -2727,7 +2728,6 @@ export const QUIPS = {
   potatoCaught: ["GOT it! Crispy. Slightly bitten. Bit of road on it.", "Caught it! In his MOUTH!", "Got it. Five-second rule. It’s been eleven.", "He’s eaten it. He didn’t even slow down."],
   potatoStolen: ["A pigeon’s had it! In front of EVERYONE!", "Gone. Taken by a pigeon. He’s on his knees.", "“That was MINE, you feathered GIT!”", "The pigeon’s got the potato. It’s showing the others."],
   catSwipe: ["SWIPE! It went for his CROWN!", "That cat MOVED! Nobody believes him!", "A giant bronze cat’s just slapped him.", "“Nice kitty. NICE ki— OW!”"],
-  twisted: ["CRRRRUNCH. There’s pepper all over Fitzrovia.", "It TURNS! Somebody in Bloomsbury’s sneezed.", "CRUNCH. He says “say when”. Nobody says when."],
   behindYou: ["“BEHIND YOU!”", "“ON YOUR LEFT! No, LEFT!”", "“KEEP IN!”", "“I’m on a PB! MOVE!”", "“TOWPATH’S FOR RUNNING!”"],
   shoved: ["Elbowed in the giblets.", "“You’ve cost me FOUR SECONDS!”", "Shoved, by a man in tights. It should be the other way round.", "“SOME of us are doing this for CHARITY!”"],
   splash: ["SPLASH! He’s in with the ducks.", "SPLOSH! Watery. No body. Needs granules.", "He’s in the canal! He’s found a bike! It’s ruined!", "SPLASH! A duck’s asked him to keep it down."],

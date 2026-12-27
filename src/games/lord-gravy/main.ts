@@ -45,7 +45,6 @@ import {
   BLACKLOCK_FULL,
   BOOK_HAS_HIM,
   BOOK_SIGNED,
-  BT_TOWER_WORDS,
   beanieAgain,
   beanieOffer,
   bikeOffer,
@@ -175,7 +174,7 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
-import { createWalk, sitOnSofa, stepWalk, TWIST_SECONDS, type WalkEvent } from "./hampstead";
+import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
 import { EAST_BUS_STOPS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
@@ -947,13 +946,6 @@ const start = () => {
     talk.open({ ...HOLE_OFFER, action: { label: "Put hands on hips", run: join } });
   };
   const lookAtSofa = () => talk.open({ ...SOFA_OFFER, action: { label: "Have a sit down", run: () => talk.open(sofaSat(sitOnSofa(game))) } });
-  const lookAtTower = () => {
-    const twist = () => {
-      walk.twistFor = TWIST_SECONDS;
-      sayQuip("twisted");
-    };
-    talk.open({ ...BT_TOWER_WORDS, action: { label: "Give it a twist", run: twist } });
-  };
 
   const visitSpeakersCorner = () => {
     if (!canDebate(game)) {
@@ -1163,7 +1155,7 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, "bt-tower": lookAtTower }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa }[id];
     if (lookAt) {
       lookAt();
       return;

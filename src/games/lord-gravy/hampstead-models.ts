@@ -1,7 +1,7 @@
 // The black cats, the hole, the sofa, the BT Tower and the roast potato, on the way from Camden to Soho.
 import * as THREE from "three";
 import type { Point } from "./camden";
-import { BT_TOWER, CATS, HOLE, SALESMAN, SOFA, SWIPE_SECONDS, THEFT_SECONDS, TWIST_SECONDS, WATCHERS, type Walk } from "./hampstead";
+import { BT_TOWER, CATS, HOLE, SALESMAN, SOFA, SWIPE_SECONDS, THEFT_SECONDS, WATCHERS, type Walk } from "./hampstead";
 import { ball, box, flat, HEIGHTS, makeSign, paint, part } from "./models";
 import { BLACK, DENIM, HAIR, type Person, passerBy, SKIN } from "./people";
 import { makePerson } from "./person-model";
@@ -99,8 +99,6 @@ const makeSofa = () => {
   return root;
 };
 
-const PEPPER = 14;
-/** The top half turns. It doesn't in real life any more, but nobody has asked it nicely. */
 const makeTower = () => {
   const root = new THREE.Group();
   root.position.set(BT_TOWER.x, 0, BT_TOWER.z);
@@ -111,17 +109,15 @@ const makeTower = () => {
   top.position.y = 4.4;
   top.add(
     ...[0, 1, 2].flatMap((i) => [part(drum, i % 2 === 0 ? glass : steel, [0, 0.4 + i * 0.8, 0], [1.9, 0.66, 1.9]), part(drum, steel, [0, 0.8 + i * 0.8, 0], [2, 0.12, 2])]),
-    // Something to see going round.
+    // Dishes.
     ...[0, 1, 2, 3].map((i) => part(ball, paint("#f4efe4"), [Math.sin((i * Math.PI) / 2) * 1.5, 3, Math.cos((i * Math.PI) / 2) * 1.5], [0.5, 0.5, 0.5])),
     part(drum, steel, [0, 3.4, 0], [1.1, 1.8, 1.1]),
     part(drum, glass, [0, 4.6, 0], [1.4, 0.7, 1.4]),
     part(ball, steel, [0, 5.3, 0], [0.6, 0.6, 0.6]),
     part(box, paint("#d2372f"), [0, 6.6, 0], [0.12, 2, 0.12])
   );
-  const grain = paint("#2a2420");
-  const pepper = Array.from({ length: PEPPER }, () => part(box, grain, [0, 0, 0], [0.16, 0.16, 0.16]));
-  root.add(part(drum, steel, [0, 2.2, 0], [1.3, 4.4, 1.3]), ...[0.8, 1.8, 2.8, 3.8].map((y) => part(drum, glass, [0, y, 0], [1.34, 0.3, 1.34])), top, ...pepper);
-  return { root, top, pepper };
+  root.add(part(drum, steel, [0, 2.2, 0], [1.3, 4.4, 1.3]), ...[0.8, 1.8, 2.8, 3.8].map((y) => part(drum, glass, [0, y, 0], [1.34, 0.3, 1.34])), top);
+  return root;
 };
 
 const makeThief = () => {
@@ -140,10 +136,9 @@ export const makeHampstead = () => {
   const potato = new THREE.Group();
   potato.add(part(ball, paint("#d99a35"), [0, 0, 0], [0.42, 0.42, 0.56]), part(ball, paint("#a8641c"), [0.2, 0.18, 0.2], [0.26, 0.26, 0.28]), part(ball, paint("#f0c266"), [-0.18, -0.12, -0.2], [0.28, 0.32, 0.3]));
   const { pigeon, wings } = makeThief();
-  root.add(...cats.map((cat) => cat.root), hole.root, sofa, tower.root, potato, pigeon);
-  let turned = 0;
+  root.add(...cats.map((cat) => cat.root), hole.root, sofa, tower, potato, pigeon);
 
-  const draw = (walk: Walk, player: Point, time: number, dt: number, calm: boolean, isInView: (at: Point) => boolean) => {
+  const draw = (walk: Walk, player: Point, time: number, calm: boolean, isInView: (at: Point) => boolean) => {
     cats.forEach(({ root: cat, head, paw }, i) => {
       cat.visible = isInView(cat.position);
       // As far round as a neck goes.
@@ -161,16 +156,7 @@ export const makeHampstead = () => {
     });
     sofa.visible = isInView(SOFA);
 
-    tower.root.visible = isInView(BT_TOWER);
-    const isTwisting = walk.twistFor > 0;
-    if (isTwisting) turned += dt * 3;
-    tower.top.rotation.y = turned;
-    tower.pepper.forEach((grain, i) => {
-      grain.visible = isTwisting;
-      const fallen = ((TWIST_SECONDS - walk.twistFor) * 1.3 + i / PEPPER) % 1;
-      const out = 1.6 + ((i * 7) % 5) * 0.5;
-      grain.position.set(Math.sin(i * 2.4) * out, 4.2 - fallen * 4.2, Math.cos(i * 2.4) * out);
-    });
+    tower.visible = isInView(BT_TOWER);
 
     const { potato: loose, theft } = walk;
     potato.visible = loose !== null || theft !== null;
