@@ -102,7 +102,7 @@ describe("waiting for a table", () => {
     const quest = createQuest();
     Object.assign(quest, { stage: "clue", hasPotato: true });
     const others = PUBS.filter(({ id, roast }) => roast && !needsBooking(id)).map(({ id }) => id);
-    expect(hasNowhereElse({ eatenAt: others.slice(1), stamps: {} }, quest)).toBe(false);
-    expect(hasNowhereElse({ eatenAt: others, stamps: {} }, quest)).toBe(true);
+    expect(hasNowhereElse({ eatenAt: others.slice(1), stamps: {}, debatesWon: 0 }, quest)).toBe(false);
+    expect(hasNowhereElse({ eatenAt: others, stamps: {}, debatesWon: 0 }, quest)).toBe(true);
   });
 });

@@ -20,6 +20,7 @@ import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
 import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
+import { answer, canDebate, comebackOrder, DEBATE_PAY, type Debate, HIS_CRATE, LISTENERS, OFF_THE_CRATE, ROUNDS, startDebate } from "./debate";
 import {
   ACT_WORDS,
   ALARM,
@@ -33,6 +34,7 @@ import {
   ANITA_STRUT,
   ANITA_VERDICTS,
   ANNOUNCEMENTS,
+  ARGUMENTS,
   ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
@@ -52,11 +54,18 @@ import {
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
+  DEBATE_LOST,
+  DEBATE_REST,
   DECKS_ON,
   DEVONSHIRE_FULL,
   DEVONSHIRE_MISSED,
+  dancerWords,
   daveAfter,
   daveWaiting,
+  debateReaction,
+  debateShout,
+  debateStatus,
+  debateWon,
   devonshireBooked,
   ESCALATOR_REST,
   EVENT_MUTTERINGS,
@@ -70,9 +79,9 @@ import {
   escalatorSacked,
   escalatorStatus,
   FULLY_BOOKED,
+  GET_ON_CRATE,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
-  GRAVY_SPEECH,
   gravyDelivered,
   gravyRunOffer,
   gravyRunStatus,
@@ -82,6 +91,7 @@ import {
   HENS_AFTER,
   HENS_LOST,
   hensOffer,
+  INES_STORY,
   INTRO,
   jobDone,
   jobOffer,
@@ -121,9 +131,9 @@ import {
   roastVerdict,
   SIGNS,
   SNACK_WORDS,
-  SPEAKERS_CORNER,
   sameAgain,
   snackOffer,
+  speakersCorner,
   squatDeal,
   stationShut,
   strutStatus,
@@ -142,6 +152,7 @@ import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
+import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { SOHO_ROADS, WEST_ROADS } from "./london";
@@ -320,6 +331,12 @@ const start = () => {
   let shift: Shift | null = null;
   /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
   let duty: Duty | null = null;
+  /** The shouting match he is in the middle of. Not saved either. */
+  let debate: Debate | null = null;
+  let lastArguments: number[] = [];
+  /** Inés, while he's talking to her, and then while she's walking off. */
+  let inesStays: Exit | null = null;
+  let inesExit: Exit | null = null;
   /** The gravy he is carrying. Not saved: it would only have gone cold. */
   let run: Run | null = null;
   /** The walking lesson he is in the middle of. */
@@ -362,6 +379,7 @@ const start = () => {
       review: find<HTMLAnchorElement>("talk-review"),
       action: find<HTMLButtonElement>("talk-action"),
       next: find<HTMLButtonElement>("talk-next"),
+      choices: find("talk-choices"),
       guess: find("talk-guess"),
       guessInput: find<HTMLInputElement>("guess-input"),
       guessValue: find("guess-value"),
@@ -816,6 +834,47 @@ const start = () => {
     renderer.jumpToPlayer();
     talk.open(event === "sacked" ? escalatorSacked(earned) : escalatorDone(earned, earned >= GOOD_DUTY, announced));
   };
+  const endDebate = (hasWon: boolean) => {
+    debate = null;
+    game.debateSunday = game.sundays;
+    Object.assign(game.player, OFF_THE_CRATE);
+    if (hasWon) {
+      game.debatesWon += 1;
+      game.money += DEBATE_PAY;
+      sound.play("sold");
+    }
+    talk.open(hasWon ? debateWon(DEBATE_PAY) : DEBATE_LOST);
+  };
+  const nextRound = (current: Debate) => {
+    const { shout, comebacks } = ARGUMENTS[current.arguments[current.round]];
+    const choices = comebackOrder().map((comeback) => ({
+      label: comebacks[comeback],
+      run: () => {
+        const { round } = current;
+        const result = answer(current, comeback);
+        talk.open({
+          speaker: "The crowd",
+          lines: [debateReaction(comeback, round, current.fans, LISTENERS)],
+          onDone: () => (result ? endDebate(result === "won") : nextRound(current)),
+        });
+      },
+    }));
+    talk.open({ ...debateShout(shout), choices });
+  };
+  const visitSpeakersCorner = () => {
+    if (!canDebate(game)) {
+      talk.open(DEBATE_REST);
+      return;
+    }
+    const begin = () => {
+      debate = startDebate(ARGUMENTS.length, lastArguments);
+      lastArguments = debate.arguments;
+      game.bikeFor = 0;
+      Object.assign(game.player, HIS_CRATE, { facing: 0, moving: false });
+      nextRound(debate);
+    };
+    talk.open({ ...speakersCorner(ROUNDS), action: { label: GET_ON_CRATE, run: begin } });
+  };
   const sitOnBench = () => {
     talk.open({
       ...BENCH_OFFER,
@@ -1003,11 +1062,31 @@ const start = () => {
       return;
     }
     if (id === "speakers-corner") {
-      talk.open({ ...SPEAKERS_CORNER, action: { label: "Say a few words", run: () => talk.open(GRAVY_SPEECH) } });
+      visitSpeakersCorner();
       return;
     }
     if (id === "lamps") {
       browseLamps();
+      return;
+    }
+    if (isDancer(id)) {
+      sound.play("castanets");
+      talk.open(dancerWords(id, { met: game.inesMet, where: inesPlace(game)?.where ?? null }));
+      return;
+    }
+    if (id === INES) {
+      sound.play("castanets");
+      const part = INES_STORY[game.inesMet];
+      // Straight away, so that closing the game can't get him another go.
+      const exit = meetInes(game);
+      inesStays = exit;
+      talk.open({
+        ...part,
+        onDone: () => {
+          inesExit = exit;
+          inesStays = null;
+        },
+      });
       return;
     }
     if (id === "cane-lady") {
@@ -1347,11 +1426,12 @@ const start = () => {
     const errand = strut ? strutWay(strut.hasTurned) : planning;
     const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
-    find("objective").hidden = shift !== null || duty !== null || goal === "";
-    jobStatus.hidden = !shift && !duty && !run && !strut && !loud;
+    find("objective").hidden = shift !== null || duty !== null || debate !== null || goal === "";
+    jobStatus.hidden = !shift && !duty && !run && !strut && !loud && !debate;
     if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
+    if (debate) setText(jobStatus, debateStatus(Math.min(ROUNDS, debate.round + 1), ROUNDS, debate.fans, LISTENERS));
     if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned, duty.tuts, MOST_TUTS));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : loud || duty ? null : game.nearby;
@@ -1422,7 +1502,10 @@ const start = () => {
       const room = visit;
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
-      step(game, input, STEP_SECONDS, world).forEach(handle);
+      const ines = inesPlace(game);
+      const here = ines ? { ...world, solids: [...world.solids, { ...ines, w: 0.8, d: 0.8 }], interactables: [...world.interactables, talkTo({ ...ines, id: INES }, game.inesMet > 2 ? "Inés" : undefined)] } : world;
+      step(game, input, STEP_SECONDS, here).forEach(handle);
+      if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
         const { x } = game.player;
@@ -1475,7 +1558,7 @@ const start = () => {
       thinOut(portobello, pace.size * 0.6, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic], cyclists, run }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays }, dt);
     }
     updateBubble();
     updateSound();

@@ -69,6 +69,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
       <section id="talk" class="talk" aria-labelledby="talk-speaker" hidden>
         <h2 id="talk-speaker"></h2>
         <p id="talk-line" aria-live="polite"></p>
+        <div id="talk-choices" class="choices" role="group" aria-labelledby="talk-line" data-list hidden></div>
         <div id="talk-guess" class="guess" hidden>
           <label for="guess-input">Score out of 10</label>
           <input id="guess-input" type="range" min="0" max="10" step="0.1" value="5" />
@@ -433,6 +434,31 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     margin-bottom: 6px;
     color: #f0b13e;
     font-size: 18px;
+  }
+  .choices {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .choices[hidden] {
+    display: none;
+  }
+  /* These are made in talk.ts, so they don't get this page's scope. */
+  .choices :global(button) {
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 14px;
+    background: #f8e6bd;
+    color: #2a1508;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .choices :global(button:focus-visible) {
+    outline: 3px solid #f0b13e;
+    outline-offset: 2px;
   }
   .guess {
     display: grid;

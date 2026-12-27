@@ -5,10 +5,13 @@ import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
 import type { Walker } from "./crowd";
+import { type Debate, HIS_CRATE, RIVAL_CRATE } from "./debate";
+import { CRATE_HEIGHT, makeListeners } from "./debate-models";
 import { type DistrictModel, makeDistrict } from "./district-models";
 import { BOTTOM, type Duty, SIDE, TOP } from "./escalator";
 import { escalatorHeight, makeEscalator } from "./escalator-models";
 import { EVENT_PLACES, type EventId } from "./events";
+import { danceAt, type Exit, INES, inesPlace } from "./flamenco";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
@@ -18,7 +21,7 @@ import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea,
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
-import { isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
+import { DANCER_LOOKS, isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
 import { makePubInterior, makeStack } from "./pub-interior";
 import { isBoardedUp, PUBS } from "./pubs";
@@ -67,7 +70,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -402,6 +405,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
   /** Not built until he takes the job. */
   let escalator: ReturnType<typeof makeEscalator> | null = null;
+  let ines: { root: THREE.Group; arrow: ReturnType<typeof makeMarker> } | null = null;
+  /** Nor are these, until he gets on the crate. */
+  let listeners: ReturnType<typeof makeListeners> | null = null;
   const showStreet = (visible: boolean) => {
     if (escalator) escalator.root.visible = false;
     scene.background = visible ? SKY : INDOORS;
@@ -420,8 +426,26 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
 
+  /** She turns up all over London, so she isn't part of anywhere. */
+  const drawInes = (game: Game, exit: Exit | null) => {
+    const at = exit ?? inesPlace(game);
+    const isAbout = at !== null && isInView(at);
+    if (isAbout && !ines) {
+      ines = { root: makePerson(DANCER_LOOKS.ines).root, arrow: makeMarker(INES, 0, 0) };
+      street.add(ines.root, ines.arrow);
+    }
+    if (!ines) return;
+    ines.root.visible = isAbout;
+    ines.arrow.visible = isAbout && !exit && game.nearby?.id !== INES;
+    if (!at) return;
+    const { turn, hop } = calm ? { turn: 0, hop: 0 } : danceAt(time);
+    ines.root.position.set(at.x, heightAt(at) + hop, at.z);
+    ines.root.rotation.y = exit ? (exit.leaves * Math.PI) / 2 : turn;
+    ines.arrow.position.set(at.x, 3.1 + heightAt(at) + (calm ? 0 : Math.sin(time * 3) * 0.15), at.z);
+  };
+
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -434,7 +458,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       stack.root.visible = false;
       const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
-      lord.root.position.y = height;
+      lord.root.position.y = height + (debate ? CRATE_HEIGHT : 0);
+      if (debate && !listeners) {
+        listeners = makeListeners();
+        street.add(listeners.root);
+      }
+      listeners?.draw(debate, dt, time, calm);
       bike.visible = game.bikeFor > 0;
       if (bike.visible) lord.body.position.y += 0.2;
       boat.root.visible = run !== null;
@@ -461,6 +490,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         bicycles[i].position.set(x, 0, z);
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
       });
+      drawInes(game, inesExit);
+      for (const { dancers } of districts.values()) {
+        for (const dancer of dancers) {
+          dancer.visible = isInView(dancer.position);
+          if (calm) continue;
+          const { turn, hop } = danceAt(time + dancer.position.x);
+          dancer.rotation.y = turn;
+          dancer.position.y = hop;
+        }
+      }
       train.draw(time);
       drawSnow(game.player);
       easter.draw(game);
@@ -478,7 +517,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         splat.mesh.material.opacity = Math.min(1, splat.left / 2) * 0.8;
       }
       const { x, z, moving } = game.player;
-      follow(x, z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
+      // Low enough down to see both of them over the top of what they're saying.
+      const middle = debate ? { x: (HIS_CRATE.x + RIVAL_CRATE.x) / 2, z: HIS_CRATE.z + 5 } : { x, z };
+      follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
     },
     drawVisit: (visit, dt) => {
       time += dt;

@@ -54,6 +54,6 @@ _Avoid_: Closed pub, ghost pub
 **Pop-up**:
 A **Reviewed Pub** with no fixed home, which appears somewhere for a while and then moves on.
 
-**Wife Hunt**:
-Lord Gravy's long, badly run search for love, which lasts the whole game.
-_Avoid_: Romance, love interest
+**Spanish Wife**:
+Who Lord Gravy keeps saying he will marry. A running joke, until he has had about 350 roasts.
+_Avoid_: Wife hunt, love interest

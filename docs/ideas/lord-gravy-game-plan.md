@@ -24,8 +24,8 @@ Lord Gravy crosses London, earns money through silly jobs, buys roasts at their 
 - **Roast Passport:** a stamp for every pub eaten at.
 - **Gravy granule dealing:** one quest, on the street.
 - **Accomplices (assumed: two or three to start; Dripping Dave is the first):** they join some meals and quests, not all.
-- **The wife hunt:** Lord Gravy wants a Spanish or Latin American wife, and is hopeless at finding one. Bad dates, worse advice and terrible dating profiles run through the whole game, and the joke is always on him. It begins in Soho.
-- **Ending:** the very last golden potato leads him to her at last, and to one perfect roast. The first release ends with a near miss.
+- **The Spanish wife:** Lord Gravy wants a Spanish wife, and never shuts up about it. A running joke all the way through, always on him, and not something to play. She may turn up once he has about 350 roasts in his passport.
+- **Ending:** the very last golden potato leads him to one perfect roast.
 - **No main villain.**
 
 Not included: hunger, XP, strict one roast a day, or choosing another main character (maybe later).

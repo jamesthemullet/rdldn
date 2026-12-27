@@ -2,7 +2,9 @@
 // touching game code. Lines in “curly quotes” about real pubs must be quotes from the review.
 // Don't invent anything about a pub.
 
+import type { Comeback } from "./debate";
 import type { EventId } from "./events";
+import type { DancerId } from "./flamenco";
 import { TOO_WOBBLY } from "./gravy-run";
 import { PUBS } from "./pubs";
 import type { StationId, Trip } from "./trains";
@@ -1335,6 +1337,94 @@ export const caneLady = (isWearingBeanie: boolean): Conversation => ({
   ],
 });
 
+const DANCER = "A flamenco dancer";
+/** Rafael is her brother, so he always knows where Inés is. `where` is null while she's keeping away. */
+export const dancerWords = (id: DancerId, { met, where }: { met: number; where: string | null }): Conversation => {
+  if (id === "flamenco-soho") {
+    return {
+      speaker: DANCER,
+      lines: [
+        "Stamp. Clack. Stamp. Lord Gravy’s knees go. This is IT. “Señorita,” he says. “¿Dónde está la gravy?”",
+        "“You what, love? I’m Sharon. I’m from Basildon. It’s for my hips.”",
+        "He asks if she’s ever BEEN to Spain. “Once. I had a fry-up.” He’s going to need a minute.",
+      ],
+    };
+  }
+  if (met === 0) {
+    return {
+      speaker: DANCER,
+      lines: [
+        "His name’s Rafael, he’s from Seville, and he’s better looking than anybody has a right to be. Lord Gravy asks if he’s got a sister.",
+        "“I have four. I showed them your photo.” And? “Three of them moved to Portugal.”",
+        `“The other one laughed. She’s dancing in ${where ?? "London"}. I didn’t tell you that.”`,
+      ],
+    };
+  }
+  if (where) {
+    return { speaker: "Rafael", lines: ["“You again. She said you’d be damp.”", `“She’s dancing in ${where} today. Please have a wash first.”`] };
+  }
+  return {
+    speaker: "Rafael",
+    lines: [
+      met < INES_STORY.length
+        ? "“She’s gone away for a few weeks. It’s not because of you.” He thinks about it. “It’s completely because of you.”"
+        : "“She said 350 roasts. I said that would kill you. She said, ‘We’ll see.’ That’s nearly a yes, from her.”",
+    ],
+  };
+};
+
+/** One part each time he finds her, weeks apart. She walks off at the end of every one. */
+export const INES_STORY: Conversation[] = [
+  {
+    speaker: DANCER,
+    lines: [
+      "She’s from Seville. She’s single. She’s just told a pigeon she’d marry the first man who could make a decent gravy.",
+      "Lord Gravy has practised for this every day for eleven years. He opens his mouth. “Potato,” he says.",
+      "She waits, in case there’s more. There isn’t. She picks up her skirts and goes. He thinks it went really well.",
+    ],
+  },
+  {
+    speaker: DANCER,
+    lines: [
+      "It’s HER. He’s spent weeks on a speech, and written it on his hand in gravy. He looks at his hand. He has licked his hand.",
+      "“You’re the potato man,” she says. She REMEMBERS him. He nods so hard that his crown falls down a drain.",
+      "By the time he’s fished it out, she’s halfway down the street.",
+    ],
+  },
+  {
+    speaker: DANCER,
+    lines: [
+      "“I’m Inés,” she says. It’s the most beautiful thing anybody has ever told him. “And you are?”",
+      "He panics. “ALSO Inés.”",
+      "She looks at him for a long time. “Adiós, Inés.” And she’s off.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "“So, Other Inés. What do you do?” He tells her about gravy granules. He shuts his eyes, for feeling.",
+      "He does the early years. He does THICKNESS. After forty minutes he opens them again. She left during the introduction.",
+      "She’s dropped a castanet. He’s going to give it back. He’s going to be NORMAL about it.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "He gives her the castanet. He’s polished it. It’s the only clean thing he’s ever owned.",
+      "She clacks it, and gravy goes up the wall. He’d been keeping some in there for emergencies. She licks her thumb. “Needs salt.”",
+      "NOBODY has ever talked to him like that. He has to sit down on a stranger. When he looks up, she’s going.",
+    ],
+  },
+  {
+    speaker: "Inés",
+    lines: [
+      "“My brother says you’re a strange, damp man who’ll never stop eating.” Lord Gravy asks which part was the warning.",
+      "“Then prove it. Have 350 roasts. If you still want to talk to me about potatoes after that, I’ll listen to ONE sentence.”",
+      "She goes. 350. He works it out on his fingers, then on a pigeon’s. He’s already got the sentence. It’s “Potato.”",
+    ],
+  },
+];
+
 export const beanieOffer = (price: number, purse: number): Conversation => ({
   speaker: "A man selling hats",
   lines: [
@@ -1602,6 +1692,7 @@ export const MUTTERINGS = [
   "“I’ve lived here ten years and I’ve never met a neighbour. Bliss.”",
   "“It’s not a cupboard, it’s a ‘compact second bedroom’.”",
   "“A fox looked at me like I owed it money.”",
+  "“I told him I’m not Spanish, I’m from Luton. He said, ‘So, maybe?’”",
   "“That pigeon’s got one foot and a better social life than me.”",
   "“Brunch was thirty quid. It was an egg.”",
   "“Replacement bus service. The three worst words in English.”",
@@ -1874,21 +1965,105 @@ export type WestLocal = keyof typeof WEST_LINES;
 export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES };
 export type LocalKind = keyof typeof LOCAL_LINES;
 
-export const SPEAKERS_CORNER: Conversation = {
+const RIVAL = "Sir Justin Jugg";
+export const speakersCorner = (rounds: number): Conversation => ({
   speaker: "Speakers’ Corner",
   lines: [
-    "“WAKE UP, LONDON! The pigeons aren’t REAL! Who’s charging them? WHERE’S THE PLUG?”",
-    "Eleven people are listening. Nine of them are pigeons. There’s a spare milk crate, if Lord Gravy has anything to say.",
+    "“GRAVY goes on the SIDE! In a SMALL JUG! A roast is not a SWAMP!”",
+    "It’s Sir Justin Jugg, who irons his napkins. People are nodding. Lord Gravy goes a colour you only see on beetroot.",
+    `There’s a spare milk crate. ${rounds} rounds, and whoever’s got more of the crowd at the end wins. Nobody here has ever been won over by a fact.`,
+  ],
+});
+export const GET_ON_CRATE = "Get on the crate";
+/** What Sir Justin shouts, and three things to shout back. The good one is an insult. The bad one agrees with him. */
+export const ARGUMENTS: { shout: string; comebacks: Record<Comeback, string> }[] = [
+  {
+    shout: "“Gravy on the side lets each guest DECIDE!”",
+    comebacks: { good: "“Decide WHAT? Whether to be HAPPY?”", weak: "“I decided YEARS ago. It was a Tuesday.”", bad: "“I do struggle with CHOICES.”" },
+  },
+  {
+    shout: "“A Yorkshire pudding should be CRISP!”",
+    comebacks: { good: "“It’s a BOWL, Justin! God made it a BOWL!”", weak: "“Mine’s crisp round the EDGES. Like me.”", bad: "“I’ve never been that KEEN on them.”" },
+  },
+  {
+    shout: "“A small jug has ELEGANCE!”",
+    comebacks: { good: "“It holds two SPOONFULS! That’s not a jug, it’s an EYE BATH!”", weak: "“I’ve got elegance. It’s in my OTHER tights.”", bad: "“It IS a lovely little jug. Is it John Lewis?”" },
+  },
+  {
+    shout: "“You, sir, have gravy on your TIGHTS!”",
+    comebacks: { good: "“That’s not a STAIN! That’s a PACKED LUNCH!”", weak: "“It’s an OLD stain. We’ve been through a lot.”", bad: "“That’s not GRAVY.”" },
+  },
+  {
+    shout: "“Drowned potatoes lose their CRUNCH!”",
+    comebacks: { good: "“So did YOU, Justin, in about 1983!”", weak: "“They can SWIM. I’ve checked.”", bad: "“I could just go a SALAD, actually.”" },
+  },
+  {
+    shout: "“In FRANCE, they serve it as a DRIZZLE!”",
+    comebacks: { good: "“In France they eat SNAILS! It’s a cry for HELP! They’ve got no GRANULES!”", weak: "“I went to France ONCE. It was shut.”", bad: "“OUI.”" },
+  },
+  {
+    shout: "“I have a DIPLOMA in table manners!”",
+    comebacks: { good: "“I’ve got third-degree BURNS off a gravy boat, and I went back for SECONDS!”", weak: "“I’ve got a SWIMMING badge.”", bad: "“Is it too late to APPLY?”" },
+  },
+  {
+    shout: "“No woman wants a man who smells of BEEF!”",
+    comebacks: { good: "“Somewhere in SPAIN, there’s a woman who wants NOTHING ELSE!”", weak: "“My future wife’s SPANISH. She doesn’t know yet.”", bad: "“I’ve CRIED about that. In a Harvester.”" },
+  },
+  {
+    shout: "“My grandmother took one THIMBLE of gravy, and lived to a HUNDRED!”",
+    comebacks: { good: "“She wasn’t LIVING, Justin! She was WAITING for the REST of it!”", weak: "“That’s QUITE old, to be fair.”", bad: "“Did she leave you the THIMBLE?”" },
+  },
+  {
+    shout: "“One must be able to SEE the PLATE!”",
+    comebacks: { good: "“If I want to look at a PLATE, I’ll go to a MUSEUM!”", weak: "“I’ve SEEN a plate. They’re mostly round.”", bad: "“It is a NICE plate.”" },
+  },
+];
+export const debateShout = (shout: string): Conversation => ({ speaker: RIVAL, lines: [shout] });
+const REACTIONS: Record<Comeback, string[]> = {
+  good: [
+    "“OOOOOOH!” A woman takes her coat off and gives it to somebody.",
+    "A man drops his sandwich, and leaves it there, out of respect.",
+    "“He’s RIGHT, you know!” says somebody’s nan, and she has never said that about anybody.",
+    "Somebody whoops. It’s the vicar.",
+    "Sir Justin’s eyebrow twitches. EVERYBODY saw it.",
+  ],
+  weak: [
+    "Silence. A pigeon coughs.",
+    "One man starts to clap, then turns it into a stretch.",
+    "“Was that it?” says a child.",
+    "Somebody laughs. They’re on the phone.",
+    "A dog tilts its head, then goes to stand with Sir Justin.",
+  ],
+  bad: [
+    "“BOOOO!” Somebody throws a sprout. It’s underdone.",
+    "Sir Justin writes that one down, to have it framed.",
+    "“Whose side is he ON?” Nobody knows. He doesn’t know.",
+    "Somebody’s nan shakes her head. It’s worse than the sprouts.",
+    "A mother covers her child’s ears, and then her own.",
   ],
 };
-export const GRAVY_SPEECH: Conversation = {
+const debateCount = (fans: number, listeners: number) => `${fans} for on top, ${listeners - fans} for on the side`;
+export const debateReaction = (comeback: Comeback, round: number, fans: number, listeners: number) =>
+  `${REACTIONS[comeback][round % REACTIONS[comeback].length]} That’s ${debateCount(fans, listeners)}.`;
+export const debateStatus = (round: number, rounds: number, fans: number, listeners: number) => `Round ${round}/${rounds} · ${debateCount(fans, listeners)}`;
+export const debateWon = (pay: number): Conversation => ({
   speaker: "Lord Gravy, on a milk crate",
   lines: [
-    "“FRIENDS! LONDONERS! LEND ME YOUR JUGS!”",
-    "“They tell us a DRIZZLE is enough. They serve it in a THIMBLE. I say to you: if I can still SEE the plate, it’s not a roast. It’s a SALAD!”",
-    "Somebody at the back shouts “Get off!” Somebody at the front shouts “Marry me!” It’s the same person, and they’re talking to the pigeon.",
-    "The crate gives way. It’s the best speech anybody has made here since the last one about lizards.",
+    "“FRIENDS! LONDONERS! LEND ME YOUR JUGS!” They do. He tips the lot over his own head.",
+    "Sir Justin tries a drop on a potato. Then another. He has to be led away, sobbing, by his own napkin.",
+    `People throw ${money(pay)}. “Marry me!” shouts a woman at the back. Is she Spanish? She’s from Slough. He thanks her for her interest.`,
   ],
+});
+export const DEBATE_LOST: Conversation = {
+  speaker: "Lord Gravy, off a milk crate",
+  lines: [
+    "The crowd goes with Sir Justin. He’s very gracious about it, which is worse.",
+    "Lord Gravy is handed some gravy, on the side, in a small jug. It’s the size of one tear. He checks.",
+  ],
+};
+export const DEBATE_REST: Conversation = {
+  speaker: RIVAL,
+  lines: ["“I’m resting my voice. Same time next Sunday, and I shall bring a SMALLER jug.”"],
 };
 export const lampOffer = (price: number, purse: number): Conversation => ({
   speaker: "A man with a broken lamp",
@@ -1960,6 +2135,7 @@ export const anitaImpressed = (pay: number): Conversation => ({
 const ANITA_LATER = [
   "“My door’s always open, darling. Somebody broke the lock, and I married him.”",
   "“Don’t hug me, you’re damp. Oh, go on then. Ooh. You ARE damp.”",
+  "“A Spanish wife? Darling, you proposed to a NANDO’S. That’s PORTUGUESE.”",
   "“Keith wants to know if you’re single. I’ve told him you’re barely a whole one.”",
   "“That was the loudest night since 1987. I know, because I was there, and I was also the noise.”",
 ];
@@ -2251,6 +2427,7 @@ const CHANGES: Record<string, string> = {
 };
 /** One for each trip, in order, so that he never gets the same one twice running. */
 export const MISHAPS = [
+  "A woman says “perdón” and squeezes past. By the next stop, Lord Gravy has picked a church.",
   "He stands on the left of the escalator. There’s a queue behind him all the way to Stockwell.",
   "An egg sandwich gets on. Nobody is holding it.",
   "The train stops in a tunnel. “We’ll be moving shortly,” says the driver, like a man who has said it before, at funerals.",

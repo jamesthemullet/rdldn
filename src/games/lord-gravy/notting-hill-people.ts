@@ -45,9 +45,9 @@ const cast = (kinds: (WestLocal | null)[], from: number, count: number) => Array
 const at = (x: number, z: number, kind: WestLocal | null, i: number) => ({ x, z, ...makeLocal(kind, i) });
 /** In pairs, who are talking to each other. */
 export const WEST_STANDING = [
-  // At Speakers' Corner: somebody with a lot to say, and somebody who came for the pigeons.
-  { ...at(-66, 307, null, 70), holds: "placard" as const },
-  at(-67.4, 307, null, 71),
+  // Near Speakers' Corner. They came for the pigeons.
+  at(-80.4, 308, null, 70),
+  at(-79.2, 308, null, 71),
   // The man with the broken lamp, and somebody who is actually thinking about it.
   at(-200.2, 254.4, "vintage", 73),
   at(-200.2, 255.6, "vintage", 74),
