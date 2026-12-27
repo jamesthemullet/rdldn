@@ -27,6 +27,7 @@ describe("header component", () => {
     expect(html).toContain('href="/league-of-roasts"');
     expect(html).toContain('href="/best-roast-lists"');
     expect(html).toContain('href="/maps"');
+    expect(html).toContain('href="/nearest-roast"');
     expect(html).toContain('href="/to-do-list"');
     expect(html).toContain('href="/search"');
     expect(html).toContain('href="/archive"');

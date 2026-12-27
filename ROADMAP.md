@@ -32,8 +32,8 @@ Everything here leans on plumbing that already exists: the stats engine behind R
 ### 2. Nearest roast — *Acquisition*
 One-tap, geolocation-based "closest great roast to me right now."
 
-- [ ] Haversine distance util + unit tests (pure function, no UI).
-- [ ] Component: request geolocation, sort existing post data by distance, render top results.
+- [x] Haversine distance util + unit tests (pure function, no UI).
+- [x] Component: request geolocation, sort existing post data by distance, render top results.
 
 *Small enough that these two could land as one PR if a reviewer prefers.*
 

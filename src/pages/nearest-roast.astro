@@ -1,0 +1,59 @@
+---
+export const prerender = true;
+
+import NearestRoast from "../components/nearest-roast/nearest-roast.tsx";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { fetchGraphQL } from "../lib/api";
+import GET_ALL_POST_LOCATIONS from "../lib/queries/getAllPostLocations";
+import type { Post, PostsConnection } from "../types";
+import "../styles/index.css";
+
+let allPosts: Post[] = [];
+
+try {
+  let after: string | null = null;
+  let hasNextPage = true;
+
+  while (hasNextPage) {
+    const { posts }: { posts: PostsConnection } = await fetchGraphQL<{ posts: PostsConnection }>(
+      GET_ALL_POST_LOCATIONS,
+      { after }
+    );
+
+    allPosts = allPosts.concat(posts.nodes);
+
+    hasNextPage = posts.pageInfo.hasNextPage;
+    after = posts.pageInfo.endCursor;
+  }
+} catch (error) {
+  console.error("Error fetching GraphQL data:", error);
+}
+
+const posts = allPosts
+  .filter((post) => post?.location?.latitude && post?.location?.longitude && post.slug && post.title)
+  .filter((post) => !post.closedDowns?.nodes?.length)
+  .map((post) => ({
+    slug: post.slug as string,
+    title: post.title as string,
+    // biome-ignore lint/style/noNonNullAssertion: <we are filtering out posts without location>
+    lat: Number.parseFloat(post.location!.latitude),
+    // biome-ignore lint/style/noNonNullAssertion: <we are filtering out posts without location>
+    lng: Number.parseFloat(post.location!.longitude),
+    rating: Number(post.ratings?.nodes[0]?.name),
+  }))
+  .filter((post) => Number.isFinite(post.rating));
+---
+
+<BaseLayout
+  pageTitle="Nearest Roast"
+  description="Find the closest great roast dinner to you right now."
+>
+  <section class="container">
+    <h2>Nearest Roast</h2>
+    <p>
+      One tap to find the closest great roast to you right now. Allow location
+      access and we'll sort every reviewed pub by distance.
+    </p>
+    <NearestRoast client:only="react" posts={posts} />
+  </section>
+</BaseLayout>
