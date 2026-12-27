@@ -69,7 +69,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "yorkie";
+export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "yorkie" | "canal";
 /** When he ate a roast, and what he scored it. */
 export type Stamp = { sundays: number; guess?: number };
 export type Game = {

@@ -67,6 +67,8 @@ export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" 
   yorkieFlattened: SPLAT,
   // Wings.
   scattered: { hisses: [0, 0.08, 0.15, 0.23, 0.32, 0.42].map((after) => ({ filter: "bandpass", at: 900, seconds: 0.06, loud: 0.3, after })) },
+  splash: { tones: [{ from: 300, to: 90, seconds: 0.2, loud: 0.2 }], hisses: [{ filter: "lowpass", at: 1500, seconds: 0.5, loud: 0.6 }] },
+  shoved: { tones: [{ from: 180, to: 90, seconds: 0.12, loud: 0.3 }] },
   peaSquashed: SPLAT,
   peasEaten: SPLAT,
   peaRunOver: SPLAT,

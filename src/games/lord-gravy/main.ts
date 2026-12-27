@@ -164,7 +164,10 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
-import { SOHO_ROADS, WEST_ROADS } from "./london";
+import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
+import { EAST_BUS_STOPS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
+import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
 import { WEST_BUS_STOPS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
@@ -248,18 +251,21 @@ const SOHO_SLEEPS = -20;
 const OXFORD_STREET_WAKES = 100;
 const BAYSWATER_WAKES = 20;
 const PORTOBELLO_WAKES = -100;
+/** And for how far east, as long as he's north of Soho. */
+const TOWPATH_WAKES = 15;
+const KINGS_CROSS_WAKES = 90;
 /** How close the Soho Silence Society has to be to hear a ladle. */
 const SHUSH_DISTANCE = 6;
 const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS],
-  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS],
+  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS],
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -326,7 +332,12 @@ const start = () => {
   const oxfordStreet = createAcross(Math.random, OXFORD_STREET);
   const portobello = createCrowd(Math.random, PORTOBELLO);
   const westStanders = createStanders(PORTOBELLO);
-  const everyone = () => [...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const yorkWay = createCrowd(Math.random, YORK_WAY);
+  const eustonRoad = createAcross(Math.random, EUSTON_ROAD);
+  const eastStanders = createStanders(YORK_WAY);
+  const eastTraffic = createAllTraffic(WORLD, Math.random, EAST_ROADS);
+  const joggers = createJoggers(JOGGER_LOOKS.length);
+  const everyone = () => [...yorkWay, ...eustonRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
@@ -1316,7 +1327,7 @@ const start = () => {
     if (event.type === "hurt") sayQuip("cyclistHit");
   };
 
-  const handle = (event: QuestEvent | EggEvent | YorkieEvent) => {
+  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent) => {
     switch (event.type) {
       case "hurt":
         if (run) {
@@ -1351,6 +1362,10 @@ const start = () => {
         renderer.splat(event.at, "#5b2c12");
         sayQuip("gravyBeaten");
         break;
+      case "splash":
+        renderer.splat(event.at, "#5aa8c0");
+        sayQuip("splash");
+        break;
       case "yorkieFlattened":
         renderer.splat(event.at, "#6b431f");
         sayQuip("yorkieFlattened");
@@ -1383,6 +1398,9 @@ const start = () => {
       case "tin":
       case "bikeDumped":
       case "yorkieCharge":
+      case "behindYou":
+      case "shoved":
+      case "watchPaused":
       case "yorkieClonk":
       case "yorkieSoggy":
       case "tooWatery":
@@ -1492,7 +1510,7 @@ const start = () => {
     const isParty = visit !== null && visit.partyFor > 0;
     sound.update({
       people: visit || duty ? 10 : everyone().filter(isNear).length,
-      traffic: visit || duty ? 0 : [...traffic, ...sohoTraffic, ...westTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
+      traffic: visit || duty ? 0 : [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
       music: loud?.volume ?? (isParty ? 60 : 0),
     });
   };
@@ -1562,6 +1580,12 @@ const start = () => {
         if (!talk.isOpen() && x < BAYSWATER_WAKES) for (const road of westTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
         if (!talk.isOpen()) for (const road of sohoTraffic) stepTraffic(road, game, sohoCrowd, world, STEP_SECONDS).forEach(handleTraffic);
       }
+      else if (game.player.x > KINGS_CROSS_WAKES) {
+        stepCrowd(yorkWay, game, STEP_SECONDS);
+        stepAcross(eustonRoad, game, STEP_SECONDS);
+        if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
+      }
+      if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
@@ -1611,9 +1635,11 @@ const start = () => {
       thinOut(oldCompton, pace.size / 2, game.player);
       thinOut(oxfordStreet, pace.size / 2, game.player);
       thinOut(portobello, pace.size * 0.6, game.player);
+      thinOut(yorkWay, pace.size / 2, game.player);
+      thinOut(eustonRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life }, dt);
     }
     updateBubble();
     updateSound();

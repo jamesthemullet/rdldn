@@ -4,11 +4,13 @@ import type { Block, Interactable, Point } from "./camden";
 import { type Crumb, dropCrumbs } from "./pigeons";
 import { type Game, type GameEvent, hurtPlayer, isInLadleArc, resolveCollisions, type World } from "./sim";
 
-/** The quiet ends of Soho, away from anywhere he has to stop. */
+/** The quiet ends of Soho, then the canal and the back of King's Cross. All of them are away from anywhere he has to stop. */
 export const YORKIE_HOMES: Point[] = [
   { x: 60, z: 310.5 },
   { x: 134, z: 310.5 },
   { x: 68, z: 240 },
+  { x: 66, z: 6 },
+  { x: 158, z: 114 },
 ];
 /** Somebody's dropped their gravy. Two by each of them, so there's always one to stand behind. */
 export const SPILLS: Point[] = [
@@ -18,6 +20,10 @@ export const SPILLS: Point[] = [
   { x: 139.5, z: 309 },
   { x: 65.5, z: 245 },
   { x: 70.5, z: 235 },
+  { x: 60.5, z: 5.5 },
+  { x: 71.5, z: 6.5 },
+  { x: 152.5, z: 114.5 },
+  { x: 163.5, z: 113.5 },
 ];
 export const SPILL_RADIUS = 1.3;
 export const YORKIE_SIGHT = 9;

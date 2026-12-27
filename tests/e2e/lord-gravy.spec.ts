@@ -388,6 +388,32 @@ test("he can walk out of Soho along Oxford Street, and buy a broken lamp in Nott
   expect(errors).toEqual([]);
 });
 
+test("he can walk out of Camden beside the canal, and run at a wall in King's Cross", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 40, z: 6.4, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  const savedX = () =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+      return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").x as number;
+    });
+  // Camden stops at 44.
+  await expect.poll(savedX, { timeout: 15_000 }).toBeGreaterThan(48);
+  await page.keyboard.up("ArrowRight");
+  await page.close();
+
+  const second = await page.context().newPage();
+  second.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 158.6, z: 80.5, money: 0 })(second);
+  await second.goto("/games/lord-gravy");
+  await second.getByRole("button", { name: "Run at it" }).click({ timeout: 30_000 });
+  await expect(second.getByRole("heading", { name: "Platform 9¾" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("he can have a roast in Notting Hill, and comes out where he went in", async ({ page }) => {
   await startWith({ x: -235, z: 233.6, money: 20 })(page);
   await page.goto("/games/lord-gravy");

@@ -1071,6 +1071,50 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
 };
 
 export const SIGNS: Record<string, Conversation> = {
+  "to-kings-cross": {
+    speaker: "Which way to King’s Cross",
+    lines: [
+      "King’s Cross: follow the canal. If you’re wet, you’ve followed it too closely.",
+      "“BEWARE OF JOGGERS.” Somebody’s added “THEY WON’T BEWARE OF YOU”. Best keep to the side without the water.",
+    ],
+  },
+  narrowboat: {
+    speaker: "A man on a boat",
+    lines: [
+      "“I live on a boat, you know. Did I say? I live on a BOAT.”",
+      "It’s called The Gravy Boat. Lord Gravy has gone pale. He asks what’s in the tank.",
+      "“That’s sewage, mate.” Lord Gravy takes a moment, and asks what it’s served with.",
+    ],
+  },
+  "kings-cross": {
+    speaker: "Welcome to King’s Cross",
+    lines: [
+      "Once famous for vice. Now famous for a shop that only sells one candle.",
+      "The pubs here open soon. Until then you can stand outside and smell them. Lord Gravy’s already started.",
+    ],
+  },
+  "granary-square": {
+    speaker: "Granary Square",
+    lines: [
+      "Over a thousand fountains, coming up out of the ground without any warning. One of them’s just gone up his cape.",
+      "He’s staying for another go.",
+    ],
+  },
+  "canal-tunnel": {
+    speaker: "The Islington Tunnel",
+    lines: [
+      "Half a mile long, and no towpath. They used to lie on the boat and push it through with their feet.",
+      "Lord Gravy lies down to see if he could. He couldn’t get up again, and somebody’s given him 40p.",
+    ],
+  },
+  platform: {
+    speaker: "Platform 9¾",
+    lines: [
+      "He takes a run up. He believes. He really, truly believes.",
+      "BONK.",
+      "“That’s just the wall, sir. The gift shop’s round there.” It’s £45 for a scarf. He’s dribbling a bit.",
+    ],
+  },
   "to-soho": {
     speaker: "Which way to Soho",
     lines: [
@@ -1482,6 +1526,7 @@ const BEATEN_BY = {
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
   cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
+  canal: "Knocked into the canal by somebody in lycra, who didn’t stop because of their heart rate. Lord Gravy wakes on the top deck with a duck in his tights.",
   yorkie: "Run down by a Yorkshire pudding that somebody forgot about in 2009. Lord Gravy wakes on the top deck, smelling of toast.",
 };
 
@@ -2052,7 +2097,40 @@ const WEST_LINES = {
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type WestLocal = keyof typeof WEST_LINES;
-export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES };
+const EAST_LINES = {
+  commuter: {
+    mutterings: [
+      "“It’s Sunday. Why am I running? WHY am I running?”",
+      "“Platform nought. Who has a platform NOUGHT?”",
+      "“The 14:03’s the 13:03. The 13:03’s in Peterborough.”",
+      "“I’m on the train. No, I’m NOT on the train. That’s the problem.”",
+      "“Does this train have a toilet? Does it have a FLOOR?”",
+      "“I’ve paid ninety quid to stand next to a bin till Leeds.”",
+    ],
+    chats: [
+      ["“Is this the quiet carriage?”", "“It’s the Euston Road, Alan.”"],
+      ["“Have we missed it?”", "“We’ve missed all of them. Have a pasty.”"],
+      ["“What’s the delay?”", "“A swan. It’s got a ticket.”"],
+    ],
+  },
+  sourdough: {
+    mutterings: [
+      "“I’ve called my starter Clint. Clint Yeastwood.”",
+      "“We can’t go away. Who’d feed the bread?”",
+      "“Nine pounds a loaf, and you can’t get a knife in it.”",
+      "“It’s meant to have holes. You’re paying for the holes.”",
+      "“That man smells of beef. I’ve been vegan since breakfast.”",
+      "“We moved here for the community. We’ve blocked them all.”",
+    ],
+    chats: [
+      ["“You KILLED it, Jasper. You killed Doughlene.”", "“You said she needed space.”"],
+      ["“It’s overproved.”", "“YOU’RE overproved, Miranda.”"],
+      ["“My mother likes sliced white.”", "“Then she can sleep in the car.”"],
+    ],
+  },
+} satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
+export type EastLocal = keyof typeof EAST_LINES;
+export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES };
 export type LocalKind = keyof typeof LOCAL_LINES;
 
 export const speakersCorner = (rounds: number): Conversation => ({
@@ -2562,6 +2640,10 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
+  behindYou: ["“BEHIND YOU!”", "“ON YOUR LEFT! No, LEFT!”", "“KEEP IN!”", "“I’m on a PB! MOVE!”", "“TOWPATH’S FOR RUNNING!”"],
+  shoved: ["Elbowed in the giblets.", "“You’ve cost me FOUR SECONDS!”", "Shoved, by a man in tights. It should be the other way round.", "“SOME of us are doing this for CHARITY!”"],
+  splash: ["SPLASH! He’s in with the ducks.", "SPLOSH! Watery. No body. Needs granules.", "He’s in the canal! He’s found a bike! It’s ruined!", "SPLASH! A duck’s asked him to keep it down."],
+  watchPaused: ["“You’ve PAUSED my WATCH!”", "“I’ll have to do the whole LAP again!”", "“That’s going on my running app! ONE STAR!”", "“My heart rate was PERFECT!”"],
   yorkieCharge: ["It’s seen him. It’s SMOKING.", "It’s pawing the ground. It hasn’t got paws.", "“Nice pudding. GOOD pudding.”", "Here it comes! MOVE!"],
   yorkieClonk: ["CLONK. That’s bent the ladle.", "CLONK. It didn’t feel a thing. He did.", "Too hard! It needs GRAVY.", "Like hitting a manhole cover. Get it in some gravy!"],
   yorkieSoggy: ["It’s gone SOGGY! Hit it!", "Straight in the gravy! Now, while it’s soft!"],

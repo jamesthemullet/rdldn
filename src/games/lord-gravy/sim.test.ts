@@ -79,8 +79,8 @@ describe("walking", () => {
   });
 
   it("stays on the map", () => {
-    expect(resolveCollisions({ x: 999, z: -999 }, 0.5, [])).toEqual({
-      x: BOUNDS.maxX - 0.5,
+    expect(resolveCollisions({ x: -999, z: -999 }, 0.5, [])).toEqual({
+      x: BOUNDS.minX + 0.5,
       z: BOUNDS.minZ + 0.5,
     });
   });
