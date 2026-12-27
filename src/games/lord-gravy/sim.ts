@@ -102,6 +102,8 @@ export type Game = {
   tattoos: string[];
   /** How many things Anita Basting has taught him. */
   lessons: number;
+  /** The Sunday he last worked on the escalators, counted like sundays. */
+  escalatorSunday: number | null;
   /** Whether he has flogged the boa she gave him. */
   hasSoldBoa: boolean;
   /** Ids of whoever he has rounded up for the Loud Night. */
@@ -146,6 +148,8 @@ export type Save = {
   stamps: Record<string, Stamp>;
   tattoos: string[];
   lessons: number;
+  /** The Sunday he last worked on the escalators, counted like sundays. */
+  escalatorSunday: number | null;
   hasSoldBoa: boolean;
   acts: string[];
   bookings: Record<string, number>;
@@ -180,6 +184,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   stamps: save?.stamps ?? {},
   tattoos: save?.tattoos ?? [],
   lessons: save?.lessons ?? 0,
+  escalatorSunday: save?.escalatorSunday ?? null,
   hasSoldBoa: save?.hasSoldBoa ?? false,
   acts: save?.acts ?? [],
   bookings: save?.bookings ?? {},
@@ -199,7 +204,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, escalatorSunday, hasSoldBoa, acts, bookings, hasAlarm, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -212,6 +217,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   stamps,
   tattoos,
   lessons,
+  escalatorSunday,
   hasSoldBoa,
   acts,
   bookings,
@@ -257,6 +263,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       stamps: parseStamps(data.stamps),
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
+      escalatorSunday: isNumber(data.escalatorSunday) ? data.escalatorSunday : null,
       hasSoldBoa: data.hasSoldBoa === true,
       acts: Array.isArray(data.acts) ? data.acts.filter((id): id is string => typeof id === "string") : [],
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),

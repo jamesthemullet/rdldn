@@ -52,6 +52,7 @@ import {
   daveAfter,
   daveWaiting,
   devonshireBooked,
+  ESCALATOR_REST,
   EVENT_MUTTERINGS,
   EXTRA_GRAVY_DRUNK,
   eggFound,
@@ -60,6 +61,7 @@ import {
   encoreWon,
   escalatorDone,
   escalatorOffer,
+  escalatorSacked,
   escalatorStatus,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
@@ -132,7 +134,7 @@ import {
 } from "./dialogue";
 import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
-import { type Duty, type DutyEvent, GOOD_DUTY, PAY_PER_TOURIST, startDuty, stepDuty, TUT_FINE } from "./escalator";
+import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
@@ -595,7 +597,7 @@ const start = () => {
       talk.open(mothersDayFull(tableAt));
       return;
     }
-    const offer = roastOffer(id, roast.price, game.money);
+    const offer = roastOffer(id, roast.price, game.money, canWorkEscalator(game));
     talk.open({
       ...offer,
       lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
@@ -622,7 +624,7 @@ const start = () => {
       talk.open({ ...alreadyEaten(id), reviewSlug: slug });
       return;
     }
-    const offer = roastOffer(id, roast.price, game.money);
+    const offer = roastOffer(id, roast.price, game.money, canWorkEscalator(game));
     talk.open({
       ...offer,
       lines: [...missing(id), ...offer.lines],
@@ -767,24 +769,29 @@ const start = () => {
     if (!calm) find("camera-flash").animate([{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }], 1500);
   };
   const offerEscalator = () => {
+    if (!canWorkEscalator(game)) {
+      talk.open(ESCALATOR_REST);
+      return;
+    }
     const begin = () => {
       game.bikeFor = 0;
       duty = startDuty();
       controls.release();
       renderer.jumpToPlayer();
     };
-    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, TUT_FINE), action: { label: "Start a shift", run: begin } });
+    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, MOST_TUTS), action: { label: "Start a shift", run: begin } });
   };
   const handleDuty = (event: DutyEvent, { earned }: Duty) => {
-    if (event !== "finished") {
+    if (event !== "finished" && event !== "sacked") {
       sayQuip(event);
       return;
     }
     duty = null;
+    game.escalatorSunday = game.sundays;
     game.money += earned;
     controls.release();
     renderer.jumpToPlayer();
-    talk.open(escalatorDone(earned, earned >= GOOD_DUTY));
+    talk.open(event === "sacked" ? escalatorSacked(earned) : escalatorDone(earned, earned >= GOOD_DUTY));
   };
   const sitOnBench = () => {
     talk.open({
@@ -1297,7 +1304,7 @@ const start = () => {
     if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
-    if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned));
+    if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned, duty.tuts, MOST_TUTS));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
     const nearby = visit ? visit.nearby : loud || duty ? null : game.nearby;
     useButton.hidden = shift !== null || duty !== null;

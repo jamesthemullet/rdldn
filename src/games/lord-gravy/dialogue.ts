@@ -833,7 +833,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
   },
 };
 
-export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
+export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines:
     purse >= price
@@ -841,7 +841,9 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
           PUBS.some((pub) => pub.id === id && pub.area)
-            ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
+            ? canDoEscalator
+              ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
+              : "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz."
             : "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
 });
@@ -2171,15 +2173,27 @@ export const stationShut = (name: string): Conversation => ({
 });
 
 export const ASK_FOR_JOB = "Ask about the job";
-export const escalatorOffer = (pay: number, fine: number): Conversation => ({
+export const escalatorOffer = (pay: number, mostTuts: number): Conversation => ({
   speaker: "A job on the escalator",
   lines: [
     "“Stand on the right, walk on the left. It’s the only rule London’s got. Tourists think it’s a rumour.”",
     `Get close to anybody standing on the left and use the ladle. It’s ${money(pay)} for each one. Don’t do it to anybody who’s already on the right, or they’ll panic.`,
-    `“Watch out for commuters coming up the left. If they get stuck behind somebody, it’s ${money(fine)} off your pay. And if it’s YOU they’re stuck behind, God help you.”`,
+    `“Watch out for commuters coming up the left. If they get stuck behind anybody, YOU included, they’ll tut. ${mostTuts} tuts and you’re sacked, on half pay.”`,
   ],
 });
-export const escalatorStatus = (left: number, earned: number) => `${Math.ceil(left)}s left · Earned ${money(earned)}`;
+export const escalatorStatus = (left: number, earned: number, tuts: number, mostTuts: number) =>
+  `${Math.ceil(left)}s left · Earned ${money(earned)} · Tuts ${tuts}/${mostTuts}`;
+export const ESCALATOR_REST: Conversation = {
+  speaker: "A job on the escalator",
+  lines: ["“Once a week, that’s the rule. Any more and you start talking like the announcements.”", "“Come back next Sunday. Mind the gap.”"],
+};
+export const escalatorSacked = (earned: number): Conversation => ({
+  speaker: "Sacked",
+  lines: [
+    "Three tuts. In London that’s basically a riot.",
+    `${earned > 0 ? `He gets half his pay, which is ${money(earned)}.` : "Half of nothing is nothing. They made him sign for it."} “Try again next week. Try HARDER.”`,
+  ],
+});
 export const escalatorDone = (earned: number, wasGood: boolean): Conversation => ({
   speaker: "Clocking off",
   lines: [
@@ -2216,6 +2230,8 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 export const QUIPS = {
   told: ["“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
   confused: ["“But I WAS on the right!”", "“Left? LEFT? You people are IMPOSSIBLE!”", "They were fine where they were. They aren’t now."],
+  stubborn: ["“I’m ALWAYS on the right.”", "Bonk. Nothing. It’s like ladling a wardrobe.", "“Back home, the escalator moves for ME.”", "The hat’s taken the impact. There was nothing underneath."],
+  squeezed: ["They’ve gone round him. He thinks he won.", "“He’s not worth it, Susan.”"],
   tut: ["TUT.", "“Some of us have got JOBS!”", "“Oh, for GOD’S sake!”", "A sigh. A really long one."],
   barged: ["He’s standing on the LEFT! Lord Gravy! HIM!", "“Practise what you PREACH, gravy man!”", "Barged. He’s become what he hates."],
   noTubeWithGravy: ["Not on the Tube with that. Think of the seats."],

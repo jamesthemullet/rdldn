@@ -55,6 +55,13 @@ const makeHair = ({ hair: { style, colour } }: Person): Piece[] => {
   return [crown];
 };
 
+const SLOGAN = [
+  "#...#..#...##..#.",
+  "##.##.#.#.#...#.#",
+  "#.#.#.###.#.#.###",
+  "#...#.#.#.#.#.#.#",
+  "#...#.#.#..##.#.#",
+];
 const makeHeadwear = ({ headwear }: Person): Piece[] => {
   if (!headwear) return [];
   const { style, colour } = headwear;
@@ -92,6 +99,34 @@ const makeHeadwear = ({ headwear }: Person): Piece[] => {
       makeMesh(box, colour, [0, 1.62, -0.44], [0.8, 1.1, 0.05]),
     ];
   }
+  if (style === "sunHat") {
+    return [makeMesh(tube(0.72, 0.76), colour, [0, 2.02, -0.02], [1, 0.05, 1]), makeMesh(ball, colour, [0, 2.08, -0.02], [0.42, 0.26, 0.42])];
+  }
+  if (style === "flagHat") {
+    // Sold by every shop on Oxford Street, and worn by nobody who lives here.
+    const brim = 2.06;
+    return [
+      makeMesh(tube(0.6, 0.6), colour, [0, brim, -0.02], [1, 0.06, 1]),
+      makeMesh(tube(0.42, 0.38), colour, [0, brim + 0.3, -0.02], [1, 0.6, 1]),
+      makeMesh(tube(0.41, 0.4), "#f7f5ee", [0, brim + 0.3, -0.02], [1.05, 0.22, 1.05]),
+      makeMesh(tube(0.41, 0.4), "#d0202a", [0, brim + 0.3, -0.02], [1.08, 0.12, 1.08]),
+      makeMesh(box, "#f7f5ee", [0, brim + 0.61, -0.02], [0.8, 0.02, 0.24]),
+      makeMesh(box, "#d0202a", [0, brim + 0.62, -0.02], [0.8, 0.03, 0.12]),
+      makeMesh(box, "#d0202a", [0, brim + 0.62, -0.02], [0.12, 0.03, 0.8]),
+    ];
+  }
+  if (style === "slogan") {
+    // Tipped back, so that it can be read from above. He'd want that.
+    const pixel = 0.05;
+    const words = SLOGAN.flatMap((row, y) => [...row].flatMap((dot, x) => (dot === "#" ? [{ x: (x - (row.length - 1) / 2) * pixel, y: (2 - y) * pixel * 1.2 }] : [])));
+    const tilt = new THREE.Matrix4().makeRotationX(-0.75).setPosition(0, 2.2, 0.3);
+    const front = [makeMesh(box, colour, [0, 0, 0], [0.98, 0.42, 0.1]), ...words.map(({ x, y }) => makeMesh(box, "#ffffff", [x, y, 0.06], [pixel, pixel * 1.2, 0.03]))];
+    for (const piece of front) {
+      piece.updateMatrix();
+      piece.applyMatrix4(tilt);
+    }
+    return [makeMesh(ball, colour, [0, 2.08, -0.04], [0.48, 0.28, 0.48]), makeMesh(box, colour, [0, 2, 0.55], [0.62, 0.06, 0.34]), ...front];
+  }
   return [
     makeMesh(ball, colour, [0, 2.06, -0.02], [0.46, 0.2, 0.46]),
     makeMesh(box, colour, [0, 2.02, 0.42], [0.5, 0.06, 0.28]),
@@ -123,9 +158,53 @@ const makeOver = ({ over, build = 1 }: Person): Piece[] => {
   return [...round, ...ends].map((at) => makeMesh(ball, colour, at, [0.14, 0.13, 0.14]));
 };
 
+const makeHeart = (z: number): Piece[] => {
+  const point = makeMesh(box, "#d0202a", [0, 1.08, z], [0.2, 0.2, 0.05]);
+  point.rotation.z = Math.PI / 4;
+  return [point, ...[-0.08, 0.08].map((x) => makeMesh(ball, "#d0202a", [x, 1.17, z], [0.11, 0.11, 0.04]))];
+};
+const KIT: Record<NonNullable<Person["kit"]>[number], (build: number) => Piece[]> = {
+  backpack: (build) => [
+    makeMesh(box, "#2f7a5a", [0, 1.12, -0.5], [0.62, 0.72, 0.34]),
+    makeMesh(box, "#f0a030", [0, 0.98, -0.69], [0.42, 0.3, 0.1]),
+    // Rolled up on top, in case the hotel hasn't got one.
+    makeMesh(box, "#e0508a", [0, 1.56, -0.5], [0.7, 0.18, 0.22]),
+    ...[-0.24, 0.24].map((x) => makeMesh(box, "#2f7a5a", [x * build, 1.16, 0.36], [0.09, 0.6, 0.08])),
+  ],
+  camera: () => [
+    ...[-0.17, 0.17].map((x) => makeMesh(box, DARK, [x, 1.3, 0.37], [0.04, 0.36, 0.04])),
+    makeMesh(box, DARK, [0, 1.08, 0.46], [0.4, 0.26, 0.16]),
+    makeMesh(ball, STEEL, [0, 1.08, 0.58], [0.1, 0.1, 0.1]),
+  ],
+  bumbag: (build) => [makeMesh(tube(0.41, 0.41), DARK, [0, 0.72, 0], [build, 0.07, 1]), makeMesh(box, "#f05aa8", [0, 0.72, 0.45], [0.46, 0.22, 0.16])],
+  suitcase: (build) => [
+    makeMesh(box, "#f06a3a", [-0.36 * build - 0.12, 0.46, -0.5], [0.5, 0.76, 0.34]),
+    ...[0.3, 0.62].map((y) => makeMesh(box, "#f7f5ee", [-0.36 * build - 0.12, y, -0.5], [0.52, 0.05, 0.36])),
+    makeMesh(box, STEEL, [-0.36 * build - 0.12, 0.96, -0.4], [0.28, 0.34, 0.04]),
+  ],
+  heart: () => [0.4, -0.4].flatMap(makeHeart),
+};
+const makeKit = ({ kit = [], build = 1 }: Person): Piece[] => kit.flatMap((each) => KIT[each](build));
+
 const makeHeld = ({ holds, build = 1 }: Person): Piece[] => {
   const x = 0.36 * build + 0.1;
   if (holds === "phone") return [makeMesh(box, DARK, [x, 1.28, 0.5], [0.16, 0.28, 0.04]), makeMesh(box, "#a8e0f0", [x, 1.28, 0.475], [0.13, 0.23, 0.02])];
+  if (holds === "map") {
+    // Upside down.
+    return [
+      makeMesh(box, "#f7f5ee", [x - 0.3, 1.26, 0.56], [0.86, 0.56, 0.03]),
+      makeMesh(box, "#7fc0e8", [x - 0.3, 1.2, 0.56], [0.8, 0.08, 0.05]),
+      makeMesh(box, "#e0503a", [x - 0.48, 1.36, 0.56], [0.24, 0.12, 0.05]),
+      makeMesh(box, "#7fae55", [x - 0.08, 1.38, 0.56], [0.26, 0.16, 0.05]),
+    ];
+  }
+  if (holds === "selfieStick") {
+    return [
+      makeMesh(box, STEEL, [x, 1.72, 0.5], [0.05, 1.2, 0.05]),
+      makeMesh(box, DARK, [x, 2.4, 0.5], [0.44, 0.26, 0.05]),
+      makeMesh(box, "#a8e0f0", [x, 2.4, 0.47], [0.38, 0.2, 0.02]),
+    ];
+  }
   if (holds === "clipboard") {
     return [
       makeMesh(box, "#7a4a24", [x - 0.08, 1.24, 0.52], [0.42, 0.54, 0.04]),
@@ -258,6 +337,7 @@ export const makePerson = (person: Person): PersonModel => {
     makeMesh(tube(0.32, 0.4), top, [0, 0.99, 0], [build, 0.86, 1]),
     ...makeHead(person),
     ...makeOver(person),
+    ...makeKit(person),
     ...makeHeld(person),
     ...makeArm(person, 1, Boolean(drink ?? holds)),
     ...makeArm(person, -1, aid === "stick" || aid === "guideDog"),

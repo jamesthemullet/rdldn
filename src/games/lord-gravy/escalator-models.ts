@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { BOTTOM, type Duty, type Rider, SIDE, TOP, UP_SPEED } from "./escalator";
 import { box, copies, makeSign, paint, part, type Vec } from "./models";
-import { COMMUTER_LOOKS, TOURIST_LOOKS } from "./people";
+import { COMMUTER_LOOKS, STUBBORN_LOOK, TOURIST_LOOKS } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
 
 const STEEPNESS = 0.32;
@@ -12,6 +12,7 @@ const STEP = 0.75;
 const HALF_WIDTH = SIDE + 0.75;
 /** How high the steps are, so that the middle of the escalator is level with everything else in the game. */
 export const escalatorHeight = (z: number) => (MIDDLE - z) * STEEPNESS;
+const LOOKS = { tourist: TOURIST_LOOKS, commuter: COMMUTER_LOOKS, stubborn: [STUBBORN_LOOK] };
 const POSTERS = ["#e95fa8", "#f0d03e", "#5ad0e8", "#7fae55", "#e0702a", "#8a6ad0"];
 
 export const makeEscalator = () => {
@@ -57,7 +58,7 @@ export const makeEscalator = () => {
   /** Made the first time they turn up, and kept for the next one. */
   const modelOf = ({ kind, slot }: Rider) => {
     const id = `${kind}-${slot}`;
-    const model = models.get(id) ?? makePerson((kind === "tourist" ? TOURIST_LOOKS : COMMUTER_LOOKS)[slot]);
+    const model = models.get(id) ?? makePerson(LOOKS[kind][slot]);
     if (!models.has(id)) {
       models.set(id, model);
       root.add(model.root);
@@ -72,9 +73,13 @@ export const makeEscalator = () => {
       const person = modelOf(rider);
       const hurry = rider.kind === "commuter" && rider.stuckFor === 0 && !calm ? Math.abs(Math.sin(time * 12)) * 0.12 : 0;
       person.visible = true;
+      // Shaking with rage.
+      person.rotation.z = rider.kind === "commuter" && rider.stuckFor > 0 && !calm ? Math.sin(time * 40) * 0.07 : 0;
       person.position.set(rider.x, escalatorHeight(rider.z) + hurry, rider.z);
       // Facing up, except that nobody on the wrong side has noticed anything.
-      person.rotation.y = rider.kind === "tourist" && rider.side === -1 ? Math.PI * 0.72 : Math.PI;
+      // The one in the hat is facing the wrong way altogether.
+      if (rider.kind === "stubborn") person.rotation.y = 0;
+      else person.rotation.y = rider.kind === "tourist" && rider.side === -1 ? Math.PI * 0.72 : Math.PI;
     }
   };
   return { root, draw };
