@@ -1070,7 +1070,90 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
   return { speaker: "Time, please", lines: [`${pay} ${next}`] };
 };
 
+/** One man digging. See roadworks.ts. */
+export const HOLE_OFFER: Conversation = {
+  speaker: "A hole",
+  lines: [
+    "One man’s digging. Nine are watching him. They’ve all got their hands on their hips.",
+    "“We’re a watcher short,” says the foreman. “Two quid a minute. Hands on hips, suck your teeth, and DON’T touch anything.”",
+  ],
+};
+export const HOLE_REST: Conversation = {
+  speaker: "A hole",
+  lines: ["“You’ve done your watching for this week. Any more and we’d have to give you a PENSION.”"],
+};
+export const WATCHING = [
+  "He puts his hands on his hips. He’s a natural.",
+  "He sucks his teeth. Somebody nods. It’s the best he’s felt in years.",
+  "The man digging has found a pipe. Everybody says “that’ll be the old pipe”.",
+  "Tea arrives. There are ten cups. None of them’s for the man digging.",
+  "Somebody says “they don’t make holes like that any more”. They’re making it now.",
+];
+/** The right answer never means anything. */
+export const HOLE_QUESTIONS: { asked: string; right: string; wrong: [string, string] }[] = [
+  { asked: "“You. In the cape. How long’s this going to take?”", right: "“Ooh. How long’s a piece of string?”", wrong: ["“About twenty minutes.”", "“What’s a hole?”"] },
+  { asked: "“What do you reckon that is down there?”", right: "“Well, it’s not SUPPOSED to be there.”", wrong: ["“It’s a parsnip.”", "“I’ll climb in and look!”"] },
+  { asked: "“What’s this going to cost?”", right: "(Suck teeth. Shake head. Say nothing.)", wrong: ["“Four pounds?”", "“I’ve got a coupon!”"] },
+  { asked: "“Who put THAT in?”", right: "“Cowboys.”", wrong: ["“Me, I think.”", "“It was like that. I mean, sorry.”"] },
+  { asked: "“Is it safe?”", right: "“Is ANYTHING safe, though?”", wrong: ["“No.”", "“I’ve been standing on the wire. It TICKLES.”"] },
+];
+export const HOLE_ANSWERED = [
+  "Nine men go “mmmm”. He’s one of them now.",
+  "“That’s what I said,” says somebody who said nothing.",
+];
+export const HOLE_RUMBLED: Conversation = {
+  speaker: "The foreman",
+  lines: [
+    "Silence. The man digging has STOPPED DIGGING. That’s never happened before.",
+    "“You’re not a proper watcher at ALL, are you?” They dock him the lot, and he has to give back his tea.",
+  ],
+};
+export const leftTheHole = (earned: number): Conversation => ({
+  speaker: "The foreman",
+  lines: [`“Off already? Here’s your £${earned}.” Lord Gravy limps away. He’s pulled something, standing still.`],
+});
+export const holeFinished = (earned: number): Conversation => ({
+  speaker: "The foreman",
+  lines: [
+    "“That’s knocking-off time, lads.” The hole’s done. Now they fill it in, and dig it again on Monday.",
+    `£${earned}, for standing up. Lord Gravy tells the man digging that he’s let himself down.`,
+  ],
+});
+
+/** The sale on Tottenham Court Road. */
+export const SOFA_OFFER: Conversation = {
+  speaker: "A sofa",
+  lines: ["A sofa, out on the pavement. “SALE ENDS MONDAY.” The sign’s from 1987. So’s the salesman."],
+};
+export const sofaSat = (hasRested: boolean): Conversation => ({
+  speaker: "The salesman",
+  lines: hasRested
+    ? [
+        "Lord Gravy sinks in up to his crown. He hasn’t been held like this since the christening.",
+        "“Four years interest free, sir, and it’s stain resistant.” He gets up. They both look at the sofa. “...It WAS stain resistant.”",
+      ]
+    : [
+        "He sits. He bounces. He asks if it comes in gravy.",
+        "“It does NOW, sir. Off. OFF the sofa.”",
+      ],
+});
+export const BT_TOWER_WORDS: Conversation = {
+  speaker: "The BT Tower",
+  lines: [
+    "The tallest pepper grinder he’s ever seen. It was an official secret until 1993, which is odd, as it’s 177 metres tall.",
+    "Somewhere up there is the biggest Sunday roast in the world, waiting for its pepper.",
+  ],
+};
+
 export const SIGNS: Record<string, Conversation> = {
+  "black-cats": {
+    speaker: "Two enormous black cats",
+    lines: [
+      "They guarded the cigarette factory in the 1920s, got sent away, and came back. They don’t move. Their eyes do.",
+      "He strokes one. It’s bronze, and it’s purring.",
+      "He offers it some gravy. It looks at the gravy. It looks at him. It pushes the gravy off the edge.",
+    ],
+  },
   "to-kings-cross": {
     speaker: "Which way to King’s Cross",
     lines: [
@@ -2640,6 +2723,11 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
+  potatoLoose: ["A ROAST POTATO! It’s getting AWAY!", "Loose roastie! AFTER IT!", "“Come BACK! I LOVE you!”", "There’s a potato making a break for Soho!"],
+  potatoCaught: ["GOT it! Crispy. Slightly bitten. Bit of road on it.", "Caught it! In his MOUTH!", "Got it. Five-second rule. It’s been eleven.", "He’s eaten it. He didn’t even slow down."],
+  potatoStolen: ["A pigeon’s had it! In front of EVERYONE!", "Gone. Taken by a pigeon. He’s on his knees.", "“That was MINE, you feathered GIT!”", "The pigeon’s got the potato. It’s showing the others."],
+  catSwipe: ["SWIPE! It went for his CROWN!", "That cat MOVED! Nobody believes him!", "A giant bronze cat’s just slapped him.", "“Nice kitty. NICE ki— OW!”"],
+  twisted: ["CRRRRUNCH. There’s pepper all over Fitzrovia.", "It TURNS! Somebody in Bloomsbury’s sneezed.", "CRUNCH. He says “say when”. Nobody says when."],
   behindYou: ["“BEHIND YOU!”", "“ON YOUR LEFT! No, LEFT!”", "“KEEP IN!”", "“I’m on a PB! MOVE!”", "“TOWPATH’S FOR RUNNING!”"],
   shoved: ["Elbowed in the giblets.", "“You’ve cost me FOUR SECONDS!”", "Shoved, by a man in tights. It should be the other way round.", "“SOME of us are doing this for CHARITY!”"],
   splash: ["SPLASH! He’s in with the ducks.", "SPLOSH! Watery. No body. Needs granules.", "He’s in the canal! He’s found a bike! It’s ruined!", "SPLASH! A duck’s asked him to keep it down."],

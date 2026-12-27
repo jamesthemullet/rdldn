@@ -16,6 +16,8 @@ import { danceAt, type Exit, INES, inesPlace } from "./flamenco";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
+import type { Walk } from "./hampstead";
+import { makeHampstead } from "./hampstead-models";
 import { EAST_DISTRICTS } from "./kings-cross";
 import { EAST_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
@@ -77,7 +79,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -318,6 +320,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     canal?.draw(time, calm, isInView);
   };
 
+  /** Not built until he's near the way to Soho, which he nearly always is. */
+  let hampstead: ReturnType<typeof makeHampstead> | null = null;
+  const drawHampstead = (walk: Walk, player: Point, dt: number) => {
+    if (!hampstead && player.x > -60 && player.x < 140 && player.z > -20 && player.z < 270) {
+      hampstead = makeHampstead();
+      street.add(hampstead.root);
+    }
+    hampstead?.draw(walk, player, time, dt, calm, isInView);
+  };
+
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
     for (const { look, x, z } of crowd) {
       if (passersBy[look] || Math.hypot(x - player.x, z - player.z) > BUILD_WITHIN) continue;
@@ -463,7 +475,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life, walk }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -510,6 +522,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
+      drawHampstead(walk, game.player, dt);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {

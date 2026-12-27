@@ -20,7 +20,7 @@ import { createCameraControls } from "./camera-controls";
 import { createControls } from "./controls";
 import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinOut } from "./crowd";
 import { createPace, watchPace } from "./crowd-size";
-import { answer, canDebate, comebackOrder, DEBATE_PAY, type Debate, HIS_CRATE, LISTENERS, OFF_THE_CRATE, ROUNDS, startDebate } from "./debate";
+import { answer, canDebate, comebackOrder, DEBATE_PAY, type Debate, HIS_CRATE, LISTENERS, OFF_THE_CRATE, ROUNDS, shuffle, startDebate } from "./debate";
 import {
   ACT_WORDS,
   ALARM,
@@ -45,6 +45,7 @@ import {
   BLACKLOCK_FULL,
   BOOK_HAS_HIM,
   BOOK_SIGNED,
+  BT_TOWER_WORDS,
   beanieAgain,
   beanieOffer,
   bikeOffer,
@@ -91,8 +92,14 @@ import {
   HECKLES,
   HENS_AFTER,
   HENS_LOST,
+  HOLE_ANSWERED,
+  HOLE_OFFER,
+  HOLE_QUESTIONS,
+  HOLE_REST,
+  HOLE_RUMBLED,
   HUNT_PLACES,
   hensOffer,
+  holeFinished,
   huntBegins,
   huntNotes,
   huntObjective,
@@ -110,6 +117,7 @@ import {
   LOUD_PLAN,
   LOUD_READY,
   lampOffer,
+  leftTheHole,
   loudStatus,
   loudWaiting,
   loudWay,
@@ -139,8 +147,10 @@ import {
   SECOND_POTATO_FOUND,
   SIGNS,
   SNACK_WORDS,
+  SOFA_OFFER,
   sameAgain,
   snackOffer,
+  sofaSat,
   speakersCorner,
   squatDeal,
   stationShut,
@@ -153,6 +163,7 @@ import {
   tattooDone,
   tattooOffer,
   tubeJourney,
+  WATCHING,
   WRONG_PUB,
   willMissTable,
   wokenUp,
@@ -164,6 +175,7 @@ import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
+import { createWalk, sitOnSofa, stepWalk, TWIST_SECONDS, type WalkEvent } from "./hampstead";
 import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
 import { EAST_BUS_STOPS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
@@ -197,6 +209,7 @@ import {
 } from "./quest";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
+import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
 import { type Season, seasonOf } from "./seasons";
 import {
   BIKE_PRICE,
@@ -344,6 +357,7 @@ const start = () => {
   const westTraffic = createAllTraffic(WORLD, Math.random, WEST_ROADS.slice(1));
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
+  const walk = createWalk();
   const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
   /** Seconds until the pigeons are worth another joke. */
   let pigeonJokeIn = 8;
@@ -893,6 +907,54 @@ const start = () => {
     }));
     talk.open({ ...debateShout(shout), choices });
   };
+  const watchHole = (watching: Watching) => {
+    const minute = watchOn(watching);
+    const pay = (words: typeof leftTheHole) => {
+      game.money += watching.earned;
+      sound.play("sold");
+      talk.open(words(watching.earned));
+    };
+    if (minute.type === "knockingOff") {
+      pay(holeFinished);
+      return;
+    }
+    const orGo = [
+      { label: "Keep watching", run: () => watchHole(watching) },
+      { label: `Take the £${watching.earned} and go`, run: () => pay(leftTheHole) },
+    ];
+    if (minute.type === "quiet") {
+      talk.open({ speaker: "A hole", lines: [WATCHING[watching.minute - 1]], choices: orGo });
+      return;
+    }
+    const { asked, right, wrong } = HOLE_QUESTIONS[minute.question];
+    const survive = () => talk.open({ speaker: "A hole", lines: [HOLE_ANSWERED[watching.minute % HOLE_ANSWERED.length]], choices: orGo });
+    talk.open({
+      speaker: "The foreman",
+      lines: [asked],
+      choices: shuffle([{ label: right, run: survive }, ...wrong.map((label) => ({ label, run: () => talk.open(HOLE_RUMBLED) }))], Math.random),
+    });
+  };
+  const lookAtHole = () => {
+    if (!canWatch(game)) {
+      talk.open(HOLE_REST);
+      return;
+    }
+    const join = () => {
+      // Straight away, so that closing the game can't get him another go.
+      game.roadworksSunday = game.sundays;
+      watchHole(startWatching(HOLE_QUESTIONS.length));
+    };
+    talk.open({ ...HOLE_OFFER, action: { label: "Put hands on hips", run: join } });
+  };
+  const lookAtSofa = () => talk.open({ ...SOFA_OFFER, action: { label: "Have a sit down", run: () => talk.open(sofaSat(sitOnSofa(game))) } });
+  const lookAtTower = () => {
+    const twist = () => {
+      walk.twistFor = TWIST_SECONDS;
+      sayQuip("twisted");
+    };
+    talk.open({ ...BT_TOWER_WORDS, action: { label: "Give it a twist", run: twist } });
+  };
+
   const visitSpeakersCorner = () => {
     if (!canDebate(game)) {
       talk.open(DEBATE_REST);
@@ -1099,6 +1161,11 @@ const start = () => {
     }
     if (id === "speakers-corner") {
       visitSpeakersCorner();
+      return;
+    }
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, "bt-tower": lookAtTower }[id];
+    if (lookAt) {
+      lookAt();
       return;
     }
     if (id === "lamps") {
@@ -1327,7 +1394,7 @@ const start = () => {
     if (event.type === "hurt") sayQuip("cyclistHit");
   };
 
-  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent) => {
+  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent) => {
     switch (event.type) {
       case "hurt":
         if (run) {
@@ -1398,6 +1465,10 @@ const start = () => {
       case "tin":
       case "bikeDumped":
       case "yorkieCharge":
+      case "potatoLoose":
+      case "potatoCaught":
+      case "potatoStolen":
+      case "catSwipe":
       case "behindYou":
       case "shoved":
       case "watchPaused":
@@ -1585,6 +1656,7 @@ const start = () => {
         stepAcross(eustonRoad, game, STEP_SECONDS);
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }
+      if (!visit && !talk.isOpen() && !loud && !strut) stepWalk(walk, game, STEP_SECONDS).forEach(handle);
       if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
@@ -1639,7 +1711,7 @@ const start = () => {
       thinOut(eustonRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
     }
     updateBubble();
     updateSound();

@@ -1,6 +1,7 @@
 // The aggressive joggers on the canal towpath, who were in his very first review of King's Cross.
 // They don't go round him. No graphics in here, so all of it can be tested.
 import type { Point } from "./camden";
+import { makeLine } from "./line";
 import { CANAL_WATER } from "./london";
 import { type Game, type GameEvent, hurtPlayer, isInLadleArc, type World } from "./sim";
 
@@ -11,11 +12,9 @@ export const JOGGING_LINE: Point[] = [
   { x: 132.1, z: 38.9 },
   { x: 220, z: 38.9 },
 ];
-const LEGS = JOGGING_LINE.slice(1).map((to, i) => {
-  const from = JOGGING_LINE[i];
-  return { from, to, length: Math.hypot(to.x - from.x, to.z - from.z) };
-});
-export const LINE_LENGTH = LEGS.reduce((total, { length }) => total + length, 0);
+const line = makeLine(JOGGING_LINE);
+export const LINE_LENGTH = line.length;
+export const pointAlong = line.at;
 const SPEED = 5;
 const HIT_DISTANCE = 0.95;
 const SHOUT_DISTANCE = 9;
@@ -36,21 +35,6 @@ export type Jogger = Point & {
   hasShouted: boolean;
 };
 export type JoggerEvent = GameEvent | { type: "behindYou" } | { type: "shoved" } | { type: "splash"; at: Point } | { type: "watchPaused" };
-
-export const pointAlong = (along: number): Point & { heading: number } => {
-  let left = Math.min(LINE_LENGTH, Math.max(0, along));
-  const leg = LEGS.find(({ length }, i) => {
-    if (left <= length || i === LEGS.length - 1) return true;
-    left -= length;
-    return false;
-  }) ?? LEGS[0];
-  const share = left / leg.length;
-  return {
-    x: leg.from.x + (leg.to.x - leg.from.x) * share,
-    z: leg.from.z + (leg.to.z - leg.from.z) * share,
-    heading: Math.atan2(leg.to.x - leg.from.x, leg.to.z - leg.from.z),
-  };
-};
 
 export const createJoggers = (howMany: number): Jogger[] =>
   Array.from({ length: howMany }, (_, i) => {

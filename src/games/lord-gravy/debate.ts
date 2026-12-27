@@ -29,7 +29,7 @@ export type Debate = {
 /** Once each Sunday. Sir Justin has to rest his voice. */
 export const canDebate = ({ sundays, debateSunday }: Pick<Game, "sundays" | "debateSunday">) => debateSunday !== sundays;
 
-const shuffle = <T>(things: T[], random: () => number): T[] =>
+export const shuffle = <T>(things: T[], random: () => number): T[] =>
   things.map((thing) => ({ thing, order: random() })).sort((a, b) => a.order - b.order).map(({ thing }) => thing);
 
 /** Out of however many arguments there are. The ones from last time only come up again if he runs out. */
