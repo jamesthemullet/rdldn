@@ -11,7 +11,7 @@ export type Pub = {
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
   /** Where it is, if it isn't Camden. */
-  area?: "soho";
+  area?: "soho" | "notting-hill";
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
   needs?: number;
 };
@@ -37,6 +37,12 @@ export const PUBS: Pub[] = [
   { id: "temper", slug: "temper-soho", roast: { price: 17, score: 8.21 }, area: "soho" },
   { id: "ganton-arms", slug: "the-ganton-arms-soho", roast: { price: 23, score: 5.51 }, area: "soho" },
   { id: "cafe-kitty", slug: "cafe-kitty-soho", roast: { price: 30, score: 6.25 }, hasClosed: true, area: "soho" },
+  // The first review of all, from the day the game starts. He went back in 2025: see the-duke-of-wellington-notting-hill.
+  { id: "duke-of-wellington", slug: "duke-wellington-notting-hill", roast: { price: 14.5, score: 8.4 }, area: "notting-hill" },
+  { id: "mall-tavern", slug: "the-mall-tavern-notting-hill", roast: { price: 18, score: 7.99 }, area: "notting-hill" },
+  { id: "cock-and-bottle", slug: "the-cock-bottle-notting-hill", roast: { price: 19, score: 7.11 }, area: "notting-hill" },
+  { id: "prince-bonaparte", slug: "prince-bonaparte-notting-hill", roast: { price: 17.5, score: 7.09 }, area: "notting-hill" },
+  { id: "hillgate", slug: "the-hillgate-notting-hill", roast: { price: 19, score: 7.06 }, area: "notting-hill" },
 ];
 
 export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);

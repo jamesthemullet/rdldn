@@ -172,9 +172,9 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/16" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/21" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(16);
+  await expect(passport.getByRole("listitem")).toHaveCount(21);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -365,6 +365,20 @@ test("he can walk out of Soho along Oxford Street, and buy a broken lamp in Nott
   await page.getByRole("button", { name: "Buy it (£9)" }).click();
   await expect(page.locator("#money")).toHaveText("£1");
   expect(errors).toEqual([]);
+});
+
+test("he can have a roast in Notting Hill, and comes out where he went in", async ({ page }) => {
+  await startWith({ x: -235, z: 233.6, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.locator("#ladle")).toBeHidden();
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#ladle")).toBeVisible();
+  await page.keyboard.up("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("The Duke of Wellington");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5.50");
 });
 
 test("he can walk down Hampstead Road into Soho", async ({ page }) => {

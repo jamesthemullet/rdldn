@@ -145,7 +145,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 
 - [x] Put it on the map, from the real coordinates, with the walk there. It's in `london.ts` and [the picture](./docs/ideas/lord-gravy-london-map.svg).
 - [x] The walk and the streets: Oxford Street carries on west to Marble Arch, then Bayswater Road beside Hyde Park. Portobello Road, with its market, pastel houses and its own locals.
-- [ ] The first five pubs: The Duke of Wellington (8.40, then 7.71 in 2025), The Mall Tavern (7.99), The Cock & Bottle (7.11), The Prince Bonaparte (7.09) and The Hillgate (7.06). Its other pubs stay in the expansions.
+- [x] The first five pubs: The Duke of Wellington (8.40, then 7.71 in 2025), The Mall Tavern (7.99), The Cock & Bottle (7.11), The Prince Bonaparte (7.09) and The Hillgate (7.06). Its other pubs stay in the expansions.
 - [x] 🛑 James decides whether this replaces King's Cross and Islington in the first release, or is extra. It's extra: he wants everything.
 - [ ] 🛑 James reads the new words and plays it.
 

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
-import { SIGNS } from "./dialogue";
-import { AREAS, OPEN_GROUND, WEST_ROADS } from "./london";
-import { WEST_BUS_STOPS, WEST_DISTRICTS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
+import { PUB_WORDS, SIGNS } from "./dialogue";
+import { AREAS, OPEN_GROUND, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
+import { WEST_BUS_STOPS, WEST_DISTRICTS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS, WEST_STANDING } from "./notting-hill-people";
+import { PUBS } from "./pubs";
 import { createGame, PEA_SIGHT, resolveCollisions } from "./sim";
 import { SOHO_SOLIDS } from "./soho";
 import { SOHO_LOOKS, SOHO_TOWN } from "./soho-people";
@@ -30,7 +31,6 @@ const reachable = (() => {
 })();
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const canReach = (at: Point) => reachable.some((spot) => gap(spot, at) < 1.6);
-const doors = Object.values(AREAS.find(({ id }) => id === "notting-hill")?.pubs ?? {}).map(({ x, z }) => ({ x, z: z + 5 }));
 const seeded = (seed: number) => {
   let n = seed;
   return () => {
@@ -42,14 +42,23 @@ const emptyGame = () => createGame({ start: { x: 0, z: 0 }, solids: [], peaHomes
 
 describe("the way to Notting Hill", () => {
   it("can be walked from Soho, to everything there is", () => {
-    expect(doors).toHaveLength(5);
-    expect([...WEST_INTERACTABLES, ...WEST_PEA_HOMES, ...WEST_BUS_STOPS, ...doors].filter((at) => !canReach(at))).toEqual([]);
+    expect([...WEST_INTERACTABLES, ...WEST_PEA_HOMES, ...WEST_BUS_STOPS, ...WEST_DOORS].filter((at) => !canReach(at))).toEqual([]);
   });
 
   it("has something to say on every sign, and no peas near anything he stops at", () => {
     for (const { id } of WEST_DISTRICTS.flatMap(({ signs }) => signs)) expect(id in SIGNS, id).toBe(true);
-    for (const at of [...WEST_INTERACTABLES, ...WEST_BUS_STOPS, ...doors]) {
+    for (const at of [...WEST_INTERACTABLES, ...WEST_BUS_STOPS, ...WEST_DOORS]) {
       for (const home of WEST_PEA_HOMES) expect(gap(home, at), JSON.stringify([home, at])).toBeGreaterThan(PEA_SIGHT);
+    }
+  });
+
+  it("has a door for every pub that is open, with nobody standing in it", () => {
+    const open = PUBS.filter(({ area }) => area === "notting-hill").map(({ id }) => id);
+    expect(open.sort()).toEqual(Object.keys(AREAS.find(({ id }) => id === "notting-hill")?.pubs ?? {}).sort());
+    expect(WEST_DOORS.map(({ id }) => id).sort()).toEqual(open);
+    for (const door of WEST_DOORS) {
+      expect(door.label).toBe(PUB_WORDS[door.id].name);
+      for (const at of [...WEST_STANDING, ...WEST_INTERACTABLES]) expect(gap(at, door), door.id).toBeGreaterThan(2.4);
     }
   });
 
@@ -67,6 +76,14 @@ describe("the way to Notting Hill", () => {
       for (const { minX, maxX, minZ, maxZ } of [...roads.down, ...roads.across, ...parks]) expect(hits(a, minX, maxX, minZ, maxZ), `${a.x}, ${a.z}`).toBe(false);
       for (const { x, z, w, d } of buildings.slice(i + 1)) expect(hits(a, x - w / 2, x + w / 2, z - d / 2, z + d / 2), `${a.x}, ${a.z} and ${x}, ${z}`).toBe(false);
     });
+  });
+
+  it("keeps the end of Oxford Street out of sight, from both sides", () => {
+    const [end] = OXFORD_STREET_ENDS;
+    const { minZ, maxZ } = WEST_ROADS[0];
+    for (const patch of OPEN_GROUND.filter((open) => open.minZ < maxZ && open.maxZ > minZ)) {
+      expect(Math.max(patch.minX - end, end - patch.maxX), JSON.stringify(patch)).toBeGreaterThan(30);
+    }
   });
 
   it("joins on to Soho without a gap", () => {

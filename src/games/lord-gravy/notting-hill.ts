@@ -1,9 +1,9 @@
 // The way from Soho to Notting Hill, and Notting Hill itself: along Oxford Street, through Marble Arch and down
-// beside Hyde Park. The pubs are plain buildings until they open. Where it all is comes from london.ts.
+// beside Hyde Park. Where it all is comes from london.ts.
 import type { Block, Interactable, Point } from "./camden";
-import { AREAS, BAYSWATER_ROAD, WEST_ROADS } from "./london";
+import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
 import { WEST_STANDING } from "./notting-hill-people";
-import { build, type District } from "./soho";
+import { build, type District, type OpenPub } from "./soho";
 
 const area = AREAS.find(({ id }) => id === "notting-hill");
 if (!area) throw new Error("Notting Hill is missing from london.ts");
@@ -37,7 +37,7 @@ const theWayThere: District = {
   roads: {
     down: [{ minX: -72, maxX: -68, minZ: oxfordStreet.maxZ, maxZ: bayswaterRoad.minZ }],
     across: [
-      { minX: -150, maxX: 5, minZ: oxfordStreet.minZ, maxZ: oxfordStreet.maxZ },
+      { minX: OXFORD_STREET_ENDS[0] - 4, maxX: 5, minZ: oxfordStreet.minZ, maxZ: oxfordStreet.maxZ },
       { minX: -150, maxX: 5, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
     ],
   },
@@ -51,6 +51,9 @@ const theWayThere: District = {
     ...eastwards(-50, 38, 11).map((x) => ({ x, z: 222.5, w: 10, d: 8, ...SHOPS[x] })),
     { x: -84, z: 222.5, w: 10, d: 8 },
     { x: -95, z: 222.5, w: 10, d: 8 },
+    // Where Oxford Street stops, and the east side of Notting Hill's last street, so that they never look joined up.
+    { x: OXFORD_STREET_ENDS[0] - 9, z: 211.5, w: 8, d: 8 },
+    ...[200, 211, 222, 233, 244, 255, 266, 277].map((z) => ({ x: -144.8, z, w: 10, d: 10 })),
     // Down either side of the bend.
     ...[233, 244, 255, 266, 277].flatMap((z) => [{ x: -83, z, w: 9, d: 9 }, { x: -57, z, w: 9, d: 9 }]),
     // Looking at the park.
@@ -77,6 +80,14 @@ const isBlueDoor = ({ x, z }: Point) => x === BLUE_DOOR.x && z === BLUE_DOOR.z;
 /** Either side of the Portobello Road, with a gap for the man with the lamps. */
 const STALLS = [219, 225, 231, 246, 251, 259, 264, 277, 283, 289].flatMap((z) => [-208, -200].map((x) => ({ x, z, w: 1.6, d: 2.6 })));
 
+const PUB_FRONTS: Record<string, OpenPub> = {
+  "duke-of-wellington": { wall: "#f1ead8", sign: "The Duke of Wellington", front: { trim: "#22344f", accent: "#d8b45f", features: ["bigWindows", "baskets"] } },
+  "mall-tavern": { wall: "#a5553a", sign: "The Mall Tavern", front: { trim: "#2b2530", accent: "#e95fa8", features: ["hangingSign", "bigWindows"] } },
+  "cock-and-bottle": { wall: "#e4d3a8", sign: "The Cock & Bottle", front: { trim: "#7a2a24", accent: "#2a4a8a", features: ["porch", "baskets", "plants"] } },
+  "prince-bonaparte": { wall: "#8a8f98", sign: "The Prince Bonaparte", front: { trim: "#26262c", accent: "#7a3a8a", features: ["bigWindows", "blackboard"] } },
+  hillgate: { wall: "#f4f1ea", sign: "The Hillgate", front: { trim: "#2f5a6a", accent: "#e08a2a", features: ["hangingSign", "plants"] } },
+};
+
 const nottingHill: District = {
   id: "notting-hill",
   patches: [hill],
@@ -87,15 +98,15 @@ const nottingHill: District = {
       { minX: -157, maxX: -153, minZ: 211, maxZ: 297 },
     ],
     across: [
-      { minX: -300, maxX: -150, minZ: 211, maxZ: 215 },
-      { minX: -300, maxX: -150, minZ: 236, maxZ: 240 },
-      { minX: -300, maxX: -150, minZ: 268, maxZ: 272 },
+      { minX: -300, maxX: -153, minZ: 211, maxZ: 215 },
+      { minX: -300, maxX: -153, minZ: 236, maxZ: 240 },
+      { minX: -300, maxX: -153, minZ: 268, maxZ: 272 },
       { minX: -300, maxX: -150, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
     ],
   },
   gaps: [{ minX: -249, maxX: -247, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ }],
   buildings: build([
-    ...Object.values(area.pubs).map(({ x, z }) => ({ x, z, w: 10, d: 8 })),
+    ...Object.entries(area.pubs).map(([id, { x, z }]) => ({ x, z, w: 10, d: 8, ...PUB_FRONTS[id] })),
     ...terrace([-244, -234.5, -225, -213, -195, -186, -164], [{ z: 203, d: 8 }]),
     { x: -244.5, z: 228, w: 6, d: 8 },
     ...terrace([-224], [{ z: 228, d: 8 }]),
@@ -105,7 +116,7 @@ const nottingHill: District = {
     ...terrace([-241, -230, -219, -208, -197], [{ z: 312, d: 8 }, { z: 329, d: 8 }]),
     { x: -183, z: 330, w: 8, d: 7 },
     { x: -164, z: 309, w: 8, d: 7 },
-  ]).map((house, i) => ({ ...house, wall: PASTELS[(i * 3) % PASTELS.length] })),
+  ]).map((house, i) => (house.sign ? house : { ...house, wall: PASTELS[(i * 3) % PASTELS.length] })),
   parks: [],
   stalls: STALLS,
   trees: [],
@@ -114,6 +125,7 @@ const nottingHill: District = {
     { id: "portobello", x: -198, z: 294.6, label: "Portobello Road", verb: "Read" },
     { id: "blue-door", x: BLUE_DOOR.x, z: 269, label: "A blue door", verb: "Knock" },
   ],
+  doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
   people: [{ id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }],
   bunting: [217, 233, 243, 274].map((z) => ({ minX: -208.6, maxX: -199.4, z })),
 };
@@ -127,6 +139,7 @@ export const WEST_SOLIDS: Block[] = [
   ...[...TREES, ...WEST_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const WEST_INTERACTABLES: Interactable[] = WEST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
+export const WEST_DOORS: Interactable[] = WEST_DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const WEST_BUS_STOPS: Point[] = [
   { x: -20, z: 216 },
   { x: -70, z: 285 },

@@ -231,6 +231,26 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.brown }, top: "#c98a9a", bottom: BLACK, skirt: "long", holds: "cocktail" },
     { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#5a4a8a", bottom: "#3a3a46", glasses: true, drink: "juice" },
   ],
+  "duke-of-wellington": [
+    { skin: SKIN.light, hair: { style: "short", colour: HAIR.grey }, headwear: { style: "cap", colour: "#d0386a" }, top: "#2f6a3a", bottom: DENIM, old: true, drink: "pint" },
+    { skin: SKIN.dark, hair: { style: "braids", colour: HAIR.black }, top: "#c0304a", bottom: BLACK, build: 1.1 },
+  ],
+  "mall-tavern": [
+    { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.white }, top: "#8a4a9a", bottom: "#3a3a46", skirt: "long", old: true, holds: "cocktail" },
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#e0a030", bottom: DENIM, beard: true, drink: "pint" },
+  ],
+  "cock-and-bottle": [
+    { skin: SKIN.olive, hair: { style: "bald", colour: HAIR.brown }, top: "#f4f4f4", bottom: "#3a3a46", glasses: true, holds: "clipboard" },
+    { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#5a9a4a", bottom: "#6a4a30" },
+  ],
+  "prince-bonaparte": [
+    { skin: SKIN.brown, hair: { style: "long", colour: HAIR.brown }, top: "#e95fa8", bottom: BLACK, skirt: "short", holds: "cocktail" },
+    { skin: SKIN.pale, hair: { style: "bun", colour: HAIR.ginger }, top: "#7a2a5a", bottom: DENIM, glasses: true, drink: "juice" },
+  ],
+  hillgate: [
+    { skin: SKIN.dark, hair: { style: "short", colour: HAIR.grey }, top: "#2f5a7a", bottom: BLACK, holds: "phone" },
+    { skin: SKIN.light, hair: { style: "long", colour: HAIR.blonde }, top: "#e08a2a", bottom: "#3a3a46", aid: "wheelchair" },
+  ],
   "york-albany-squat": [
     { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
@@ -401,6 +421,11 @@ export const BAR_STAFF: Record<string, Person> = {
   temper: { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK },
   "ganton-arms": { skin: SKIN.light, hair: { style: "long", colour: HAIR.blonde }, top: "#24405a", bottom: BLACK },
   "cafe-kitty": { skin: SKIN.pale, hair: { style: "short", colour: HAIR.grey }, top: "#f4f4f4", bottom: BLACK, beard: true },
+  "duke-of-wellington": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.brown }, top: "#22344f", bottom: BLACK },
+  "mall-tavern": { skin: SKIN.pale, hair: { style: "short", colour: HAIR.brown }, top: "#26262c", bottom: DENIM, glasses: true },
+  "cock-and-bottle": { skin: SKIN.light, hair: { style: "bob", colour: HAIR.grey }, top: "#7a2a24", bottom: BLACK },
+  "prince-bonaparte": { skin: SKIN.deep, hair: { style: "bald", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK, beard: true },
+  hillgate: { skin: SKIN.olive, hair: { style: "long", colour: HAIR.black }, top: "#2f5a6a", bottom: BLACK },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 

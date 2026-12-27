@@ -621,6 +621,215 @@ export const PUB_WORDS: Record<string, PubWords> = {
       lines: ["Lord Gravy plays something from the heart. It’s Chopsticks. It takes eleven minutes.", "“the waiter/manager glanced a knowing look to us, and closed the lid to the piano.”"],
     },
   },
+  "duke-of-wellington": {
+    name: "The Duke of Wellington",
+    people: [
+      {
+        speaker: "Somebody in a paper hat",
+        lines: [
+          "“Beetroot? On a roast dinner?”",
+          "They’ve gone pink. So have their teeth, their jumper and a passing Barnaby.",
+        ],
+      },
+      {
+        speaker: "Somebody in love",
+        lines: [
+          "“Arguably the best ball of stuffing that I had ever had in my life”",
+          "There was only one. They’ve carved its initials into the table.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A blue plaque",
+      lines: [
+        "“Welcome to the first ever Roast Dinners in London review.”",
+        "This is where it all began. Lord Gravy put the plaque up himself, with the ladle. It’s lasted longer than most of his relationships.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“But this was top notch, succulent, good quality breast.” That’s the turkey. Lord Gravy asks everybody to grow up.",
+        "“Yes – some herbs. DO YOU HEAR THAT ROYAL HERB-FREE BERKSHIRE?” Berkshire doesn’t answer. It’s having a lie down.",
+        "“Proper gravy, that matched the meat and actually accompanied what had been cooked.”",
+      ],
+      verdict: "“It seems moving to London was a good idea.”",
+    },
+    extra: {
+      speaker: "A wonky table",
+      lines: [
+        "Lord Gravy folds up a beer mat and wedges it under one leg. Now the other three are wonky.",
+        "There’s already a note under there, from 2025. “a wobbly table for a wobbly human.”",
+        "It goes on. “The Yorkshire pudding was thoroughly shit.” He decides to eat quickly, before 2025.",
+      ],
+    },
+  },
+  "mall-tavern": {
+    name: "The Mall Tavern",
+    people: [
+      {
+        speaker: "Somebody at the next table",
+        lines: [
+          "“Cosy, especially if you wanted the champagne-guzzling elder ladies to our left to be able to hear”",
+          "They’re so close that Lord Gravy has eaten one of their roast potatoes, and they’ve thanked him.",
+        ],
+      },
+      {
+        speaker: "Somebody shouting",
+        lines: [
+          "“And to think I used to go clubbing every weekend…where I used to complain about it being too quiet.”",
+          "Lord Gravy asks them to say that again. They ask him to say THAT again. They’ve been friends for an hour.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Some neon lights",
+      lines: [
+        "“The venue itself was either rustic, shabby chic or a shit hole – depending on your outlook on life.”",
+        "“My kind of place.” Lord Gravy has been called all three, and once by a vicar.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“And mine was the only one without plenty of gravy.” Lord Gravy checks his own name badge.",
+        "“And the ribeye beef was tremendously beautiful.”",
+        "“I had two passables and one stale” That’s the potatoes. It’s also his last three dates.",
+        "“Thick, meat-stock proper fucking gravy. Yes!” Some more has turned up. It’s almost as if somebody is keeping count.",
+      ],
+      verdict: "“Symbolically, I’m scoring it a 7.99 out of 10. Mostly due to charging for the extra gravy.”",
+    },
+    extra: {
+      speaker: "The receipt",
+      lines: [
+        "“Until I saw the receipt – and the £2 charge for ‘stag sauce’.”",
+        "Two pounds. For gravy. Lord Gravy has just been charged for his own surname.",
+        "He puts the receipt in a frame, to show his grandchildren. Then he remembers why he hasn’t got any.",
+      ],
+    },
+  },
+  "cock-and-bottle": {
+    name: "The Cock & Bottle",
+    people: [
+      {
+        speaker: "Somebody who thinks it’s Monday",
+        lines: [
+          "“Actually, this isn’t a Sunday roast review. It’s a bank holiday Monday roast review.”",
+          "It’s Sunday. Nobody has the heart to tell them. They’ve already been to work.",
+        ],
+      },
+      {
+        speaker: "Somebody with a soft spot",
+        lines: [
+          "“I did really appreciate the broccoli”",
+          "They’ve brought it flowers. It looked at them, then at itself, and said nothing.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Union Jack bunting",
+      lines: [
+        "“mixing clutter and a lack of design with some proper tables and chairs, and Union Jack bunting.”",
+        "Lord Gravy salutes it. He doesn’t know how you’re meant to stop, so he’ll be drinking left-handed.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“They provided 4 roast potatoes! All super soft and squishy, one was almost a new potato.”",
+        "“The yorkie was fairly fresh – certainly from that day and really rather fluffy.” He tucks it under his chin and shuts his eyes.",
+        "“the gravy I really liked at first, thick, bitty, lots of herbs and bones and maybe a hint of mint – but actually it did tire a little on the tongue towards the end.” Women have said the same.",
+      ],
+      verdict: "“Nothing really stood out as exceptional at The Cock & Bottle, but I guess the yorkie and the broccoli were my favourites.”",
+    },
+    extra: {
+      speaker: "Some very short notes",
+      lines: [
+        "“Unfortunately all I put in my notes for the parsnips was ‘same with parsnips’. What does this mean? Is this a compliment?”",
+        "Three professors are working on it. One has had to go and live by the sea.",
+      ],
+    },
+  },
+  "prince-bonaparte": {
+    name: "The Prince Bonaparte",
+    people: [
+      {
+        speaker: "Somebody at a birthday",
+        lines: [
+          "“a flexible venue that can handle the idea of somewhere between 6 and 16 people turning up”",
+          "So far it’s two, and one of those only came in to use the toilet. He’s been given a party bag.",
+        ],
+      },
+      {
+        speaker: "An expert on beetroot",
+        lines: [
+          "“I know it’s my job and I should be able to describe beetroot more fluently.”",
+          "“OK. It was purple. Happy?”",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A business proposal",
+      lines: [
+        "Somebody with 84 followers would like a free roast, please, in exchange for exposure.",
+        "“I am a blogger, not a blagger.” It’s been written across the top, in gravy, in handwriting that Lord Gravy says he doesn’t recognise.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The roast potatoes were too large.” Lord Gravy never thought he’d live to say it. He has to be helped to a chair. He’s in a chair.",
+        "“it was flaky, dry, chewy and fairly pointless.” That’s the Yorkshire pudding, and also his school report.",
+        "“Thankfully the beef was really nice.”",
+        "“It certainly wasn’t offensive, we can scratch that idea off.” That’s the gravy. He’s having it put on a card.",
+      ],
+      verdict: "“Very OK really but nothing more.”",
+    },
+    extra: {
+      speaker: "A review he hasn’t saved",
+      lines: [
+        "“Not just any old draft, but my birthday roast dinner review draft. Disappeared.”",
+        "Lord Gravy presses Save. Then he presses it again. Then once more, in case it was only being polite.",
+      ],
+    },
+  },
+  hillgate: {
+    name: "The Hillgate",
+    people: [
+      {
+        speaker: "Somebody who meant to be somewhere else",
+        lines: [
+          "“for some reason I had gone on autopilot to The Mall Tavern”",
+          "They haven’t taken their coat off, in case this turns into the right one.",
+        ],
+      },
+      {
+        speaker: "Somebody with all their teeth",
+        lines: [
+          "“quite how do you eat crackling whilst you don’t have top teeth?”",
+          "They offer to chew it for him. Lord Gravy thinks about it for slightly too long.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Two menus",
+      lines: [
+        "“Two menus and different orientations just to make life awkward for my blog.”",
+        "Lord Gravy reads the second one sideways, and tries to order the fire exit.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“For the first time in universal roast dinner history, Lord Gravy ordered the vegetarian wellington.” He’s wearing a napkin over his head, so that nobody can see.",
+        "“one long glorious whacking chunk of carrot” The next table has stopped talking.",
+        "“watery gravy but quite savoury so I didn’t totally hate it.”",
+      ],
+      verdict: "“There was nothing I particularly loved, maybe bar the carrot”",
+    },
+    extra: {
+      speaker: "The squash",
+      lines: [
+        "“It kind of felt dirty in my mouth – like earthy dirty as opposed to fried chicken shop dirty.”",
+        "The squash says that’s the nicest thing anybody has said to it all year.",
+      ],
+    },
+  },
 };
 
 export const roastOffer = (id: string, price: number, purse: number): Conversation => ({
@@ -630,7 +839,7 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          PUBS.some((pub) => pub.id === id && pub.area === "soho")
+          PUBS.some((pub) => pub.id === id && pub.area)
             ? "He needs cash. The Enterprise, back up in Camden, pays him to collect glasses. Or there’s always showbiz."
             : "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
@@ -899,7 +1108,7 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Welcome to Notting Hill",
     lines: [
       "Famous for its carnival, its market and one romantic film. The houses are the colour of indigestion medicine, and cost about as much as Wales.",
-      "The pubs are being painted a slightly different pink. OPENING SOON. Lord Gravy licks a window.",
+      "There are five pubs, and four hundred shades of pink. Lord Gravy licks a house, to see if it’s ham.",
     ],
   },
   portobello: {
