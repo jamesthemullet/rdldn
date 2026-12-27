@@ -144,9 +144,10 @@ export const makeBuilding = (building: Building): BuildingModel => {
   group.add(
     part(box, wall, [0, h / 2, 0], [w, h, d]),
     part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
-    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9]),
-    part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1])
+    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9])
   );
+  // A shop has a front of its own, or has its back to him.
+  if (!shop) group.add(part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1]));
   const frontage = makeFrontage(building);
   if (frontage) {
     materials.push(frontage.material);
@@ -155,8 +156,8 @@ export const makeBuilding = (building: Building): BuildingModel => {
   const windowCount = Math.floor(w / 2.2);
   for (let i = 0; i < windowCount; i += 1) {
     const at = (i - (windowCount - 1) / 2) * 2.1;
-    if (Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
-    group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
+    if (!shop && Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
+    if (!shop?.isOnRoof) group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
   }
   if (sign) {
     const board = new THREE.MeshBasicMaterial({ map: signTexture(sign, shop && { board: shop.colour, ink: shop.ink ?? "#ffffff", font: "bold 52px Arial, sans-serif" }) });
