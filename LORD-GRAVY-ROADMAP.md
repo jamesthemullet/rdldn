@@ -210,7 +210,6 @@ James finds the walks a bit quiet. These are ideas, not promises: pick one or tw
 - [ ] Rickshaws covered in pink fur, playing terrible music. A quick lift to Notting Hill, at a price that changes when he gets there.
 
 **Hyde Park**
-- [ ] The swan with a criminal record. It guards the path beside the pond, and can only be paid off in Yorkshire pudding.
 - [ ] Pedalos on the pond, shaped like gravy boats. Race one.
 - [ ] Deckchairs: sit down for a rest, and a man appears from nowhere wanting £3.
 - [ ] Winter Wonderland every December, where a sausage costs more than a roast.
@@ -228,10 +227,23 @@ Done before the other pubs, so they all get the new look from the start.
 
 From here, main missions send him right across the city, not just round one area. Each chunk ends with James reading the words and playing it.
 
+Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` and `SPILLS` in `yorkies.ts`. No more of them in Camden, Soho or Notting Hill.
+
 ### Chunk 3: King's Cross and Islington (30 pubs)
 - The Baring (8.42), Rotunda (8.25), The Tamil Crown (8.11), The Harrison (7.99), The Old Queen’s Head (7.07), Bar & Block † (8.34, then a catastrophic 3.90), Drake & Morgan (3.82) and The Islington Town House (1.60).
 - The first cross-city mission.
-- The canal towpath from Camden, with narrowboats, ducks and aggressive joggers.
+
+#### Getting there
+- [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`.
+- [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
+- [x] Two more burnt Yorkshire puddings, one of them on the towpath.
+- [ ] Islington's streets, over the top of the tunnel.
+- [ ] King's Cross St Pancras station, once there's a pub open to eat at. The building's there already.
+
+#### Pubs
+- [ ] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block.
+- [ ] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House.
+- [ ] 🛑 James reads all the new words, and plays it.
 
 ### Chunk 4: Shoreditch and the City (37 pubs)
 - The first hipsters, on skateboards and unicycles. They weave through the crowd, and fall off if he swings the ladle near them.
@@ -285,6 +297,8 @@ Dated events to use along the way:
 | 2023 | The Coronation |
 | Summer 2024 | Football's coming home. It isn't. |
 | Summer 2025 | The Lionesses do it again |
+
+- [ ] The swan with a criminal record, once there's a stretch of river in south-west London. It guards the towpath, and can only be paid off in Yorkshire pudding. Moved here from Hyde Park.
 
 ### Expansion 1: reviewed December 2016 to July 2017 (65 pubs)
 The Castle, Harrow (6.80); The Oxford, Kentish Town (7.20) †; The Prince’s Head, Richmond (8.00); Buckingham Arms, Westminster (7.40); Bunch Of Grapes, London Bridge (7.50); The Hereford Arms, Gloucester Road (8.03); The Bedford, Balham (3.40); The Old Brewery, Greenwich (7.25); The Three Jolly Wheelers, Chigwell (4.79); The Red Lion, Westminster (4.38); The Crabtree, Fulham (7.32); The Elgin, Maida Vale (7.28); Prince Of Wales, Putney (7.04); Hanger, Fulham (7.86) †.

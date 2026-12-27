@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ALL_ROADS, INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { rooferTalk } from "./dialogue";
-import { SOHO_ROADS, WEST_ROADS } from "./london";
+import { EAST_INTERACTABLES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { WEST_DOORS, WEST_INTERACTABLES, WEST_SOLIDS } from "./notting-hill";
 import { type Crumb, createPigeons, dropCrumbs, FLOCKS, heightOf, NERVOUS, stepPigeons } from "./pigeons";
 import { createGame, MAX_ENERGY, PLAYER_SPEED, parseSave, resolveCollisions, step, toSave, type World } from "./sim";
@@ -11,7 +12,7 @@ import { createYorkies, ROOFER, SPILL_RADIUS, SPILLS, sellTiles, stepYorkies, TI
 
 const frame = 1 / 60;
 const half = () => 0.5;
-const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS];
+const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS];
 const world: World = { start: { x: 0, z: 0 }, solids, peaHomes: [], puddleHomes: [], tins: [], busStops: [{ x: 91, z: 216 }], interactables: [] };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const isClear = (at: Point, radius: number) => gap(resolveCollisions(at, radius, solids), at) < 0.001;
@@ -38,7 +39,7 @@ const meet = (at: Point) => {
 
 describe("where the burnt Yorkshire puddings live", () => {
   it("is clear of walls, with gravy close by, and nowhere he has to stop", () => {
-    const stops = [...SOHO_DOORS, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS, ...SOHO_BUS_STOPS, ...SOHO_TOWN.standing];
+    const stops = [...SOHO_DOORS, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS, ...SOHO_BUS_STOPS, ...SOHO_TOWN.standing, ...EAST_INTERACTABLES];
     for (const home of YORKIE_HOMES) {
       expect(isClear(home, 0.8)).toBe(true);
       expect(SPILLS.filter((spill) => gap(spill, home) < YORKIE_SIGHT)).toHaveLength(2);
@@ -122,7 +123,7 @@ describe("pigeons", () => {
   const flock = [{ x: 0, z: 0, birds: 5 }];
 
   it("live on clear ground, out of the traffic and away from doors", () => {
-    const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS];
+    const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS, ...EAST_ROADS];
     const doors = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...WEST_INTERACTABLES].filter(({ verb }) => verb === "Go in");
     for (const { x, z } of FLOCKS) {
       expect(isClear({ x, z }, 0.6), `${x}, ${z}`).toBe(true);

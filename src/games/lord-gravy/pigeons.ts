@@ -32,6 +32,12 @@ export const FLOCKS: (Point & { birds: number })[] = [
   // Hyde Park, heckling at Speakers' Corner.
   { x: -76, z: 304, birds: 9 },
   { x: -112, z: 306, birds: 7 },
+  // By the canal, outside King's Cross, and round the fountains.
+  { x: 92, z: 7.4, birds: 6 },
+  { x: 64, z: 7.6, birds: 5 },
+  { x: 160, z: 92.4, birds: 7 },
+  { x: 156, z: 22.5, birds: 8 },
+  { x: 161, z: 117, birds: 6 },
   // Notting Hill.
   { x: -201, z: 242, birds: 6 },
   { x: -166, z: 303.5, birds: 6 },

@@ -137,9 +137,11 @@ export const THAMES = {
 export const REGENTS_CANAL = {
   width: 6,
   line: [
+    // It bends more gently than this in real life.
     { x: BOUNDS.maxX, z: 0 },
-    { x: 148, z: 31 },
-    { x: 223, z: 47 },
+    { x: 137, z: 0 },
+    { x: 137, z: 34 },
+    { x: 223, z: 34 },
     { x: 300, z: 74 },
     { x: 348, z: 46 },
     { x: 447, z: 17 },
@@ -161,11 +163,33 @@ export const BAYSWATER_ROAD: Patch[] = [
   { minX: -152, maxX: -62, minZ: 291, maxZ: 336 },
 ];
 
+/** Beside the canal from Camden, down, and along to King's Cross. */
+export const TOWPATH: Patch[] = [
+  { minX: 42, maxX: 134, minZ: 3, maxZ: 9 },
+  { minX: 128, maxX: 134, minZ: 3, maxZ: 43 },
+  { minX: 128, maxX: 142, minZ: 37, maxZ: 43 },
+];
+/** As far east as York Way and the Caledonian Road. Islington comes later. */
+export const KINGS_CROSS: Patch = { minX: 140, maxX: 230, minZ: 5, maxZ: 135 };
+/** The stretch of the canal that has been built, from the edge of Camden to the tunnel. */
+export const CANAL_WATER: Patch[] = [
+  { minX: BOUNDS.maxX, maxX: 140, minZ: -3, maxZ: 3 },
+  { minX: 134, maxX: 140, minZ: 3, maxZ: 31 },
+  { minX: 134, maxX: 223, minZ: 31, maxZ: 37 },
+];
+/** A footbridge, and York Way. */
+export const CANAL_BRIDGES: (Patch & { isRoad: boolean })[] = [
+  { minX: 152, maxX: 158, minZ: 31, maxZ: 37, isRoad: false },
+  { minX: 169.7, maxX: 177.3, minZ: 31, maxZ: 37, isRoad: true },
+];
+
 /** Everywhere that has been built so far. */
 export const OPEN_GROUND: Patch[] = [
   BOUNDS,
   ...HAMPSTEAD_ROAD,
   ...BAYSWATER_ROAD,
+  ...TOWPATH,
+  KINGS_CROSS,
   ...AREAS.filter(({ id }) => id === "soho" || id === "notting-hill").flatMap(({ patches }) => patches),
 ];
 
@@ -197,6 +221,16 @@ export const WEST_ROADS: Road[] = [
     maxZ: 301,
     crossings: [-204, -161, -70].map((x) => ({ x, halfWidth: 2.4 })),
     flow: { mix: [["car", 35], ["bus", 30], ["cab", 20], ["cyclist", 10], ["van", 5]], every: [6, 12], ends: [-292, -8] },
+  },
+];
+
+/** The Euston Road, which nobody has ever enjoyed. */
+export const EAST_ROADS: Road[] = [
+  {
+    minZ: 94,
+    maxZ: 98,
+    crossings: [155, 173.5, 208].map((x) => ({ x, halfWidth: 2.4 })),
+    flow: { mix: [["car", 30], ["bus", 30], ["cab", 20], ["van", 12], ["cyclist", 8]], every: [4, 8], ends: [104, 268] },
   },
 ];
 
@@ -234,7 +268,7 @@ export const WALKS: { name: string; from: AreaId; to: AreaId; path: Point[] }[] 
     to: "soho",
     path: [{ x: 0, z: 36 }, { x: 0, z: 150 }, { x: 75, z: 150 }, { x: 75, z: 208 }],
   },
-  { name: "The canal towpath", from: "camden", to: "kings-cross", path: [{ x: 44, z: 5 }, { x: 140, z: 34 }] },
+  { name: "The canal towpath", from: "camden", to: "kings-cross", path: [{ x: 43, z: 5 }, { x: 131, z: 5 }, { x: 131, z: 40 }, { x: 141, z: 40 }] },
   { name: "Regent’s Park", from: "camden", to: "westminster", path: [{ x: -58, z: 36 }, { x: -58, z: 118 }] },
   { name: "Bloomsbury", from: "soho", to: "kings-cross", path: [{ x: 120, z: 208 }, { x: 200, z: 135 }] },
   { name: "Piccadilly", from: "soho", to: "westminster", path: [{ x: 100, z: 308 }, { x: 100, z: 320 }] },

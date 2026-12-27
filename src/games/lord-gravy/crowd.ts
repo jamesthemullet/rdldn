@@ -111,7 +111,8 @@ export const createCrowd = (random: () => number = Math.random, { paths, shareOu
       isCrossing: false,
       direction,
       lane,
-      speed: old ? 1.1 : between(1.5, 2.3, random),
+      // Their train is always leaving.
+      speed: old ? 1.1 : between(1.5, 2.3, random) * (kind === "commuter" ? 1.7 : 1),
       facing: direction === 1 ? 0 : Math.PI,
       pauseFor: 0,
       nextStop: between(3, 20, random),

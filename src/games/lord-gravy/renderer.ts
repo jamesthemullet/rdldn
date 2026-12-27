@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
 import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
+import { makeCanal } from "./canal-models";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
@@ -15,7 +16,9 @@ import { danceAt, type Exit, INES, inesPlace } from "./flamenco";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
-import { isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
+import { EAST_DISTRICTS } from "./kings-cross";
+import { EAST_LOOKS } from "./kings-cross-people";
+import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
 import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
@@ -46,7 +49,7 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -54,6 +57,8 @@ const BUILD_WITHIN = 90;
 /** How much further back the camera goes for the view from the top of a hill. */
 const HILL_VIEW = 0.6;
 const SPLAT_SECONDS = 6;
+/** How far east he has to be before there's any of the canal past Camden. It's well before he could see it. */
+const CANAL_WAKES = -10;
 const SKY = new THREE.Color("#bcd9e4");
 const WEATHER: Record<Season, { sky: string; sun: string; strength: number }> = {
   snow: { sky: "#cfd9e2", sun: "#e8efff", strength: 1.7 },
@@ -117,7 +122,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     const building = [...BUILDINGS, ...DISTRICTS.flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building, closed.id === "cafe-kitty") }] : [];
   });
-  const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1)].map(makeTraffic);
+  const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1), ...EAST_ROADS].map(makeTraffic);
   const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
@@ -288,7 +293,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const districts = new Map<string, DistrictModel>();
   /** Builds whatever he is getting close to. Once it's there, it stays. */
   const buildNearby = ({ x, z }: Point) => {
-    for (const district of [...DISTRICTS, ...WEST_DISTRICTS]) {
+    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS]) {
       if (districts.has(district.id)) continue;
       const { minX, maxX, minZ, maxZ } = district.ground;
       const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
@@ -301,6 +306,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       buildings.push(...model.buildings);
       markers.push(...model.markers);
     }
+  };
+
+  /** Not built until he is on his way there. */
+  let canal: ReturnType<typeof makeCanal> | null = null;
+  const drawCanal = ({ x, z }: Point) => {
+    if (!canal && x > CANAL_WAKES && z < 200) {
+      canal = makeCanal();
+      street.add(canal.root);
+    }
+    canal?.draw(time, calm, isInView);
   };
 
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
@@ -494,6 +509,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
       });
       drawInes(game, inesExit);
+      drawCanal(game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {
