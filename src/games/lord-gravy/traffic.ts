@@ -23,10 +23,10 @@ const lanesOf = ({ minZ, maxZ, isNorthbound }: Road) =>
     { z: minZ + 1, direction: isNorthbound ? -1 : 1 },
     { z: maxZ - 0.9, direction: -1 },
   ] as const;
-/** Past the bend in Hampstead Road, so that he can walk all the way down it without seeing where they start. */
-const FAR_SOUTH = 210;
+/** Between the bend in Hampstead Road and Oxford Street, so that he can't see where they start from either. */
+const FAR_SOUTH = 180;
 /** Where they come from and go to, well out of sight. */
-const endsOf = ({ isNorthbound, flow }: Road) =>
+export const endsOf = ({ isNorthbound, flow }: Road) =>
   flow?.ends ??
   (isNorthbound ? [BOUNDS.minZ - 24, FAR_SOUTH] : [BOUNDS.minX - 24, BOUNDS.maxX + 24]);
 /** From the map to the road, or back again. */

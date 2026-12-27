@@ -40,7 +40,7 @@ type Plot = Block & Partial<Building>;
 /** Different colours and heights, so that a row of them looks like London and not a barracks. */
 export const build = (plots: Plot[]): Building[] =>
   plots.map((plot, i) => ({ h: 4.5 + ((i * 7) % 4) * 0.5, wall: WALLS[(i * 3) % WALLS.length], roof: ROOFS[i % ROOFS.length], ...plot }));
-const TUBE = { h: 4, wall: "#8c1c13" };
+export const TUBE = { h: 4, wall: "#8c1c13" };
 
 const [upper, corner, lower] = HAMPSTEAD_ROAD;
 const DOWN_THE_SIDES = [54, 66, 78, 90, 102, 114, 126];
@@ -51,7 +51,7 @@ const hampsteadRoad: District = {
   roads: {
     // Camden draws the first bit of this one.
     down: [
-      { minX: HIGH_STREET.minZ, maxX: HIGH_STREET.maxZ, minZ: 76, maxZ: 200 },
+      { minX: HIGH_STREET.minZ, maxX: HIGH_STREET.maxZ, minZ: 76, maxZ: 188 },
       { minX: 73, maxX: 77, minZ: 148, maxZ: lower.maxZ },
     ],
     across: [{ minX: 0, maxX: 77, minZ: 148, maxZ: 152 }],
@@ -71,6 +71,8 @@ const hampsteadRoad: District = {
     ...[13, 25, 37, 49, 61].map((x) => ({ x, z: 162, w: 10.5, d: 8 })),
     { x: -12.5, z: 164, w: 10, d: 9 },
     { x: 88, z: 138, w: 10, d: 8 },
+    // Where the road stops, behind the shops on Oxford Street.
+    { x: 0, z: 192, w: 12, d: 7.5 },
     // And down to Oxford Street.
     { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: "Warren Street" },
     ...[163, 175, 187, 199].map((z) => ({ x: 88, z, w: 10, d: 9 })),

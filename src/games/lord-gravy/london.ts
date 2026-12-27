@@ -226,7 +226,7 @@ export const RIVER_BRIDGES = [
   { name: "London Bridge", x: 376, z: 334 },
 ];
 
-/** The ways from one area to the next. He walks each of them once before he can take the train. */
+/** The ways from one area to the next. He walks, until he has had a roast there and can take the train. */
 export const WALKS: { name: string; from: AreaId; to: AreaId; path: Point[] }[] = [
   {
     name: "Hampstead Road",

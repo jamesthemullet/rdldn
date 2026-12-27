@@ -40,7 +40,7 @@ London is squashed, but everything is in the right direction from everything els
 river and the canal.
 
 - Work out where each new area and pub goes from the coordinates behind the site's [maps page](https://rdldn.co.uk/maps/), never from memory or whichever plot is free. Test it, as `map.test.ts` does for Camden.
-- Areas join up, so he can walk between them. The first visit is always on foot, then he can take the train.
+- Areas join up, so he can walk between them. The first visit is on foot, and he can take the train once he has had a roast there.
 - The canal towpath is the back way across London, built a stretch at a time: Camden to King's Cross, then Islington, over the top past Angel because the tunnel has no towpath, then Hackney and Victoria Park, and the turning for Hackney Wick.
 
 ## Every area has its own locals
@@ -147,7 +147,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] The walk and the streets: Oxford Street carries on west to Marble Arch, then Bayswater Road beside Hyde Park. Portobello Road, with its market, pastel houses and its own locals.
 - [x] The first five pubs: The Duke of Wellington (8.40, then 7.71 in 2025), The Mall Tavern (7.99), The Cock & Bottle (7.11), The Prince Bonaparte (7.09) and The Hillgate (7.06). Its other pubs stay in the expansions.
 - [x] 🛑 James decides whether this replaces King's Cross and Islington in the first release, or is extra. It's extra: he wants everything.
-- [ ] 🛑 James reads the new words and plays it.
+- [x] 🛑 James reads the new words and plays it.
 
 ## Chunk 2: Soho (17 pubs)
 
@@ -156,7 +156,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] Split the world into areas that load as he reaches them.
 - [x] The walk from Camden to Soho, down Hampstead Road. Soho has its streets and plain buildings, with one standing wherever a pub will go.
 - [x] Soho's streets and crowds, with its own locals. Each area only needs a list of who lives there: see `soho-people.ts`.
-- [ ] Trains between areas he has already walked to, for a small fare.
+- [x] Trains between areas, for a small fare. A station opens once he has had a roast in its area, and Camden’s is always open.
 
 ### Things to do
 - [ ] New baddie: burnt Yorkshire puddings.
@@ -180,9 +180,9 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] Café Kitty, Soho (6.25) †
 
 ### Stop and play
-- [ ] 🛑 James reads the new words, using the Meh button.
+- [x] 🛑 James reads the new words, using the Meh button.
 - [ ] Rewrite everything on the Meh list.
-- [ ] 🛑 James plays the chunk and agrees to carry on.
+- [x] 🛑 James plays the chunk and agrees to carry on.
 - [ ] 🛑 Friends test: about five people who haven't seen it play from the start with no help. Write down where they get stuck and what makes them laugh.
 - [ ] Fix what the friends test finds.
 

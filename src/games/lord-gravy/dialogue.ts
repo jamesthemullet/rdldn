@@ -5,6 +5,7 @@
 import type { EventId } from "./events";
 import { TOO_WOBBLY } from "./gravy-run";
 import { PUBS } from "./pubs";
+import type { StationId, Trip } from "./trains";
 
 
 export type Conversation = { speaker: string; lines: string[]; reviewSlug?: string };
@@ -1182,13 +1183,6 @@ export const SIGNS: Record<string, Conversation> = {
       "Everyone he passes is having turkey. Turkey! It’s just a chicken that’s given up.",
     ],
   },
-  "camden-town": {
-    speaker: "Camden Town station",
-    lines: [
-      "Northern line: severe delays, because it is Sunday. It is always Sunday.",
-      "Customers are advised to walk, or to lower their expectations of life generally.",
-    ],
-  },
   "chalk-farm": {
     speaker: "Chalk Farm station",
     lines: ["No chalk. No farm. No sodding trains."],
@@ -2150,7 +2144,56 @@ export const passportRank = (stamped: number, total: number) => {
   return "Occasional diner. Purpose of visit: potatoes. Anything to declare: crackling.";
 };
 
+/** What it says in each Tube station. The board is in tube-board.ts. */
+export const TUBE_WORDS = {
+  notes: {
+    "camden-town": "Northern line: severe delays, because it is Sunday. It is always Sunday.",
+    "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
+    "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
+  } satisfies Record<StationId, string>,
+  notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
+  way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
+  go: (fare: number) => `Get on (${money(fare)})`,
+  fare: (fare: number, purse: number) =>
+    purse >= fare
+      ? `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}.`
+      : `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}, and the barrier can smell it. He’ll have to walk.`,
+};
+
+/** Before he has had a roast in the area. */
+export const stationShut = (name: string): Conversation => ({
+  speaker: `${name} station`,
+  lines: [
+    "“Sorry, sir. Nobody gets on here until they’ve had a roast round here. It’s in the small print.”",
+    "The small print is in gravy. Lord Gravy checks it with his tongue. It’s legally binding.",
+  ],
+});
+
+const CHANGES: Record<string, string> = {
+  "Warren Street": "He changes at Warren Street, which turns out to be one long corridor with a rumour of a train at the end.",
+  "Tottenham Court Road": "He changes at Tottenham Court Road. It’s a five-minute walk, and it’s uphill in both directions.",
+};
+/** One for each trip, in order, so that he never gets the same one twice running. */
+export const MISHAPS = [
+  "He stands on the left of the escalator. There’s a queue behind him all the way to Stockwell.",
+  "An egg sandwich gets on. Nobody is holding it.",
+  "The train stops in a tunnel. “We’ll be moving shortly,” says the driver, like a man who has said it before, at funerals.",
+  "He smiles at somebody. The whole carriage gets off.",
+  "“MIND THE GAP.” Lord Gravy minds it for ten minutes. Nobody comes to take over.",
+  "He sits down, and the seat’s still warm. He and the last bottom will never meet, but they’ll always have this.",
+  "A busker plays Wonderwall. Lord Gravy gives him a roast potato to stop. Now he’s playing it with the potato.",
+  "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
+];
+export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation => ({
+  speaker: `The Tube to ${to.name}`,
+  lines: [
+    change ? CHANGES[change] : "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
+    MISHAPS[trips % MISHAPS.length],
+  ],
+});
+
 export const QUIPS = {
+  noTubeWithGravy: ["Not on the Tube with that. Think of the seats."],
   noPubsMidStrut: ["“A PUB? You’re mid-STRUT!”", "“Eyes FRONT, gravy boy! Dinner’s AFTER!”"],
   stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],

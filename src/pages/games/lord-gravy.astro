@@ -100,6 +100,16 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         </form>
       </dialog>
 
+      <dialog id="tube" class="meh-list" aria-labelledby="tube-title">
+        <h2 id="tube-title"></h2>
+        <p id="tube-note"></p>
+        <p id="tube-fare"></p>
+        <ul id="tube-trips" class="diary-tables tube-trips"></ul>
+        <form method="dialog" class="talk-actions">
+          <button>Stay here</button>
+        </form>
+      </dialog>
+
       <dialog id="booking" class="booking" aria-labelledby="booking-title">
         <h2 id="booking-title">The Devonshire: a table for one</h2>
         <p id="booking-clock" class="booking-clock"></p>
@@ -445,6 +455,15 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     margin-top: 8px;
     padding: 0 16px;
     border-radius: 22px;
+  }
+  .tube-trips :global(li) {
+    border-left: 8px solid #26262c;
+  }
+  .tube-trips :global(li[data-line="Central"]) {
+    border-left-color: #dc241f;
+  }
+  .tube-trips :global(li[data-line="Victoria"]) {
+    border-left-color: #0098d4;
   }
   .booking {
     width: min(420px, calc(100% - 24px));

@@ -27,6 +27,10 @@ _Avoid_: Perfect roast potato, golden roastie
 A real pub or restaurant that has a roast dinner review on the site.
 _Avoid_: Venue, restaurant, level
 
+**Station**:
+A Tube station that Lord Gravy can catch a train from for a small fare. It opens once he has eaten a roast in its area, except in Camden, where it is always open.
+_Avoid_: Fast travel, teleport, waypoint
+
 **Booking**:
 A table reserved at a **Reviewed Pub** for a later day, needed where walking in is unlikely or impossible.
 _Avoid_: Reservation
