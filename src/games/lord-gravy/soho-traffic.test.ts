@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { ALL_ROADS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
-import { SOHO_ROADS } from "./london";
+import { OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { createGame, type World } from "./sim";
 import { SOHO_TOWN } from "./soho-people";
-import { blockOf, createAllTraffic, createTraffic, isSafeToWalk, isStreetClear, jumpsLights, stepTraffic } from "./traffic";
+import { blockOf, createAllTraffic, createTraffic, endsOf, isSafeToWalk, isStreetClear, jumpsLights, stepTraffic } from "./traffic";
 
 const dt = 1 / 60;
 const seeded = (seed: number) => {
@@ -14,6 +15,21 @@ const seeded = (seed: number) => {
   };
 };
 const world: World = { start: { x: 100, z: 275 }, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
+
+describe("where the traffic starts and stops", () => {
+  it("is well away from anywhere he can walk", () => {
+    for (const road of [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS]) {
+      const middle = (road.minZ + road.maxZ) / 2;
+      for (const end of endsOf(road)) {
+        const at = road.isNorthbound ? { x: middle, z: end } : { x: end, z: middle };
+        for (const { minX, maxX, minZ, maxZ } of OPEN_GROUND) {
+          const away = Math.hypot(Math.max(minX - at.x, at.x - maxX, 0), Math.max(minZ - at.z, at.z - maxZ, 0));
+          expect(away, JSON.stringify(at)).toBeGreaterThan(20);
+        }
+      }
+    }
+  });
+});
 
 describe("the traffic in Soho", () => {
   it("is only ever one or two cars on the back street, which stop for people and don't flatten them", () => {

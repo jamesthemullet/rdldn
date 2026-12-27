@@ -103,12 +103,18 @@ const nottingHill: District = {
     down: [
       { minX: -206, maxX: -202, minZ: 211, maxZ: 297 },
       { minX: -157, maxX: -153, minZ: 211, maxZ: 297 },
+      // South of Notting Hill Gate, round the block with The Mall Tavern in it.
+      { minX: -157, maxX: -153, minZ: bayswaterRoad.maxZ, maxZ: 335.5 },
+      { minX: -176, maxX: -172, minZ: bayswaterRoad.maxZ, maxZ: 335.5 },
     ],
     across: [
       { minX: -300, maxX: -153, minZ: 211, maxZ: 215 },
       { minX: -300, maxX: -153, minZ: 236, maxZ: 240 },
       { minX: -300, maxX: -153, minZ: 268, maxZ: 272 },
       { minX: -300, maxX: -150, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ },
+      // Past the door of The Hillgate, and of The Mall Tavern.
+      { minX: -300, maxX: -172, minZ: 321, maxZ: 324.5 },
+      { minX: -176, maxX: -153, minZ: 332, maxZ: 335.5 },
     ],
   },
   gaps: [{ minX: -249, maxX: -247, minZ: bayswaterRoad.minZ, maxZ: bayswaterRoad.maxZ }],
