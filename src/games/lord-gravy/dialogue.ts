@@ -841,7 +841,7 @@ export const roastOffer = (id: string, price: number, purse: number): Conversati
       : [
           `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
           PUBS.some((pub) => pub.id === id && pub.area)
-            ? "He needs cash. The Enterprise, back up in Camden, pays him to collect glasses. Or there’s always showbiz."
+            ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
             : "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
         ],
 });
@@ -2166,6 +2166,27 @@ export const stationShut = (name: string): Conversation => ({
   lines: [
     "“Sorry, sir. Nobody gets on here until they’ve had a roast round here. It’s in the small print.”",
     "The small print is in gravy. Lord Gravy checks it with his tongue. It’s legally binding.",
+    "“We do need somebody on the escalators, mind. You’ve got the voice for it. And the ladle.”",
+  ],
+});
+
+export const ASK_FOR_JOB = "Ask about the job";
+export const escalatorOffer = (pay: number, fine: number): Conversation => ({
+  speaker: "A job on the escalator",
+  lines: [
+    "“Stand on the right, walk on the left. It’s the only rule London’s got. Tourists think it’s a rumour.”",
+    `Get close to anybody standing on the left and use the ladle. It’s ${money(pay)} for each one. Don’t do it to anybody who’s already on the right, or they’ll panic.`,
+    `“Watch out for commuters coming up the left. If they get stuck behind somebody, it’s ${money(fine)} off your pay. And if it’s YOU they’re stuck behind, God help you.”`,
+  ],
+});
+export const escalatorStatus = (left: number, earned: number) => `${Math.ceil(left)}s left · Earned ${money(earned)}`;
+export const escalatorDone = (earned: number, wasGood: boolean): Conversation => ({
+  speaker: "Clocking off",
+  lines: [
+    earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing. He mostly went up.",
+    wasGood
+      ? "For one shining moment, everybody stood on the right. A commuter nearly smiled. She’s been sent home to rest."
+      : "There’s now a queue on the left going all the way back to Heathrow. Several of them have started families.",
   ],
 });
 
@@ -2193,6 +2214,10 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 });
 
 export const QUIPS = {
+  told: ["“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
+  confused: ["“But I WAS on the right!”", "“Left? LEFT? You people are IMPOSSIBLE!”", "They were fine where they were. They aren’t now."],
+  tut: ["TUT.", "“Some of us have got JOBS!”", "“Oh, for GOD’S sake!”", "A sigh. A really long one."],
+  barged: ["He’s standing on the LEFT! Lord Gravy! HIM!", "“Practise what you PREACH, gravy man!”", "Barged. He’s become what he hates."],
   noTubeWithGravy: ["Not on the Tube with that. Think of the seats."],
   noPubsMidStrut: ["“A PUB? You’re mid-STRUT!”", "“Eyes FRONT, gravy boy! Dinner’s AFTER!”"],
   stamped: ["STAMPED! Straight in the passport.", "THUNK. Another one for the passport.", "Passport stamped. There’s gravy on it."],

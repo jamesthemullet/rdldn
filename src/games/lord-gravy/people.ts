@@ -456,6 +456,32 @@ export const passerBy = (
   extras: Partial<Person> = {}
 ): Person => ({ skin, hair: { style, colour }, top, bottom, ...extras });
 
+/** On the escalator, in bright colours, looking the wrong way. */
+export const TOURIST_LOOKS: Person[] = [
+  passerBy(SKIN.pale, ["short", HAIR.blonde], "#f0703a", "#d8cba0", { headwear: { style: "cap", colour: "#3aa0e0" }, holds: "phone" }),
+  passerBy(SKIN.brown, ["long", HAIR.black], "#e95fa8", DENIM, { holds: "phone" }),
+  passerBy(SKIN.light, ["bob", HAIR.brown], "#5ac0a0", "#f4efe4", { glasses: true }),
+  passerBy(SKIN.deep, ["short", HAIR.black], "#f0d03e", "#3a5a8a", { build: 1.15, holds: "phone" }),
+  passerBy(SKIN.olive, ["bald", HAIR.brown], "#8ad04a", "#d8cba0", { beard: true, build: 1.2 }),
+  passerBy(SKIN.pale, ["bun", HAIR.ginger], "#4a9ae0", "#e8b0a0", { skirt: "short" }),
+  passerBy(SKIN.dark, ["braids", HAIR.black], "#ff8a5a", "#5a4a8a", { height: 1.05 }),
+  passerBy(SKIN.light, ["short", HAIR.white], "#d2372f", "#d8cba0", { old: true, headwear: { style: "cap", colour: "#f4f4f4" } }),
+  passerBy(SKIN.olive, ["long", HAIR.brown], "#b07ae0", DENIM, { headwear: { style: "beret", colour: "#d2372f" } }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#3ad0d0", "#4a5a3a", { headwear: { style: "turban", colour: "#f0a030" }, beard: true }),
+  passerBy(SKIN.pale, ["afro", HAIR.brown], "#f7b0c8", "#3a5a8a", { glasses: true, build: 0.9 }),
+  passerBy(SKIN.deep, ["bob", HAIR.black], "#7ae07a", "#e8e2d4", { skirt: "long" }),
+  passerBy(SKIN.light, ["short", HAIR.ginger], "#f4e06a", DENIM, { height: 1.08, holds: "phone" }),
+  passerBy(SKIN.brown, ["bun", HAIR.grey], "#e0508a", "#5a4a5a", { headwear: { style: "headscarf", colour: "#5ad0e8" }, skirt: "long", old: true }),
+];
+/** In dark coats, looking at the train they've just missed. */
+export const COMMUTER_LOOKS: Person[] = [
+  passerBy(SKIN.pale, ["short", HAIR.brown], "#22242c", BLACK, { height: 1.12, build: 0.9 }),
+  passerBy(SKIN.deep, ["bun", HAIR.black], "#2a2a38", BLACK, { height: 1.08, glasses: true }),
+  passerBy(SKIN.brown, ["short", HAIR.black], "#30303a", BLACK, { height: 1.1, beard: true }),
+  passerBy(SKIN.light, ["bob", HAIR.blonde], "#26262c", BLACK, { height: 1.1, skirt: "short" }),
+  passerBy(SKIN.olive, ["bald", HAIR.black], "#1f2430", BLACK, { height: 1.14, glasses: true }),
+];
+
 /** Everybody going up and down the High Street. */
 export const PASSERS_BY: Person[] = [
   passerBy(SKIN.brown, ["long", HAIR.black], "#e0702f", DENIM),

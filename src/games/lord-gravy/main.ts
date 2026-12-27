@@ -31,6 +31,7 @@ import {
   ANITA_ON_BOA,
   ANITA_STRUT,
   ANITA_VERDICTS,
+  ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
   BENCH_OFFER,
@@ -57,6 +58,9 @@ import {
   elonBeaten,
   encoreOffer,
   encoreWon,
+  escalatorDone,
+  escalatorOffer,
+  escalatorStatus,
   FULLY_BOOKED,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
@@ -128,6 +132,7 @@ import {
 } from "./dialogue";
 import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
+import { type Duty, type DutyEvent, GOOD_DUTY, PAY_PER_TOURIST, startDuty, stepDuty, TUT_FINE } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
@@ -303,6 +308,8 @@ const start = () => {
   let chipNickedOn = -1;
   let hasSignedBook = false;
   let shift: Shift | null = null;
+  /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
+  let duty: Duty | null = null;
   /** The gravy he is carrying. Not saved: it would only have gone cold. */
   let run: Run | null = null;
   /** The walking lesson he is in the middle of. */
@@ -365,7 +372,7 @@ const start = () => {
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
     game,
     {
-      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       onCancel: () => saveNow(),
     }
@@ -381,7 +388,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
     }
@@ -389,15 +396,18 @@ const start = () => {
   /** Starts somewhere different each time he plays. */
   let trips = Math.floor(Math.random() * MISHAPS.length);
   const tubeBoard = createTubeBoard(
-    { dialog: find<HTMLDialogElement>("tube"), title: find("tube-title"), note: find("tube-note"), fare: find("tube-fare"), list: find("tube-trips") },
+    { dialog: find<HTMLDialogElement>("tube"), title: find("tube-title"), note: find("tube-note"), fare: find("tube-fare"), list: find("tube-trips"), work: find<HTMLButtonElement>("tube-work") },
     game,
-    (trip) => {
+    {
+    onWork: () => offerEscalator(),
+    onGo: (trip) => {
       if (!travel(game, trip.to)) return;
       controls.release();
       renderer.jumpToPlayer();
       fadeIn();
       talk.open(tubeJourney(trip, trips));
       trips += 1;
+    },
     }
   );
   const flash = (lines: string[]) => {
@@ -756,6 +766,26 @@ const start = () => {
   const fadeIn = () => {
     if (!calm) find("camera-flash").animate([{ background: "#000", opacity: 1 }, { background: "#000", opacity: 0 }], 1500);
   };
+  const offerEscalator = () => {
+    const begin = () => {
+      game.bikeFor = 0;
+      duty = startDuty();
+      controls.release();
+      renderer.jumpToPlayer();
+    };
+    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, TUT_FINE), action: { label: "Start a shift", run: begin } });
+  };
+  const handleDuty = (event: DutyEvent, { earned }: Duty) => {
+    if (event !== "finished") {
+      sayQuip(event);
+      return;
+    }
+    duty = null;
+    game.money += earned;
+    controls.release();
+    renderer.jumpToPlayer();
+    talk.open(escalatorDone(earned, earned >= GOOD_DUTY));
+  };
   const sitOnBench = () => {
     talk.open({
       ...BENCH_OFFER,
@@ -973,7 +1003,7 @@ const start = () => {
     if (isStation(id)) {
       if (strut) sayQuip("noPubsMidStrut");
       else if (run) sayQuip("noTubeWithGravy");
-      else if (!isStationOpen(game, STATIONS[id])) talk.open(stationShut(STATIONS[id].name));
+      else if (!isStationOpen(game, STATIONS[id])) talk.open({ ...stationShut(STATIONS[id].name), action: { label: ASK_FOR_JOB, run: offerEscalator } });
       else {
         controls.release();
         tubeBoard.open(id);
@@ -1235,7 +1265,7 @@ const start = () => {
   /** Waits its turn, so that it doesn't talk over anything else. */
   const announceTitle = () => {
     const reputation = reputationOf(game, quest);
-    if (title === reputationTitle(reputation) || quipLeft > 0 || shift || talk.isOpen()) return;
+    if (title === reputationTitle(reputation) || quipLeft > 0 || shift || duty || talk.isOpen()) return;
     title = reputationTitle(reputation);
     flash([reputationUp(reputation)]);
   };
@@ -1244,7 +1274,7 @@ const start = () => {
     updateDate();
     setText(find("energy-text"), `${game.energy} of ${MAX_ENERGY}`);
     energyBar.style.setProperty("--full", `${(game.energy / MAX_ENERGY) * 100}%`);
-    setText(find("money"), money(game.money + (shift?.earned ?? 0)));
+    setText(find("money"), money(game.money + (shift?.earned ?? 0) + (duty?.earned ?? 0)));
     setText(find("peas"), String(game.peasSquashed));
     setText(find("granules"), String(game.granules));
     setText(find("passport-open"), passport.label());
@@ -1262,14 +1292,15 @@ const start = () => {
     const errand = strut ? strutWay(strut.hasTurned) : planning;
     const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
-    find("objective").hidden = shift !== null || goal === "";
-    jobStatus.hidden = !shift && !run && !strut && !loud;
+    find("objective").hidden = shift !== null || duty !== null || goal === "";
+    jobStatus.hidden = !shift && !duty && !run && !strut && !loud;
     if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
+    if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
-    const nearby = visit ? visit.nearby : loud ? null : game.nearby;
-    useButton.hidden = shift !== null;
+    const nearby = visit ? visit.nearby : loud || duty ? null : game.nearby;
+    useButton.hidden = shift !== null || duty !== null;
     ladleButton.hidden = visit !== null;
     useButton.disabled = !nearby;
     setText(useButton, nearby?.verb ?? "Talk");
@@ -1281,15 +1312,15 @@ const start = () => {
     const isNear = ({ x, z }: { x: number; z: number }) => Math.hypot(x - game.player.x, z - game.player.z) < HEARING;
     const isParty = visit !== null && visit.partyFor > 0;
     sound.update({
-      people: visit ? 10 : everyone().filter(isNear).length,
-      traffic: visit ? 0 : [...traffic, ...sohoTraffic, ...westTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
+      people: visit || duty ? 10 : everyone().filter(isNear).length,
+      traffic: visit || duty ? 0 : [...traffic, ...sohoTraffic, ...westTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
       music: loud?.volume ?? (isParty ? 60 : 0),
     });
   };
 
   /** Puts the speech bubble over whoever is talking. */
   const updateBubble = () => {
-    const speech = visit || talk.isOpen() ? null : overheard.now;
+    const speech = visit || duty || talk.isOpen() ? null : overheard.now;
     bubble.hidden = !speech;
     if (!speech) return;
     setText(bubble, speech.line);
@@ -1318,13 +1349,17 @@ const start = () => {
       return;
     }
     const [missed] = missedTables(game);
-    if (missed && !visit && !shift && sundaysAhead === 0) {
+    if (missed && !visit && !shift && !duty && sundaysAhead === 0) {
       const paid = chargeNoShow(game, missed);
       talk.open(noShow(missed, noShowFee(missed), paid));
       return;
     }
     const input = controls.read();
-    if (shift) {
+    if (duty) {
+      const current = duty;
+      if (input.ladle && current.player.swing === 0) sound.play("swing");
+      for (const event of stepDuty(current, input, STEP_SECONDS)) handleDuty(event, current);
+    } else if (shift) {
       const current = shift;
       heckle();
       for (const event of stepShift(current, input, STEP_SECONDS)) handleShift(event, current);
@@ -1371,7 +1406,8 @@ const start = () => {
     quipLeft = Math.max(0, quipLeft - dt);
     if (quipLeft === 0) setText(quip, "");
     updateHud();
-    if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
+    if (duty) renderer.drawDuty(duty, dt);
+    else if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
     else if (visit) renderer.drawVisit(visit, dt);
     else {
       watchPace(pace, elapsed);
