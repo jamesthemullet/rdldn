@@ -16,6 +16,8 @@ export type FrontFeature =
   | "plants";
 /** Camden's shops like you to know what they sell. */
 export type StuckOn = "boot" | "jeans" | "dragon";
+/** What's in the window. */
+export type Goods = "sweets" | "clothes" | "fridges" | "phones" | "bags" | "toys" | "shoes" | "sale";
 export type Building = Block & {
   h: number;
   wall: string;
@@ -23,6 +25,8 @@ export type Building = Block & {
   sign?: string;
   /** Something enormous on the front. */
   stuckOn?: StuckOn;
+  /** Shops only. The ones with their backs to the street have their sign on the roof, or nobody would ever see it. */
+  shop?: { colour: string; ink?: string; goods: Goods; isOnRoof?: boolean };
   /** Pubs only. The accent goes on the door and the hanging sign. */
   front?: { trim: string; accent: string; features: FrontFeature[] };
 };

@@ -16,6 +16,7 @@ const EXTRAS: Partial<Person>[] = [
   { headwear: { style: "headscarf", colour: "#3a8a9a" }, skirt: "long" },
   { build: 1.15 },
   { old: true, aid: "stick" },
+  { aid: "whiteCane" },
   { skirt: "short" },
   { headwear: { style: "turban", colour: "#c84a80" }, beard: true },
 ];

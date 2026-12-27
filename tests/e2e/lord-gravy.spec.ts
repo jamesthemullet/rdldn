@@ -409,6 +409,7 @@ test("he can get a job on the escalators, even where he hasn't had a roast", asy
   await page.getByRole("button", { name: "Ask about the job" }).click();
   await next.click();
   await next.click();
+  await next.click();
   await page.getByRole("button", { name: "Start a shift" }).click();
   await expect(page.locator("#job")).toContainText("s left · Earned £0");
   await expect(page.locator("#use")).toBeHidden();

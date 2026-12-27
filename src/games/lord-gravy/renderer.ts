@@ -449,6 +449,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
+      lord.beanie.visible = game.beanie === "on";
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       drawBaddies(game);
       people.draw(quest, time, calm);

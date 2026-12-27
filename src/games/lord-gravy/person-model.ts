@@ -2,6 +2,7 @@
 // crowd costs the graphics card very little.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { makeBeanie } from "./beanie-model";
 import { ball, box, paint, part, shadow, type Vec } from "./models";
 import type { Person } from "./people";
 
@@ -99,6 +100,7 @@ const makeHeadwear = ({ headwear }: Person): Piece[] => {
       makeMesh(box, colour, [0, 1.62, -0.44], [0.8, 1.1, 0.05]),
     ];
   }
+  if (style === "beanie") return makeBeanie([0, 2, -0.02], 0.48);
   if (style === "sunHat") {
     return [makeMesh(tube(0.72, 0.76), colour, [0, 2.02, -0.02], [1, 0.05, 1]), makeMesh(ball, colour, [0, 2.08, -0.02], [0.42, 0.26, 0.42])];
   }
@@ -302,6 +304,20 @@ const makeStick = ({ build = 1 }: Person): Piece[] => {
   ];
 };
 
+/** Long, and out in front of the feet, which is what makes it a white cane and not a walking stick. */
+const makeWhiteCane = ({ build = 1 }: Person): Piece[] => {
+  const [top, bottom] = [new THREE.Vector3(-(0.36 * build + 0.1), 1.16, 0.45), new THREE.Vector3(-0.1, 0.06, 1.5)];
+  const along = bottom.clone().sub(top);
+  const length = along.length();
+  const piece = (colour: string, from: number, to: number, thick: number) => {
+    const { x, y, z } = top.clone().addScaledVector(along, (from + to) / 2);
+    const part = makeMesh(box, colour, [x, y, z], [thick, length * (to - from), thick]);
+    part.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), along.clone().normalize());
+    return part;
+  };
+  return [piece(DARK, -0.06, 0.12, 0.1), piece("#ffffff", 0.12, 0.8, 0.08), piece("#d0202a", 0.8, 0.94, 0.085), piece("#ffffff", 0.94, 1, 0.13)];
+};
+
 const makeGuideDog = (): Piece[] => {
   const coat = "#e3c17e";
   const x = -0.85;
@@ -340,7 +356,7 @@ export const makePerson = (person: Person): PersonModel => {
     ...makeKit(person),
     ...makeHeld(person),
     ...makeArm(person, 1, Boolean(drink ?? holds)),
-    ...makeArm(person, -1, aid === "stick" || aid === "guideDog"),
+    ...makeArm(person, -1, aid !== undefined && aid !== "wheelchair"),
     ...(drink ? [makeMesh(tube(0.15, 0.12), drink === "pint" ? "#f3c65a" : "#c9e07a", glassAt, [1, 0.4, 1])] : []),
   ];
   const lean = new THREE.Matrix4().makeRotationX(old ? 0.1 : 0);
@@ -351,6 +367,7 @@ export const makePerson = (person: Person): PersonModel => {
   const lower = merge([
     ...(isSeated ? makeWheelchair(person) : makeLegs(person)),
     ...(aid === "stick" ? makeStick(person) : []),
+    ...(aid === "whiteCane" ? makeWhiteCane(person) : []),
     ...(aid === "guideDog" ? makeGuideDog() : []),
   ]);
   const root = new THREE.Group();

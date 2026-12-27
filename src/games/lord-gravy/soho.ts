@@ -3,6 +3,7 @@
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { ACTS } from "./loud-night";
+import type { Person } from "./people";
 import { SOHO_TOWN } from "./soho-people";
 import { ANITA } from "./strut";
 
@@ -27,6 +28,10 @@ export type District = {
   people?: Interactable[];
   /** Market stalls, and the odd bit of water. */
   stalls?: Block[];
+  /** Anybody he can talk to who isn't part of the crowd. */
+  locals?: (Point & { look: Person })[];
+  /** Where he can buy a hat. */
+  beanieStall?: Point;
   ponds?: Patch[];
   /** The middle of Marble Arch. */
   arch?: Point;
@@ -43,6 +48,11 @@ export const build = (plots: Plot[]): Building[] =>
 export const TUBE = { h: 4, wall: "#8c1c13" };
 
 const [upper, corner, lower] = HAMPSTEAD_ROAD;
+/** Either side of where Hampstead Road comes out on Oxford Street. */
+const CORNER_SHOPS: Partial<Building>[] = [
+  { sign: "Pret a Mangle", shop: { colour: "#7a2a3a", goods: "sale" } },
+  { sign: "Clarks Can’t", shop: { colour: "#2f4a3a", goods: "shoes" } },
+];
 const DOWN_THE_SIDES = [54, 66, 78, 90, 102, 114, 126];
 const hampsteadRoad: District = {
   id: "hampstead-road",
@@ -75,8 +85,8 @@ const hampsteadRoad: District = {
     { x: 0, z: 192, w: 12, d: 7.5 },
     // And down to Oxford Street.
     { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: "Warren Street" },
-    ...[163, 175, 187, 199].map((z) => ({ x: 88, z, w: 10, d: 9 })),
-    ...[174, 186, 198].map((z) => ({ x: 62, z, w: 10, d: 9 })),
+    ...[163, 175, 187, 199].map((z) => ({ x: 88, z, w: 10, d: 9, ...(z === 199 ? CORNER_SHOPS[1] : {}) })),
+    ...[174, 186, 198].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 198 ? CORNER_SHOPS[0] : {}) })),
   ]),
   parks: [],
   trees: [],
@@ -106,7 +116,7 @@ const OPEN: Record<string, OpenPub> = {
 const soho: District = {
   id: "soho",
   patches: [patch],
-  ground: { minX: 5, maxX: 190, minZ: 200, maxZ: 354 },
+  ground: { minX: 5, maxX: 190, minZ: 194, maxZ: 354 },
   roads: {
     down: [
       { minX: 66, maxX: 70, minZ: 211, maxZ: 311 },
@@ -125,6 +135,13 @@ const soho: District = {
   gaps: SOHO_ROADS.map(({ minZ, maxZ }) => ({ minX: patch.minX - 1, maxX: patch.maxX + 1, minZ, maxZ })),
   buildings: build([
     ...Object.entries(area.pubs).map(([id, { x, z }]) => ({ x, z, w: 10, d: 8, ...OPEN[id] })),
+    // The rest of Oxford Street.
+    { x: 99.5, z: 200, w: 10, d: 8, sign: "Foot Looker", shop: { colour: "#1c1a1c", goods: "shoes" } },
+    { x: 110.5, z: 200, w: 10, d: 8, sign: "Poundlandish", shop: { colour: "#2a6ab0", goods: "sale" } },
+    { x: 121.5, z: 200, w: 10, d: 8, sign: "Urban Outfritters", shop: { colour: "#8a6a4a", goods: "clothes" } },
+    { x: 132.5, z: 200, w: 10, d: 8, sign: "Sports Defect", shop: { colour: "#24408a", goods: "shoes" } },
+    { x: 143.5, z: 200, w: 10, d: 8, sign: "Phones 4 Me", shop: { colour: "#d0202a", goods: "phones" } },
+    { x: 154.5, z: 200, w: 10, d: 8, sign: "Books, Allegedly", shop: { colour: "#2f5a4a", goods: "sale" } },
     { x: 55, z: 220, w: 14, d: 8 },
     { x: 55, z: 234, w: 14, d: 8 },
     { x: 55, z: 247, w: 14, d: 8 },

@@ -1,3 +1,4 @@
+import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
@@ -34,15 +35,19 @@ import {
   ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
+  BEANIE_BOUGHT,
   BENCH_OFFER,
   BIKE_UNLOCKED,
   BLACKBOARD_FACTS,
   BLACKLOCK_FULL,
   BOOK_HAS_HIM,
   BOOK_SIGNED,
+  beanieAgain,
+  beanieOffer,
   bikeOffer,
   CHIP_NICKED,
   CHIPS_GUARDED,
+  caneLady,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -134,7 +139,7 @@ import {
 } from "./dialogue";
 import { createDiary } from "./diary";
 import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
-import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
+import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_BAG, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
@@ -779,7 +784,7 @@ const start = () => {
       controls.release();
       renderer.jumpToPlayer();
     };
-    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, MOST_TUTS), action: { label: "Start a shift", run: begin } });
+    talk.open({ ...escalatorOffer(PAY_PER_TOURIST, MOST_TUTS, PAY_PER_BAG), action: { label: "Start a shift", run: begin } });
   };
   const handleDuty = (event: DutyEvent, { earned }: Duty) => {
     if (event !== "finished" && event !== "sacked") {
@@ -987,6 +992,14 @@ const start = () => {
       browseLamps();
       return;
     }
+    if (id === "cane-lady") {
+      talk.open(caneLady(game.beanie === "on"));
+      return;
+    }
+    if (id === BEANIE_SELLER.id) {
+      browseBeanies();
+      return;
+    }
     if (id === "hens") {
       talkToHens();
       return;
@@ -1122,6 +1135,23 @@ const start = () => {
     if (!talk.isOpen()) talk.open(GRAVY_ALL_GONE);
   };
 
+  const browseBeanies = () => {
+    if (game.beanie) {
+      const isOn = game.beanie === "on";
+      const swap = () => {
+        swapBeanie(game);
+        saveNow();
+      };
+      talk.open({ ...beanieAgain(isOn), action: { label: isOn ? "Take it off" : "Put it back on", run: swap } });
+      return;
+    }
+    const buy = () => {
+      if (!buyBeanie(game)) return;
+      saveNow();
+      talk.open(BEANIE_BOUGHT);
+    };
+    talk.open({ ...beanieOffer(BEANIE_PRICE, game.money), action: game.money >= BEANIE_PRICE ? { label: `Buy it (${money(BEANIE_PRICE)})`, run: buy } : undefined });
+  };
   const browseLamps = () => {
     const buy = () => {
       game.money -= LAMP_PRICE;

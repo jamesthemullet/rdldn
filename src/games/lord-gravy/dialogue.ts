@@ -1324,6 +1324,33 @@ export const NO_ARMS_LEFT: Conversation = {
   lines: ["He has run out of arms. The other options were discussed, and everybody agreed to stop."],
 };
 
+export const caneLady = (isWearingBeanie: boolean): Conversation => ({
+  speaker: "A woman with a white cane",
+  lines: [
+    "“You’re Lord Gravy. Don’t look so shocked. I could smell you from Bond Street.”",
+    "“And don’t grab my arm. EVERYBODY grabs my arm. Last week a man helped me over a road I’d only just crossed.”",
+    isWearingBeanie
+      ? "“Take that hat off, by the way.” How did she know? “I heard you BUY it. They heard you buy it in Croydon.”"
+      : "“The Tube’s eighteen steps to my left, past the man with the terrible hats. I’m blind, love. You’re just lost.”",
+  ],
+});
+
+export const beanieOffer = (price: number, purse: number): Conversation => ({
+  speaker: "A man selling hats",
+  lines: [
+    "“Union Jack beanies! Proper British! Knitted by the Queen’s own nan!” The label says “Made in Not Here”.",
+    purse >= price ? `${money(price)}. Lord Gravy already has a crown. He wants to wear both.` : `${money(price)}. He has ${money(purse)}. “It’s a FIVER, mate, not a mortgage.”`,
+  ],
+});
+export const BEANIE_BOUGHT: Conversation = {
+  speaker: "A man selling hats",
+  lines: ["The crown’s gone straight through it. “Suits you, sir. Very ventilated.”", "Three people immediately ask him the way to Buckingham Palace. He sends them to Croydon."],
+};
+export const beanieAgain = (isOn: boolean): Conversation => ({
+  speaker: "A man selling hats",
+  lines: [isOn ? "“Still wearing it! Most people come to their senses by Bond Street.”" : "“Where’s your HAT? You’ll catch your death. Or worse, you’ll look local.”"],
+});
+
 export const punkOffer = (price: number, purse: number, hasPotato: boolean, hasTattoo: boolean): Conversation => {
   const speaker = "Two punks on the bridge";
   if (purse < price) {
@@ -2173,12 +2200,13 @@ export const stationShut = (name: string): Conversation => ({
 });
 
 export const ASK_FOR_JOB = "Ask about the job";
-export const escalatorOffer = (pay: number, mostTuts: number): Conversation => ({
+export const escalatorOffer = (pay: number, mostTuts: number, bagPay: number): Conversation => ({
   speaker: "A job on the escalator",
   lines: [
     "“Stand on the right, walk on the left. It’s the only rule London’s got. Tourists think it’s a rumour.”",
     `Get close to anybody standing on the left and use the ladle. It’s ${money(pay)} for each one. Don’t do it to anybody who’s already on the right, or they’ll panic.`,
     `“Watch out for commuters coming up the left. If they get stuck behind anybody, YOU included, they’ll tut. ${mostTuts} tuts and you’re sacked, on half pay.”`,
+    `“And if you see a bag on its own, hit it three times before it gets to the top. See it. Say it. Sorted. ${money(bagPay)} for that. Miss it, and it counts as a tut.”`,
   ],
 });
 export const escalatorStatus = (left: number, earned: number, tuts: number, mostTuts: number) =>
@@ -2230,6 +2258,11 @@ export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation =
 export const QUIPS = {
   told: ["“The RIGHT! Your OTHER right!”", "“Shift over, you’re not a STATUE!”", "“Sorry! In our country we have MANNERS!”", "BONK. Another one saved.", "“Is this the queue for Harry Potter?”"],
   confused: ["“But I WAS on the right!”", "“Left? LEFT? You people are IMPOSSIBLE!”", "They were fine where they were. They aren’t now."],
+  bag: ["“If you see something that doesn’t look right…”", "Bing bong. There’s a BAG. On its OWN."],
+  seeIt: ["SEE IT."],
+  sayIt: ["SAY IT."],
+  sorted: ["SORTED. It was full of fudge.", "SORTED. It was forty tiny red buses.", "SORTED. Somebody in Ohio has no pants."],
+  bagMissed: ["He saw it. He didn’t say it. It ISN’T SORTED.", "The bag’s got off by itself. TUT."],
   stubborn: ["“I’m ALWAYS on the right.”", "Bonk. Nothing. It’s like ladling a wardrobe.", "“Back home, the escalator moves for ME.”", "The hat’s taken the impact. There was nothing underneath."],
   squeezed: ["They’ve gone round him. He thinks he won.", "“He’s not worth it, Susan.”"],
   tut: ["TUT.", "“Some of us have got JOBS!”", "“Oh, for GOD’S sake!”", "A sigh. A really long one."],

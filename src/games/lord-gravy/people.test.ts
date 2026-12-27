@@ -26,7 +26,7 @@ describe("the people of Camden", () => {
     const worn = everyone.map(({ headwear }) => headwear?.style);
     const aids = everyone.map(({ aid }) => aid);
     expect(worn).toEqual(expect.arrayContaining(["headscarf", "turban", "cap"]));
-    expect(aids).toEqual(expect.arrayContaining(["wheelchair", "stick", "guideDog"]));
+    expect(aids).toEqual(expect.arrayContaining(["wheelchair", "stick", "guideDog", "whiteCane"]));
   });
 
   it("has no two people who look the same", () => {

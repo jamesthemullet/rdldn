@@ -1,7 +1,7 @@
 // The escalator, and everybody on it. The rules are in escalator.ts.
 import * as THREE from "three";
 import { BOTTOM, type Duty, type Rider, SIDE, TOP, UP_SPEED } from "./escalator";
-import { box, copies, makeSign, paint, part, type Vec } from "./models";
+import { box, copies, makeMarker, makeSign, paint, part, type Vec } from "./models";
 import { COMMUTER_LOOKS, STUBBORN_LOOK, TOURIST_LOOKS } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
 
@@ -13,6 +13,17 @@ const HALF_WIDTH = SIDE + 0.75;
 /** How high the steps are, so that the middle of the escalator is level with everything else in the game. */
 export const escalatorHeight = (z: number) => (MIDDLE - z) * STEEPNESS;
 const LOOKS = { tourist: TOURIST_LOOKS, commuter: COMMUTER_LOOKS, stubborn: [STUBBORN_LOOK] };
+/** Nobody's, with an arrow over it. */
+const makeBag = () => {
+  const root = new THREE.Group();
+  root.add(
+    part(box, paint("#26262c"), [0, 0.6, 0], [0.95, 1.05, 0.55]),
+    ...[0.35, 0.85].map((y) => part(box, paint("#f0a030"), [0, y, 0], [0.98, 0.08, 0.58])),
+    part(box, paint("#8a8d94"), [0, 1.3, -0.1], [0.5, 0.4, 0.06]),
+    makeMarker("bag", 0, 0)
+  );
+  return root;
+};
 const POSTERS = ["#e95fa8", "#f0d03e", "#5ad0e8", "#7fae55", "#e0702a", "#8a6ad0"];
 
 export const makeEscalator = () => {
@@ -54,11 +65,11 @@ export const makeEscalator = () => {
     ])
   );
 
-  const models = new Map<string, PersonModel>();
+  const models = new Map<string, Pick<PersonModel, "root">>();
   /** Made the first time they turn up, and kept for the next one. */
   const modelOf = ({ kind, slot }: Rider) => {
     const id = `${kind}-${slot}`;
-    const model = models.get(id) ?? makePerson(LOOKS[kind][slot]);
+    const model = models.get(id) ?? (kind === "bag" ? { root: makeBag() } : makePerson(LOOKS[kind][slot]));
     if (!models.has(id)) {
       models.set(id, model);
       root.add(model.root);
@@ -78,7 +89,7 @@ export const makeEscalator = () => {
       person.position.set(rider.x, escalatorHeight(rider.z) + hurry, rider.z);
       // Facing up, except that nobody on the wrong side has noticed anything.
       // The one in the hat is facing the wrong way altogether.
-      if (rider.kind === "stubborn") person.rotation.y = 0;
+      if (rider.kind === "stubborn" || rider.kind === "bag") person.rotation.y = 0;
       else person.rotation.y = rider.kind === "tourist" && rider.side === -1 ? Math.PI * 0.72 : Math.PI;
     }
   };

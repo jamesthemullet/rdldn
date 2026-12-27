@@ -67,6 +67,8 @@ export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing", Effect>> = {
   gravied: SPLAT,
   elonHit: SPLAT,
   told: KERCHING,
+  sorted: KERCHING,
+  bag: { tones: [{ from: 660, seconds: 0.5, loud: 0.2 }, { from: 520, seconds: 0.6, loud: 0.2, after: 0.35 }] },
   tut: { hisses: [{ filter: "highpass", at: 2600, seconds: 0.07, loud: 0.5 }] },
   sold: KERCHING,
   delivered: KERCHING,
