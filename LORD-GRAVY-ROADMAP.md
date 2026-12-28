@@ -193,11 +193,20 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 James finds the walks a bit quiet. These are ideas, not promises: pick one or two for each walk, and leave some quiet stretches so that the busy bits feel busy. None of them should stop him getting where he's going.
 
 **Any walk**
-- [ ] Small things that happen now and then, and never the same one twice running: a dropped roast potato rolling downhill, a pigeon stealing his crown, a marathon coming the other way, a man who needs help with a sofa.
-- [ ] A busker who only knows one song, and changes the words to be about whatever Lord Gravy did last.
+- [ ] Small things that happen now and then, and never the same one twice running: a pigeon stealing his crown, a marathon coming the other way, a man who needs help with a sofa.
+
+**Covent Garden** (when it's built)
+- [ ] A busker who only knows one song, and changes the words to be about whatever Lord Gravy did last. James wants to keep this one for here.
 
 **Hampstead Road**
-- [ ] Roadworks with one man digging and nine watching. Lord Gravy can become the tenth, for £2 a minute, until somebody asks him a question.
+- [x] Roadworks with one man digging and nine watching. Lord Gravy can become the tenth, for £2 a minute, until somebody asks him a question. Once a week. See `roadworks.ts`.
+- [x] The two giant black cats outside the old cigarette factory, whose eyes follow him, and who go for his crown. See `hampstead.ts`.
+- [x] Sofa shops on Tottenham Court Road, with one he can sit on for some energy, once a week.
+- [x] The BT Tower, where he's 37 years late for the revolving restaurant.
+- [x] A runaway roast potato to chase, before a pigeon gets it.
+- [ ] Two old men on a bench, playing Mornington Crescent.
+- [ ] Jeremy Bentham in his glass case, who is a very good listener.
+- [ ] Two people stuck in a doorway with a sofa, who need somebody to shout "PIVOT".
 - [ ] A bus replacement bus replacement service.
 
 **Oxford Street**

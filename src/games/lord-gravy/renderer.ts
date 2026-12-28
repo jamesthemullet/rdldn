@@ -16,6 +16,9 @@ import { danceAt, type Exit, INES, inesPlace } from "./flamenco";
 import type { Shift } from "./glasses";
 import type { Run } from "./gravy-run";
 import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
+import { BT_TOWER, type Walk } from "./hampstead";
+import { makeHampstead } from "./hampstead-models";
+import { HAMPSTEAD_LOOKS } from "./hampstead-people";
 import { EAST_DISTRICTS } from "./kings-cross";
 import { EAST_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
@@ -43,13 +46,15 @@ import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, roomOf, type Visit } from "./visit";
 import { makeStreetLife, type StreetLife } from "./yorkie-models";
 
+/** From down on the pavement, where the BT Tower looks as big as it is. */
+const LOOKING_UP = { from: new THREE.Vector3(72.5, 1.6, 201), at: new THREE.Vector3(BT_TOWER.x + 2, BT_TOWER.height * 0.5, BT_TOWER.z) };
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
 /** All it needs to know about somebody to draw them. */
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -77,7 +82,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -318,6 +323,18 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     canal?.draw(time, calm, isInView);
   };
 
+  /** From 0 to 1, as he tips his head back. */
+  let lookedUp = 0;
+  /** Not built until he's near the way to Soho, which he nearly always is. */
+  let hampstead: ReturnType<typeof makeHampstead> | null = null;
+  const drawHampstead = (walk: Walk, player: Point) => {
+    if (!hampstead && player.x > -60 && player.x < 140 && player.z > -20 && player.z < 270) {
+      hampstead = makeHampstead();
+      street.add(hampstead.root);
+    }
+    hampstead?.draw(walk, player, time, calm, isInView);
+  };
+
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
     for (const { look, x, z } of crowd) {
       if (passersBy[look] || Math.hypot(x - player.x, z - player.z) > BUILD_WITHIN) continue;
@@ -418,7 +435,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     // The mist moves back as the camera does, or zooming out would just show fog.
     fog.near = 34 * Math.max(1, reach);
     fog.far = 62 * Math.max(1, reach);
-    camera.lookAt(centre);
+    const looking = centre.clone();
+    if (street.visible && lookedUp > 0.002) {
+      camera.position.lerp(LOOKING_UP.from, lookedUp);
+      looking.lerp(LOOKING_UP.at, lookedUp);
+    }
+    camera.lookAt(looking);
     renderer.render(scene, camera);
   };
   /** Not built until he takes the job. */
@@ -463,7 +485,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life, walk }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -510,6 +532,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
+      drawHampstead(walk, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {
@@ -539,6 +562,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       const { x, z, moving } = game.player;
       // Low enough down to see both of them over the top of what they're saying.
       const middle = debate ? { x: (HIS_CRATE.x + RIVAL_CRATE.x) / 2, z: HIS_CRATE.z + 5 } : { x, z };
+      lookedUp = calm ? Number(walk.isLookingUp) : THREE.MathUtils.damp(lookedUp, Number(walk.isLookingUp), 3, dt);
       follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
     },
     drawVisit: (visit, dt) => {

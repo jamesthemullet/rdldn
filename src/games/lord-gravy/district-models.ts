@@ -117,7 +117,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
     thing.matrixAutoUpdate = false;
   });
   const dancers = dancer ? [makeLocal({ ...dancer, look: DANCER_LOOKS[dancer.id] })] : [];
-  root.add(...dancers);
+  if (dancers.length > 0) root.add(...dancers);
   const markers = [...signs, ...doors, ...people].map(({ id, x, z }) => makeMarker(id, x, z));
   root.add(...markers);
 

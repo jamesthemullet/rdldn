@@ -414,6 +414,19 @@ test("he can walk out of Camden beside the canal, and run at a wall in King's Cr
   expect(errors).toEqual([]);
 });
 
+test("he gets paid to watch a man dig a hole, on the way to Soho", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: -3.2, z: 100, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Look", exact: true }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Put hands on hips" }).click();
+  await page.getByRole("button", { name: "Take the £2 and go" }).click();
+  await expect(page.getByText("Here’s your £2.")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("he can have a roast in Notting Hill, and comes out where he went in", async ({ page }) => {
   await startWith({ x: -235, z: 233.6, money: 20 })(page);
   await page.goto("/games/lord-gravy");

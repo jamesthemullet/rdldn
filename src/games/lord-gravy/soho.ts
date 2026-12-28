@@ -2,6 +2,7 @@
 // are open, and there is a plain building standing wherever the others will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { DANCERS, type Dancer, talkTo } from "./flamenco";
+import { BT_TOWER, HAMPSTEAD_SIGHTS, HAMPSTEAD_SOLIDS } from "./hampstead";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { ACTS } from "./loud-night";
 import type { Person } from "./people";
@@ -58,6 +59,12 @@ const CORNER_SHOPS: Partial<Building>[] = [
   { sign: "Pret a Mangle", shop: { colour: "#7a2a3a", goods: "sale" } },
   { sign: "Clarks Can’t", shop: { colour: "#2f4a3a", goods: "shoes" } },
 ];
+/** Tottenham Court Road is nothing but these. */
+const SOFA_SHOPS: Partial<Building>[] = [
+  { sign: "Sit Happens", shop: { colour: "#2f7a6a", goods: "sale" } },
+  { sign: "Sofa, So What", shop: { colour: "#7a3a8a", goods: "sale" } },
+  { sign: "Pouffe! It’s Gone", shop: { colour: "#24344f", goods: "sale" } },
+];
 const DOWN_THE_SIDES = [54, 66, 78, 90, 102, 114, 126];
 const hampsteadRoad: District = {
   id: "hampstead-road",
@@ -76,7 +83,7 @@ const hampsteadRoad: District = {
     { x: 12.5, z: 43, w: 10, d: 8, ...TUBE, sign: "Mornington Crescent" },
     { x: -12.5, z: 43, w: 10, d: 8 },
     ...DOWN_THE_SIDES.flatMap((z) => [
-      { x: upper.minX - 5.5, z, w: 10, d: 9 },
+      { x: upper.minX - 5.5, z, w: 10, d: 9, ...(z === 54 ? { wall: "#efe6d0", sign: "The Black Cat Factory" } : {}) },
       { x: upper.maxX + 5.5, z, w: 10, d: 9 },
     ]),
     { x: -12.5, z: 138, w: 10, d: 9 },
@@ -90,12 +97,15 @@ const hampsteadRoad: District = {
     { x: 0, z: 192, w: 12, d: 7.5 },
     // And down to Oxford Street.
     { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: "Warren Street" },
-    ...[163, 175, 187, 199].map((z) => ({ x: 88, z, w: 10, d: 9, ...(z === 199 ? CORNER_SHOPS[1] : {}) })),
-    ...[174, 186, 198].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 198 ? CORNER_SHOPS[0] : {}) })),
+    ...[163, 175, 187, 199].map((z, i) => ({ x: 88, z, w: 10, d: 9, ...[...SOFA_SHOPS, CORNER_SHOPS[1]][i] })),
+    ...[174, 198].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 198 ? CORNER_SHOPS[0] : {}) })),
+    // What the tower stands on. The rest of it is in hampstead-models.ts.
+    { x: BT_TOWER.x, z: BT_TOWER.z, w: 10, d: 9, sign: "BT Tower" },
   ]),
   parks: [],
   trees: [],
   signs: [{ id: "to-soho", x: 4.6, z: 39.5, label: "Which way to Soho", verb: "Read" }],
+  people: HAMPSTEAD_SIGHTS,
 };
 
 const area = AREAS.find(({ id }) => id === "soho");
@@ -189,7 +199,7 @@ const soho: District = {
 export const DISTRICTS = [hampsteadRoad, soho];
 
 /** The buildings along Hampstead Road are off the edge of the map, so only Soho's get in his way. */
-export const SOHO_SOLIDS: Block[] = [...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing, DANCERS["flamenco-soho"], ROOFER].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
+export const SOHO_SOLIDS: Block[] = [...HAMPSTEAD_SOLIDS, ...soho.buildings, SQUARE_HUT, ...[...soho.trees, ...SOHO_TOWN.standing, DANCERS["flamenco-soho"], ROOFER].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 }))];
 export const SOHO_INTERACTABLES = DISTRICTS.flatMap(({ signs }) => signs);
 export const SOHO_DOORS = DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const SOHO_CHARACTERS = DISTRICTS.flatMap(({ people = [] }) => people);
