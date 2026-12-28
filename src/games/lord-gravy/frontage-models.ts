@@ -146,12 +146,50 @@ const makeShopFront = ({ w, d }: Building, { colour, goods }: NonNullable<Buildi
   ];
 };
 
+const DOORS = ["#1f3a5a", "#7a1f2a", "#1f4a3a", "#26262c", "#c9a23a", "#5a7a8a", "#8a4a6a"];
+const WHITE = "#f4f0e6";
+/** White downstairs and brick upstairs, with a front door that has its own colour consultant. */
+const makeTerrace = ({ x, z, w, d, h }: Building): Piece[] => {
+  const front = d / 2;
+  const houses = Math.max(1, Math.round(w / 3.3));
+  const width = w / houses;
+  const sash = (at: number, y: number, wide: number, high: number) => [
+    slab(WHITE, [at, y, front + 0.05], [wide + 0.2, high + 0.2, 0.08]),
+    slab(GLASS, [at, y, front + 0.1], [wide, high, 0.04]),
+    slab(WHITE, [at, y, front + 0.13], [wide, 0.06, 0.03]),
+    slab(WHITE, [at, y, front + 0.13], [0.05, high, 0.03]),
+  ];
+  return [
+    slab(WHITE, [0, 1.2, front + 0.01], [w, 2.4, 0.06]),
+    slab(WHITE, [0, 2.45, front + 0.06], [w, 0.14, 0.14]),
+    slab(WHITE, [0, h - 0.1, front + 0.06], [w, 0.24, 0.16]),
+    ...Array.from({ length: houses }, (_, i) => {
+      const middle = (i + 0.5) * width - w / 2;
+      const door = middle - width / 4;
+      const fanlight = makeMesh(new THREE.CylinderGeometry(0.42, 0.42, 0.06, 12), GLASS, [door, 1.85, front + 0.08], [1, 1, 1]);
+      fanlight.rotation.x = Math.PI / 2;
+      return [
+        fanlight,
+        slab(DOORS[Math.abs(Math.round(x + z) + i * 3) % DOORS.length], [door, 0.95, front + 0.1], [0.84, 1.8, 0.08]),
+        slab("#d8b45f", [door + 0.26, 0.95, front + 0.15], [0.07, 0.07, 0.04]),
+        slab("#d8d3c6", [door, 0.07, front + 0.25], [1.1, 0.14, 0.4]),
+        ...sash(middle + width / 4, 1.35, 0.8, 1.2),
+        ...[-1, 1].flatMap((side) => [...sash(middle + (side * width) / 4, 3.45, 0.7, 1.35), ...sash(middle + (side * width) / 4, 5.15, 0.7, 0.85)]),
+        // The railings, and a rail along the top of them.
+        slab("#1a1a1e", [middle + width / 4, 0.8, front + 0.42], [width / 2 - 0.1, 0.06, 0.05]),
+        ...[0, 1, 2, 3].map((bar) => slab("#1a1a1e", [middle + 0.12 + (bar * (width / 2 - 0.24)) / 3, 0.42, front + 0.42], [0.05, 0.84, 0.05])),
+      ];
+    }).flat(),
+  ];
+};
+
 /** One shape for the whole frontage, or nothing for a building that hasn't got one. */
 export const makeFrontage = (building: Building) => {
-  const { w, d, front, shop } = building;
+  const { w, d, front, shop, isTerrace } = building;
   // Its own, because the front fades out when he walks behind the building.
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   if (shop && !shop.isOnRoof) return merge(makeShopFront(building, shop), material);
+  if (isTerrace) return merge(makeTerrace(building), material);
   if (!front) return null;
   const { trim, accent, features } = front;
   return merge(

@@ -61,7 +61,7 @@ export const PUBS: Pub[] = [
   },
   { id: "old-queens-head", slug: "old-queens-head-angel", roast: { price: 13.5, score: 7.07 }, area: "kings-cross" },
   { id: "islington-town-house", slug: "the-islington-town-house", roast: { price: 14.5, score: 1.6 }, area: "kings-cross" },
-  { id: "baring", slug: "the-baring-islington", roast: { price: 27, score: 8.42 }, area: "kings-cross" },
+  { id: "baring", slug: "the-baring-islington", roast: { price: 27, score: 8.42 }, needs: 90, area: "kings-cross" },
   { id: "tamil-crown", slug: "the-tamil-crown-islington", roast: { price: 32, score: 8.11 }, area: "kings-cross" },
 ];
 

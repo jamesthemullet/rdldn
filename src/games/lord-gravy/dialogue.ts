@@ -1069,10 +1069,10 @@ export const PUB_WORDS: Record<string, PubWords> = {
       },
     ],
     wall: {
-      speaker: "A very long argument",
+      speaker: "A photo of the roast",
       lines: [
-        "“Is it actually a roast dinner?” Somebody’s started a tally. It’s 212 all.",
-        "Lord Gravy votes yes. He votes no. He votes for seconds.",
+        "“Is it actually a roast dinner?” Everybody in here’s too busy eating it to answer.",
+        "Somebody’s put the photo online. It’s had four thousand comments. None of them have been here.",
       ],
     },
     roast: {
@@ -1445,6 +1445,41 @@ export const roastVerdict = (
   reviewSlug,
 });
 
+export const MARROW_EATEN = ["He eats the whole marrow. It tastes of rain. He feels nationalised.", "One marrow down. He’s seized the means of digestion.", "It’s mostly water. So’s he, now."];
+export const CORNCOBYN_ELECTION: Conversation = {
+  speaker: "Jeremy Corncobyn",
+  lines: [
+    "There’s an election on. Six people in the road are singing his name, and most of it’s just “ohhhh”.",
+    "“For the many marrows, comrade, not the few.” Lord Gravy asks where he stands on roast potatoes.",
+    "“Everybody gets the same number.” Lord Gravy’s gone white. He takes a marrow, to steady himself.",
+  ],
+};
+export const CORNCOBYN_AGAIN: Conversation = {
+  speaker: "Jeremy Corncobyn",
+  lines: ["“One marrow each, comrade. That’s the whole point of it. Come back next Sunday, and bring back the bag.”"],
+};
+/** Everybody in the pub loves it. It's only the internet that's upset. The review asks as well, and doesn't really say. */
+export const ROAST_VOTE: Conversation = {
+  speaker: "The internet",
+  lines: [
+    "Everybody in the pub’s licking their plate. Lord Gravy puts a photo online. His phone starts to smoke.",
+    "“WHERE’S THE YORKSHIRE PUDDING???” That’s Keith, in Kettering. He’s typed it with his fists. IS IT A ROAST DINNER?",
+  ],
+};
+export const roastVoted = (isRoast: boolean): Conversation => ({
+  speaker: isRoast ? "It’s a roast dinner" : "It’s not a roast dinner",
+  lines: isRoast
+    ? [
+        "The whole pub cheers. Keith’s started a petition. He’s been sick in a flat cap.",
+        "“MY NAN WOULD BE SPINNING.” His nan’s at the next table. She’s on her second roti, and she’s blocked him.",
+      ]
+    : [
+        "Nobody in the pub minds. They’re all having seconds. The internet’s furious that he ate it anyway.",
+        "“Then what IS it?” says Keith. “Lovely,” says Lord Gravy, and asks for another one. Keith’s thrown his laptop in a pond.",
+      ],
+});
+export const roastRuling = (isRoast: boolean) => (isRoast ? "Ruling: a roast dinner" : "Ruling: not a roast dinner");
+
 /** The mood in the pub, from quietest to rowdiest. */
 const MOODS = [
   "It’s quiet. Everyone is upright and using full sentences.",
@@ -1614,7 +1649,7 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "Twinned with Tuscany, for some of August.",
       "Upper Street’s straight on, with a hundred and forty restaurants and nowhere to buy a light bulb. Essex Road’s off to the right of it, at the top.",
-      "Somebody’s written underneath: “Average house price: DON’T.”",
+      "Somebody’s written underneath: “Average house price: DON’T.” And under that: “FREE MARROWS. Essex Road, by the stripy stall. Ask for Jeremy.”",
     ],
   },
   "tunnel-top": {
@@ -1637,6 +1672,14 @@ export const SIGNS: Record<string, Conversation> = {
       "She’s £125. “This I deemed to be a bargain. Alas, that would mean going two months without a roast dinner to be able to pay for it”",
       "Lord Gravy offers a fiver and half a parsnip. She doesn’t say no.",
       "She doesn’t say anything. It’s going better than most of his dates.",
+    ],
+  },
+  corncobyn: {
+    speaker: "Jeremy Corncobyn",
+    lines: [
+      "He’s outside his house, admiring a drain cover. He says it’s a 1924. He’s gone a bit pink.",
+      "“Gravy, comrade? Is it from a cow? I do a very good one with onions and solidarity.”",
+      "He’s holding out a marrow. It’s the size of a toddler, and it’s free at the point of use.",
     ],
   },
   "to-hackney": {

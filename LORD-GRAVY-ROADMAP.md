@@ -246,14 +246,20 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`. There are cyclists as well, in the next lane, who go in the canal if he gets the ladle in first. See `towpath-cyclists.ts`.
 - [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
-- [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, and the canal where it comes out again. See `islington.ts`.
+- [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, Jeremy Corncobyn and his marrows, and the canal where it comes out again. See `islington.ts`.
 - [x] In January there are more than twice as many joggers and cyclists on the towpath, all with New Year's resolutions.
 - [x] King's Cross St Pancras station, on the Northern, Victoria and Circle lines.
 - [x] A job that only King's Cross has: platform announcer, once a week. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
 
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.
-- [x] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House. The Baring is good enough to hide the second golden potato.
+- [x] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House. The Baring is good enough to hide the second golden potato, and won't let him in until he has a Roast Reputation of 90, which makes him Lord of All Gravies. The internet makes him rule on whether The Tamil Crown's is a roast dinner. Everybody in the pub loves it.
+- [ ] **The Black Gravy.** The Islington Town House scored 1.60, so eating there should set off something dark and evil. The idea, all of it made up and none of it the pub's fault:
+  - [ ] He leaves a bit on the plate. The lights go out, and the gravy gets up.
+  - [ ] It follows him home. Islington goes dark, the street lamps go out one at a time, and black puddles creep after him. The sourdough couples whisper Las Ketchup backwards.
+  - [ ] The ladle goes straight through it. Only the best gravy in London can thin it down, so he has to fetch some from pubs he's already eaten at, in different areas. That makes it the first cross-city mission.
+  - [ ] The showdown is back outside the pub at midnight, with the ladle against a ten-foot gravy monster. Its real weakness is ketchup.
+  - [ ] 🛑 James says whether this is evil enough before it's built.
 - [ ] 🛑 James reads all the new words, and plays it.
 
 ### Chunk 4: Shoreditch and the City (37 pubs)

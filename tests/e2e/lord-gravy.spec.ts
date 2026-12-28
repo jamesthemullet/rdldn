@@ -493,6 +493,39 @@ test("he can walk from King's Cross to Islington, and have the worst roast in Lo
   expect(errors).toEqual([]);
 });
 
+test("he has to rule on whether The Tamil Crown's is a roast dinner, and it goes in his passport", async ({ page }) => {
+  await startWith({ x: 280, z: 88.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£32)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  for (let line = 0; line < 4; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "It is NOT" }).click();
+  await expect(page.getByRole("heading", { name: "It’s not a roast dinner" })).toBeVisible();
+});
+
+test("he gets one marrow a week from Jeremy Corncobyn", async ({ page }) => {
+  await startWith({ x: 337.6, z: 27, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  const talkToHim = () => page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await talkToHim();
+  for (let line = 0; line < 2; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Eat the marrow" }).click();
+  await talkToHim();
+  await expect(page.locator("#talk-line")).toContainText("One marrow each");
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");

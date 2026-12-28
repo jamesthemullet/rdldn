@@ -4,7 +4,7 @@ import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
-import { hasLimeBikes, isHighStreetClosed, isResolutionSeason, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, isHighStreetClosed, isResolutionSeason, isSnapElection, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
   CLOSURE_PLACES,
@@ -55,6 +55,8 @@ import {
   bikeOffer,
   CHIP_NICKED,
   CHIPS_GUARDED,
+  CORNCOBYN_AGAIN,
+  CORNCOBYN_ELECTION,
   caneLady,
   clueFrom,
   comeBackIn,
@@ -126,6 +128,7 @@ import {
   loudWaiting,
   loudWay,
   loudWon,
+  MARROW_EATEN,
   MISHAPS,
   MOTHERS_DAY_TABLE,
   money,
@@ -142,11 +145,13 @@ import {
   punkOffer,
   QUIPS,
   ROAST_ON_ITS_WAY,
+  ROAST_VOTE,
   reputationTitle,
   reputationUp,
   roastEaten,
   roastOffer,
   roastVerdict,
+  roastVoted,
   rooferTalk,
   SECOND_POTATO_FOUND,
   SIGNS,
@@ -383,6 +388,7 @@ const start = () => {
   let visit: Visit | null = null;
   /** The Sunday he last nicked a chip, so that he can't live off them. */
   let chipNickedOn = -1;
+  let marrowEatenOn = -1;
   let hasSignedBook = false;
   let shift: Shift | null = null;
   /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
@@ -599,6 +605,15 @@ const start = () => {
   /** Which roast they do in this room. Somewhere he has gone back to has a different one. */
   const roastIn = (pub: Pub, room: Visit | null): Pick<Pub, "id" | "slug" | "roast"> => (pub.revisit && room?.room === pub.revisit.id ? pub.revisit : pub);
 
+  /** Is it a roast dinner? Somebody has to decide. */
+  const holdVote = (id: string, onDone: () => void) => {
+    const vote = (isRoast: boolean) => () => {
+      game.stamps[id].isRoast = isRoast;
+      talk.open({ ...roastVoted(isRoast), onDone });
+    };
+    talk.open({ ...ROAST_VOTE, choices: [{ label: "It’s a roast dinner", run: vote(true) }, { label: "It is NOT", run: vote(false) }] });
+  };
+
   /** Without a table, he is eating on the street. */
   const eat = (pub: Pub, table: Visit | null) => {
     const { id, slug, roast } = roastIn(pub, table);
@@ -637,7 +652,8 @@ const start = () => {
           ...roastVerdict(id, guess, roast.score, bonus, slug),
           onDone: () => {
             sayQuip("stamped");
-            finish();
+            if (id === "tamil-crown") holdVote(id, finish);
+            else finish();
           },
         });
       },
@@ -1195,6 +1211,21 @@ const start = () => {
     talk.open(anitaImpressed(STRUT_PAY));
   };
 
+  /** One marrow a week, for everybody. */
+  const visitCorncobyn = () => {
+    if (marrowEatenOn === game.sundays) {
+      talk.open(CORNCOBYN_AGAIN);
+      return;
+    }
+    const run = () => {
+      marrowEatenOn = game.sundays;
+      game.energy = Math.min(MAX_ENERGY, game.energy + 1);
+      flash(MARROW_EATEN);
+    };
+    const words = isSnapElection(sundayAfter(previewed ?? game.sundays)) ? CORNCOBYN_ELECTION : SIGNS.corncobyn;
+    talk.open({ ...words, action: { label: "Eat the marrow", run } });
+  };
+
   const interactOutside = (id: string) => {
     // Nobody can hear him.
     if (loud) return;
@@ -1210,7 +1241,7 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn }[id];
     if (lookAt) {
       lookAt();
       return;

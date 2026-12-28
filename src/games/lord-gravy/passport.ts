@@ -1,6 +1,6 @@
 // The Roast Passport: a stamp for every roast he has eaten.
 import { showDate, sundayAfter } from "./calendar";
-import { PASSPORT_EMPTY, PUB_WORDS, passportNeeds, passportNotBefore, passportRank, reputationLine } from "./dialogue";
+import { PASSPORT_EMPTY, PUB_WORDS, passportNeeds, passportNotBefore, passportRank, reputationLine, roastRuling } from "./dialogue";
 import { moveWithArrows } from "./menu-keys";
 import { EVERY_ROAST } from "./pubs";
 import type { Game } from "./sim";
@@ -32,6 +32,7 @@ export const pagesOf = ({ eatenAt, stamps }: Pick<Game, "eatenAt" | "stamps">): 
         ...(stamp ? [showDate(sundayAfter(stamp.sundays))] : []),
         `Real score: ${score.toFixed(2)}`,
         ...(stamp?.guess === undefined ? [] : [`Lord Gravy said: ${stamp.guess.toFixed(1)}`]),
+        ...(stamp?.isRoast === undefined ? [] : [roastRuling(stamp.isRoast)]),
       ],
       isStamped: true,
     };

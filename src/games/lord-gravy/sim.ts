@@ -71,7 +71,8 @@ export type Puddle = Point & {
 export type Tin = Point & { goneFor: number };
 export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "towpathCyclist" | "yorkie" | "canal";
 /** When he ate a roast, and what he scored it. */
-export type Stamp = { sundays: number; guess?: number };
+/** Only The Tamil Crown asks whether it was a roast dinner. */
+export type Stamp = { sundays: number; guess?: number; isRoast?: boolean };
 export type Game = {
   player: Point & {
     /** Radians: 0 faces south (+z), a quarter turn faces east (+x). */
@@ -282,7 +283,7 @@ const parseStamps = (data: unknown): Record<string, Stamp> => {
   if (typeof data !== "object" || data === null) return stamps;
   for (const [id, stamp] of Object.entries(data)) {
     if (!Number.isFinite(stamp?.sundays)) continue;
-    stamps[id] = { sundays: stamp.sundays, ...(Number.isFinite(stamp.guess) ? { guess: stamp.guess } : {}) };
+    stamps[id] = { sundays: stamp.sundays, ...(Number.isFinite(stamp.guess) ? { guess: stamp.guess } : {}), ...(typeof stamp.isRoast === "boolean" ? { isRoast: stamp.isRoast } : {}) };
   }
   return stamps;
 };
