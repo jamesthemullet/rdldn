@@ -23,6 +23,6 @@ describe("onRequest in Playwright test mode", () => {
 		expect(auth?.userId).toBeNull();
 
 		auth?.redirectToSignIn();
-		expect(redirect).toHaveBeenCalledWith("/sign-in");
+		expect(redirect).toHaveBeenCalledWith("/sign-in/");
 	});
 });

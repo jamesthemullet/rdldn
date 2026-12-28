@@ -51,7 +51,7 @@ const {
         <div class="best-container">
           <div class="best-container-details">
             <h2>
-              <a href={`/${post.slug}`}>{post.title}</a>
+              <a href={`/${post.slug}/`}>{post.title}</a>
             </h2>
 
             {post.highlights?.loved && (
@@ -103,7 +103,7 @@ const {
           <ul>
             {highRated.map((roast) => (
               <li>
-                <a href={`/${roast.slug}`}>{roast.name}</a> - {roast?.rating}
+                <a href={`/${roast.slug}/`}>{roast.name}</a> - {roast?.rating}
               </li>
             ))}
           </ul>

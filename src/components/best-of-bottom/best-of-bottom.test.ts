@@ -15,9 +15,9 @@ describe("best-of-bottom component", () => {
   test("links to the other ingredient pages but not the current one", async () => {
     const html = await render(10);
 
-    expect(html).toContain('href="/best-gravy-in-london"');
-    expect(html).toContain('href="/best-roast-beef-in-london"');
-    expect(html).not.toContain('href="/best-roast-lamb-in-london"');
+    expect(html).toContain('href="/best-gravy-in-london/"');
+    expect(html).toContain('href="/best-roast-beef-in-london/"');
+    expect(html).not.toContain('href="/best-roast-lamb-in-london/"');
     expect(html).toContain("Find your next roast:");
     expect(html).toContain("Leave a comment");
   });

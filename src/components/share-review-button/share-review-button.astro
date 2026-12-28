@@ -21,10 +21,10 @@ if (price) {
 if (tubeStation) parts.push(`Tube: ${tubeStation}`);
 if (loved) parts.push(`✅ Loved: ${loved}`);
 if (loathed) parts.push(`❌ Loathed: ${loathed}`);
-parts.push(`rdldn.co.uk/${slug}`);
+parts.push(`rdldn.co.uk/${slug}/`);
 
 const shareText = parts.join(" | ");
-const pageUrl = `https://rdldn.co.uk/${slug}`;
+const pageUrl = `https://rdldn.co.uk/${slug}/`;
 const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 const threadsUrl = `https://www.threads.net/intent/post?text=${encodeURIComponent(shareText)}`;
 const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`;

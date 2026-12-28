@@ -53,8 +53,8 @@ describe("best-posts-list", () => {
 
     const html = await container.renderToString(BestPostsList, { props: { posts } });
 
-    expect(html).toMatch(/1\. <a href="\/roast-1">Roast 1<\/a>/);
-    expect(html).toMatch(/10\. <a href="\/roast-10">Roast 10<\/a>/);
+    expect(html).toMatch(/1\. <a href="\/roast-1\/">Roast 1<\/a>/);
+    expect(html).toMatch(/10\. <a href="\/roast-10\/">Roast 10<\/a>/);
 
     const newsletterAt = html.indexOf("substack-signup--panel");
     const followAt = html.indexOf("Enjoying this? Follow Lord Gravy");

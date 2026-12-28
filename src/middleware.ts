@@ -37,7 +37,7 @@ const clerkHandler = clerkMiddleware((auth, context) => {
 const testAuthHandler: MiddlewareHandler = (context, next) => {
   context.locals.auth = (() => ({
     userId: null,
-    redirectToSignIn: () => context.redirect("/sign-in"),
+    redirectToSignIn: () => context.redirect("/sign-in/"),
   })) as typeof context.locals.auth;
   return next();
 };

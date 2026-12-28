@@ -80,7 +80,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
         districtStats.map((district) => (
           <li>
             The average rating in{" "}
-            <a href={`/boroughs/${toOwnerSlug(district.name)}`}>
+            <a href={`/boroughs/${toOwnerSlug(district.name)}/`}>
               {district.name}
             </a>{" "}
             is {district.average.toFixed(2)} ({district.count} reviews)
@@ -90,7 +90,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
     </ul>
     <p>
       Do note that I am only including boroughs where I've had 3 roast dinners
-      or more. See the <a href="/boroughs">full borough hub</a> for every
+      or more. See the <a href="/boroughs/">full borough hub</a> for every
       borough reviewed.
     </p>
     <Newsletter />

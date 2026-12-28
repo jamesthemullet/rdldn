@@ -91,7 +91,7 @@ test.describe("search page", () => {
         .filter({ hasText: node.title });
       await expect(item.getByRole("link", { name: node.title }).first()).toHaveAttribute(
         "href",
-        `/${node.slug}`
+        `/${node.slug}/`
       );
       await expect(
         item.locator("img")

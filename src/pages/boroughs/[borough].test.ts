@@ -137,10 +137,10 @@ describe("borough detail page", () => {
     expect(html).toContain("Reviews:</strong> 2");
     expect(html).toMatch(/Average rating:<\/strong>\s*8\.00/);
     expect(html).toMatch(/Average price:<\/strong>\s*£25\.00/);
-    expect(html).toContain('href="/hackney-high"');
+    expect(html).toContain('href="/hackney-high/"');
     expect(html).toContain("#1");
     expect(html).toContain("#2");
-    expect(html).toContain('href="/boroughs"');
+    expect(html).toContain('href="/boroughs/"');
   });
 
   test("omits average price when no posts have prices", async () => {

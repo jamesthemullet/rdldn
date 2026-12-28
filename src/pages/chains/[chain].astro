@@ -122,12 +122,12 @@ const averageRating =
               data-rating={post.ratings?.nodes?.[0]?.name || ""}
             >
               <h3>
-                <a href={`/${post.slug}`} rel="noopener noreferrer">
+                <a href={`/${post.slug}/`} rel="noopener noreferrer">
                   <Fragment set:html={sanitizeTitle(post.title)} />
                 </a>
               </h3>
               <a
-                href={`/${post.slug}`}
+                href={`/${post.slug}/`}
                 rel="noopener noreferrer"
                 class="featured-image"
                 aria-hidden="true"

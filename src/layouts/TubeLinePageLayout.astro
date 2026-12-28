@@ -93,7 +93,7 @@ const stationBranches: TubeLineBranch[] = branches ?? [
                       <span class="station-name">{station}</span>
                       {topPost && (
                         <span class="station-post">
-                          <a href={`/${topPost.slug}`}>{topPost.title}</a>
+                          <a href={`/${topPost.slug}/`}>{topPost.title}</a>
                           <span class="station-rating">
                             {topPost?.ratings?.nodes[0].name}
                           </span>
@@ -110,7 +110,7 @@ const stationBranches: TubeLineBranch[] = branches ?? [
     </section>
     <p>
       See how the {lineName} line compares to other lines →{" "}
-      <a href="/which-tube-line-has-the-best-roast-dinners-in-london">
+      <a href="/which-tube-line-has-the-best-roast-dinners-in-london/">
         Which tube line has the best roast dinners?
       </a>
     </p>

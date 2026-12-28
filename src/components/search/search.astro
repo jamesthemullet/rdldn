@@ -28,7 +28,7 @@ const { resultLimit = 4 } = Astro.props;
         <template x-for="post in searchResults" :key="post.slug">
           <li class="heading">
             <h3>
-              <a :href="`/${post.slug}`" x-text="post.title"></a>
+              <a :href="`/${post.slug}/`" x-text="post.title"></a>
             </h3>
 
             <div class="search-result-meta">
@@ -50,7 +50,7 @@ const { resultLimit = 4 } = Astro.props;
             </div>
 
             <a
-              :href="`/${post.slug}`"
+              :href="`/${post.slug}/`"
               rel="noopener noreferrer"
               class="featured-image"
               aria-hidden="true"

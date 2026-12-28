@@ -33,7 +33,7 @@ describe("MyRoastListItem", () => {
     await act(async () => root.render(<MyRoastListItem imgSrc="/test.jpg" />));
     await waitForEffect();
 
-    const links = host.querySelectorAll('a[href="/my-roasts"]');
+    const links = host.querySelectorAll('a[href="/my-roasts/"]');
     expect(links.length).toBeGreaterThan(0);
     expect(links[0].textContent).toContain("My Roast List");
 

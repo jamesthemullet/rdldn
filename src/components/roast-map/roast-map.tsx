@@ -115,7 +115,7 @@ export default function RoastMap({ markers }: Props) {
       })
         .addTo(layer)
         .bindTooltip(markerLabel, { direction: "top", opacity: TOOLTIP_OPACITY })
-        .bindPopup(`<a href="/${slug}">${label}</a> - ${rating}/10`);
+        .bindPopup(`<a href="/${slug}/">${label}</a> - ${rating}/10`);
     });
   }, [filteredMarkers]);
 

@@ -57,8 +57,8 @@ try {
       Welcome to the Roast Dinners London archive! Browse every review by month,
       or discover hidden gems from years past. Use the dropdown to select a
       month and see all posts from that period. If you’re not sure where to
-      start, check out our <a href="/best-roast-lists">Best Roast Lists</a> or <a
-        href="/about">About</a
+      start, check out our <a href="/best-roast-lists/">Best Roast Lists</a> or <a
+        href="/about/">About</a
       > page.
     </p>
     <Dropdown
@@ -79,12 +79,12 @@ try {
           {posts.map((post: Post) => (
             <li class="heading">
               <h3>
-                <a href={`/${post?.slug}`} rel="noopener noreferrer">
+                <a href={`/${post?.slug}/`} rel="noopener noreferrer">
                   <Fragment set:html={sanitizeTitle(post?.title)} />
                 </a>
               </h3>
               <a
-                href={`/${post?.slug}`}
+                href={`/${post?.slug}/`}
                 rel="noopener noreferrer"
                 class="featured-image"
                 aria-hidden="true"
@@ -109,7 +109,7 @@ try {
           <p>No posts found for the selected date.</p>
           <p>
             Try another month, or explore our{" "}
-            <a href="/best-roast-lists">Best Roast Lists</a> for top
+            <a href="/best-roast-lists/">Best Roast Lists</a> for top
             recommendations.
           </p>
         </div>

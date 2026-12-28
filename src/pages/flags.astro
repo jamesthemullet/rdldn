@@ -14,7 +14,7 @@ if (Astro.request.method === "POST") {
       httpOnly: false,
     });
   }
-  return Astro.redirect("/flags");
+  return Astro.redirect("/flags/");
 }
 
 const flags = FLAG_KEYS.map((key) => ({

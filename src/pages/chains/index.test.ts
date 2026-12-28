@@ -67,7 +67,7 @@ describe("chains index page", () => {
     expect(html).toContain("Chains</h2>");
     expect(html).toContain("Select Chain:");
     expect(html).toContain('id="chain-select"');
-    expect(html).toContain('onchange="if (this.value) window.location.href = `/chains/${this.value}`"');
+    expect(html).toContain('onchange="if (this.value) window.location.href = `/chains/${this.value}/`"');
     expect(html).toContain('value="alpha-and-co"');
     expect(html).toContain('value="zeta-chain"');
     expect(html).not.toContain('value="beta-group"');

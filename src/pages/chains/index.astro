@@ -64,7 +64,7 @@ const chainOptions = sortedChains.map((chain) => ({
       options={chainOptions}
       defaultOptionLabel="Choose a chain"
       maxOptionLabelLength={24}
-      onChange="if (this.value) window.location.href = `/chains/${this.value}`"
+      onChange="if (this.value) window.location.href = `/chains/${this.value}/`"
     />
   </div>
 </BaseLayout>

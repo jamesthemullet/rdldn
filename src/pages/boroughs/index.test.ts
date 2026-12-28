@@ -70,10 +70,10 @@ describe("boroughs hub page", () => {
     const html = await container.renderToString(Page, {});
 
     expect(html).toContain("Best Roast Dinners by Borough");
-    expect(html).toContain('href="/boroughs/hackney"');
+    expect(html).toContain('href="/boroughs/hackney/"');
     expect(html).toMatch(/Hackney[\s\S]*?2[\s\S]*?7\.00[\s\S]*?£25\.00/);
     expect(html).toContain("Solo Borough");
-    expect(html).not.toContain('href="/boroughs/solo-borough"');
+    expect(html).not.toContain('href="/boroughs/solo-borough/"');
     expect(html).not.toMatch(/data-name="N\/A"/i);
   });
 
