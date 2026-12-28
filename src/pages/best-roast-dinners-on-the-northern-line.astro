@@ -1,0 +1,113 @@
+---
+import TubeLinePageLayout from "../layouts/TubeLinePageLayout.astro";
+import { getTubeLineRoastPosts } from "../lib/getTubeLineRoastPosts";
+import { organiseComments } from "../lib/utils";
+
+export const prerender = true;
+
+import { getSinglePageData } from "../lib/getSinglePageData";
+
+const variables = { id: "12933" };
+const singlePage = await getSinglePageData({ variables });
+
+// Names must match the station names in WordPress exactly (e.g. "Golder's Green").
+// Each station is listed once, so a review never appears under two branches.
+const northernLineBranches = [
+  {
+    name: "High Barnet Branch",
+    stations: [
+      "High Barnet",
+      "Totteridge & Whetstone",
+      "Woodside Park",
+      "West Finchley",
+      "Mill Hill East",
+      "Finchley Central",
+      "East Finchley",
+      "Highgate",
+      "Archway",
+      "Tufnell Park",
+      "Kentish Town",
+    ],
+  },
+  {
+    name: "Edgware Branch",
+    stations: [
+      "Edgware",
+      "Burnt Oak",
+      "Colindale",
+      "Hendon Central",
+      "Brent Cross",
+      "Golder's Green",
+      "Hampstead",
+      "Belsize Park",
+      "Chalk Farm",
+      "Camden Town",
+    ],
+  },
+  {
+    name: "Charing Cross Branch",
+    stations: [
+      "Mornington Crescent",
+      "Euston",
+      "Warren Street",
+      "Goodge Street",
+      "Tottenham Court Road",
+      "Leicester Square",
+      "Charing Cross",
+      "Embankment",
+      "Waterloo",
+    ],
+  },
+  {
+    name: "Bank Branch",
+    stations: [
+      "King's Cross",
+      "Angel",
+      "Old Street",
+      "Moorgate",
+      "Bank",
+      "London Bridge",
+      "Borough",
+      "Elephant & Castle",
+    ],
+  },
+  {
+    name: "Morden Branch",
+    stations: [
+      "Kennington",
+      "Oval",
+      "Stockwell",
+      "Clapham North",
+      "Clapham Common",
+      "Clapham South",
+      "Balham",
+      "Tooting Bec",
+      "Tooting Broadway",
+      "Colliers Wood",
+      "South Wimbledon",
+      "Morden",
+    ],
+  },
+  {
+    name: "Battersea Branch",
+    stations: ["Nine Elms", "Battersea Power Station"],
+  },
+];
+
+const northernLineStations = northernLineBranches.flatMap(
+  (branch) => branch.stations
+);
+
+const roastPosts = await getTubeLineRoastPosts(northernLineStations);
+
+const threadedComments = organiseComments(singlePage.comments.nodes);
+---
+
+<TubeLinePageLayout
+  singlePage={singlePage}
+  lineName="Northern"
+  headingClass="northern"
+  branches={northernLineBranches}
+  roastPosts={roastPosts}
+  threadedComments={threadedComments}
+/>

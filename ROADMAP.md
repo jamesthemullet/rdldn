@@ -130,10 +130,9 @@ Clapham and Balham), the District line (Fulham, Putney, Richmond) or the Overgro
 Dalston, Peckham). Each one is a copy of an existing line page with a new station list. The intro
 copy comes from WordPress, in Lord Gravy's voice.
 
-> **Blocked by** [#773](https://github.com/jamesthemullet/rdldn/issues/773): each line needs a
-> WordPress page (intro, featured image, SEO description) and its page ID.
+The WordPress pages exist: Northern `12933`, District `12935`, Overground `12937`.
 
-- [ ] `best-roast-dinners-on-the-northern-line.astro` + test.
+- [x] `best-roast-dinners-on-the-northern-line.astro` + test.
 - [ ] `best-roast-dinners-on-the-district-line.astro` + test.
 - [ ] `best-roast-dinners-on-the-overground.astro` + test (station list may need a decision on which Overground branches to include).
 
