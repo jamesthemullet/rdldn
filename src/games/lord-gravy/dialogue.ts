@@ -3322,6 +3322,7 @@ export const QUIPS = {
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
   bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],
+  chant: ["“FOR THE MANY, NOT THE PEAS!”", "“OHHH, JEREMY CORNCOBYN!”", "“OHHH, JEREMY…” Somebody’s come in early.", "PARP. PARP. “OHHH, JEREMY CORNCOBYN!”", "“WHAT DO WE WANT?” “MARROWS!” “WHEN DO WE WANT THEM?” “AUGUST!”"],
   resolution: ["“NEW YEAR, NEW ME! MOVE!”", "“DAY THREE! I’ve never felt so SICK!”", "“I’ve got an APP! It says you’re in the WAY!”", "“COUCH TO 5K! I want the COUCH!”", "“Can’t stop! If I stop, I’ll STOP!”"],
   towpathHit: ["“This is a CYCLE SUPERHIGHWAY!”", "“You’ve ruined my SEGMENT!”", "“I DINGED! What more do you WANT?”", "“These shorts cost two hundred POUNDS!”"],
   sunk: ["SPLASH! He’s still pedalling.", "SPLASH! “My PADDED SHORTS! They’re FILLING UP!”", "In he goes. A duck’s got his helmet.", "SPLOSH! Ding. Ding. Blub."],

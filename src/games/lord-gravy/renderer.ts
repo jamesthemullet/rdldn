@@ -35,6 +35,8 @@ import { isBoardedUp, PUBS } from "./pubs";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { makeTrain } from "./railway-models";
+import { TEENAGERS } from "./rally";
+import { makeRally } from "./rally-models";
 import { BAR, ROOM } from "./room";
 import { distanceFor, sharpness } from "./screen-size";
 import type { Season } from "./seasons";
@@ -99,6 +101,8 @@ export type Renderer = {
   setBikes: (haveArrived: boolean) => void;
   /** Whether the High Street is closed to traffic. */
   setClosure: (isClosed: boolean) => void;
+  /** Whether there's an election on. */
+  setRally: (isOn: boolean) => void;
   jumpToPlayer: () => void;
   setZoom: (zoom: number) => void;
   /** Looks around, by a distance in screen pixels. He gets the view back when he walks. */
@@ -318,6 +322,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       buildings.push(...model.buildings);
       markers.push(...model.markers);
     }
+  };
+
+  let hasRally = false;
+  let rally: ReturnType<typeof makeRally> | null = null;
+  /** Not built unless there's an election, and he goes to look. */
+  const drawRally = () => {
+    const isAbout = hasRally && isInView(TEENAGERS[0]);
+    if (isAbout && !rally) {
+      rally = makeRally();
+      street.add(rally.root);
+    }
+    if (!rally) return;
+    rally.root.visible = isAbout;
+    if (isAbout) rally.draw(time, calm);
   };
 
   /** Not built until he is on his way there. */
@@ -545,6 +563,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
+      drawRally();
       drawHampstead(walk, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
@@ -684,6 +703,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       setLight();
       snow.visible = season === "snow" && !calm;
       for (const nose of sunburns) nose.visible = season === "summer";
+    },
+    setRally: (isOn) => {
+      hasRally = isOn;
     },
     setClosure: (isClosed) => {
       closure.root.visible = isClosed;

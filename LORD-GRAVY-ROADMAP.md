@@ -246,7 +246,7 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`. There are cyclists as well, in the next lane, who go in the canal if he gets the ladle in first. See `towpath-cyclists.ts`.
 - [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
-- [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, Jeremy Corncobyn and his marrows, and the canal where it comes out again. See `islington.ts`.
+- [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, Jeremy Corncobyn and his marrows (with a rally outside for the June 2017 election, see `rally.ts`), and the canal where it comes out again. See `islington.ts`.
 - [x] In January there are more than twice as many joggers and cyclists on the towpath, all with New Year's resolutions.
 - [x] King's Cross St Pancras station, on the Northern, Victoria and Circle lines.
 - [x] A job that only King's Cross has: platform announcer, once a week. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
@@ -279,6 +279,16 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 
 ### Events the first release can reach
 Christmas 2016 and the snap election (June 2017). The date only depends on how many roasts he has eaten, so about 45 of them reach the end of 2017, wherever he has been.
+
+#### More for the 2017 election
+Built so far: the rally outside Jeremy Corncobyn's house, from 7 May to 18 June 2017. In build order, funniest first:
+
+- [ ] **The Gravybot.** Theresa Mayonnaise turns up outside pubs in Notting Hill, Soho and Camden with a lectern and a very small crowd, all of them holding the same sign. Whatever he asks her, the answer is “strong and stable gravy”. Ask three times and she needs turning off and on again. She'll only admit to one naughty thing: running through a field of peas.
+- [ ] **The recount in Notting Hill.** Labour really did win Kensington by 20 votes, after three counts. On the Sunday after the vote, nobody can agree how many roast potatoes are in a bowl, and he has to count them while people keep eating them. A quick job, paid by how close he gets.
+- [ ] **Posters in windows.** Nearly every window in Islington, Camden and King's Cross is for Corncobyn. Notting Hill is split down the middle of the street. One house in Islington has a tiny blue poster, very low down, and whispers.
+- [ ] **Dogs at polling stations.** A queue of dogs outside a church hall, all waiting to vote. The guide dog's the only one with ID.
+- [ ] **The canvassers.** They follow him with clipboards, asking if they can count on his vote. He's a lord, so he hasn't got one. They ask again.
+- [ ] **The Sunday after.** Nobody's won and everybody's celebrating, apart from the woman who called it. Corncobyn's crowd are still singing. Lord Gravy's asked to prop up the government for a billion pounds, and asks for it in gravy.
 
 ## Public release
 
@@ -314,6 +324,28 @@ Dated events to use along the way:
 | 2023 | The Coronation |
 | Summer 2024 | Football's coming home. It isn't. |
 | Summer 2025 | The Lionesses do it again |
+
+### Elections
+Every one that falls inside the game, and he can see all of them if he eats enough. Each needs one thing to look at and one thing to do, built with the expansion that reaches it.
+
+**London's a leftie city, and the map should show it.** Inner London is red, and getting greener: Camden, Islington, King's Cross, Hackney and most of the south-east. The blue bits are out west and south-west, and round the edge. So posters, crowds and what people mutter change as he walks, and a Tory in Hackney gets the look he gives a boiled carrot.
+
+| When | What | Idea |
+|---|---|---|
+| May 2018 | Council elections | Nobody knows it's on. One man does, and he won't stop talking about bins. |
+| May 2019 | European elections, which weren't meant to happen | Everybody votes for whoever they're least cross with. Milkshakes are being kept away from politicians, so he can't have one either. |
+| December 2019 | General election | In the dark, the rain and the Santa hats. Boris Yorkshire Pudding is hiding in a pub fridge. London votes one way and the country the other, so everybody in Islington is face down in their gravy. Notting Hill turns blue again. |
+| May 2021 | Mayor, a year late | Twenty candidates and a very long ballot paper. A man with a bin on his head has the only sensible policy on the price of croissants. |
+| May 2022 | Council elections | Westminster and Wandsworth turn red for the first time in decades. Somebody in Mayfair has fainted on a butler. |
+| Autumn 2022 | Not an election, which is the joke | Three prime ministers in two months, and the lettuce. He's served by a different one each Sunday. |
+| May 2024 | Mayor again | Binman's back. Croissants have gone up. People in outer London are chasing a camera on a pole. |
+| July 2024 | General election | Called in the pouring rain, with a song drowning him out. **Corncobyn stands on his own against his old party, and wins Islington**, so the rally comes back with the same eleven teenagers. They're 25 now, and their knees hurt. |
+| May 2026 | Council elections | The Greens take three councils, Labour loses about half of its own, and Westminster goes back to blue. Hipsters are unbearable about it. Check which three before writing it. |
+
+- Everybody gets it, whoever they vote for. The jokes are about politicians and what people are like at elections, never about who somebody is or where they're from.
+- [ ] 🛑 James decides whether politicians have silly names, as Corncobyn and Donald Grump do, or their real ones. The names above are only suggestions until then.
+- Nothing about any election is made harder or easier by how the player votes, and the game never asks.
+- [ ] 🛑 James picks which of these are worth building.
 
 - [ ] The swan with a criminal record, once there's a stretch of river in south-west London. It guards the towpath, and can only be paid off in Yorkshire pudding. Moved here from Hyde Park.
 

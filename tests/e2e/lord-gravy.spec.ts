@@ -526,6 +526,17 @@ test("he gets one marrow a week from Jeremy Corncobyn", async ({ page }) => {
   await expect(page.locator("#talk-line")).toContainText("You’ve had yours");
 });
 
+test("there's a rally outside Jeremy Corncobyn's house for the 2017 election", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 337.6, z: 27, money: 5 })(page);
+  await page.goto("/games/lord-gravy?date=2017-05-14");
+  await expect(page.getByText(/JEREMY|MARROWS|NOT THE PEAS/).first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Talk", exact: true }).click();
+  await expect(page.locator("#talk-line")).toContainText("eleven teenagers");
+  expect(errors).toEqual([]);
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");

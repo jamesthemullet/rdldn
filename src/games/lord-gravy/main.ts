@@ -217,6 +217,7 @@ import {
   stepQuest,
   toQuestSave,
 } from "./quest";
+import { RALLY_PLACES, type Rally, stepRally } from "./rally";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
 import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
@@ -366,6 +367,7 @@ const start = () => {
   const essexRoad = createAcross(Math.random, ESSEX_ROAD);
   const eastStanders = [...createStanders(YORK_WAY), ...createStanders(UPPER_STREET)];
   const eastTraffic = createAllTraffic(WORLD, Math.random, EAST_ROADS);
+  const rally: Rally = { quietFor: 0 };
   let isJanuary = false;
   let joggers = createJoggers(joggersOut(isJanuary));
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
@@ -1608,8 +1610,9 @@ const start = () => {
   };
   let hasBikes: boolean | null = null;
   let isClosed: boolean | null = null;
+  let hasElection: boolean | null = null;
   const fillStreets = () => {
-    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : []), ...(isClosed ? [CLOSURE_PLACES] : [])];
+    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : []), ...(isClosed ? [CLOSURE_PLACES] : []), ...(hasElection ? [RALLY_PLACES] : [])];
     world = {
       ...WORLD,
       solids: [...WORLD.solids, ...extras.flatMap(({ solids }) => solids)],
@@ -1619,7 +1622,9 @@ const start = () => {
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
-    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today) || isClosed !== isHighStreetClosed(today)) {
+    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today) || isClosed !== isHighStreetClosed(today) || hasElection !== isSnapElection(today)) {
+      hasElection = isSnapElection(today);
+      renderer.setRally(hasElection);
       hasBikes = hasLimeBikes(today);
       holdEvent(eventOn(today));
       renderer.setBikes(hasBikes);
@@ -1778,6 +1783,7 @@ const start = () => {
         if (x > ISLINGTON_WAKES) {
           stepCrowd(upperStreet, game, STEP_SECONDS);
           stepAcross(essexRoad, game, STEP_SECONDS);
+          if (hasElection && !visit && !talk.isOpen() && stepRally(rally, game.player, STEP_SECONDS)) sayQuip("chant");
         }
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }

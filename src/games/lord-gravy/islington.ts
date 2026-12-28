@@ -20,8 +20,9 @@ export const TUNNEL_EXIT = { x: 316, z: 47, w: 8, d: 9 };
 /** For sale. She's in his review of The Old Queen's Head. */
 const MANNEQUIN: Interactable = { id: "mannequin", x: 290, z: 45.6, label: "A mannequin", verb: "Haggle" };
 /** Outside his own front door, on Essex Road. */
-const CORNCOBYN: Interactable = { id: "corncobyn", x: 337.6, z: 25.4, label: "Jeremy Corncobyn", verb: "Talk" };
-const CORNCOBYN_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#b8a684", "#5a5046", { beard: true, old: true, headwear: { style: "cap", colour: "#24344f" } });
+export const CORNCOBYN: Interactable = { id: "corncobyn", x: 337.6, z: 25.4, label: "Jeremy Corncobyn", verb: "Talk" };
+// No cap. From up here its peak hides his face, and he looks as if he has his back to everybody.
+const CORNCOBYN_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#b8a684", "#5a5046", { beard: true });
 const MANNEQUIN_LOOK: Person = passerBy("#efe4d6", ["bald", HAIR.black], "#b8a0c8", "#b8a0c8", { skirt: "long", height: 1.04, build: 0.86 });
 const STALLS: Block[] = [279, 284.5, 295.5, 301].map((x) => ({ x, z: 45.6, w: 1.4, d: 2.2 }));
 
