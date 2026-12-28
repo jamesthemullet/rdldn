@@ -1,12 +1,17 @@
 // Facts from the reviews: price paid, score out of 10 and where to read it.
+import { sundayAfter } from "./calendar";
+
 export type Roast = { price: number; score: number };
+/** A second review, for anywhere he can go back to once it's that year. It has its own room, stamp and score. */
+export type Revisit = { id: string; slug: string; roast: Roast; year: number };
 export type Pub = {
   id: string;
   slug: string;
   roast?: Roast;
   /** Ordered and eaten on the street, so there is no inside. */
   isStall?: boolean;
-  /** Gone in real life. It serves him once, and is boarded up and haunted after that. */
+  revisit?: Revisit;
+  /** Gone in real life. Once he has had every roast it did, it's boarded up and haunted. */
   hasClosed?: boolean;
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
@@ -46,11 +51,27 @@ export const PUBS: Pub[] = [
   { id: "rotunda", slug: "rotunda-kings-cross", roast: { price: 20, score: 8.25 }, area: "kings-cross" },
   { id: "harrison", slug: "harrison-kings-cross", roast: { price: 13.95, score: 7.99 }, area: "kings-cross" },
   { id: "drake-and-morgan", slug: "drake-morgan-kings-cross", roast: { price: 20, score: 3.82 }, area: "kings-cross" },
-  // He went back in 2025, when it got 3.90: see bar-block-kings-cross-2025-re-visit.
-  { id: "bar-and-block", slug: "bar-block-kings-cross", roast: { price: 13.5, score: 8.34 }, hasClosed: true, area: "kings-cross" },
+  {
+    id: "bar-and-block",
+    slug: "bar-block-kings-cross",
+    roast: { price: 13.5, score: 8.34 },
+    revisit: { id: "bar-and-block-2025", slug: "bar-block-kings-cross-2025-re-visit", roast: { price: 17.5, score: 3.9 }, year: 2025 },
+    hasClosed: true,
+    area: "kings-cross",
+  },
 ];
 
-export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);
+/** Everything he can get a stamp for. */
+export const EVERY_ROAST: { id: string; slug: string; roast: Roast; needs?: number; year?: number }[] = PUBS.flatMap(({ id, slug, roast, needs, revisit }) => [
+  ...(roast ? [{ id, slug, roast, needs }] : []),
+  ...(revisit ? [revisit] : []),
+]);
+
+/** Whether it's time to go back somewhere that he has already been. */
+export const canRevisit = ({ id, revisit }: Pub, { eatenAt, sundays }: { eatenAt: string[]; sundays: number }) =>
+  revisit !== undefined && eatenAt.includes(id) && !eatenAt.includes(revisit.id) && sundayAfter(sundays).getUTCFullYear() >= revisit.year;
+
+export const isBoardedUp = ({ id, hasClosed, revisit }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(revisit?.id ?? id);
 
 /** Only highly rated pubs with a roast can hide the first golden potato, and never one that has closed. It's always in Camden. */
 export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed, area }) => (roast && roast.score >= 7 && !hasClosed && !area ? [id] : []));

@@ -43,7 +43,7 @@ import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
-import { DINNER_TABLE, roomOf, type Visit } from "./visit";
+import { DINNER_TABLE, type Visit } from "./visit";
 import { makeStreetLife, type StreetLife } from "./yorkie-models";
 
 /** From down on the pavement, where the BT Tower looks as big as it is. */
@@ -574,7 +574,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;
       for (const glass of pub.empties.flat()) glass.visible = false;
-      const { people, roast, extra } = pub.dress(roomOf(visit));
+      const { people, roast, extra } = pub.dress(visit.room);
       extra.visible = true;
       const isParty = visit.partyFor > 0;
       pub.disco.root.visible = isParty;

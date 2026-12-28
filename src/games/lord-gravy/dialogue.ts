@@ -987,7 +987,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
       speaker: "A review from the future",
       lines: [
         "It’s dated 2025. “this rail replacement bus of a roast dinner turned up”",
-        "“the pigs in blankets were actually excellent.” So there’s that. It got 3.90.",
+        "“the pigs in blankets were actually excellent.” So there’s that.",
         "Lord Gravy asks for his roast now, please. NOW now.",
       ],
     },
@@ -1008,11 +1008,54 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  "bar-and-block-2025": {
+    name: "Bar & Block, again",
+    people: [
+      {
+        speaker: "The only other customer",
+        lines: [
+          "“It was quiet inside, with just one other table occupied”",
+          "They wave. Lord Gravy waves. Now they’ve got to do Christmas together.",
+        ],
+      },
+      {
+        speaker: "Somebody who came back for the air conditioning",
+        lines: [
+          "“they had excellent air conditioning on a really hot day”",
+          "It’s off. They’ve brought it flowers. “It said it would wait for me,” they whisper.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A painting of two cows",
+      lines: [
+        "“Would you like to see a cow sniffing the arse of another cow?”",
+        "Lord Gravy would, as it happens. He steps back, to take in the brushwork.",
+        "“Yeah, that’s kind of how I feel about this roast dinner”",
+      ],
+    },
+    roast: {
+      plate: [
+        "“If you told me that I’d been served some Linda McCartney chicken substitute trash, I would believe you.” That’s the chicken. Allegedly.",
+        "“soft yet had absolutely zero flavour.” That’s the carrots, but it’s also what Anita calls him.",
+        "“The cabbage was as miserable as it looks” He gives it a little pat. It squelches.",
+        "“The two pigs in blankets were even quite excellent” He moves them to the far side of the plate, so they don’t catch anything.",
+      ],
+      verdict: "“It really was that bad.”",
+    },
+    extra: {
+      speaker: "A wet knife",
+      lines: [
+        "“I’d dry the knife, again, and then a minute or so later my right hand would become damp again.”",
+        "Lord Gravy dries it on his cape. It’s wet. He dries it on his beard. It’s wet. He looks up. It’s dark outside.",
+      ],
+    },
+  },
 };
 
 /** Where he can go for cash, which depends on how far he's wandered. */
 const whereToEarn = (id: string, canDoEscalator: boolean) => {
-  const area = PUBS.find((pub) => pub.id === id)?.area;
+  const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
   // Until its station opens.
   if (area === "kings-cross") return "He needs cash. There’s no work round here, only candles. Back along the canal, The Enterprise in Camden pays him to collect glasses.";
@@ -1189,6 +1232,15 @@ export const alreadyEaten = (id: string): Conversation => ({
   lines: [
     "Lord Gravy has already had this roast, and he never has the same roast twice. It’s his only principle.",
     "There are other pubs. That’s the best thing about London.",
+  ],
+});
+
+/** For anywhere that he really did go back to, before it's time to. */
+export const comeBackIn = (id: string, year: number): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    "Lord Gravy has already had this roast, and he never has the same roast twice. It’s his only principle.",
+    `But there’s a table in the book for ${year}, under GRAVY. It’s in his handwriting. He hasn’t written it yet.`,
   ],
 });
 
@@ -1916,6 +1968,7 @@ const TITLES: [number, string][] = [
 export const reputationTitle = (reputation: number) => TITLES.find(([from]) => reputation >= from)?.[1] ?? "Nobody, With a Ladle";
 export const reputationLine = (reputation: number) => `Roast Reputation: ${reputation} (${reputationTitle(reputation)})`;
 export const reputationUp = (reputation: number) => `Lord Gravy is now known as: ${reputationTitle(reputation)}`;
+export const passportNotBefore = (year: number) => `Not until ${year}`;
 export const passportNeeds = (needs: number) => `Needs a Roast Reputation of ${needs}`;
 
 const NEVER_HEARD = [

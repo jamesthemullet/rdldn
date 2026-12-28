@@ -270,6 +270,10 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.pale, hair: { style: "short", colour: HAIR.ginger }, top: "#8ad0e0", bottom: "#c8b890", build: 1.2, drink: "pint" },
     { skin: SKIN.brown, hair: { style: "braids", colour: HAIR.black }, top: "#e0702f", bottom: DENIM, aid: "stick" },
   ],
+  "bar-and-block-2025": [
+    { skin: SKIN.light, hair: { style: "bald", colour: HAIR.grey }, top: "#5a6a5a", bottom: "#4a3a2a", old: true, glasses: true, drink: "pint" },
+    { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#8ad0e0", bottom: BLACK, build: 1.1, holds: "fan" },
+  ],
   "york-albany-squat": [
     { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
@@ -449,6 +453,7 @@ export const BAR_STAFF: Record<string, Person> = {
   harrison: { skin: SKIN.pale, hair: { style: "short", colour: HAIR.black }, top: "#1f3a30", bottom: DENIM, beard: true },
   "drake-and-morgan": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK, glasses: true },
   "bar-and-block": { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#7a2420", bottom: BLACK },
+  "bar-and-block-2025": { skin: SKIN.olive, hair: { style: "short", colour: HAIR.brown }, top: "#7a2420", bottom: BLACK, glasses: true },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 

@@ -52,6 +52,7 @@ import {
   CHIPS_GUARDED,
   caneLady,
   clueFrom,
+  comeBackIn,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -188,7 +189,7 @@ import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
-import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
+import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
   ELON_HITS_NEEDED,
@@ -235,7 +236,7 @@ import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
-import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
+import { SQUAT, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 import { createYorkies, ROOFER, sellTiles, stepYorkies, tilesWanted, type YorkieEvent } from "./yorkies";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -551,8 +552,12 @@ const start = () => {
     talk.open({ ...ALARM, onDone: reachSunday, action: { label: "Grab the phone", run: grabPhone } });
   };
 
+  /** Which roast they do in this room. Somewhere he has gone back to has a different one. */
+  const roastIn = (pub: Pub, room: Visit | null): Pick<Pub, "id" | "slug" | "roast"> => (pub.revisit && room?.room === pub.revisit.id ? pub.revisit : pub);
+
   /** Without a table, he is eating on the street. */
-  const eat = ({ id, slug, roast }: Pub, table: Visit | null) => {
+  const eat = (pub: Pub, table: Visit | null) => {
+    const { id, slug, roast } = roastIn(pub, table);
     if (!roast) return;
     if (table) table.hasOrdered = false;
     if (id === "guanabana") game.fieryFor = FIERY_SECONDS;
@@ -638,7 +643,8 @@ const start = () => {
   const missing = (id: string) => tablesToday(game).flatMap((table) => (table === id ? [] : [willMissTable(table, noShowFee(table))]));
 
   const goToBar = (pub: Pub, room: Visit) => {
-    const { id, slug, roast, needs = 0 } = pub;
+    const { id, needs = 0, revisit } = pub;
+    const { id: roastId, slug, roast } = roastIn(pub, room);
     if (!roast) {
       talk.open({
         ...jobOffer(game.shiftsWorked, PAY_PER_GLASS),
@@ -660,8 +666,9 @@ const start = () => {
       talk.open(ALREADY_ORDERED);
       return;
     }
-    if (hasHadRoast(quest, game.eatenAt, id)) {
-      talk.open({ ...alreadyEaten(id), reviewSlug: slug });
+    if (hasHadRoast(quest, game.eatenAt, roastId)) {
+      const isTooSoon = revisit && roastId === id && !canRevisit(pub, game);
+      talk.open({ ...(isTooSoon ? comeBackIn(id, revisit.year) : alreadyEaten(roastId)), reviewSlug: slug });
       return;
     }
     const reputation = reputationOf(game, quest);
@@ -682,12 +689,12 @@ const start = () => {
       talk.open(mothersDayFull(tableAt));
       return;
     }
-    const offer = roastOffer(id, roast.price, game.money, canWorkEscalator(game));
+    const offer = roastOffer(roastId, roast.price, game.money, canWorkEscalator(game));
     talk.open({
       ...offer,
       lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
       // The review gives the score away, so it is only linked once he has eaten there.
-      reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
+      reviewSlug: game.eatenAt.includes(roastId) ? slug : undefined,
       action:
         game.money >= roast.price
           ? {
@@ -1274,10 +1281,10 @@ const start = () => {
       sayQuip("noPubsWithGravy");
       return;
     }
-    const enter = (isSquat: boolean) => {
+    const enter = (roomId: string) => {
       // Dumped outside, blocking the door.
       game.bikeFor = 0;
-      visit = startVisit(id, isSquat);
+      visit = startVisit(id, roomId);
       controls.release();
       renderer.jumpToPlayer();
       return visit;
@@ -1285,10 +1292,10 @@ const start = () => {
     if (isBoardedUp(pub, game.eatenAt)) {
       const ghost = HAUNTINGS[id];
       if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
-      else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
+      else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(SQUAT) } });
       return;
     }
-    const room = enter(false);
+    const room = enter(pub.revisit && canRevisit(pub, game) ? pub.revisit.id : id);
     // Where there's no roast there's a job, so offer it straight away.
     if (!pub.roast) goToBar(pub, room);
   };
@@ -1314,13 +1321,13 @@ const start = () => {
     }
     const pub = pubNow();
     if (!pub) return;
-    const { people, wall } = PUB_WORDS[roomOf(room)];
-    if (event.id === "bar" && room.isSquat) dealWithSquatters();
+    const { people, wall } = PUB_WORDS[room.room];
+    if (event.id === "bar" && room.room === SQUAT) dealWithSquatters();
     else if (event.id === "bar") goToBar(pub, room);
     else if (event.id === "dinner") eat(pub, room);
     else if (event.id === "wall") {
       if (wall) talk.open(wall);
-    } else if (event.id === "extra") lookAtExtra(roomOf(room));
+    } else if (event.id === "extra") lookAtExtra(room.room);
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 

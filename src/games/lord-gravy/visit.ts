@@ -48,6 +48,7 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   harrison: { label: "A microwave", verb: "Press" },
   "drake-and-morgan": { label: "A blanket", verb: "Snuggle" },
   "bar-and-block": { label: "A pot of peas", verb: "Arrest" },
+  "bar-and-block-2025": { label: "A wet knife", verb: "Dry" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];
@@ -57,8 +58,8 @@ const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w
 
 export type Visit = {
   pubId: string;
-  /** Whether it has closed and the squatters have moved in. */
-  isSquat: boolean;
+  /** Whose people, words and decor to use. The same as the pub, unless it has changed since he was last there. */
+  room: string;
   player: RoomWalker;
   /** True from paying for a roast until it has been eaten. */
   hasOrdered: boolean;
@@ -70,9 +71,9 @@ export type Visit = {
 };
 export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { type: "forgotDinner" };
 
-export const startVisit = (pubId: string, isSquat = false): Visit => ({
+export const startVisit = (pubId: string, room = pubId): Visit => ({
   pubId,
-  isSquat,
+  room,
   player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
   isTriumphant: false,
@@ -80,17 +81,14 @@ export const startVisit = (pubId: string, isSquat = false): Visit => ({
   nearby: null,
 });
 
-/** Whose people, words and decor to use. */
-export const roomOf = ({ pubId, isSquat }: Visit) => (isSquat ? SQUAT : pubId);
-
-const barVerb = ({ pubId, isSquat }: Visit) => {
-  if (isSquat) return "Deal";
+const barVerb = ({ pubId, room }: Visit) => {
+  if (room === SQUAT) return "Deal";
   return PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work";
 };
 
 const spotsIn = (visit: Visit): Interactable[] => {
   const { hasOrdered, player } = visit;
-  const extra = EXTRAS[roomOf(visit)];
+  const extra = EXTRAS[visit.room];
   return [
   // He can order from anywhere along the bar.
   { id: "bar", x: Math.min(BAR.w / 2 - 1, Math.max(1 - BAR.w / 2, player.x)), z: BAR.z + 1.2, label: "The bar", verb: barVerb(visit) },

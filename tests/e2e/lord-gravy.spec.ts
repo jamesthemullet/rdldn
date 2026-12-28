@@ -193,9 +193,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/25" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/26" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(25);
+  await expect(passport.getByRole("listitem")).toHaveCount(26);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -441,16 +441,22 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await expect(page.locator("#money")).toHaveText("£5.50");
 });
 
-test("he can have a roast in King's Cross, and the closed pub is haunted afterwards", async ({ page }) => {
+test("he can go back to Bar & Block in 2025, and it's haunted after that", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await startWith({ x: 189, z: 59.6, money: 25 })(page);
+  await startWith({ x: 183, z: 91.6, money: 20, sundays: 5, eatenAt: ["bar-and-block"] })(page);
   await page.goto("/games/lord-gravy");
   await goToBar(page);
-  await page.getByRole("button", { name: "Buy it (£20)" }).click();
-  await expect(page.locator("#money")).toHaveText("£5");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("#talk-line")).toContainText("2025");
 
-  await startWith({ x: 183, z: 91.6, money: 5, eatenAt: ["bar-and-block"] })(page);
+  await startWith({ x: 183, z: 91.6, money: 20, sundays: 430, eatenAt: ["bar-and-block"] })(page);
+  await page.reload();
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£17.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£2.50");
+
+  await startWith({ x: 183, z: 91.6, money: 5, sundays: 431, eatenAt: ["bar-and-block", "bar-and-block-2025"] })(page);
   await page.reload();
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "The ghost of some air conditioning" })).toBeVisible();
