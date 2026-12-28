@@ -2,7 +2,7 @@
 // are open, and there is a plain building standing wherever the others will go. Where it all is comes from london.ts.
 import { type Block, type Building, HIGH_STREET, type Interactable, type Point } from "./camden";
 import { DANCERS, type Dancer, talkTo } from "./flamenco";
-import { HAMPSTEAD_SIGHTS, HAMPSTEAD_SOLIDS } from "./hampstead";
+import { BT_TOWER, HAMPSTEAD_SIGHTS, HAMPSTEAD_SOLIDS } from "./hampstead";
 import { AREAS, HAMPSTEAD_ROAD, type Patch, SOHO_ROADS } from "./london";
 import { ACTS } from "./loud-night";
 import type { Person } from "./people";
@@ -99,8 +99,8 @@ const hampsteadRoad: District = {
     { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: "Warren Street" },
     ...[163, 175, 187, 199].map((z, i) => ({ x: 88, z, w: 10, d: 9, ...[...SOFA_SHOPS, CORNER_SHOPS[1]][i] })),
     ...[174, 198].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 198 ? CORNER_SHOPS[0] : {}) })),
-    // The tower itself is on the pavement. See hampstead-models.ts.
-    { x: 62, z: 186, w: 10, d: 9, sign: "BT Tower" },
+    // What the tower stands on. The rest of it is in hampstead-models.ts.
+    { x: BT_TOWER.x, z: BT_TOWER.z, w: 10, d: 9, sign: "BT Tower" },
   ]),
   parks: [],
   trees: [],

@@ -99,24 +99,29 @@ const makeSofa = () => {
   return root;
 };
 
+/** About four times as tall as anything round it, with the wide bit where the restaurant was. */
 const makeTower = () => {
   const root = new THREE.Group();
   root.position.set(BT_TOWER.x, 0, BT_TOWER.z);
-  root.scale.setScalar(0.52);
   const steel = paint("#a9b6bf");
   const glass = paint("#5f7f92");
-  const top = new THREE.Group();
-  top.position.y = 4.4;
-  top.add(
-    ...[0, 1, 2].flatMap((i) => [part(drum, i % 2 === 0 ? glass : steel, [0, 0.4 + i * 0.8, 0], [1.9, 0.66, 1.9]), part(drum, steel, [0, 0.8 + i * 0.8, 0], [2, 0.12, 2])]),
-    // Dishes.
-    ...[0, 1, 2, 3].map((i) => part(ball, paint("#f4efe4"), [Math.sin((i * Math.PI) / 2) * 1.5, 3, Math.cos((i * Math.PI) / 2) * 1.5], [0.5, 0.5, 0.5])),
-    part(drum, steel, [0, 3.4, 0], [1.1, 1.8, 1.1]),
-    part(drum, glass, [0, 4.6, 0], [1.4, 0.7, 1.4]),
-    part(ball, steel, [0, 5.3, 0], [0.6, 0.6, 0.6]),
-    part(box, paint("#d2372f"), [0, 6.6, 0], [0.12, 2, 0.12])
+  const white = paint("#f4efe4");
+  const rounds = (count: number, from: number, wide: number) =>
+    Array.from({ length: count }, (_, i) => part(drum, i % 2 === 0 ? glass : steel, [0, from + i * 0.7, 0], [i % 2 === 0 ? wide : wide + 0.12, 0.7, i % 2 === 0 ? wide : wide + 0.12]));
+  const { height } = BT_TOWER;
+  root.add(
+    ...rounds(16, 0.35, 1.7),
+    // Where the dishes went.
+    part(drum, steel, [0, 13.4, 0], [1, 5, 1]),
+    ...[0, 1, 2].flatMap((floor) => [
+      part(drum, steel, [0, 11.7 + floor * 1.5, 0], [2, 0.16, 2]),
+      ...[0.5, 2.1, 3.7, 5.3].map((turn) => part(ball, white, [Math.sin(turn + floor) * 1.45, 12.4 + floor * 1.5, Math.cos(turn + floor) * 1.45], [0.5, 0.5, 0.5])),
+    ]),
+    ...rounds(5, 16.4, 2.5),
+    part(drum, steel, [0, 20.1, 0], [1.7, 0.9, 1.7]),
+    part(drum, glass, [0, 20.9, 0], [1.2, 0.8, 1.2]),
+    part(box, paint("#d2372f"), [0, (21 + height) / 2, 0], [0.2, height - 21, 0.2])
   );
-  root.add(part(drum, steel, [0, 2.2, 0], [1.3, 4.4, 1.3]), ...[0.8, 1.8, 2.8, 3.8].map((y) => part(drum, glass, [0, y, 0], [1.34, 0.3, 1.34])), top);
   return root;
 };
 

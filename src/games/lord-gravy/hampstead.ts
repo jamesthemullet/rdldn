@@ -22,20 +22,19 @@ export const WATCHERS: Point[] = [
 ];
 export const SOFA: Block = { x: 80.8, z: 171, w: 1.8, d: 3.4 };
 export const SALESMAN: Point = { x: 80.8, z: 174 };
-/** Smaller than the real one, or he'd only see the bottom of it. */
-export const BT_TOWER: Block = { x: 69.6, z: 186, w: 2, d: 2 };
+/** It comes up out of the rooftops. */
+export const BT_TOWER = { x: 62, z: 186, height: 25 };
 
 export const HAMPSTEAD_SIGHTS: Interactable[] = [
   { id: "black-cats", x: -4.4, z: 54.5, label: "Two enormous black cats", verb: "Stroke" },
   { id: "roadworks", x: -3.6, z: 100, label: "A hole", verb: "Look" },
   { id: "sofa", x: 79, z: 171, label: "A sofa", verb: "Sit" },
-  { id: "bt-tower", x: 69.8, z: 188, label: "The BT Tower", verb: "Look up" },
+  { id: "bt-tower", x: 69.6, z: 187.5, label: "The BT Tower", verb: "Look up" },
 ];
 export const HAMPSTEAD_SOLIDS: Block[] = [
   ...CATS.map((at) => ({ ...at, w: 1.6, d: 1.6 })),
   HOLE,
   SOFA,
-  BT_TOWER,
   ...[...WATCHERS, SALESMAN].map((at) => ({ ...at, w: 0.8, d: 0.8 })),
 ];
 
@@ -76,10 +75,12 @@ export type Walk = {
   waitFor: number;
   swipe: { cat: number; left: number } | null;
   catsWaitFor: number;
+  /** At the BT Tower, so the camera does too. */
+  isLookingUp: boolean;
 };
 export type WalkEvent = { type: "potatoLoose" } | { type: "potatoCaught" } | { type: "potatoStolen" } | { type: "catSwipe" };
 
-export const createWalk = (random: () => number = Math.random): Walk => ({ potato: null, theft: null, waitFor: 4 + random() * 8, swipe: null, catsWaitFor: 0 });
+export const createWalk = (random: () => number = Math.random): Walk => ({ potato: null, theft: null, waitFor: 4 + random() * 8, swipe: null, catsWaitFor: 0, isLookingUp: false });
 
 const gapTo = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const less = (seconds: number, dt: number) => Math.max(0, seconds - dt);

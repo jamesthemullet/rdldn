@@ -1,17 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { HIGH_STREET, type Point, SOLIDS } from "./camden";
+import { createAcross, createCrowd, stepAcross, stepCrowd } from "./crowd";
 import { HOLE_QUESTIONS, SIGNS, WATCHING } from "./dialogue";
-import { CATS, createWalk, HAMPSTEAD_SIGHTS, HAMPSTEAD_SOLIDS, POTATO_LINE, POTATO_SPEED, SOFA_REST, sitOnSofa, stepWalk, WATCHERS } from "./hampstead";
+import { BT_TOWER, CATS, createWalk, HAMPSTEAD_SIGHTS, HAMPSTEAD_SOLIDS, POTATO_LINE, POTATO_SPEED, SOFA_REST, sitOnSofa, stepWalk, WATCHERS } from "./hampstead";
+import { HAMPSTEAD_BEND, HAMPSTEAD_LOOKS, HAMPSTEAD_TOWN } from "./hampstead-people";
 import { HAMPSTEAD_ROAD, isInside } from "./london";
+import { PASSERS_BY } from "./people";
 import { canWatch, MINUTES, PAY_A_MINUTE, startWatching, watchOn } from "./roadworks";
 import { createGame, MAX_ENERGY, PEA_SIGHT, PLAYER_SPEED, parseSave, resolveCollisions, toSave, type World } from "./sim";
-import { SOHO_CHARACTERS, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { DISTRICTS, SOHO_CHARACTERS, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
+import { SOHO_TOWN } from "./soho-people";
 
 const solids = [...SOLIDS, ...SOHO_SOLIDS];
 const world: World = { start: { x: 3.8, z: 70 }, solids, peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 
 describe("the sights on the way to Soho", () => {
+  it("have a BT Tower that towers over everything", () => {
+    const tallest = Math.max(...DISTRICTS.flatMap(({ buildings }) => buildings.map(({ h }) => h)));
+    expect(BT_TOWER.height).toBeGreaterThan(tallest * 3);
+  });
+
   it("can all be stood at, are spread out, and have no peas near", () => {
     HAMPSTEAD_SIGHTS.forEach((sight, i) => {
       expect(gap(resolveCollisions(sight, 0.5, solids), sight), sight.id).toBeLessThan(0.01);
@@ -39,6 +48,38 @@ describe("the sights on the way to Soho", () => {
       const at = POTATO_LINE.at(along);
       expect(gap(resolveCollisions(at, 0.6, solids), at), JSON.stringify(at)).toBeLessThan(0.01);
     }
+  });
+});
+
+describe("the people on the way to Soho", () => {
+  it("are all different, and there are fewer than in Camden or Soho", () => {
+    const count = HAMPSTEAD_TOWN.people.length + HAMPSTEAD_BEND.people.length;
+    expect(new Set(HAMPSTEAD_LOOKS.map((look) => JSON.stringify(look))).size).toBe(count);
+    expect(count).toBeLessThan(Math.min(PASSERS_BY.length, SOHO_TOWN.people.length));
+  });
+
+  it("walk up and down without going through anything, or getting stuck", () => {
+    let n = 5;
+    const random = () => {
+      n = (n * 16807) % 2147483647;
+      return n / 2147483647;
+    };
+    const game = createGame(world);
+    Object.assign(game.player, { x: 0, z: -60 });
+    const walkers = createCrowd(random, HAMPSTEAD_TOWN);
+    const across = createAcross(random, HAMPSTEAD_BEND);
+    const everyone = [...walkers, ...across];
+    const seen = everyone.map(({ x, z }) => ({ from: { x, z }, furthest: 0 }));
+    for (let i = 0; i < 120 * 60; i += 1) {
+      stepCrowd(walkers, game, 1 / 60, random);
+      stepAcross(across, game, 1 / 60, random);
+      if (i % 20 > 0) continue;
+      everyone.forEach(({ x, z }, who) => {
+        expect(gap(resolveCollisions({ x, z }, 0.3, solids), { x, z }), `${x}, ${z}`).toBeLessThan(0.01);
+        seen[who].furthest = Math.max(seen[who].furthest, gap(seen[who].from, { x, z }));
+      });
+    }
+    for (const { furthest } of seen) expect(furthest).toBeGreaterThan(12);
   });
 });
 
