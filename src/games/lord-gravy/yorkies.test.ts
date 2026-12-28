@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALL_ROADS, INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { rooferTalk } from "./dialogue";
-import { EAST_INTERACTABLES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_DOORS, EAST_INTERACTABLES, EAST_SOLIDS } from "./kings-cross";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { WEST_DOORS, WEST_INTERACTABLES, WEST_SOLIDS } from "./notting-hill";
 import { type Crumb, createPigeons, dropCrumbs, FLOCKS, heightOf, NERVOUS, stepPigeons } from "./pigeons";
@@ -39,7 +39,7 @@ const meet = (at: Point) => {
 
 describe("where the burnt Yorkshire puddings live", () => {
   it("is clear of walls, with gravy close by, and nowhere he has to stop", () => {
-    const stops = [...SOHO_DOORS, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS, ...SOHO_BUS_STOPS, ...SOHO_TOWN.standing, ...EAST_INTERACTABLES];
+    const stops = [...SOHO_DOORS, ...SOHO_INTERACTABLES, ...SOHO_CHARACTERS, ...SOHO_BUS_STOPS, ...SOHO_TOWN.standing, ...EAST_INTERACTABLES, ...EAST_DOORS];
     for (const home of YORKIE_HOMES) {
       expect(isClear(home, 0.8)).toBe(true);
       expect(SPILLS.filter((spill) => gap(spill, home) < YORKIE_SIGHT)).toHaveLength(2);
@@ -124,7 +124,7 @@ describe("pigeons", () => {
 
   it("live on clear ground, out of the traffic and away from doors", () => {
     const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS, ...EAST_ROADS];
-    const doors = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...WEST_INTERACTABLES].filter(({ verb }) => verb === "Go in");
+    const doors = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...WEST_INTERACTABLES, ...EAST_DOORS].filter(({ verb }) => verb === "Go in");
     for (const { x, z } of FLOCKS) {
       expect(isClear({ x, z }, 0.6), `${x}, ${z}`).toBe(true);
       for (const { minZ, maxZ } of roads.filter((road) => "minZ" in road && !("minX" in road))) if (z > 150) expect(z < minZ || z > maxZ, `${x}, ${z}`).toBe(true);

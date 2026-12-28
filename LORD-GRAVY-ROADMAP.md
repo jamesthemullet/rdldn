@@ -250,7 +250,7 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [ ] King's Cross St Pancras station, once there's a pub open to eat at. The building's there already.
 
 #### Pubs
-- [ ] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block.
+- [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which is haunted by its own air conditioning once he has eaten there.
 - [ ] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House.
 - [ ] 🛑 James reads all the new words, and plays it.
 

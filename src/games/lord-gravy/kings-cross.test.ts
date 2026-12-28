@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
-import { SIGNS } from "./dialogue";
+import { PUB_WORDS, roastOffer, SIGNS } from "./dialogue";
 import { createJoggers, JOGGING_LINE, LINE_LENGTH, pointAlong, stepJoggers, TOO_CLOSE } from "./joggers";
-import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { EAST_LOOKS, EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, KINGS_CROSS_STANDING, YORK_WAY } from "./kings-cross-people";
 import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
+import { PUBS } from "./pubs";
 import { createGame, MAX_ENERGY, PEA_SIGHT, resolveCollisions, type World } from "./sim";
 import { YORKIE_HOMES, YORKIE_SIGHT } from "./yorkies";
 
@@ -41,10 +42,22 @@ const seeded = (seed: number) => {
 const world: World = { start: { x: 0, z: 0 }, solids, peaHomes: [], puddleHomes: [], tins: [], busStops: EAST_BUS_STOPS, interactables: [] };
 
 describe("the way to King's Cross", () => {
-  it("can be walked from Camden, to everything there is and wherever a pub will go", () => {
+  it("can be walked from Camden, to everything there is", () => {
+    expect([...EAST_INTERACTABLES, ...EAST_PEA_HOMES, ...EAST_BUS_STOPS, ...EAST_DOORS, ...YORKIE_HOMES.filter(({ z }) => z < 150)].filter((at) => !canReach(at))).toEqual([]);
+  });
+
+  it("has a door for every pub that is open, with nobody standing in it", () => {
     const pubs = AREAS.find(({ id }) => id === "kings-cross")?.pubs ?? {};
-    const doors = ["rotunda", "harrison", "bar-and-block", "drake-and-morgan"].map((id) => ({ x: pubs[id].x, z: pubs[id].z + 5 }));
-    expect([...EAST_INTERACTABLES, ...EAST_PEA_HOMES, ...EAST_BUS_STOPS, ...doors, ...YORKIE_HOMES.filter(({ z }) => z < 150)].filter((at) => !canReach(at))).toEqual([]);
+    expect(EAST_DOORS.map(({ id }) => id).sort()).toEqual(PUBS.filter(({ area }) => area === "kings-cross").map(({ id }) => id).sort());
+    for (const door of EAST_DOORS) {
+      expect(door).toMatchObject({ x: pubs[door.id].x, label: PUB_WORDS[door.id].name });
+      for (const at of [...KINGS_CROSS_STANDING, ...EAST_INTERACTABLES]) expect(gap(at, door), door.id).toBeGreaterThan(2.4);
+    }
+  });
+
+  it("sends him back to Camden when he can't afford a roast, because there's no work here", () => {
+    expect(roastOffer("rotunda", 20, 5, true).lines[1]).toContain("The Enterprise in Camden");
+    expect(roastOffer("rotunda", 20, 20, true).lines).toHaveLength(1);
   });
 
   it("never lets him walk on water", () => {
@@ -59,7 +72,7 @@ describe("the way to King's Cross", () => {
       expect(id in SIGNS, id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
     }
-    for (const at of [...EAST_INTERACTABLES, ...EAST_BUS_STOPS, ...INTERACTABLES]) {
+    for (const at of [...EAST_INTERACTABLES, ...EAST_DOORS, ...EAST_BUS_STOPS, ...INTERACTABLES]) {
       for (const home of EAST_PEA_HOMES) expect(gap(home, at), JSON.stringify([home, at])).toBeGreaterThan(PEA_SIGHT);
       for (const home of YORKIE_HOMES) expect(gap(home, at), JSON.stringify([home, at])).toBeGreaterThan(YORKIE_SIGHT);
     }

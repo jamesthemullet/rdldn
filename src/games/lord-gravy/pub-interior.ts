@@ -31,6 +31,10 @@ type Look = {
   stuffing?: boolean;
   /** The Hillgate, and the only time he has ever had the vegetarian option. */
   wellington?: boolean;
+  /** Drake & Morgan gave him eight potatoes, for some reason. */
+  heap?: boolean;
+  /** Bar & Block's plates were very small, and came on a tray. */
+  tray?: boolean;
   /** Strung along the back wall. */
   bunting?: boolean;
   neon?: string;
@@ -133,6 +137,11 @@ const LOOKS: Record<string, Look> = {
   "prince-bonaparte": { wall: "#7a8088", panel: "#3a2a3a", floor: "#a8784a", picture: "#f7f3ea", gravy: "#5a1c1c", meat: "#a84a44", veg: "#7a2a5a" },
   // The carrot was the best thing on the plate, so it's the usual orange.
   hillgate: { wall: "#dfe8e6", panel: "#2f5a6a", floor: "#a57a4c", picture: "#f4efe4", gravy: "#a8794a", wellington: true },
+  rotunda: { wall: "#d5dcd8", panel: "#3a5a66", floor: "#b08a5c", picture: "#a8433f", gravy: "#4a1a14", meat: "#d07a74", veg: "#3f7a35" },
+  // Sugarsnap peas, which is as close as he has ever let one get.
+  harrison: { wall: "#7a4a38", panel: "#1f3a30", floor: "#8a5c33", picture: "#f0d060", gravy: "#5f4a1c", meat: "#8a5040", veg: "#6fb04a", tallPanels: true },
+  "drake-and-morgan": { wall: "#3f5450", panel: "#2a3a3a", floor: "#9a7a5a", picture: "#e8dcc0", gravy: "#b08a5a", meat: "#ead0a0", veg: "#3f6a35", neon: "#ffb870", heap: true },
+  "bar-and-block": { wall: "#c8bfb0", panel: "#4a4a50", floor: "#8a6a4c", picture: "#dfe8f4", gravy: "#a87a50", meat: "#a8504a", tray: true },
   // The same room after a few months of house meetings.
   "york-albany-squat": {
     wall: "#b9a6d0",
@@ -144,7 +153,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -163,6 +172,7 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
       root.add(slice);
     }
   }
+  if (tray) root.add(part(box, paint("#8a5a30"), [0, 0, 0], [1.9, 0.05, 1.3]), ...[-0.92, 0.92].map((x) => part(box, paint("#6b3e1f"), [x, 0.06, 0], [0.08, 0.1, 1.3])));
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
   if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
   if (wellington) {
@@ -181,7 +191,8 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
   }
   const potato: Vec = pork ? [0.11, 0.08, 0.1] : baked ? [0.21, 0.15, 0.17] : [0.16, 0.13, 0.14];
   const wedge = new THREE.ConeGeometry(0.14, 0.4, 3).rotateZ(Math.PI / 2);
-  for (const [x, z] of [[-0.35, 0], [-0.25, -0.3], [-0.3, 0.25]]) {
+  const spare = heap ? [[-0.05, 0.05], [-0.52, 0.18], [-0.5, -0.18], [-0.02, -0.42], [-0.12, -0.12]] : [];
+  for (const [x, z] of [[-0.35, 0], [-0.25, -0.3], [-0.3, 0.25], ...spare]) {
     root.add(
       wedges
         ? part(wedge, paint("#e9dcb0"), [x, 0.18, z])
@@ -398,6 +409,36 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(ball, paint("#d98a2f"), [-0.05, 0.22, 0], [0.24, 0.18, 0.2]),
       part(ball, paint("#d98a2f"), [0.18, 0.26, 0], [0.15, 0.13, 0.14]),
       part(box, paint("#5a7a3a"), [0.36, 0.3, 0], [0.12, 0.06, 0.06])
+    ),
+  // Worth more than the table, for a few weeks in 2020.
+  rotunda: () =>
+    makeProp(
+      ...([[-0.36, 0.16, 0], [0, 0.16, 0], [0.36, 0.16, 0], [-0.18, 0.48, 0], [0.18, 0.48, 0], [0, 0.8, 0]] as Vec[]).flatMap(([x, y, z]) => [
+        part(new THREE.CylinderGeometry(0.17, 0.17, 0.3, 14), paint("#ffffff"), [x, y, z]),
+        part(new THREE.CylinderGeometry(0.06, 0.06, 0.31, 8), paint("#b08a5c"), [x, y, z]),
+      ])
+    ),
+  harrison: () =>
+    makeProp(
+      part(box, paint("#dfe3ea"), [0, 0.35, 0], [1.2, 0.7, 0.6]),
+      part(box, paint("#26262c"), [-0.16, 0.35, 0.31], [0.76, 0.5, 0.03]),
+      part(box, new THREE.MeshBasicMaterial({ color: "#ffd98a" }), [-0.16, 0.35, 0.33], [0.6, 0.36, 0.02]),
+      part(box, paint("#3aa05a"), [0.42, 0.55, 0.31], [0.22, 0.1, 0.03]),
+      ...[0.4, 0.28, 0.16].map((y) => part(box, paint("#8a8d94"), [0.42, y, 0.31], [0.22, 0.06, 0.03]))
+    ),
+  "drake-and-morgan": () =>
+    makeProp(
+      ...["#a8433f", "#f4efe4", "#a8433f", "#f4efe4"].map((colour, i) => part(box, paint(colour), [0, 0.07 + i * 0.12, 0], [1.1 - i * 0.03, 0.12, 0.7 - i * 0.02]))
+    ),
+  // On their own, to think about what they've done.
+  "bar-and-block": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.34, 0.28, 0.4, 14), paint("#5a5a62"), [0, 0.2, 0]),
+      ...Array.from({ length: 9 }, (_, i) => {
+        const at = (i / 8) * Math.PI * 2;
+        const out = i === 8 ? 0 : 0.2;
+        return part(ball, paint(i % 2 ? "#6fb04a" : "#5a9a3a"), [Math.cos(at) * out, i === 8 ? 0.5 : 0.42, Math.sin(at) * out], [0.1, 0.1, 0.1]);
+      })
     ),
   // The rota, and a week of what it says nobody has done.
   "york-albany-squat": () =>

@@ -838,6 +838,187 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  rotunda: {
+    name: "Rotunda",
+    people: [
+      {
+        speaker: "Somebody standing two metres away",
+        lines: [
+          "“being a software engineer, social distancing is fairly natural to me.”",
+          "Lord Gravy takes a step forward. They take a step back. It’s the closest he’s come to dancing in years.",
+        ],
+      },
+      {
+        speaker: "Somebody with a very large wine",
+        lines: [
+          "“I’m always happy to do almost absolutely nothing in exchange for wine”",
+          "They swapped tables for the first glass. They’ve now swapped tables nine times, and they’re in somebody else’s boat.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "The Sunday Beef Club",
+      lines: [
+        "It’s £65. “granted there are several courses plus wine for that”",
+        "The first rule of Beef Club is that you don’t talk about Beef Club. The second rule is sixty-five quid.",
+        "Lord Gravy asks if there’s a Beef Crèche.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The three roast potatoes were neither a dream or dreadful.” His mum put that in his birthday card.",
+        "“I took one bite of crispy nothingness” That’s the Yorkshire pudding. He drowns it in gravy, and it’s suddenly wonderful. It’s how he does his hair, too.",
+        "“It was nicely pink, quite fatty in places – which is my preference.” That’s the lamb. Lord Gravy looks down at himself, and feels seen.",
+        "“And the gravy? Thick. Yep, thick gravy.” He’s had to loosen something.",
+      ],
+      verdict: "“a silky combination that I will remember until at least the next roast dinner.”",
+    },
+    extra: {
+      speaker: "The last toilet rolls",
+      lines: [
+        "“there were more toilet rolls then people inside.”",
+        "It’s from March 2020. Nobody here knows what that means yet. Lord Gravy puts three up his cape, and can’t explain why.",
+      ],
+    },
+  },
+  harrison: {
+    name: "The Harrison",
+    people: [
+      {
+        speaker: "Some kind of musician",
+        lines: [
+          "“some kind of musicians plonked themselves and some equipment on the table next to me.”",
+          "“One two,” they say. “One two.” They’ve been here since Thursday. Nobody’s told them about three.",
+        ],
+      },
+      {
+        speaker: "Somebody dining alone",
+        lines: [
+          "“does one go by oneself, or does one cancel and let down my 17 readers?”",
+          "All seventeen are at the next table, sharing a chip.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A very bold sign",
+      lines: [
+        "It says this is the best Sunday roast in town. “Quite a claim.”",
+        "Lord Gravy’s got a sign like that over his bed. Nobody’s ever backed it up.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“these were peas locked inside a strong and stable safety case” Sugarsnaps. Lord Gravy puts one hand on the ladle and doesn’t blink.",
+        "“arguably the best microwaved roast potatoes ever – delicately crispy on the outside, but cold and quite hard on the inside.” It’s what they’ll put on his headstone.",
+        "“The Harrison supplied just one slice of lamb.” He looks under it, in case the others are shy.",
+        "“a mint-infused thick gravy – better than most I have ever had”",
+      ],
+      verdict: "“just how close this came to being a great roast dinner.”",
+    },
+    extra: {
+      speaker: "A microwave",
+      lines: [
+        "“HELLO MICROWAVE.”",
+        "“Ping,” says the microwave. “Ping,” says Lord Gravy. It’s the best conversation he’s had all week.",
+      ],
+    },
+  },
+  "drake-and-morgan": {
+    name: "Drake & Morgan",
+    people: [
+      {
+        speaker: "Somebody having a life crisis",
+        lines: [
+          "“Like, dozens of other tables we could have been on”",
+          "Lord Gravy’s been put so close that he’s in the photos. He’s on the husband’s side.",
+        ],
+      },
+      {
+        speaker: "Somebody who only wants a cocktail",
+        lines: [
+          "“Drake & Morgan is a nice place for a cocktail, and good for large groups.”",
+          "Lord Gravy says he’s a large group. They look him up and down, and let him have it.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A very long tapestry",
+      lines: [
+        "It’s the Battle of Hastings, but with roast dinners. King Harold’s got a parsnip in his eye.",
+        "“Though perhaps you might think it more a Doomsday Book than a tapestry.”",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The juicyness of a tea towel” That’s the chicken. Lord Gravy dries his hands on it.",
+        "“But too fucking salty.” That’s the kale. There’s a gritting lorry outside, asking for the recipe.",
+        "“8 of them, for some reason” That’s the potatoes. He never thought he’d count to eight and feel nothing.",
+        "“Why not put a bit more salt on a salty roast dinner, huh?” And that’s the gravy. A deer has come in to lick the plate.",
+      ],
+      verdict: "“I love beer. I love roast dinners. There are reasons why I’ve never been to Drake & Morgan before.”",
+    },
+    extra: {
+      speaker: "A blanket",
+      lines: [
+        "“they give you blankets. In summer.”",
+        "Lord Gravy gets right underneath it with a bread roll. “Occupied,” he says.",
+      ],
+    },
+  },
+  "bar-and-block": {
+    name: "Bar & Block",
+    people: [
+      {
+        speaker: "Somebody under the air conditioning",
+        lines: [
+          "“my soul was filled with a church-like sense of deluded love.”",
+          "They’ve proposed to it. It blew hot, then it blew cold.",
+        ],
+      },
+      {
+        speaker: "Somebody with nobody’s carrots",
+        lines: [
+          "“allergic to carrots – of all the things.”",
+          "Lord Gravy offers to eat them, as a doctor. He isn’t a doctor. He’s already eaten them.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A review from the future",
+      lines: [
+        "It’s dated 2025. “this rail replacement bus of a roast dinner turned up”",
+        "“the pigs in blankets were actually excellent.” So there’s that. It got 3.90.",
+        "Lord Gravy asks for his roast now, please. NOW now.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“they gave us the world’s smallest plates.” Lord Gravy puts it in his eye, like a monocle.",
+        "“Really soft and spongey – and very large too” That’s the Yorkshire pudding. He asks if it’s seeing anybody.",
+        "“Around 5 slices each of exceptionally tender sirloin” He counts them again, for the pleasure of it.",
+        "“The gravy…existed.” So does he. Some days that’s plenty.",
+      ],
+      verdict: "“My second-best roast dinner in London so far.”",
+    },
+    extra: {
+      speaker: "A pot of peas",
+      lines: [
+        "“Word of warning – the dinner comes with peas.”",
+        "They’ve been shut in a pot, to think about what they’ve done. Lord Gravy reads them their rights. One of them’s smirking.",
+      ],
+    },
+  },
+};
+
+/** Where he can go for cash, which depends on how far he's wandered. */
+const whereToEarn = (id: string, canDoEscalator: boolean) => {
+  const area = PUBS.find((pub) => pub.id === id)?.area;
+  if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
+  // Until its station opens.
+  if (area === "kings-cross") return "He needs cash. There’s no work round here, only candles. Back along the canal, The Enterprise in Camden pays him to collect glasses.";
+  return canDoEscalator
+    ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
+    : "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz.";
 };
 
 export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean): Conversation => ({
@@ -845,14 +1026,7 @@ export const roastOffer = (id: string, price: number, purse: number, canDoEscala
   lines:
     purse >= price
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
-      : [
-          `A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`,
-          PUBS.some((pub) => pub.id === id && pub.area)
-            ? canDoEscalator
-              ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
-              : "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz."
-            : "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.",
-        ],
+      : [`A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`, whereToEarn(id, canDoEscalator)],
 });
 
 /** York & Albany, once he has had its roast. It has closed in real life, and really did have squatters. */
@@ -864,21 +1038,43 @@ export const HAUNTED: Conversation = {
   ],
 };
 
-/** Café Kitty, once he has had its roast. It has closed in real life too. */
-export const KITTY_HAUNTED: Conversation = {
-  speaker: "The ghost of a very small piano",
-  lines: [
-    "It’s boarded up. Upstairs, in the dark, a piano is playing itself. Badly.",
-    "“PLINK,” says the piano. “I’m doomed to play Chopsticks until somebody closes my lid. It’s been stuck since a boy called Hugo put a fish finger in it.”",
-  ],
-};
-export const KITTY_AT_REST: Conversation = {
-  speaker: "The ghost of a very small piano",
-  lines: [
-    "Lord Gravy reaches through the planks and eats the fish finger. The lid comes down on his thumb.",
-    "“Free,” sighs the piano. “At last I can rest.” Then, very quietly: “Plink.”",
-    "It’s going to be at it again by teatime.",
-  ],
+/** The other closed pubs, once he has had their roasts. Nobody can get in, but the ghost wants a hand. */
+export const HAUNTINGS: Partial<Record<string, { haunted: Conversation; help: string; atRest: Conversation }>> = {
+  "cafe-kitty": {
+    haunted: {
+      speaker: "The ghost of a very small piano",
+      lines: [
+        "It’s boarded up. Upstairs, in the dark, a piano is playing itself. Badly.",
+        "“PLINK,” says the piano. “I’m doomed to play Chopsticks until somebody closes my lid. It’s been stuck since a boy called Hugo put a fish finger in it.”",
+      ],
+    },
+    help: "Close the lid",
+    atRest: {
+      speaker: "The ghost of a very small piano",
+      lines: [
+        "Lord Gravy reaches through the planks and eats the fish finger. The lid comes down on his thumb.",
+        "“Free,” sighs the piano. “At last I can rest.” Then, very quietly: “Plink.”",
+        "It’s going to be at it again by teatime.",
+      ],
+    },
+  },
+  "bar-and-block": {
+    haunted: {
+      speaker: "The ghost of some air conditioning",
+      lines: [
+        "It’s boarded up. There’s a terrible, icy wind. For once, it’s meant to be there.",
+        "“WhoooOOOooosh,” it says. “I’m doomed to stay on sixteen degrees until somebody finds my remote. I can’t feel my vents.”",
+      ],
+    },
+    help: "Find the remote",
+    atRest: {
+      speaker: "The ghost of some air conditioning",
+      lines: [
+        "It’s down the back of Lord Gravy’s tights. So is a pork chop. He’s been looking for that.",
+        "“Twenty-one degrees,” it sighs. “At last I can rest.” Then it drips on him.",
+      ],
+    },
+  },
 };
 
 export const squatDeal = (granules: number, pay: number): Conversation => ({
@@ -1174,7 +1370,7 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Welcome to King’s Cross",
     lines: [
       "Once famous for vice. Now famous for a shop that only sells one candle.",
-      "The pubs here open soon. Until then you can stand outside and smell them. Lord Gravy’s already started.",
+      "Four pubs, three hundred platforms, and a wizard with a gift shop. Lord Gravy can only see the pubs.",
     ],
   },
   "granary-square": {

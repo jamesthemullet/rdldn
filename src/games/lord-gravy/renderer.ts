@@ -19,11 +19,11 @@ import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { BT_TOWER, type Walk } from "./hampstead";
 import { makeHampstead } from "./hampstead-models";
 import { HAMPSTEAD_LOOKS } from "./hampstead-people";
-import { EAST_DISTRICTS } from "./kings-cross";
+import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { EAST_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
-import { makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
@@ -54,6 +54,8 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
+/** Who haunts each closed pub, where it isn't a potato. */
+const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon" };
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
@@ -123,9 +125,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const potato = makeGoldenPotato();
   const bike = makeBike();
   const hauntings = PUBS.filter(({ hasClosed }) => hasClosed).flatMap((closed) => {
-    const spot = [...INTERACTABLES, ...SOHO_DOORS].find(({ id }) => id === closed.id);
-    const building = [...BUILDINGS, ...DISTRICTS.flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
-    return building ? [{ closed, ...makeHaunting(building, closed.id === "cafe-kitty") }] : [];
+    const spot = [...INTERACTABLES, ...SOHO_DOORS, ...EAST_DOORS].find(({ id }) => id === closed.id);
+    const building = [...BUILDINGS, ...[...DISTRICTS, ...EAST_DISTRICTS].flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
+    return building ? [{ closed, ...makeHaunting(building, GHOSTS[closed.id]) }] : [];
   });
   const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1), ...EAST_ROADS].map(makeTraffic);
   const closure = makeClosure();
