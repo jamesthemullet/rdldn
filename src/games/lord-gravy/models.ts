@@ -132,7 +132,7 @@ export type BuildingModel = {
 };
 
 export const makeBuilding = (building: Building): BuildingModel => {
-  const { x, z, w, d, h, sign, stuckOn, shop } = building;
+  const { x, z, w, d, h, sign, stuckOn, shop, isTerrace } = building;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const wall = paint(building.wall);
@@ -146,14 +146,14 @@ export const makeBuilding = (building: Building): BuildingModel => {
     part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
     part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9])
   );
-  // A shop has a front of its own, or has its back to him.
-  if (!shop) group.add(part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1]));
+  // A shop has a front of its own, or has its back to him. So does a terrace.
+  if (!shop && !isTerrace) group.add(part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1]));
   const frontage = makeFrontage(building);
   if (frontage) {
     materials.push(frontage.material);
     group.add(frontage);
   }
-  const windowCount = Math.floor(w / 2.2);
+  const windowCount = isTerrace ? 0 : Math.floor(w / 2.2);
   for (let i = 0; i < windowCount; i += 1) {
     const at = (i - (windowCount - 1) / 2) * 2.1;
     if (!shop && Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));

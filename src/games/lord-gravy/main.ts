@@ -1,10 +1,10 @@
-import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, PAY_PER_COMMUTER } from "./announcer";
+import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, payPerCommuter, placesFor } from "./announcer";
 import { createAnnouncerBoard } from "./announcer-board";
 import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
-import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, isHighStreetClosed, isResolutionSeason, isSnapElection, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
   CLOSURE_PLACES,
@@ -55,6 +55,8 @@ import {
   bikeOffer,
   CHIP_NICKED,
   CHIPS_GUARDED,
+  CORNCOBYN_AGAIN,
+  CORNCOBYN_ELECTION,
   caneLady,
   clueFrom,
   comeBackIn,
@@ -126,6 +128,7 @@ import {
   loudWaiting,
   loudWay,
   loudWon,
+  MARROW_EATEN,
   MISHAPS,
   MOTHERS_DAY_TABLE,
   money,
@@ -142,11 +145,13 @@ import {
   punkOffer,
   QUIPS,
   ROAST_ON_ITS_WAY,
+  ROAST_VOTE,
   reputationTitle,
   reputationUp,
   roastEaten,
   roastOffer,
   roastVerdict,
+  roastVoted,
   rooferTalk,
   SECOND_POTATO_FOUND,
   SIGNS,
@@ -181,9 +186,9 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
-import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
+import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
 import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
-import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
+import { ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
@@ -212,6 +217,7 @@ import {
   stepQuest,
   toQuestSave,
 } from "./quest";
+import { RALLY_PLACES, type Rally, stepRally } from "./rally";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
 import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
@@ -238,6 +244,7 @@ import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
+import { createTowpathCyclists, cyclistsOut, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
@@ -274,6 +281,8 @@ const isOnHampsteadRoad = ({ x, z }: { x: number; z: number }) => x > -30 && x <
 /** And for how far east, as long as he's north of Soho. */
 const TOWPATH_WAKES = 15;
 const KINGS_CROSS_WAKES = 90;
+const KINGS_CROSS_SLEEPS = 320;
+const ISLINGTON_WAKES = 180;
 /** How close the Soho Silence Society has to be to hear a ladle. */
 const SHUSH_DISTANCE = 6;
 const BOA_PRICE = 12;
@@ -354,18 +363,23 @@ const start = () => {
   const westStanders = createStanders(PORTOBELLO);
   const yorkWay = createCrowd(Math.random, YORK_WAY);
   const eustonRoad = createAcross(Math.random, EUSTON_ROAD);
-  const eastStanders = createStanders(YORK_WAY);
+  const upperStreet = createCrowd(Math.random, UPPER_STREET);
+  const essexRoad = createAcross(Math.random, ESSEX_ROAD);
+  const eastStanders = [...createStanders(YORK_WAY), ...createStanders(UPPER_STREET)];
   const eastTraffic = createAllTraffic(WORLD, Math.random, EAST_ROADS);
-  const joggers = createJoggers(JOGGER_LOOKS.length);
+  const rally: Rally = { quietFor: 0 };
+  let isJanuary = false;
+  let joggers = createJoggers(joggersOut(isJanuary));
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
   const hampsteadBend = createAcross(Math.random, HAMPSTEAD_BEND);
-  const everyone = () => [...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const everyone = () => [...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
   const westTraffic = createAllTraffic(WORLD, Math.random, WEST_ROADS.slice(1));
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
+  let towpathCyclists = createTowpathCyclists(cyclistsOut(isJanuary));
   const walk = createWalk();
   const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
   /** Seconds until the pigeons are worth another joke. */
@@ -376,6 +390,7 @@ const start = () => {
   let visit: Visit | null = null;
   /** The Sunday he last nicked a chip, so that he can't live off them. */
   let chipNickedOn = -1;
+  let marrowEatenOn = -1;
   let hasSignedBook = false;
   let shift: Shift | null = null;
   /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
@@ -449,9 +464,10 @@ const start = () => {
   const endAnnouncing = (job: Announcing) => {
     const earned = earnedFrom(job);
     game.announcerSunday = game.sundays;
+    game.announcerShifts += 1;
     game.money += earned;
     controls.release();
-    talk.open(announcerDone(earned, earned >= GOOD_ANNOUNCING * PAY_PER_COMMUTER, job.sentWrong, job.missed));
+    talk.open(announcerDone(earned, job.sentRight >= GOOD_ANNOUNCING, job.sentWrong, job.missed));
   };
   const announcerBoard = createAnnouncerBoard(
     {
@@ -472,9 +488,10 @@ const start = () => {
     }
     const begin = () => {
       controls.release();
-      announcerBoard.open();
+      announcerBoard.open(game.announcerShifts);
     };
-    talk.open({ ...announcerOffer(PAY_PER_COMMUTER), action: { label: "Start a shift", run: begin } });
+    const shifts = game.announcerShifts;
+    talk.open({ ...announcerOffer(payPerCommuter(shifts), shifts, placesFor(shifts).length), action: { label: "Start a shift", run: begin } });
   };
   const diary = createDiary(
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
@@ -590,6 +607,15 @@ const start = () => {
   /** Which roast they do in this room. Somewhere he has gone back to has a different one. */
   const roastIn = (pub: Pub, room: Visit | null): Pick<Pub, "id" | "slug" | "roast"> => (pub.revisit && room?.room === pub.revisit.id ? pub.revisit : pub);
 
+  /** Is it a roast dinner? Somebody has to decide. */
+  const holdVote = (id: string, onDone: () => void) => {
+    const vote = (isRoast: boolean) => () => {
+      game.stamps[id].isRoast = isRoast;
+      talk.open({ ...roastVoted(isRoast), onDone });
+    };
+    talk.open({ ...ROAST_VOTE, choices: [{ label: "It’s a roast dinner", run: vote(true) }, { label: "It is NOT", run: vote(false) }] });
+  };
+
   /** Without a table, he is eating on the street. */
   const eat = (pub: Pub, table: Visit | null) => {
     const { id, slug, roast } = roastIn(pub, table);
@@ -628,7 +654,8 @@ const start = () => {
           ...roastVerdict(id, guess, roast.score, bonus, slug),
           onDone: () => {
             sayQuip("stamped");
-            finish();
+            if (id === "tamil-crown") holdVote(id, finish);
+            else finish();
           },
         });
       },
@@ -1186,6 +1213,21 @@ const start = () => {
     talk.open(anitaImpressed(STRUT_PAY));
   };
 
+  /** One marrow a week, for everybody. */
+  const visitCorncobyn = () => {
+    if (marrowEatenOn === game.sundays) {
+      talk.open(CORNCOBYN_AGAIN);
+      return;
+    }
+    const run = () => {
+      marrowEatenOn = game.sundays;
+      game.energy = Math.min(MAX_ENERGY, game.energy + 1);
+      flash(MARROW_EATEN);
+    };
+    const words = isSnapElection(sundayAfter(previewed ?? game.sundays)) ? CORNCOBYN_ELECTION : SIGNS.corncobyn;
+    talk.open({ ...words, action: { label: "Eat the marrow", run } });
+  };
+
   const interactOutside = (id: string) => {
     // Nobody can hear him.
     if (loud) return;
@@ -1201,7 +1243,7 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn }[id];
     if (lookAt) {
       lookAt();
       return;
@@ -1443,6 +1485,20 @@ const start = () => {
     if (event.type === "hurt") sayQuip("cyclistHit");
   };
 
+  const handleTowpathCyclist = (event: TowpathCyclistEvent) => {
+    if (event.type === "bell") {
+      sayQuip("bell");
+      return;
+    }
+    if (event.type === "sunk") {
+      renderer.splat(event.at, "#5aa8c0");
+      sayQuip("sunk");
+      return;
+    }
+    handle(event);
+    if (event.type === "hurt") sayQuip("towpathHit");
+  };
+
   const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent) => {
     switch (event.type) {
       case "hurt":
@@ -1519,6 +1575,8 @@ const start = () => {
       case "potatoStolen":
       case "catSwipe":
       case "behindYou":
+        sayQuip(isJanuary ? "resolution" : "behindYou");
+        break;
       case "shoved":
       case "watchPaused":
       case "yorkieClonk":
@@ -1552,8 +1610,9 @@ const start = () => {
   };
   let hasBikes: boolean | null = null;
   let isClosed: boolean | null = null;
+  let hasElection: boolean | null = null;
   const fillStreets = () => {
-    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : []), ...(isClosed ? [CLOSURE_PLACES] : [])];
+    const extras = [...(event ? [EVENT_PLACES[event]] : []), ...(hasBikes ? [BIKE_PLACES] : []), ...(isClosed ? [CLOSURE_PLACES] : []), ...(hasElection ? [RALLY_PLACES] : [])];
     world = {
       ...WORLD,
       solids: [...WORLD.solids, ...extras.flatMap(({ solids }) => solids)],
@@ -1563,7 +1622,9 @@ const start = () => {
   const updateDate = () => {
     const today = sundayAfter(previewed ?? game.sundays - sundaysAhead);
     setText(find("date"), showDate(today));
-    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today) || isClosed !== isHighStreetClosed(today)) {
+    if (event !== eventOn(today) || hasBikes !== hasLimeBikes(today) || isClosed !== isHighStreetClosed(today) || hasElection !== isSnapElection(today)) {
+      hasElection = isSnapElection(today);
+      renderer.setRally(hasElection);
       hasBikes = hasLimeBikes(today);
       holdEvent(eventOn(today));
       renderer.setBikes(hasBikes);
@@ -1571,6 +1632,11 @@ const start = () => {
       renderer.setClosure(isClosed);
       for (const each of traffic) if (each.road === HIGH_STREET) setClosed(each, isClosed);
       fillStreets();
+    }
+    if (isJanuary !== isResolutionSeason(today)) {
+      isJanuary = isResolutionSeason(today);
+      joggers = createJoggers(joggersOut(isJanuary));
+      towpathCyclists = createTowpathCyclists(cyclistsOut(isJanuary));
     }
     if (season === seasonOf(today)) return;
     season = seasonOf(today);
@@ -1709,12 +1775,23 @@ const start = () => {
         if (!talk.isOpen()) for (const road of sohoTraffic) stepTraffic(road, game, sohoCrowd, world, STEP_SECONDS).forEach(handleTraffic);
       }
       else if (game.player.x > KINGS_CROSS_WAKES) {
-        stepCrowd(yorkWay, game, STEP_SECONDS);
-        stepAcross(eustonRoad, game, STEP_SECONDS);
+        const { x } = game.player;
+        if (x < KINGS_CROSS_SLEEPS) {
+          stepCrowd(yorkWay, game, STEP_SECONDS);
+          stepAcross(eustonRoad, game, STEP_SECONDS);
+        }
+        if (x > ISLINGTON_WAKES) {
+          stepCrowd(upperStreet, game, STEP_SECONDS);
+          stepAcross(essexRoad, game, STEP_SECONDS);
+          if (hasElection && !visit && !talk.isOpen() && stepRally(rally, game.player, STEP_SECONDS)) sayQuip("chant");
+        }
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }
       if (!visit && !talk.isOpen() && !loud && !strut) stepWalk(walk, game, STEP_SECONDS).forEach(handle);
-      if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
+      if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {
+        stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
+        stepTowpathCyclists(towpathCyclists, game, world, STEP_SECONDS).forEach(handleTowpathCyclist);
+      }
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
@@ -1769,9 +1846,11 @@ const start = () => {
       thinOut(hampsteadBend, pace.size, game.player);
       thinOut(yorkWay, pace.size / 2, game.player);
       thinOut(eustonRoad, pace.size / 2, game.player);
+      thinOut(upperStreet, pace.size / 2, game.player);
+      thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
     }
     updateBubble();
     updateSound();

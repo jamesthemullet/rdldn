@@ -923,6 +923,175 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  "old-queens-head": {
+    name: "The Old Queen’s Head",
+    people: [
+      {
+        speaker: "Somebody with a beard",
+        lines: [
+          "“And a high beard ratio.”",
+          "They look at Lord Gravy’s beard. They look at the gravy in it. They’ve asked him to stand nearer the door, to bring the average down.",
+        ],
+      },
+      {
+        speaker: "Somebody who’s never gonna give up",
+        lines: [
+          "“Never gonna make you cry. Never gonna say goodbye. Never gonna tell a lie about gravy.”",
+          "Lord Gravy’s crying. He wants it played at his funeral, and he’d like the funeral catered.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Something stuffed",
+      lines: [
+        "“occasional snippets of odd decoration and taxidermy (though that could be my imagination).”",
+        "Lord Gravy asks what it’s stuffed with. He asks if there’s any left. It blinks.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“Three small roast potatoes were supplied” It sounds like something a policeman would read out.",
+        "“a big splodge of garlic alioli, tucked right next to the chicken” Nobody ordered it. It’s just got in with him.",
+        "“DO NOT POLLUTE MY ROAST.” He’s said it out loud. Somebody’s child has started clapping.",
+        "“by the end of the meal, I could only taste salt.” That’s the gravy. A sailor at the bar has gone all misty.",
+      ],
+      verdict: "“Nothing stood out as excellent, yet, despite Brexit, nothing really stood out as dreadful either.”",
+    },
+    extra: {
+      speaker: "One pea",
+      lines: [
+        "“Lo and behold – an ill-disciplined pea.” They’d told him “100% there would be no peas.”",
+        "Lord Gravy looks at it. It looks at him. Neither of them wants to go first.",
+        "He’s put a napkin over it. He can still tell that it’s smiling.",
+      ],
+    },
+  },
+  "islington-town-house": {
+    name: "The Islington Town House",
+    people: [
+      {
+        speaker: "Somebody looking for the Town Hall",
+        lines: [
+          "“One of my compadres managed to take himself to Islington Town Hall instead”",
+          "This one’s done it the other way round. They came in for a parking permit in March, and they’ve had the pork.",
+        ],
+      },
+      {
+        speaker: "Somebody on their ninth play",
+        lines: [
+          "“Look, if you haven’t already pressed play, this is really going to help.”",
+          "It’s the one about ketchup. Lord Gravy knows the arms. He doesn’t know the hips. The hips have gone off by themselves.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A television",
+      lines: [
+        "“vaguely showing the football.”",
+        "It’s nil-nil, or it’s a car park. Lord Gravy shouts “REF!” at it either way.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“something smells burnt” It’s not the kitchen. It’s the plate. It’s the GRAVY.",
+        "“you know when you try to caramelise sugar, and you do it for too long and it goes black?” There’s a man outside in a hi-vis, asking for it back.",
+        "“it was one of the best cooked bits of pork belly that I’ve ever had.” It’s under there somewhere. He can hear it calling.",
+        "“I left 2 and I don’t leave food.” Two potatoes. He’s told them it isn’t their fault.",
+      ],
+      verdict: "“I could legitimately give it a 0 out of 10.”",
+    },
+    extra: {
+      speaker: "A card machine",
+      lines: [
+        "“the first payment of £7.12. And then went downstairs.” Half price, one at a time, with a flight of stairs in between.",
+        "Lord Gravy taps it. It asks if he’d like to add a tip. He would. The tip is “KETCHUP.”",
+      ],
+    },
+  },
+  baring: {
+    name: "The Baring",
+    people: [
+      {
+        speaker: "Somebody living out of a suitcase",
+        lines: [
+          "“Being evicted is stressful. Buying a flat is stressful.”",
+          "They ask what Lord Gravy’s place is like. It’s a cape. It’s got two pockets and no onward chain.",
+        ],
+      },
+      {
+        speaker: "Somebody who got the good potato",
+        lines: [
+          "“it was roast potato of the year. So I’m told.”",
+          "They describe it slowly. Lord Gravy asks them to do the crunch again. They’ve had to move tables.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Nothing at all",
+      lines: [
+        "“a very clean, fresh and minimal feel”",
+        "It’s just a wall. Lord Gravy admires it for a while, with one hand on it. There’s now a handprint. It’s gravy. It’s been valued at four grand.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“It looks a bit underwhelming, doesn’t it? A bit like turning up for a date with me.” The plate says it’s been told a lot about him.",
+        "“inside was mesmerisingly fluffy.” That’s the Yorkshire pudding. It’s burnt on top and soft in the middle. He’s never felt so understood.",
+        "“You could say it was sexual.” That’s the beef. He’s asked for a screen.",
+        "“to justify licking it from my knife” That’s the gravy. He’s not even looking for a justification.",
+      ],
+      verdict: "“I don’t know when I’ll be back, but I will be back.”",
+    },
+    extra: {
+      speaker: "A moving box",
+      lines: [
+        "“Do I really need 1,800 CDs?”",
+        "Lord Gravy looks through them. One’s called “Now That’s What I Call Gravy 7”. He asks if they’ve got 1 to 6.",
+      ],
+    },
+  },
+  "tamil-crown": {
+    name: "The Tamil Crown",
+    people: [
+      {
+        speaker: "Somebody with a list",
+        lines: [
+          "“tourists who’ve no doubt read about The Tamil Crown on one of those lists.”",
+          "They’ve got twelve places to do by four o’clock. They eat one floret, tick it off, and leave at a run.",
+        ],
+      },
+      {
+        speaker: "Somebody on day two of a hangover",
+        lines: [
+          "“How the hell did I end up at a trance party in Tiger Tiger full of 40 year-olds on Saturday?”",
+          "Lord Gravy remembers. He was on the podium. He WAS the podium.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A photo of the roast",
+      lines: [
+        "“Is it actually a roast dinner?” Everybody in here’s too busy eating it to answer.",
+        "Somebody’s put the photo online. It’s had four thousand comments. None of them have been here.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“I’ve never seen the point in prawn crackers. Until I went to The Tamil Crown” He’s got one on each finger. He’s a changed man, with very loud hands.",
+        "“Then something crazy happened. Lord Gravy ate a pea.” It was “ensconced in a slightly spicy potato masala mix, so unable to mis-pea-have.” He’s asked for a priest.",
+        "“These were stunning” That’s the fried cauliflower. He’s never said that about a vegetable. His mum’s going to want to meet it.",
+        "“curry sauce that we are pretending is gravy.” He looks deep into it. He can pretend. He’s pretended for less.",
+      ],
+      verdict: "“just keep an open mind, my friends.”",
+    },
+    extra: {
+      speaker: "A ballot box",
+      lines: [
+        "“Restaurants To Serve A Minimum Of 4 Roast Potatoes” That’s the whole manifesto. It’s got his vote, and he isn’t even registered.",
+        "Lord Gravy’s put his paper in. It’s a napkin. It just says “MORE”.",
+      ],
+    },
+  },
   "drake-and-morgan": {
     name: "Drake & Morgan",
     people: [
@@ -1057,9 +1226,9 @@ export const PUB_WORDS: Record<string, PubWords> = {
 const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolean) => {
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
-  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone next to the Tube station on the Euston Road, and nobody’s minding it.";
+  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone on the Euston Road, outside King’s Cross station, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
-  if (area === "kings-cross") return "He needs cash. The Tube station on the Euston Road will pay anybody to shout at tourists.";
+  if (area === "kings-cross") return "He needs cash. The Tube station will pay anybody to shout at tourists. It’s over the Euston Road, round the back.";
   if (area === "notting-hill") return "He needs cash. There’s no work here, only lamps. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz, in Soho.";
   return "He needs cash. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz.";
 };
@@ -1276,6 +1445,41 @@ export const roastVerdict = (
   reviewSlug,
 });
 
+export const MARROW_EATEN = ["It’s like biting a wet Tuesday. He’s had all of it.", "That wasn’t a marrow, that was a canoe.", "He’s eaten it raw. His bowels have called a general strike."];
+export const CORNCOBYN_ELECTION: Conversation = {
+  speaker: "Jeremy Corncobyn",
+  lines: [
+    "“OHHH, JEREMY CORNCOBYN!” It’s eleven teenagers, a brass band, and a man who thought it was the queue for the 38.",
+    "“We’ll nationalise the gravy, comrade. One big boat. Everybody gets a go.” Lord Gravy’s never voted so hard in his life. He’s in a flowerbed.",
+    "“And a free marrow for every home.” There’s a silence. That’s the sound of losing Kettering.",
+  ],
+};
+export const CORNCOBYN_AGAIN: Conversation = {
+  speaker: "Jeremy Corncobyn",
+  lines: ["“You’ve had yours, comrade. There are people in Hampstead with no marrow at all.” He thinks about it. “Good.”"],
+};
+/** Everybody in the pub loves it. It's only the internet that's upset. The review asks as well, and doesn't really say. */
+export const ROAST_VOTE: Conversation = {
+  speaker: "The internet",
+  lines: [
+    "Everybody in the pub’s licking their plate. Lord Gravy puts a photo online. His phone starts to smoke.",
+    "“WHERE’S THE YORKSHIRE PUDDING???” That’s Keith, in Kettering. He’s typed it with his fists. IS IT A ROAST DINNER?",
+  ],
+};
+export const roastVoted = (isRoast: boolean): Conversation => ({
+  speaker: isRoast ? "It’s a roast dinner" : "It’s not a roast dinner",
+  lines: isRoast
+    ? [
+        "The whole pub cheers. Keith’s started a petition. He’s been sick in a flat cap.",
+        "“MY NAN WOULD BE SPINNING.” His nan’s at the next table. She’s on her second roti, and she’s blocked him.",
+      ]
+    : [
+        "Nobody in the pub minds. They’re all having seconds. The internet’s furious that he ate it anyway.",
+        "“Then what IS it?” says Keith. “Lovely,” says Lord Gravy, and asks for another one. Keith’s thrown his laptop in a pond.",
+      ],
+});
+export const roastRuling = (isRoast: boolean) => (isRoast ? "Ruling: a roast dinner" : "Ruling: not a roast dinner");
+
 /** The mood in the pub, from quietest to rowdiest. */
 const MOODS = [
   "It’s quiet. Everyone is upright and using full sentences.",
@@ -1423,6 +1627,7 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "Once famous for vice. Now famous for a shop that only sells one candle.",
       "Four pubs, three hundred platforms, and a wizard with a gift shop. Lord Gravy can only see the pubs.",
+      "Somebody’s written underneath: “ANNOUNCER WANTED. King’s Cross station, Euston Road side. Must be LOUD.”",
     ],
   },
   "granary-square": {
@@ -1437,6 +1642,51 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "Half a mile long, and no towpath. They used to lie on the boat and push it through with their feet.",
       "Lord Gravy lies down to see if he could. He couldn’t get up again, and somebody’s given him 40p.",
+    ],
+  },
+  islington: {
+    speaker: "Welcome to Islington",
+    lines: [
+      "Twinned with Tuscany, for some of August.",
+      "Upper Street’s straight on, with a hundred and forty restaurants and nowhere to buy a light bulb. Essex Road’s off to the right of it, at the top.",
+      "Somebody’s written underneath: “Average house price: DON’T.” And under that: “FREE MARROWS. Essex Road, by the stripy stall. Ask for Jeremy.”",
+    ],
+  },
+  "tunnel-top": {
+    speaker: "The top of the tunnel",
+    lines: [
+      "The canal’s right underneath. If he puts his ear to the grass, he can hear a man on a boat, telling somebody that he lives on a boat.",
+      "It comes out again past Essex Road. So will he, if he’s had the kale.",
+    ],
+  },
+  "camden-passage": {
+    speaker: "Camden Passage",
+    lines: [
+      "It isn’t in Camden, and he’s heard that one before.",
+      "It’s antiques, mostly. A spoon’s ninety pounds. It’s got something on it, and that’s extra.",
+    ],
+  },
+  mannequin: {
+    speaker: "A mannequin",
+    lines: [
+      "She’s £125. “This I deemed to be a bargain. Alas, that would mean going two months without a roast dinner to be able to pay for it”",
+      "Lord Gravy offers a fiver and half a parsnip. She doesn’t say no.",
+      "She doesn’t say anything. It’s going better than most of his dates.",
+    ],
+  },
+  corncobyn: {
+    speaker: "Jeremy Corncobyn",
+    lines: [
+      "“Can’t stop, comrade. I’ve got a rally at two, a rally at three, and some jam on.”",
+      "Lord Gravy offers him some gravy. “Is there meat in it?” There’s nothing BUT meat in it. He’s started a vigil.",
+      "“Have a marrow. I’ve got four hundred. They’ve asked me to stop, and they’ve asked me to step down, and I’ve grown another one.”",
+    ],
+  },
+  "to-hackney": {
+    speaker: "Which way to Hackney",
+    lines: [
+      "Hackney: straight on, when it’s ready. They’re still sanding it, to make it look unfinished.",
+      "There’s an arrow, but it’s pointing at a coffee machine.",
     ],
   },
   platform: {
@@ -1857,6 +2107,7 @@ const BEATEN_BY = {
     "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
+  towpathCyclist: "Run over on a towpath by a man training for a race that nobody has organised. Lord Gravy wakes on the top deck with a tyre mark up his cape.",
   cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
   canal: "Knocked into the canal by somebody in lycra, who didn’t stop because of their heart rate. Lord Gravy wakes on the top deck with a duck in his tights.",
   yorkie: "Run down by a Yorkshire pudding that somebody forgot about in 2009. Lord Gravy wakes on the top deck, smelling of toast.",
@@ -2028,7 +2279,7 @@ export const huntBegins = (): Conversation => ({
   speaker: "A woman with a white cane",
   lines: [
     "“That’s a golden potato in your pocket. Or you’re very pleased to smell me. There’s ANOTHER one, you know.”",
-    "“It’s in one of the five best roasts round here: The Devonshire, Blacklock, Sussex Bar & Restaurant, Ember Yard or The Duke of Wellington.”",
+    "“It’s in one of the six best roasts round here: The Devonshire, Blacklock, Sussex Bar & Restaurant, Ember Yard, The Duke of Wellington, or The Baring, over in Islington.”",
     "“I heard somebody run past with it in a napkin. Five people SAW them: Anita Basting, the man with the terrible hats, Sharon in Soho Square, Rafael in Notting Hill and Sir Justin Jugg.”",
     "“Four of them will tell you the truth. One’s a liar. It’ll be the one who’s never enjoyed a potato.”",
   ],
@@ -2459,6 +2710,20 @@ const EAST_LINES = {
       ["“You KILLED it, Jasper. You killed Doughlene.”", "“You said she needed space.”"],
       ["“It’s overproved.”", "“YOU’RE overproved, Miranda.”"],
       ["“My mother likes sliced white.”", "“Then she can sleep in the car.”"],
+    ],
+  },
+  brunch: {
+    mutterings: [
+      "“It’s bottomless. I can’t see the bottom. I can’t see the TABLE.”",
+      "“I’ve had eleven mimosas and an egg.”",
+      "“Ninety minutes, they said. That was Saturday.”",
+      "“Is that a king? Hiya! HIYA! He waved! I’m a princess!”",
+      "“I’m not crying, it’s hollandaise.”",
+    ],
+    chats: [
+      ["“Where’s Becky?”", "“She’s bottomless, love. We’ve rung her mum.”"],
+      ["“I love you SO much.”", "“We met in the queue.”"],
+      ["“Shall we get some food?”", "“We’re AT brunch, Gemma.”"],
     ],
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
@@ -2968,10 +3233,12 @@ export const MISHAPS = [
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
 /** The announcer job, outside King's Cross. */
-export const announcerOffer = (pay: number): Conversation => ({
+export const announcerOffer = (pay: number, shifts: number, platforms: number): Conversation => ({
   speaker: "An unattended microphone",
   lines: [
-    "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”",
+    shifts === 0
+      ? "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”"
+      : `“You again! I’m having two pasties this time. It’s busier than last week, mind. There’s ${platforms} platforms on.”`,
     `Commuters shout where they’re going. Lord Gravy shouts the platform. It’s ${money(pay)} for everybody he sends the right way.`,
     "“The board changes its mind, so shout what it says NOW. Get it wrong and they end up in Peterborough. They come back different.”",
   ],
@@ -3055,6 +3322,10 @@ export const QUIPS = {
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
   bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],
+  chant: ["“FOR THE MANY, NOT THE PEAS!”", "“OHHH, JEREMY CORNCOBYN!”", "“OHHH, JEREMY…” Somebody’s come in early.", "PARP. PARP. “OHHH, JEREMY CORNCOBYN!”", "“WHAT DO WE WANT?” “MARROWS!” “WHEN DO WE WANT THEM?” “AUGUST!”"],
+  resolution: ["“NEW YEAR, NEW ME! MOVE!”", "“DAY THREE! I’ve never felt so SICK!”", "“I’ve got an APP! It says you’re in the WAY!”", "“COUCH TO 5K! I want the COUCH!”", "“Can’t stop! If I stop, I’ll STOP!”"],
+  towpathHit: ["“This is a CYCLE SUPERHIGHWAY!”", "“You’ve ruined my SEGMENT!”", "“I DINGED! What more do you WANT?”", "“These shorts cost two hundred POUNDS!”"],
+  sunk: ["SPLASH! He’s still pedalling.", "SPLASH! “My PADDED SHORTS! They’re FILLING UP!”", "In he goes. A duck’s got his helmet.", "SPLOSH! Ding. Ding. Blub."],
   cyclistHit: ["“You were in the PAVEMENT LANE!”", "“I’m saving the PLANET, mate!”", "“Watch where I’m GOING!”", "“That’s going on my YouTube!”"],
   runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
+import { roastRuling } from "./dialogue";
 import { countStamps, createPassport, pagesOf } from "./passport";
 import { EVERY_ROAST } from "./pubs";
 import { createGame, parseSave, toSave, type World } from "./sim";
@@ -36,6 +37,14 @@ describe("the Roast Passport", () => {
     const page = pageFor("lord-southampton", createGame(world));
     expect(page?.href).toBeUndefined();
     expect(JSON.stringify(page)).not.toContain("8.36");
+  });
+
+  it("remembers whether he said The Tamil Crown's was a roast dinner", () => {
+    const game = createGame(world);
+    game.eatenAt = ["tamil-crown"];
+    game.stamps["tamil-crown"] = { sundays: 2, guess: 8, isRoast: false };
+    const saved = createGame(world, parseSave(JSON.stringify(toSave(game))));
+    expect(pageFor("tamil-crown", saved)?.lines).toContain(roastRuling(false));
   });
 
   it("stamps roasts from before there was a passport, without a date", () => {

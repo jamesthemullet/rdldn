@@ -193,9 +193,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/26" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/30" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(26);
+  await expect(passport.getByRole("listitem")).toHaveCount(30);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -242,7 +242,8 @@ test("his alarm goes off on Thursday, after a roast somewhere else, and the tabl
   await phone.click();
   const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
   await expect(site).toContainText("Bookings will open on Thursday");
-  await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
+  // Or later: each minute is only on the screen for a second, which is easy to miss.
+  await expect(site).toContainText(/Thu 10:(4[5-9]|5\d)/, { timeout: 40_000 });
   await site.getByRole("button", { name: "Reload the page" }).click();
   await expect(site).toContainText("Fully booked");
   await site.getByRole("button", { name: "Give up" }).click();
@@ -466,6 +467,83 @@ test("he can go back to Bar & Block in 2025, and it's haunted after that", async
   expect(errors).toEqual([]);
 });
 
+test("he can walk from King's Cross to Islington, and have the worst roast in London", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 226, z: 72, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  const savedX = () =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+      return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").x as number;
+    });
+  await expect.poll(savedX, { timeout: 15_000 }).toBeGreaterThan(236);
+  await page.keyboard.up("ArrowRight");
+  await page.close();
+
+  const second = await page.context().newPage();
+  second.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 256, z: 66.6, money: 20 })(second);
+  await second.goto("/games/lord-gravy");
+  await goToBar(second);
+  await second.getByRole("button", { name: "Buy it (£14.50)" }).click();
+  await expect(second.locator("#money")).toHaveText("£5.50");
+  expect(errors).toEqual([]);
+});
+
+test("he has to rule on whether The Tamil Crown's is a roast dinner, and it goes in his passport", async ({ page }) => {
+  await startWith({ x: 280, z: 88.6, money: 40 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£32)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  for (let line = 0; line < 4; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "It is NOT" }).click();
+  await expect(page.getByRole("heading", { name: "It’s not a roast dinner" })).toBeVisible();
+});
+
+test("he gets one marrow a week from Jeremy Corncobyn", async ({ page }) => {
+  await startWith({ x: 337.6, z: 27, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  const talkToHim = () => page.getByRole("button", { name: "Talk", exact: true }).click({ timeout: 30_000 });
+  await talkToHim();
+  for (let line = 0; line < 2; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Eat the marrow" }).click();
+  await talkToHim();
+  await expect(page.locator("#talk-line")).toContainText("You’ve had yours");
+});
+
+test("there's a rally outside Jeremy Corncobyn's house for the 2017 election", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 337.6, z: 27, money: 5 })(page);
+  await page.goto("/games/lord-gravy?date=2017-05-14");
+  await expect(page.getByText(/JEREMY|MARROWS|NOT THE PEAS/).first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Talk", exact: true }).click();
+  await expect(page.locator("#talk-line")).toContainText("eleven teenagers");
+  expect(errors).toEqual([]);
+});
+
+test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
+  await startWith({ x: 290, z: 47.4, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Haggle" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "A mannequin" })).toBeVisible();
+});
+
 test("he can get the Tube from Oxford Circus to Notting Hill once he has had a roast in both", async ({ page }) => {
   await startWith({ x: 40, z: 206.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");
@@ -504,7 +582,7 @@ test("he can get the Tube home from King's Cross, but there's no escalator job i
 });
 
 test("he can shout platforms at King's Cross, once a week", async ({ page }) => {
-  await startWith({ x: 176, z: 112.8, money: 0 })(page);
+  await startWith({ x: 159.2, z: 92.4, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Tap it" }).click({ timeout: 30_000 });
   const next = page.getByRole("button", { name: "Next" });
@@ -514,7 +592,7 @@ test("he can shout platforms at King's Cross, once a week", async ({ page }) => 
   const board = page.getByRole("dialog", { name: "King’s Cross: departures" });
   await expect(async () => {
     const shout = (await board.locator("#announcer-commuter").textContent())?.toLowerCase() ?? "";
-    for (const row of await board.locator("li").allTextContents()) {
+    for (const row of await board.locator("li:not([hidden])").allTextContents()) {
       const [place, platform] = row.split("Platform ");
       if (shout.includes(place.toLowerCase())) await page.keyboard.press(platform);
     }

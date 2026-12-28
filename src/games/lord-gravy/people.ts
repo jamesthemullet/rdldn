@@ -262,6 +262,22 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, headwear: { style: "cap", colour: "#a8433f" }, top: "#3a3a46", bottom: DENIM, beard: true, holds: "phone" },
     { skin: SKIN.light, hair: { style: "bun", colour: HAIR.brown }, top: "#4a8a7a", bottom: "#4a3a2a", glasses: true, drink: "pint" },
   ],
+  "old-queens-head": [
+    { skin: SKIN.light, hair: { style: "short", colour: HAIR.brown }, top: "#a8433f", bottom: DENIM, beard: true, drink: "pint" },
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#c8b48a", bottom: BLACK, glasses: true, holds: "phone" },
+  ],
+  "islington-town-house": [
+    { skin: SKIN.dark, hair: { style: "short", colour: HAIR.grey }, top: "#3a4358", bottom: "#3a4358", old: true, holds: "phone" },
+    { skin: SKIN.olive, hair: { style: "long", colour: HAIR.black }, top: "#26262c", bottom: BLACK, skirt: "short", holds: "cocktail" },
+  ],
+  baring: [
+    { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.brown }, top: "#8a9a8a", bottom: DENIM, holds: "phone" },
+    { skin: SKIN.deep, hair: { style: "bun", colour: HAIR.black }, top: "#e8c23a", bottom: BLACK, holds: "cocktail" },
+  ],
+  "tamil-crown": [
+    { skin: SKIN.light, hair: { style: "bun", colour: HAIR.blonde }, top: "#4a8a7a", bottom: "#c8b890", glasses: true, holds: "phone" },
+    { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#d84a9a", bottom: BLACK, beard: true, drink: "pint" },
+  ],
   "drake-and-morgan": [
     { skin: SKIN.olive, hair: { style: "long", colour: HAIR.brown }, top: "#d8a0a0", bottom: "#3a4358", holds: "cocktail" },
     { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#e0b030", bottom: BLACK, build: 1.15, holds: "cocktail" },
@@ -453,6 +469,10 @@ export const BAR_STAFF: Record<string, Person> = {
   harrison: { skin: SKIN.pale, hair: { style: "short", colour: HAIR.black }, top: "#1f3a30", bottom: DENIM, beard: true },
   "drake-and-morgan": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK, glasses: true },
   "bar-and-block": { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#7a2420", bottom: BLACK },
+  "old-queens-head": { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#3a2a3a", bottom: DENIM, beard: true },
+  "islington-town-house": { skin: SKIN.pale, hair: { style: "short", colour: HAIR.brown }, top: "#f4f4f4", bottom: BLACK },
+  baring: { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.black }, top: "#2f4a44", bottom: BLACK },
+  "tamil-crown": { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, top: "#7a2f1a", bottom: BLACK },
   "bar-and-block-2025": { skin: SKIN.olive, hair: { style: "short", colour: HAIR.brown }, top: "#7a2420", bottom: BLACK, glasses: true },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };

@@ -49,6 +49,10 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   "drake-and-morgan": { label: "A blanket", verb: "Snuggle" },
   "bar-and-block": { label: "A pot of peas", verb: "Arrest" },
   "bar-and-block-2025": { label: "A wet knife", verb: "Dry" },
+  "old-queens-head": { label: "One pea", verb: "Confront" },
+  "islington-town-house": { label: "A card machine", verb: "Tap" },
+  baring: { label: "A moving box", verb: "Unpack" },
+  "tamil-crown": { label: "A ballot box", verb: "Vote" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];

@@ -28,6 +28,8 @@ export type Building = Block & {
   stuckOn?: StuckOn;
   /** Shops only. The ones with their backs to the street have their sign on the roof, or nobody would ever see it. */
   shop?: { colour: string; ink?: string; goods: Goods; isOnRoof?: boolean };
+  /** Tall, thin houses with sash windows and railings, a few to a building. */
+  isTerrace?: boolean;
   /** Pubs only. The accent goes on the door and the hanging sign. */
   front?: { trim: string; accent: string; features: FrontFeature[] };
 };

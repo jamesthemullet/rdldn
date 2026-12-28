@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { isResolutionSeason, sundayAfter } from "./calendar";
 import { INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
 import { PUB_WORDS, roastOffer, SIGNS } from "./dialogue";
-import { createJoggers, JOGGING_LINE, LINE_LENGTH, pointAlong, stepJoggers, TOO_CLOSE } from "./joggers";
+import { createJoggers, JOGGING_LINE, joggersOut, LINE_LENGTH, pointAlong, stepJoggers, TOO_CLOSE } from "./joggers";
 import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
-import { EAST_LOOKS, EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, KINGS_CROSS_STANDING, YORK_WAY } from "./kings-cross-people";
+import { EAST_LOOKS, ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, ISLINGTON_STANDING, JOGGER_LOOKS, KINGS_CROSS_STANDING, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
 import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
 import { PUBS } from "./pubs";
-import { createGame, MAX_ENERGY, PEA_SIGHT, resolveCollisions, type World } from "./sim";
+import { createGame, MAX_ENERGY, PEA_SIGHT, PLAYER_SPEED, resolveCollisions, type World } from "./sim";
 import { isStation } from "./trains";
 import { YORKIE_HOMES, YORKIE_SIGHT } from "./yorkies";
 
@@ -52,7 +53,7 @@ describe("the way to King's Cross", () => {
     expect(EAST_DOORS.map(({ id }) => id).sort()).toEqual(PUBS.filter(({ area }) => area === "kings-cross").map(({ id }) => id).sort());
     for (const door of EAST_DOORS) {
       expect(door).toMatchObject({ x: pubs[door.id].x, label: PUB_WORDS[door.id].name });
-      for (const at of [...KINGS_CROSS_STANDING, ...EAST_INTERACTABLES]) expect(gap(at, door), door.id).toBeGreaterThan(2.4);
+      for (const at of [...KINGS_CROSS_STANDING, ...ISLINGTON_STANDING, ...EAST_INTERACTABLES]) expect(gap(at, door), door.id).toBeGreaterThan(2.4);
     }
   });
 
@@ -106,11 +107,24 @@ describe("the people of King's Cross", () => {
     expect(new Set(EAST_LOOKS.map((look) => JSON.stringify(look))).size).toBe(EAST_LOOKS.length);
   });
 
-  it("have clear paths, and never get stuck", () => {
+  it("are in the same order in every list, so that nobody looks like somebody else", () => {
+    const lookOf = (index: number) => EAST_LOOKS[index - YORK_WAY.firstLook];
+    for (const town of [YORK_WAY, EUSTON_ROAD, UPPER_STREET, ESSEX_ROAD]) {
+      [...town.people, ...town.standing].forEach((person, i) => {
+        const { x: _x, z: _z, ...look } = { x: 0, z: 0, ...person };
+        expect(lookOf(town.firstLook + i)).toMatchObject(look);
+      });
+    }
+  });
+
+  it.each([
+    ["King's Cross", YORK_WAY, EUSTON_ROAD],
+    ["Islington", UPPER_STREET, ESSEX_ROAD],
+  ])("have clear paths, and never get stuck in %s", (_, down, along) => {
     const random = seeded(3);
     const game = createGame({ ...world, solids: [] });
-    const walkers = createCrowd(random, YORK_WAY);
-    const commuters = createAcross(random, EUSTON_ROAD);
+    const walkers = createCrowd(random, down);
+    const commuters = createAcross(random, along);
     const seen = [...walkers, ...commuters].map(({ x, z }) => ({ minX: x, maxX: x, minZ: z, maxZ: z }));
     for (let i = 0; i < 120 * 60; i += 1) {
       stepCrowd(walkers, game, 1 / 60, random);
@@ -126,8 +140,8 @@ describe("the people of King's Cross", () => {
   });
 
   it("stand about in pairs, clear of walls, signs and each other", () => {
-    const standers = createStanders(YORK_WAY);
-    expect(standers).toHaveLength(KINGS_CROSS_STANDING.length);
+    const standers = [...createStanders(YORK_WAY), ...createStanders(UPPER_STREET)];
+    expect(standers).toHaveLength(KINGS_CROSS_STANDING.length + ISLINGTON_STANDING.length);
     const walls = solids.filter(({ x, z }) => !standers.some((stander) => stander.x === x && stander.z === z));
     standers.forEach((stander, i) => {
       expect(resolveCollisions(stander, 0.4, walls)).toMatchObject({ x: stander.x, z: stander.z });
@@ -139,6 +153,18 @@ describe("the people of King's Cross", () => {
 });
 
 describe("the joggers", () => {
+  it("are out in force in January, and there's a different one for each of them", () => {
+    expect(isResolutionSeason(sundayAfter(0))).toBe(false);
+    expect(isResolutionSeason(sundayAfter(3))).toBe(true);
+    expect(isResolutionSeason(sundayAfter(8))).toBe(false);
+    expect(joggersOut(true)).toBeGreaterThan(joggersOut(false) * 2);
+    expect(joggersOut(true)).toBe(JOGGER_LOOKS.length);
+  });
+
+  it("are all faster than he is on foot", () => {
+    for (const { speed } of createJoggers(JOGGER_LOOKS.length)) expect(speed).toBeGreaterThan(PLAYER_SPEED);
+  });
+
   const run = (at: Point, seconds: number, swing = 0) => {
     const game = createGame(world);
     Object.assign(game.player, at, { swing, facing: -Math.PI / 2 });

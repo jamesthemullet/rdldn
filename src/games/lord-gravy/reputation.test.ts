@@ -19,10 +19,17 @@ describe("Roast Reputation", () => {
   });
 
   it("keeps him out of a few pubs, until he has had roasts at the others", () => {
-    expect(fussy.map(({ id }) => id)).toEqual(["michael-nadra", "sussex", "lescargot"]);
-    // And the rest are enough to get him in anywhere, without a single good guess.
+    expect(fussy.map(({ id }) => id)).toEqual(["michael-nadra", "sussex", "lescargot", "baring"]);
+    // And Camden's are enough to get him in nearly anywhere, without a single good guess.
     const everywhereElse = PUBS.filter(({ roast, needs, area }) => roast && !needs && !area).map(({ id }) => id);
-    for (const pub of fussy) expect(isLetIn(pub, reputationOf({ ...nobody, eatenAt: everywhereElse }, quest)), pub.id).toBe(true);
+    for (const pub of fussy.filter(({ id }) => id !== "baring")) expect(isLetIn(pub, reputationOf({ ...nobody, eatenAt: everywhereElse }, quest)), pub.id).toBe(true);
+    // The Baring takes a few from Soho as well.
+    const baring = fussy.filter(({ id }) => id === "baring");
+    const nearlyAll = PUBS.filter(({ roast, needs, area }) => roast && !needs && (!area || area === "soho")).map(({ id }) => id);
+    for (const pub of baring) {
+      expect(isLetIn(pub, reputationOf({ ...nobody, eatenAt: everywhereElse }, quest))).toBe(false);
+      expect(isLetIn(pub, reputationOf({ ...nobody, eatenAt: nearlyAll }, quest))).toBe(true);
+    }
     // Even with terrible guesses and no help from Dave.
     const easy = PUBS.filter(({ id, roast, needs }) => roast && !needs && id !== "lord-southampton").map(({ id }) => id);
     expect(isLetIn(fussy[0], reputationOf({ ...nobody, eatenAt: easy.slice(0, 1) }, quest))).toBe(false);

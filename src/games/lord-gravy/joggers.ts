@@ -3,7 +3,7 @@
 import type { Point } from "./camden";
 import { makeLine } from "./line";
 import { CANAL_WATER } from "./london";
-import { type Game, type GameEvent, hurtPlayer, isInLadleArc, type World } from "./sim";
+import { type Game, type GameEvent, hurtPlayer, isInLadleArc, PLAYER_SPEED, type World } from "./sim";
 
 /** Beside the water, all the way from Camden to the tunnel. Anybody walking on the far side is safe. */
 export const JOGGING_LINE: Point[] = [
@@ -15,9 +15,12 @@ export const JOGGING_LINE: Point[] = [
 const line = makeLine(JOGGING_LINE);
 export const LINE_LENGTH = line.length;
 export const pointAlong = line.at;
-const SPEED = 5;
+/** The slowest of them. He's in a cape, and full of roast, so he can't outrun any of them on foot. */
+const SPEED = PLAYER_SPEED + 1.1;
+/** A lot more of them in January, when it's their New Year's resolution. */
+export const joggersOut = (isJanuary: boolean) => (isJanuary ? 12 : 5);
 const HIT_DISTANCE = 0.95;
-const SHOUT_DISTANCE = 9;
+const SHOUT_DISTANCE = 12;
 /** Any closer to the water than this and he goes in. */
 export const TOO_CLOSE = 2.3;
 const SHOVE = 9;

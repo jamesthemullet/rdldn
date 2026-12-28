@@ -10,14 +10,14 @@ const hiddenAt = (at: string): Hunt => ({ at, heard: [], isFound: false });
 
 describe("where the second potato is hidden", () => {
   it("is always one of the best roasts, and The Devonshire is one of them", () => {
-    expect(SUSPECTS).toEqual(["devonshire", "blacklock-soho", "sussex", "ember-yard", "duke-of-wellington"]);
+    expect(SUSPECTS).toEqual(["devonshire", "blacklock-soho", "sussex", "ember-yard", "duke-of-wellington", "baring"]);
     const begins = huntBegins().lines.join(" ");
     for (const id of SUSPECTS) expect(begins).toContain(PUB_WORDS[id].name);
   });
 
   it("is somewhere he hasn't eaten yet, unless he has eaten everywhere", () => {
     for (const random of [0, 0.5, 0.99]) expect(startHunt(SUSPECTS.slice(1), () => random).at).toBe(SUSPECTS[0]);
-    expect(new Set([0, 0.25, 0.45, 0.65, 0.99].map((random) => startHunt(SUSPECTS, () => random).at)).size).toBe(SUSPECTS.length);
+    expect(new Set([0, 0.2, 0.4, 0.55, 0.7, 0.99].map((random) => startHunt(SUSPECTS, () => random).at)).size).toBe(SUSPECTS.length);
   });
 });
 

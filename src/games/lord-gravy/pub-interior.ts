@@ -37,6 +37,12 @@ type Look = {
   tray?: boolean;
   /** And, when he went back, the only good bit. */
   pigs?: boolean;
+  /** The Baring's was burnt on top. */
+  burnt?: boolean;
+  /** The Tamil Crown's was a roti. */
+  roti?: boolean;
+  /** The Old Queen's Head: garlic alioli, and one pea that shouldn't have been there. */
+  alioli?: boolean;
   /** Strung along the back wall. */
   bunting?: boolean;
   neon?: string;
@@ -144,6 +150,11 @@ const LOOKS: Record<string, Look> = {
   harrison: { wall: "#7a4a38", panel: "#1f3a30", floor: "#8a5c33", picture: "#f0d060", gravy: "#5f4a1c", meat: "#8a5040", veg: "#6fb04a", tallPanels: true },
   "drake-and-morgan": { wall: "#3f5450", panel: "#2a3a3a", floor: "#9a7a5a", picture: "#e8dcc0", gravy: "#b08a5a", meat: "#ead0a0", veg: "#3f6a35", neon: "#ffb870", heap: true },
   "bar-and-block": { wall: "#c8bfb0", panel: "#4a4a50", floor: "#8a6a4c", picture: "#dfe8f4", gravy: "#a87a50", meat: "#a8504a", tray: true },
+  "old-queens-head": { wall: "#6a5a70", panel: "#3a2a3a", floor: "#8a6240", picture: "#c98a4a", gravy: "#7a4a24", meat: "#ead3a4", veg: "#3f6a35", alioli: true, stripes: "#5c4d62" },
+  // The gravy really was that colour.
+  "islington-town-house": { wall: "#8a8f9a", panel: "#26262c", floor: "#6b4a30", picture: "#3a9a45", gravy: "#0c0908", pork: true, veg: "#c9702a" },
+  baring: { wall: "#f2efe6", panel: "#2f4a44", floor: "#c9a878", picture: "#e8e2d4", gravy: "#4a2412", meat: "#b04a4a", veg: "#9ab85a", burnt: true },
+  "tamil-crown": { wall: "#d9a05a", panel: "#7a2f1a", floor: "#8a5c33", picture: "#3a7a5a", gravy: "#c9742a", meat: "#8a4a30", veg: "#8a2f6a", noYorkshire: true, roti: true },
   // The same room, eight years more tired.
   "bar-and-block-2025": { wall: "#9a948a", panel: "#5a5654", floor: "#6f5a46", picture: "#7aa060", gravy: "#9a7448", meat: "#dccfb4", veg: "#b8c890", pigs: true },
   // The same room after a few months of house meetings.
@@ -157,7 +168,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, pigs, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, pigs, burnt, roti, alioli, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -186,6 +197,13 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
       );
     }
   }
+  if (burnt) root.add(part(new THREE.CylinderGeometry(0.27, 0.27, 0.05, 9), paint("#3a2010"), [0.22, 0.35, -0.22]));
+  if (roti) {
+    const flat = part(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 14), paint("#e8c890"), [0.24, 0.2, -0.24]);
+    flat.rotation.z = 0.25;
+    root.add(flat, part(ball, paint("#c98a4a"), [0.3, 0.24, -0.2], [0.07, 0.02, 0.06]), part(ball, paint("#c98a4a"), [0.12, 0.2, -0.32], [0.06, 0.02, 0.05]));
+  }
+  if (alioli) root.add(part(ball, paint("#fbf6dc"), [0.42, 0.14, 0], [0.18, 0.07, 0.16]), part(ball, paint("#5fae3a"), [-0.32, 0.15, 0.42], [0.06, 0.06, 0.06]));
   if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
   if (wellington) {
     root.add(
@@ -452,6 +470,29 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
         return part(ball, paint(i % 2 ? "#6fb04a" : "#5a9a3a"), [Math.cos(at) * out, i === 8 ? 0.5 : 0.42, Math.sin(at) * out], [0.1, 0.1, 0.1]);
       })
     ),
+  // It knows what it's done.
+  "old-queens-head": () =>
+    makeProp(part(new THREE.CylinderGeometry(0.6, 0.5, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]), part(ball, paint("#5fae3a"), [0, 0.16, 0], [0.11, 0.11, 0.11])),
+  "islington-town-house": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.1, 0], [0.5, 0.18, 0.9]),
+      part(box, paint("#9fd8a0"), [0, 0.2, -0.22], [0.38, 0.02, 0.26]),
+      ...[0, 1, 2].flatMap((row) => [-0.12, 0, 0.12].map((x) => part(box, paint("#dfe3ea"), [x, 0.2, 0.06 + row * 0.12], [0.08, 0.03, 0.08]))),
+      part(box, paint("#ffffff"), [0, 0.3, -0.5], [0.34, 0.3, 0.02])
+    ),
+  // CDs, mostly.
+  baring: () =>
+    makeProp(
+      part(box, paint("#b98a55"), [0, 0.35, 0], [1.1, 0.7, 0.8]),
+      part(box, paint("#e8d8b0"), [0, 0.35, 0.41], [0.18, 0.7, 0.01]),
+      ...[-0.36, -0.18, 0, 0.18, 0.36].map((x, i) => part(box, paint(["#d2372f", "#2a5ad0", "#e8c23a", "#3a9a45", "#e95fa8"][i]), [x, 0.76, 0], [0.09, 0.3, 0.42]))
+    ),
+  "tamil-crown": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.4, 0], [0.8, 0.8, 0.6]),
+      part(box, paint("#f4efe4"), [0, 0.45, 0.31], [0.5, 0.3, 0.01]),
+      part(box, paint("#f7f3ea"), [0, 0.92, 0], [0.34, 0.3, 0.02])
+    ),
   // In a puddle that comes back every time.
   "bar-and-block-2025": () =>
     makeProp(
@@ -489,7 +530,7 @@ const makePubDressing = (id: string, look: Look) => {
     root.add(person.root);
     return person;
   });
-  if (look.pork) root.add(makeStag());
+  if (id === "bull-and-last" || id === "old-queens-head") root.add(makeStag());
   if (look.tallPanels) {
     const posts = Array.from({ length: 9 }, (_, i) => ({
       at: [(i / 8 - 0.5) * (ROOM.w - 0.4), 1.2, -ROOM.d / 2 + 0.06] as Vec,

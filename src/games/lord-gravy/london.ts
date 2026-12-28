@@ -137,17 +137,17 @@ export const THAMES = {
 export const REGENTS_CANAL = {
   width: 6,
   line: [
-    // It bends more gently than this in real life.
+    // It bends more gently than this in real life, and the far side of Islington is straighter.
     { x: BOUNDS.maxX, z: 0 },
     { x: 137, z: 0 },
     { x: 137, z: 34 },
     { x: 223, z: 34 },
-    { x: 300, z: 74 },
-    { x: 348, z: 46 },
+    { x: 312, z: 47 },
+    { x: 392, z: 47 },
     { x: 447, z: 17 },
   ],
   /** Under Islington, where there is no towpath and he can walk over the top. */
-  tunnel: { minX: 223, maxX: 285 },
+  tunnel: { minX: 223, maxX: 320 },
 };
 /** Down from Camden, east for a bit, and down again. They overlap, so that he can get from one to the next. */
 export const HAMPSTEAD_ROAD: Patch[] = [
@@ -169,13 +169,19 @@ export const TOWPATH: Patch[] = [
   { minX: 128, maxX: 134, minZ: 3, maxZ: 43 },
   { minX: 128, maxX: 142, minZ: 37, maxZ: 43 },
 ];
-/** As far east as York Way and the Caledonian Road. Islington comes later. */
+/** As far east as York Way and the Caledonian Road. */
 export const KINGS_CROSS: Patch = { minX: 140, maxX: 230, minZ: 5, maxZ: 135 };
-/** The stretch of the canal that has been built, from the edge of Camden to the tunnel. */
+/** Over the top of the tunnel, then along Essex Road to where the canal comes out. They overlap, so that he can get from one to the next. */
+export const ISLINGTON: Patch[] = [
+  { minX: 228, maxX: 312, minZ: 5, maxZ: 92 },
+  { minX: 310, maxX: 385, minZ: 5, maxZ: 44 },
+];
+/** The canal that has been built, from the edge of Camden to the tunnel, and a bit on the far side of it. */
 export const CANAL_WATER: Patch[] = [
   { minX: BOUNDS.maxX, maxX: 140, minZ: -3, maxZ: 3 },
   { minX: 134, maxX: 140, minZ: 3, maxZ: 31 },
   { minX: 134, maxX: 223, minZ: 31, maxZ: 37 },
+  { minX: 320, maxX: 400, minZ: 44, maxZ: 50 },
 ];
 /** A footbridge, and York Way. */
 export const CANAL_BRIDGES: (Patch & { isRoad: boolean })[] = [
@@ -190,6 +196,7 @@ export const OPEN_GROUND: Patch[] = [
   ...BAYSWATER_ROAD,
   ...TOWPATH,
   KINGS_CROSS,
+  ...ISLINGTON,
   ...AREAS.filter(({ id }) => id === "soho" || id === "notting-hill").flatMap(({ patches }) => patches),
 ];
 
@@ -230,7 +237,7 @@ export const EAST_ROADS: Road[] = [
     minZ: 94,
     maxZ: 98,
     crossings: [155, 173.5, 208].map((x) => ({ x, halfWidth: 2.4 })),
-    flow: { mix: [["car", 30], ["bus", 30], ["cab", 20], ["van", 12], ["cyclist", 8]], every: [4, 8], ends: [104, 268] },
+    flow: { mix: [["car", 30], ["bus", 30], ["cab", 20], ["van", 12], ["cyclist", 8]], every: [4, 8], ends: [104, 247] },
   },
 ];
 
