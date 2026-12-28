@@ -1,5 +1,5 @@
 // Roast Reputation: how well known he is. Worked out from what he has already done, so it is never saved.
-import { guessBonus, PUBS, type Pub } from "./pubs";
+import { EVERY_ROAST, guessBonus, type Pub } from "./pubs";
 import type { Quest } from "./quest";
 import type { Game } from "./sim";
 
@@ -14,8 +14,8 @@ const MOST_DEBATES = 3;
 
 type Deeds = Pick<Game, "eatenAt" | "stamps" | "debatesWon">;
 export const reputationOf = ({ eatenAt, stamps, debatesWon }: Deeds, { stage, hasPotato, hunt }: Pick<Quest, "stage" | "hasPotato"> & Partial<Pick<Quest, "hunt">>) => {
-  const roasts = PUBS.reduce((total, { id, roast }) => {
-    if (!roast || !eatenAt.includes(id)) return total;
+  const roasts = EVERY_ROAST.reduce((total, { id, roast }) => {
+    if (!eatenAt.includes(id)) return total;
     const guess = stamps[id]?.guess;
     return total + PER_ROAST + (guess === undefined ? 0 : (PER_GUESS[guessBonus(guess, roast.score)] ?? 0));
   }, 0);

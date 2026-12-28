@@ -64,6 +64,15 @@ describe("visiting a pub", () => {
   });
 });
 
+describe("going back somewhere", () => {
+  it.each(PUBS.flatMap(({ revisit }) => revisit ?? []))("has a room of its own at $id", ({ id }) => {
+    expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
+    expect(PUB_WORDS[id].wall?.lines.length).toBeGreaterThan(0);
+    expect(PUB_WORDS[id].roast?.plate.length).toBeGreaterThan(0);
+    expect(EXTRAS[id]).toBeDefined();
+  });
+});
+
 describe("the closed pubs", () => {
   it("each have a ghost of their own, except the one with squatters", () => {
     const closed = PUBS.filter(({ id, hasClosed }) => hasClosed && id !== "york-albany").map(({ id }) => id);
@@ -74,7 +83,7 @@ describe("the closed pubs", () => {
 
 describe("what's on the table", () => {
   const lookAtTable = (room: string) => {
-    const visit = room === SQUAT ? startVisit("york-albany", true) : startVisit(room);
+    const visit = room === SQUAT ? startVisit("york-albany", SQUAT) : startVisit(room);
     Object.assign(visit.player, { x: EXTRA_TABLE.x, z: EXTRA_TABLE.z - 1.4 });
     stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
     return visit.nearby?.id;

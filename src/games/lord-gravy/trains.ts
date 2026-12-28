@@ -1,19 +1,22 @@
 // The Tube, between areas where he has had a roast. The board on the screen is in tube-board.ts.
-import type { Point } from "./camden";
+import type { Interactable, Point } from "./camden";
 import { PUBS, type Pub } from "./pubs";
 import type { Game } from "./sim";
 
 export const TUBE_FARE = 2;
 
-type Line = "Northern" | "Victoria" | "Central";
-export type StationId = "camden-town" | "oxford-circus" | "notting-hill-gate";
+type Line = "Northern" | "Victoria" | "Central" | "Circle";
+export type StationId = "camden-town" | "oxford-circus" | "notting-hill-gate" | "st-pancras";
 /** Where he stands to go in, and the area it's in, if it isn't Camden. */
-export type Station = Point & { id: StationId; name: string; area?: Pub["area"] };
+export type Station = Point & { id: StationId; name: string; area?: Pub["area"]; /** Busy enough to need somebody shouting on the escalators. */ isBusy?: boolean };
 export const STATIONS: Record<StationId, Station> = {
   "camden-town": { id: "camden-town", name: "Camden Town", x: 12, z: 32.5 },
-  "oxford-circus": { id: "oxford-circus", name: "Oxford Circus", area: "soho", x: 40, z: 205.6 },
+  "oxford-circus": { id: "oxford-circus", name: "Oxford Circus", area: "soho", x: 40, z: 205.6, isBusy: true },
   "notting-hill-gate": { id: "notting-hill-gate", name: "Notting Hill Gate", area: "notting-hill", x: -185, z: 292 },
+  "st-pancras": { id: "st-pancras", name: "King’s Cross St Pancras", area: "kings-cross", x: 170, z: 112.1, isBusy: true },
 };
+/** The way into one, for the list of things he can use. */
+export const wayIn = (id: StationId): Interactable => ({ id, x: STATIONS[id].x, z: STATIONS[id].z, label: `${STATIONS[id].name} station`, verb: "Go in" });
 export const isStation = (id: string): id is StationId => id in STATIONS;
 
 /** As on the real map. The lines are in order from the first station to the second. */
@@ -21,6 +24,9 @@ const ROUTES: { between: [StationId, StationId]; lines: Line[]; change?: string 
   { between: ["camden-town", "oxford-circus"], lines: ["Northern", "Victoria"], change: "Warren Street" },
   { between: ["camden-town", "notting-hill-gate"], lines: ["Northern", "Central"], change: "Tottenham Court Road" },
   { between: ["oxford-circus", "notting-hill-gate"], lines: ["Central"] },
+  { between: ["camden-town", "st-pancras"], lines: ["Northern"] },
+  { between: ["oxford-circus", "st-pancras"], lines: ["Victoria"] },
+  { between: ["notting-hill-gate", "st-pancras"], lines: ["Circle"] },
 ];
 export type Trip = { to: Station; lines: Line[]; change?: string };
 export const tripsFrom = (from: StationId): Trip[] =>

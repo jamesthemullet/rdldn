@@ -1,3 +1,5 @@
+import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, PAY_PER_COMMUTER } from "./announcer";
+import { createAnnouncerBoard } from "./announcer-board";
 import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
@@ -34,10 +36,13 @@ import {
   ANITA_STRUT,
   ANITA_VERDICTS,
   ANNOUNCEMENTS,
+  ANNOUNCER_REST,
   ARGUMENTS,
   ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
+  announcerDone,
+  announcerOffer,
   BEANIE_BOUGHT,
   BENCH_OFFER,
   BIKE_UNLOCKED,
@@ -52,6 +57,7 @@ import {
   CHIPS_GUARDED,
   caneLady,
   clueFrom,
+  comeBackIn,
   DAVE_OFFER,
   DAVE_ON_ELON,
   DAVE_REMINDER_ELON,
@@ -176,7 +182,7 @@ import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEv
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
 import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
-import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
@@ -188,7 +194,7 @@ import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
-import { guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
+import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
   ELON_HITS_NEEDED,
@@ -235,7 +241,7 @@ import { getTattoo, TATTOOS } from "./tattoos";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
-import { roomOf, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
+import { SQUAT, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 import { createYorkies, ROOFER, sellTiles, stepYorkies, tilesWanted, type YorkieEvent } from "./yorkies";
 
 const SAVE_KEY = "lord-gravy-save-v1";
@@ -440,11 +446,41 @@ const start = () => {
     tables: find("booking-tables"),
     reload: find<HTMLButtonElement>("booking-reload"),
   });
+  const endAnnouncing = (job: Announcing) => {
+    const earned = earnedFrom(job);
+    game.announcerSunday = game.sundays;
+    game.money += earned;
+    controls.release();
+    talk.open(announcerDone(earned, earned >= GOOD_ANNOUNCING * PAY_PER_COMMUTER, job.sentWrong, job.missed));
+  };
+  const announcerBoard = createAnnouncerBoard(
+    {
+      dialog: find<HTMLDialogElement>("announcer"),
+      clock: find("announcer-clock"),
+      board: find("announcer-departures"),
+      commuter: find("announcer-commuter"),
+      patience: find("announcer-patience"),
+      result: find("announcer-result"),
+      platforms: find("announcer-platforms"),
+    },
+    { onDone: endAnnouncing }
+  );
+  const offerAnnouncing = () => {
+    if (!canAnnounce(game)) {
+      talk.open(ANNOUNCER_REST);
+      return;
+    }
+    const begin = () => {
+      controls.release();
+      announcerBoard.open();
+    };
+    talk.open({ ...announcerOffer(PAY_PER_COMMUTER), action: { label: "Start a shift", run: begin } });
+  };
   const diary = createDiary(
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
     game,
     {
-      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !announcerBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       onCancel: () => saveNow(),
     }
@@ -461,7 +497,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !announcerBoard.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
       notes: () => (quest.hunt && !quest.hunt.isFound ? [HUNT_PLACES, ...huntNotes(quest.hunt)] : []),
@@ -551,8 +587,12 @@ const start = () => {
     talk.open({ ...ALARM, onDone: reachSunday, action: { label: "Grab the phone", run: grabPhone } });
   };
 
+  /** Which roast they do in this room. Somewhere he has gone back to has a different one. */
+  const roastIn = (pub: Pub, room: Visit | null): Pick<Pub, "id" | "slug" | "roast"> => (pub.revisit && room?.room === pub.revisit.id ? pub.revisit : pub);
+
   /** Without a table, he is eating on the street. */
-  const eat = ({ id, slug, roast }: Pub, table: Visit | null) => {
+  const eat = (pub: Pub, table: Visit | null) => {
+    const { id, slug, roast } = roastIn(pub, table);
     if (!roast) return;
     if (table) table.hasOrdered = false;
     if (id === "guanabana") game.fieryFor = FIERY_SECONDS;
@@ -638,7 +678,8 @@ const start = () => {
   const missing = (id: string) => tablesToday(game).flatMap((table) => (table === id ? [] : [willMissTable(table, noShowFee(table))]));
 
   const goToBar = (pub: Pub, room: Visit) => {
-    const { id, slug, roast, needs = 0 } = pub;
+    const { id, needs = 0, revisit } = pub;
+    const { id: roastId, slug, roast } = roastIn(pub, room);
     if (!roast) {
       talk.open({
         ...jobOffer(game.shiftsWorked, PAY_PER_GLASS),
@@ -660,8 +701,9 @@ const start = () => {
       talk.open(ALREADY_ORDERED);
       return;
     }
-    if (hasHadRoast(quest, game.eatenAt, id)) {
-      talk.open({ ...alreadyEaten(id), reviewSlug: slug });
+    if (hasHadRoast(quest, game.eatenAt, roastId)) {
+      const isTooSoon = revisit && roastId === id && !canRevisit(pub, game);
+      talk.open({ ...(isTooSoon ? comeBackIn(id, revisit.year) : alreadyEaten(roastId)), reviewSlug: slug });
       return;
     }
     const reputation = reputationOf(game, quest);
@@ -682,12 +724,12 @@ const start = () => {
       talk.open(mothersDayFull(tableAt));
       return;
     }
-    const offer = roastOffer(id, roast.price, game.money, canWorkEscalator(game));
+    const offer = roastOffer(roastId, roast.price, game.money, canWorkEscalator(game), canAnnounce(game));
     talk.open({
       ...offer,
       lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
       // The review gives the score away, so it is only linked once he has eaten there.
-      reviewSlug: game.eatenAt.includes(id) ? slug : undefined,
+      reviewSlug: game.eatenAt.includes(roastId) ? slug : undefined,
       action:
         game.money >= roast.price
           ? {
@@ -1228,10 +1270,19 @@ const start = () => {
       lookAtBikes();
       return;
     }
+    if (id === MICROPHONE.id) {
+      if (strut) sayQuip("noPubsMidStrut");
+      else if (run) sayQuip("noTubeWithGravy");
+      else offerAnnouncing();
+      return;
+    }
     if (isStation(id)) {
       if (strut) sayQuip("noPubsMidStrut");
       else if (run) sayQuip("noTubeWithGravy");
-      else if (!isStationOpen(game, STATIONS[id])) talk.open({ ...stationShut(STATIONS[id].name), action: { label: ASK_FOR_JOB, run: offerEscalator } });
+      else if (!isStationOpen(game, STATIONS[id])) {
+        const { name, isBusy = false } = STATIONS[id];
+        talk.open({ ...stationShut(name, isBusy), action: isBusy ? { label: ASK_FOR_JOB, run: offerEscalator } : undefined });
+      }
       else {
         controls.release();
         tubeBoard.open(id);
@@ -1274,10 +1325,10 @@ const start = () => {
       sayQuip("noPubsWithGravy");
       return;
     }
-    const enter = (isSquat: boolean) => {
+    const enter = (roomId: string) => {
       // Dumped outside, blocking the door.
       game.bikeFor = 0;
-      visit = startVisit(id, isSquat);
+      visit = startVisit(id, roomId);
       controls.release();
       renderer.jumpToPlayer();
       return visit;
@@ -1285,10 +1336,10 @@ const start = () => {
     if (isBoardedUp(pub, game.eatenAt)) {
       const ghost = HAUNTINGS[id];
       if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
-      else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
+      else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(SQUAT) } });
       return;
     }
-    const room = enter(false);
+    const room = enter(pub.revisit && canRevisit(pub, game) ? pub.revisit.id : id);
     // Where there's no roast there's a job, so offer it straight away.
     if (!pub.roast) goToBar(pub, room);
   };
@@ -1314,13 +1365,13 @@ const start = () => {
     }
     const pub = pubNow();
     if (!pub) return;
-    const { people, wall } = PUB_WORDS[roomOf(room)];
-    if (event.id === "bar" && room.isSquat) dealWithSquatters();
+    const { people, wall } = PUB_WORDS[room.room];
+    if (event.id === "bar" && room.room === SQUAT) dealWithSquatters();
     else if (event.id === "bar") goToBar(pub, room);
     else if (event.id === "dinner") eat(pub, room);
     else if (event.id === "wall") {
       if (wall) talk.open(wall);
-    } else if (event.id === "extra") lookAtExtra(roomOf(room));
+    } else if (event.id === "extra") lookAtExtra(room.room);
     else talk.open(people[Number(event.id.replace("person-", ""))]);
   };
 
@@ -1607,6 +1658,10 @@ const start = () => {
   const tick = () => {
     if (bookingSite.isOpen()) {
       bookingSite.step(STEP_SECONDS);
+      return;
+    }
+    if (announcerBoard.isOpen()) {
+      announcerBoard.step(STEP_SECONDS);
       return;
     }
     if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen() || tubeBoard.isOpen()) return;

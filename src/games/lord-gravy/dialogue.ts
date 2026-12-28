@@ -987,7 +987,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
       speaker: "A review from the future",
       lines: [
         "It’s dated 2025. “this rail replacement bus of a roast dinner turned up”",
-        "“the pigs in blankets were actually excellent.” So there’s that. It got 3.90.",
+        "“the pigs in blankets were actually excellent.” So there’s that.",
         "Lord Gravy asks for his roast now, please. NOW now.",
       ],
     },
@@ -1008,25 +1008,68 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  "bar-and-block-2025": {
+    name: "Bar & Block, again",
+    people: [
+      {
+        speaker: "The only other customer",
+        lines: [
+          "“It was quiet inside, with just one other table occupied”",
+          "They wave. Lord Gravy waves. Now they’ve got to do Christmas together.",
+        ],
+      },
+      {
+        speaker: "Somebody who came back for the air conditioning",
+        lines: [
+          "“they had excellent air conditioning on a really hot day”",
+          "It’s off. They’ve brought it flowers. “It said it would wait for me,” they whisper.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A painting of two cows",
+      lines: [
+        "“Would you like to see a cow sniffing the arse of another cow?”",
+        "Lord Gravy would, as it happens. He steps back, to take in the brushwork.",
+        "“Yeah, that’s kind of how I feel about this roast dinner”",
+      ],
+    },
+    roast: {
+      plate: [
+        "“If you told me that I’d been served some Linda McCartney chicken substitute trash, I would believe you.” That’s the chicken. Allegedly.",
+        "“soft yet had absolutely zero flavour.” That’s the carrots, but it’s also what Anita calls him.",
+        "“The cabbage was as miserable as it looks” He gives it a little pat. It squelches.",
+        "“The two pigs in blankets were even quite excellent” He moves them to the far side of the plate, so they don’t catch anything.",
+      ],
+      verdict: "“It really was that bad.”",
+    },
+    extra: {
+      speaker: "A wet knife",
+      lines: [
+        "“I’d dry the knife, again, and then a minute or so later my right hand would become damp again.”",
+        "Lord Gravy dries it on his cape. It’s wet. He dries it on his beard. It’s wet. He looks up. It’s dark outside.",
+      ],
+    },
+  },
 };
 
 /** Where he can go for cash, which depends on how far he's wandered. */
-const whereToEarn = (id: string, canDoEscalator: boolean) => {
-  const area = PUBS.find((pub) => pub.id === id)?.area;
+const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolean) => {
+  const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
-  // Until its station opens.
-  if (area === "kings-cross") return "He needs cash. There’s no work round here, only candles. Back along the canal, The Enterprise in Camden pays him to collect glasses.";
-  return canDoEscalator
-    ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
-    : "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz.";
+  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone next to the Tube station on the Euston Road, and nobody’s minding it.";
+  if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
+  if (area === "kings-cross") return "He needs cash. The Tube station on the Euston Road will pay anybody to shout at tourists.";
+  if (area === "notting-hill") return "He needs cash. There’s no work here, only lamps. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz, in Soho.";
+  return "He needs cash. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz.";
 };
 
-export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean): Conversation => ({
+export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean, canDoAnnouncer = false): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines:
     purse >= price
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
-      : [`A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`, whereToEarn(id, canDoEscalator)],
+      : [`A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`, whereToEarn(id, canDoEscalator, canDoAnnouncer)],
 });
 
 /** York & Albany, once he has had its roast. It has closed in real life, and really did have squatters. */
@@ -1189,6 +1232,15 @@ export const alreadyEaten = (id: string): Conversation => ({
   lines: [
     "Lord Gravy has already had this roast, and he never has the same roast twice. It’s his only principle.",
     "There are other pubs. That’s the best thing about London.",
+  ],
+});
+
+/** For anywhere that he really did go back to, before it's time to. */
+export const comeBackIn = (id: string, year: number): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    "Lord Gravy has already had this roast, and he never has the same roast twice. It’s his only principle.",
+    `But there’s a table in the book for ${year}, under GRAVY. It’s in his handwriting. He hasn’t written it yet.`,
   ],
 });
 
@@ -1916,6 +1968,7 @@ const TITLES: [number, string][] = [
 export const reputationTitle = (reputation: number) => TITLES.find(([from]) => reputation >= from)?.[1] ?? "Nobody, With a Ladle";
 export const reputationLine = (reputation: number) => `Roast Reputation: ${reputation} (${reputationTitle(reputation)})`;
 export const reputationUp = (reputation: number) => `Lord Gravy is now known as: ${reputationTitle(reputation)}`;
+export const passportNotBefore = (year: number) => `Not until ${year}`;
 export const passportNeeds = (needs: number) => `Needs a Roast Reputation of ${needs}`;
 
 const NEVER_HEARD = [
@@ -2827,6 +2880,7 @@ export const TUBE_WORDS = {
     "camden-town": "Northern line: severe delays, because it is Sunday. It is always Sunday.",
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
+    "st-pancras": "Six lines and four miles of corridor. The signs all point to each other.",
   } satisfies Record<StationId, string>,
   notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
   way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
@@ -2850,12 +2904,14 @@ export const ANNOUNCEMENTS = [
 ];
 
 /** Before he has had a roast in the area. */
-export const stationShut = (name: string): Conversation => ({
+export const stationShut = (name: string, isBusy: boolean): Conversation => ({
   speaker: `${name} station`,
   lines: [
     "“Sorry, sir. Nobody gets on here until they’ve had a roast round here. It’s in the small print.”",
     "The small print is in gravy. Lord Gravy checks it with his tongue. It’s legally binding.",
-    "“We do need somebody on the escalators, mind. You’ve got the voice for it. And the ladle.”",
+    isBusy
+      ? "“We do need somebody on the escalators, mind. You’ve got the voice for it. And the ladle.”"
+      : "“And no, there’s no job going. We’ve had nine people through today, and one of those was a pigeon.”",
   ],
 });
 
@@ -2911,10 +2967,64 @@ export const MISHAPS = [
   "“See it. Say it. Sorted.” A toddler joins in. Then his mum. By the next stop it’s in harmony.",
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
-export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation => ({
+/** The announcer job, outside King's Cross. */
+export const announcerOffer = (pay: number): Conversation => ({
+  speaker: "An unattended microphone",
+  lines: [
+    "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”",
+    `Commuters shout where they’re going. Lord Gravy shouts the platform. It’s ${money(pay)} for everybody he sends the right way.`,
+    "“The board changes its mind, so shout what it says NOW. Get it wrong and they end up in Peterborough. They come back different.”",
+  ],
+});
+export const ANNOUNCER_REST: Conversation = {
+  speaker: "An unattended microphone",
+  lines: ["He’s got no voice left. He taps it. He breathes on it a bit. Eleven people run for a train.", "He can have another go next Sunday."],
+};
+const inPeterborough = (sentWrong: number) => {
+  if (sentWrong === 0) return "Nobody at all went to Peterborough. Peterborough’s been on the phone. It had put a buffet out.";
+  if (sentWrong === 1) return "Alan’s in Peterborough. He only wanted a wee.";
+  return `There are ${sentWrong} more people in Peterborough. They’ve elected Alan.`;
+};
+export const announcerDone = (earned: number, wasGood: boolean, sentWrong: number, missed: number): Conversation => ({
+  speaker: "Back from the pasty",
+  lines: [
+    earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing. He’d been holding the pasty man’s torch.",
+    inPeterborough(sentWrong),
+    wasGood && missed < 3
+      ? "“They’re all on the right trains,” says the pasty man. He’s gone white. “They’ll EXPECT it now.”"
+      : "“That’s about what we normally do,” says the pasty man. There’s pastry on the timetable.",
+  ],
+});
+/** What the board, the microphone and the queue say. */
+export const ANNOUNCER = {
+  status: (left: number, earned: number) => `${Math.ceil(left)}s left · Earned ${money(earned)}`,
+  platform: (number: number) => `Platform ${number}`,
+  shouts: [
+    (place: string) => `“${place.toUpperCase()}! Where’s ${place.toUpperCase()}?”`,
+    (place: string) => `“${place}, mate? My mum’s cooking!”`,
+    (place: string) => `“Is it ${place}? I’ve got a CAKE!”`,
+    (place: string) => `“${place}! I’ve been here since TUESDAY!”`,
+    (place: string) => `“${place}, please. I need a wee, and I’m saving it.”`,
+  ],
+  glare: "The whole station is looking at him.",
+  results: {
+    right: ["Right! They’re running!", "Right! They’ve left a shoe!", "Right! Somebody kissed him. On the ladle."],
+    wrong: ["Wrong. That’s the Peterborough train.", "Wrong. Enjoy Peterborough, Alan.", "Wrong. Peterborough. AGAIN."],
+    missed: ["Gone. They’re waving at the back of a train.", "Missed it. They’ve lain down.", "Too slow. The cake’s been sat on."],
+    changed: ["The board’s changed its mind.", "Hang on. The board’s moved.", "The board does that. Nobody knows why."],
+  },
+};
+
+const STRAIGHT_THERE: Record<Trip["lines"][number], string> = {
+  Central: "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
+  Northern: "Straight there on the Northern line. It splits in two, joins up, and splits again, like a couple he knows in Morden.",
+  Victoria: "Straight there on the Victoria line. It screams the whole way. So does he, to be polite.",
+  Circle: "Straight there on the Circle line, which isn’t a circle. He’s been round twice to check.",
+};
+export const tubeJourney = ({ to, lines, change }: Trip, trips: number): Conversation => ({
   speaker: `The Tube to ${to.name}`,
   lines: [
-    change ? CHANGES[change] : "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
+    change ? CHANGES[change] : STRAIGHT_THERE[lines[0]],
     MISHAPS[trips % MISHAPS.length],
   ],
 });

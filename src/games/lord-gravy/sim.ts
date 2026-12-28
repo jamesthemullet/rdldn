@@ -105,6 +105,7 @@ export type Game = {
   /** The hat from the stall outside Oxford Circus, if he has bought one. */
   beanie: "on" | "off" | null;
   /** The Sunday he last worked on the escalators, counted like sundays. */
+  announcerSunday: number | null;
   escalatorSunday: number | null;
   /** The Sunday he last got on the crate at Speakers' Corner, counted like sundays. */
   debateSunday: number | null;
@@ -165,6 +166,7 @@ export type Save = {
   /** The hat from the stall outside Oxford Circus, if he has bought one. */
   beanie: "on" | "off" | null;
   /** The Sunday he last worked on the escalators, counted like sundays. */
+  announcerSunday: number | null;
   escalatorSunday: number | null;
   debateSunday: number | null;
   debatesWon: number;
@@ -209,6 +211,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   tattoos: save?.tattoos ?? [],
   lessons: save?.lessons ?? 0,
   beanie: save?.beanie ?? null,
+  announcerSunday: save?.announcerSunday ?? null,
   escalatorSunday: save?.escalatorSunday ?? null,
   debateSunday: save?.debateSunday ?? null,
   debatesWon: save?.debatesWon ?? 0,
@@ -237,7 +240,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, announcerSunday, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -251,6 +254,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   tattoos,
   lessons,
   beanie,
+  announcerSunday,
   escalatorSunday,
   debateSunday,
   debatesWon,
@@ -306,6 +310,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       tattoos: tattoos.filter((id): id is string => typeof id === "string"),
       lessons: isNumber(data.lessons) ? Math.max(0, Math.round(data.lessons)) : 0,
       beanie: data.beanie === "on" || data.beanie === "off" ? data.beanie : null,
+      announcerSunday: isNumber(data.announcerSunday) ? data.announcerSunday : null,
       escalatorSunday: isNumber(data.escalatorSunday) ? data.escalatorSunday : null,
       debateSunday: isNumber(data.debateSunday) ? data.debateSunday : null,
       roadworksSunday: isNumber(data.roadworksSunday) ? data.roadworksSunday : null,

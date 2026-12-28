@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
+import { sundaysUntil } from "./calendar";
 import { START } from "./camden";
-import { isBoardedUp, PUBS } from "./pubs";
+import { canRevisit, EVERY_ROAST, isBoardedUp, PUBS } from "./pubs";
 import { createGame, FIERY_SECONDS, type Input, sellGranules, step, type World } from "./sim";
 
 const world: World = { start: START, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
@@ -25,5 +26,16 @@ it("sells every helping of granules at once", () => {
 it("only boards up a closed pub once he has eaten there", () => {
   const boarded = (eatenAt: string[]) => PUBS.filter((pub) => isBoardedUp(pub, eatenAt)).map(({ id }) => id);
   expect(boarded([])).toEqual([]);
-  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty", "bar-and-block"]);
+  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty"]);
+  expect(boarded(EVERY_ROAST.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty", "bar-and-block"]);
+});
+
+it("has him back at Bar & Block once, from 2025, if he has been before", () => {
+  const pub = PUBS.find(({ id }) => id === "bar-and-block");
+  if (!pub) throw new Error("no pub");
+  const canGoBack = (date: string, ...eatenAt: string[]) => canRevisit(pub, { eatenAt, sundays: sundaysUntil(date) ?? 0 });
+  expect(canGoBack("2024-12-29", "bar-and-block")).toBe(false);
+  expect(canGoBack("2025-01-05", "bar-and-block")).toBe(true);
+  expect(canGoBack("2025-01-05")).toBe(false);
+  expect(canGoBack("2025-01-05", "bar-and-block", "bar-and-block-2025")).toBe(false);
 });

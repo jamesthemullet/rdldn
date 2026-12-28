@@ -1,8 +1,8 @@
 // The Roast Passport: a stamp for every roast he has eaten.
 import { showDate, sundayAfter } from "./calendar";
-import { PASSPORT_EMPTY, PUB_WORDS, passportNeeds, passportRank, reputationLine } from "./dialogue";
+import { PASSPORT_EMPTY, PUB_WORDS, passportNeeds, passportNotBefore, passportRank, reputationLine } from "./dialogue";
 import { moveWithArrows } from "./menu-keys";
-import { PUBS } from "./pubs";
+import { EVERY_ROAST } from "./pubs";
 import type { Game } from "./sim";
 
 export type Page = {
@@ -15,13 +15,11 @@ export type Page = {
   isStamped: boolean;
 };
 
-const ROASTS = PUBS.flatMap(({ id, slug, roast, needs }) => (roast ? [{ id, slug, needs, ...roast }] : []));
-
 export const pagesOf = ({ eatenAt, stamps }: Pick<Game, "eatenAt" | "stamps">): Page[] =>
-  ROASTS.map(({ id, slug, price, score, needs }) => {
+  EVERY_ROAST.map(({ id, slug, roast: { price, score }, needs, year }) => {
     const { name } = PUB_WORDS[id];
     if (!eatenAt.includes(id)) {
-      const lines = [PASSPORT_EMPTY, `£${price.toFixed(2)}`, ...(needs ? [passportNeeds(needs)] : [])];
+      const lines = [PASSPORT_EMPTY, `£${price.toFixed(2)}`, ...(needs ? [passportNeeds(needs)] : []), ...(year ? [passportNotBefore(year)] : [])];
       return { id, name, lines, isStamped: false };
     }
     // Anything eaten before there was a passport has no date.
@@ -40,8 +38,8 @@ export const pagesOf = ({ eatenAt, stamps }: Pick<Game, "eatenAt" | "stamps">): 
   });
 
 export const countStamps = ({ eatenAt }: Pick<Game, "eatenAt">) => {
-  const stamped = ROASTS.filter(({ id }) => eatenAt.includes(id)).length;
-  return { stamped, total: ROASTS.length };
+  const stamped = EVERY_ROAST.filter(({ id }) => eatenAt.includes(id)).length;
+  return { stamped, total: EVERY_ROAST.length };
 };
 
 type Elements = { button: HTMLButtonElement; dialog: HTMLDialogElement; rank: HTMLElement; reputation: HTMLElement; notes: HTMLElement; list: HTMLElement };

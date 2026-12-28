@@ -35,6 +35,8 @@ type Look = {
   heap?: boolean;
   /** Bar & Block's plates were very small, and came on a tray. */
   tray?: boolean;
+  /** And, when he went back, the only good bit. */
+  pigs?: boolean;
   /** Strung along the back wall. */
   bunting?: boolean;
   neon?: string;
@@ -142,6 +144,8 @@ const LOOKS: Record<string, Look> = {
   harrison: { wall: "#7a4a38", panel: "#1f3a30", floor: "#8a5c33", picture: "#f0d060", gravy: "#5f4a1c", meat: "#8a5040", veg: "#6fb04a", tallPanels: true },
   "drake-and-morgan": { wall: "#3f5450", panel: "#2a3a3a", floor: "#9a7a5a", picture: "#e8dcc0", gravy: "#b08a5a", meat: "#ead0a0", veg: "#3f6a35", neon: "#ffb870", heap: true },
   "bar-and-block": { wall: "#c8bfb0", panel: "#4a4a50", floor: "#8a6a4c", picture: "#dfe8f4", gravy: "#a87a50", meat: "#a8504a", tray: true },
+  // The same room, eight years more tired.
+  "bar-and-block-2025": { wall: "#9a948a", panel: "#5a5654", floor: "#6f5a46", picture: "#7aa060", gravy: "#9a7448", meat: "#dccfb4", veg: "#b8c890", pigs: true },
   // The same room after a few months of house meetings.
   "york-albany-squat": {
     wall: "#b9a6d0",
@@ -153,7 +157,7 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, pigs, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
@@ -174,6 +178,14 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
   }
   if (tray) root.add(part(box, paint("#8a5a30"), [0, 0, 0], [1.9, 0.05, 1.3]), ...[-0.92, 0.92].map((x) => part(box, paint("#6b3e1f"), [x, 0.06, 0], [0.08, 0.1, 1.3])));
   if (pork) root.add(part(box, paint("#b8692a"), [0.2, 0.27, 0.2], [0.52, 0.06, 0.32]));
+  if (pigs) {
+    for (const x of [-0.02, 0.36]) {
+      root.add(
+        part(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 8).rotateZ(Math.PI / 2), paint("#8a4a2a"), [x, 0.2, 0.47]),
+        part(new THREE.CylinderGeometry(0.075, 0.075, 0.18, 8).rotateZ(Math.PI / 2), paint("#d9807a"), [x, 0.2, 0.47])
+      );
+    }
+  }
   if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
   if (wellington) {
     root.add(
@@ -439,6 +451,14 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
         const out = i === 8 ? 0 : 0.2;
         return part(ball, paint(i % 2 ? "#6fb04a" : "#5a9a3a"), [Math.cos(at) * out, i === 8 ? 0.5 : 0.42, Math.sin(at) * out], [0.1, 0.1, 0.1]);
       })
+    ),
+  // In a puddle that comes back every time.
+  "bar-and-block-2025": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.5, 0.5, 0.02, 16), paint("#a8d0e8"), [0, 0.02, 0], [1.3, 1, 0.7]),
+      part(box, paint("#dfe3ea"), [0.2, 0.07, 0], [0.7, 0.05, 0.13]),
+      part(box, paint("#26262c"), [-0.32, 0.08, 0], [0.4, 0.08, 0.12]),
+      ...([[0.3, 0.1], [0.05, -0.1], [0.5, -0.02]] as const).map(([x, z]) => part(ball, paint("#d8f0ff"), [x, 0.11, z], [0.05, 0.04, 0.05]))
     ),
   // The rota, and a week of what it says nobody has done.
   "york-albany-squat": () =>

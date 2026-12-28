@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import { countStamps, createPassport, pagesOf } from "./passport";
-import { PUBS } from "./pubs";
+import { EVERY_ROAST } from "./pubs";
 import { createGame, parseSave, toSave, type World } from "./sim";
 
 const world: World = { start: { x: 0, z: 0 }, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
@@ -10,7 +10,7 @@ const pageFor = (id: string, game: ReturnType<typeof createGame>) => pagesOf(gam
 describe("the Roast Passport", () => {
   it("has a page for everywhere that does a roast, and nowhere else", () => {
     const game = createGame(world);
-    expect(pagesOf(game).map(({ id }) => id)).toEqual(PUBS.filter(({ roast }) => roast).map(({ id }) => id));
+    expect(pagesOf(game).map(({ id }) => id)).toEqual(EVERY_ROAST.map(({ id }) => id));
     expect(countStamps(game).stamped).toBe(0);
   });
 
@@ -26,6 +26,10 @@ describe("the Roast Passport", () => {
       isStamped: true,
     });
     expect(countStamps(game).stamped).toBe(1);
+  });
+
+  it("says how long he has to wait to go back somewhere", () => {
+    expect(pageFor("bar-and-block-2025", createGame(world))?.lines).toContain("Not until 2025");
   });
 
   it("never gives away the score of somewhere he hasn't been", () => {
