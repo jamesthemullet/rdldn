@@ -1445,18 +1445,18 @@ export const roastVerdict = (
   reviewSlug,
 });
 
-export const MARROW_EATEN = ["He eats the whole marrow. It tastes of rain. He feels nationalised.", "One marrow down. He’s seized the means of digestion.", "It’s mostly water. So’s he, now."];
+export const MARROW_EATEN = ["It’s like biting a wet Tuesday. He’s had all of it.", "That wasn’t a marrow, that was a canoe.", "He’s eaten it raw. His bowels have called a general strike."];
 export const CORNCOBYN_ELECTION: Conversation = {
   speaker: "Jeremy Corncobyn",
   lines: [
-    "There’s an election on. Six people in the road are singing his name, and most of it’s just “ohhhh”.",
-    "“For the many marrows, comrade, not the few.” Lord Gravy asks where he stands on roast potatoes.",
-    "“Everybody gets the same number.” Lord Gravy’s gone white. He takes a marrow, to steady himself.",
+    "“OHHH, JEREMY CORNCOBYN!” It’s eleven teenagers, a brass band, and a man who thought it was the queue for the 38.",
+    "“We’ll nationalise the gravy, comrade. One big boat. Everybody gets a go.” Lord Gravy’s never voted so hard in his life. He’s in a flowerbed.",
+    "“And a free marrow for every home.” There’s a silence. That’s the sound of losing Kettering.",
   ],
 };
 export const CORNCOBYN_AGAIN: Conversation = {
   speaker: "Jeremy Corncobyn",
-  lines: ["“One marrow each, comrade. That’s the whole point of it. Come back next Sunday, and bring back the bag.”"],
+  lines: ["“You’ve had yours, comrade. There are people in Hampstead with no marrow at all.” He thinks about it. “Good.”"],
 };
 /** Everybody in the pub loves it. It's only the internet that's upset. The review asks as well, and doesn't really say. */
 export const ROAST_VOTE: Conversation = {
@@ -1677,9 +1677,9 @@ export const SIGNS: Record<string, Conversation> = {
   corncobyn: {
     speaker: "Jeremy Corncobyn",
     lines: [
-      "He’s outside his house, admiring a drain cover. He says it’s a 1924. He’s gone a bit pink.",
-      "“Gravy, comrade? Is it from a cow? I do a very good one with onions and solidarity.”",
-      "He’s holding out a marrow. It’s the size of a toddler, and it’s free at the point of use.",
+      "“Can’t stop, comrade. I’ve got a rally at two, a rally at three, and some jam on.”",
+      "Lord Gravy offers him some gravy. “Is there meat in it?” There’s nothing BUT meat in it. He’s started a vigil.",
+      "“Have a marrow. I’ve got four hundred. They’ve asked me to stop, and they’ve asked me to step down, and I’ve grown another one.”",
     ],
   },
   "to-hackney": {

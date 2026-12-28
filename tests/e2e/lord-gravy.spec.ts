@@ -523,7 +523,7 @@ test("he gets one marrow a week from Jeremy Corncobyn", async ({ page }) => {
   for (let line = 0; line < 2; line += 1) await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Eat the marrow" }).click();
   await talkToHim();
-  await expect(page.locator("#talk-line")).toContainText("One marrow each");
+  await expect(page.locator("#talk-line")).toContainText("You’ve had yours");
 });
 
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
