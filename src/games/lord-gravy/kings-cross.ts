@@ -19,7 +19,8 @@ const BRICK = "#9a5a3e";
 const WAREHOUSE = { x: 65, z: -7, w: 12, d: 7, h: 7.6, wall: BRICK, sign: "Storage, Mostly" };
 export const BOAT_MAN: Interactable = { id: "narrowboat", x: 101, z: 4.4, label: "A man on a boat", verb: "Talk" };
 export const PLATFORM: Interactable = { id: "platform", x: 159.6, z: 80, label: "Platform 9¾", verb: "Run at it" };
-export const MICROPHONE: Interactable = { id: "microphone", x: 176, z: 112.1, label: "An unattended microphone", verb: "Tap it" };
+/** On the pavement beside King's Cross station, facing the Euston Road, where he can't miss it. */
+export const MICROPHONE: Interactable = { id: "microphone", x: 159.2, z: 91.9, label: "An unattended microphone", verb: "Tap it" };
 export const FOUNTAINS = { minX: 153, maxX: 167, minZ: 11, maxZ: 20 };
 
 const towpath: District = {

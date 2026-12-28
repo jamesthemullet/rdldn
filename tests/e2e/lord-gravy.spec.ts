@@ -242,7 +242,8 @@ test("his alarm goes off on Thursday, after a roast somewhere else, and the tabl
   await phone.click();
   const site = page.getByRole("dialog", { name: "The Devonshire: a table for one" });
   await expect(site).toContainText("Bookings will open on Thursday");
-  await expect(site).toContainText("Thu 10:45", { timeout: 40_000 });
+  // Or later: each minute is only on the screen for a second, which is easy to miss.
+  await expect(site).toContainText(/Thu 10:(4[5-9]|5\d)/, { timeout: 40_000 });
   await site.getByRole("button", { name: "Reload the page" }).click();
   await expect(site).toContainText("Fully booked");
   await site.getByRole("button", { name: "Give up" }).click();
@@ -504,7 +505,7 @@ test("he can get the Tube home from King's Cross, but there's no escalator job i
 });
 
 test("he can shout platforms at King's Cross, once a week", async ({ page }) => {
-  await startWith({ x: 176, z: 112.8, money: 0 })(page);
+  await startWith({ x: 159.2, z: 92.4, money: 0 })(page);
   await page.goto("/games/lord-gravy");
   await page.getByRole("button", { name: "Tap it" }).click({ timeout: 30_000 });
   const next = page.getByRole("button", { name: "Next" });
@@ -514,7 +515,7 @@ test("he can shout platforms at King's Cross, once a week", async ({ page }) => 
   const board = page.getByRole("dialog", { name: "King’s Cross: departures" });
   await expect(async () => {
     const shout = (await board.locator("#announcer-commuter").textContent())?.toLowerCase() ?? "";
-    for (const row of await board.locator("li").allTextContents()) {
+    for (const row of await board.locator("li:not([hidden])").allTextContents()) {
       const [place, platform] = row.split("Platform ");
       if (shout.includes(place.toLowerCase())) await page.keyboard.press(platform);
     }

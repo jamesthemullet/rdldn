@@ -32,6 +32,7 @@ export const createAnnouncerBoard = ({ dialog, clock, board, commuter, patience,
   const show = (job: Announcing) => {
     setText(clock, ANNOUNCER.status(job.left, earnedFrom(job)));
     for (const { place, row, platform } of rows) {
+      row.hidden = !job.board.includes(place);
       setText(platform, ANNOUNCER.platform(job.board.indexOf(place) + 1));
       row.classList.toggle("changed", job.changed.includes(place));
     }
@@ -46,22 +47,21 @@ export const createAnnouncerBoard = ({ dialog, clock, board, commuter, patience,
     setText(result, lines[(job.sentRight + job.sentWrong + job.missed) % lines.length]);
   };
   const shout = (platform: number) => {
-    if (!current) return;
+    if (!current || platform > current.board.length) return;
     const event = shoutPlatform(current, platform);
     if (event) tell(current, event);
     show(current);
   };
 
-  platforms.replaceChildren(
-    ...PLACES.map((_, i) => {
+  const buttons = PLACES.map((_, i) => {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = String(i + 1);
       button.setAttribute("aria-label", ANNOUNCER.platform(i + 1));
       button.addEventListener("click", () => shout(i + 1));
       return button;
-    })
-  );
+    });
+  platforms.replaceChildren(...buttons);
   dialog.addEventListener("keydown", (event) => {
     const platform = Number(event.key);
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || !(platform >= 1 && platform <= PLACES.length)) return;
@@ -78,12 +78,16 @@ export const createAnnouncerBoard = ({ dialog, clock, board, commuter, patience,
 
   return {
     isOpen: () => current !== null,
-    open: () => {
-      current = startAnnouncing();
+    open: (shifts: number) => {
+      current = startAnnouncing(shifts);
+      const { length } = current.board;
+      buttons.forEach((button, i) => {
+        button.hidden = i >= length;
+      });
       setText(result, "");
       show(current);
       dialog.showModal();
-      platforms.querySelector("button")?.focus();
+      buttons[0].focus();
     },
     step: (dt: number) => {
       if (!current) return;

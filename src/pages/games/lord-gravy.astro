@@ -573,7 +573,7 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     font-size: 18px;
     list-style: none;
   }
-  .departures-board :global(li) {
+  .departures-board :global(li:not([hidden])) {
     display: flex;
     justify-content: space-between;
     padding: 4px 6px;
@@ -601,8 +601,9 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
   }
   .announcer-platforms {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 8px;
     margin-top: 8px;
   }
   .announcer-platforms :global(button) {

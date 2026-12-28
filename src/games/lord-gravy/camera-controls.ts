@@ -1,5 +1,5 @@
 const NEAREST = 0.6;
-const FURTHEST = 1.8;
+export const FURTHEST = 1.8;
 const BUTTON_STEP = 1.2;
 
 /** 1 is the normal view. Smaller is closer in. */

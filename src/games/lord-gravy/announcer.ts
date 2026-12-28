@@ -3,15 +3,26 @@
 import type { Game } from "./sim";
 
 const ANNOUNCING_SECONDS = 45;
-export const PAY_PER_COMMUTER = 1;
+const PAY_PER_COMMUTER = 1;
+/** Six platforms take longer to read, so they pay more. */
+const PAY_WHEN_BUSY = 1.5;
 export const GOOD_ANNOUNCING = 12;
-/** Numbered from 1, and there's a train at every one of them. */
-export const PLACES = ["Leeds", "York", "Hull", "Cambridge"] as const;
+/** In the order they turn up: four at first, and one more for each of his next two shifts. */
+export const PLACES = ["Leeds", "York", "Hull", "Cambridge", "Skegness", "Edinburgh"] as const;
+const FEWEST_PLACES = 4;
+/** After this many shifts it doesn't get any harder. */
+const HARDEST = 5;
+/** How much quicker everything is by then. */
+const QUICKER = 0.3;
 export type Place = (typeof PLACES)[number];
 /** How long somebody waits for an answer, at the start and by the end. */
 const PATIENCE = [7, 4.5];
 /** Seconds between changes to the board. */
 const CHANGES_EVERY = [6, 3.5];
+/** How hard it is, which goes up each time he does it. */
+export const placesFor = (shifts: number): Place[] => PLACES.slice(0, FEWEST_PLACES + shifts);
+export const payPerCommuter = (shifts: number) => (placesFor(shifts).length === PLACES.length ? PAY_WHEN_BUSY : PAY_PER_COMMUTER);
+const hurryFor = (shifts: number) => 1 - QUICKER * (Math.min(shifts, HARDEST) / HARDEST);
 /** Seconds of being glared at, so that shouting numbers at random doesn't pay. */
 export const GLARED_AT = 2;
 
@@ -20,6 +31,8 @@ export const canAnnounce = ({ sundays, announcerSunday }: Pick<Game, "sundays" |
 
 export type Announcing = {
   left: number;
+  /** How many shifts he had already done. */
+  shifts: number;
   /** Which place each platform is for, in order. */
   board: Place[];
   /** The two that have just swapped. */
@@ -37,29 +50,33 @@ export type Announcing = {
 export type AnnouncingEvent = "right" | "wrong" | "missed" | "changed" | "finished";
 
 const pick = <T>(from: readonly T[], random: () => number) => from[Math.floor(random() * from.length)];
-const between = ([slow, fast]: number[], { left }: Pick<Announcing, "left">) => slow + (fast - slow) * (1 - left / ANNOUNCING_SECONDS);
+const between = ([slow, fast]: number[], { left, shifts }: Pick<Announcing, "left" | "shifts">) => (slow + (fast - slow) * (1 - left / ANNOUNCING_SECONDS)) * hurryFor(shifts);
 
 const nextCommuter = (job: Announcing, random: () => number) => {
   const patience = between(PATIENCE, job);
   // Never the same place twice running, or it looks as if nothing has happened.
-  job.commuter = { place: pick(PLACES.filter((place) => place !== job.commuter.place), random), left: patience, patience };
+  job.commuter = { place: pick(job.board.filter((place) => place !== job.commuter.place), random), left: patience, patience };
   job.asked += 1;
 };
 
-export const startAnnouncing = (random: () => number = Math.random): Announcing => ({
-  left: ANNOUNCING_SECONDS,
-  board: [...PLACES],
-  changed: [],
-  changeIn: CHANGES_EVERY[0],
-  commuter: { place: pick(PLACES, random), left: PATIENCE[0], patience: PATIENCE[0] },
-  asked: 1,
-  glaredAtFor: 0,
-  sentRight: 0,
-  sentWrong: 0,
-  missed: 0,
-});
+export const startAnnouncing = (shifts = 0, random: () => number = Math.random): Announcing => {
+  const patience = PATIENCE[0] * hurryFor(shifts);
+  return {
+    left: ANNOUNCING_SECONDS,
+    shifts,
+    board: placesFor(shifts),
+    changed: [],
+    changeIn: CHANGES_EVERY[0] * hurryFor(shifts),
+    commuter: { place: pick(placesFor(shifts), random), left: patience, patience },
+    asked: 1,
+    glaredAtFor: 0,
+    sentRight: 0,
+    sentWrong: 0,
+    missed: 0,
+  };
+};
 
-export const earnedFrom = ({ sentRight }: Pick<Announcing, "sentRight">) => sentRight * PAY_PER_COMMUTER;
+export const earnedFrom = ({ sentRight, shifts }: Pick<Announcing, "sentRight" | "shifts">) => sentRight * payPerCommuter(shifts);
 
 /** What counts is what the board says now, and not what it said when he looked. */
 export const shoutPlatform = (job: Announcing, platform: number, random: () => number = Math.random): AnnouncingEvent | null => {
@@ -82,8 +99,8 @@ export const stepAnnouncing = (job: Announcing, dt: number, random: () => number
   job.changeIn -= dt;
   if (job.changeIn <= 0) {
     job.changeIn = between(CHANGES_EVERY, job);
-    const first = pick(PLACES, random);
-    const second = pick(PLACES.filter((place) => place !== first), random);
+    const first = pick(job.board, random);
+    const second = pick(job.board.filter((place) => place !== first), random);
     job.board = job.board.map((place) => (place === first ? second : place === second ? first : place));
     job.changed = [first, second];
     events.push("changed");

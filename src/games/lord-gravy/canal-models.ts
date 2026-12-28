@@ -141,7 +141,7 @@ const makeTrolley = () => {
 /** The departures board that the announcer reads from, and what he should be reading it into. */
 const makeDepartures = () => {
   const board = new THREE.Group();
-  board.position.set(MICROPHONE.x, 0, MICROPHONE.z - 1.2);
+  board.position.set(MICROPHONE.x, 0, MICROPHONE.z - 1.4);
   const steel = paint("#5a5e66");
   const screen = part(box, paint("#14110c"), [0, 2.5, 0], [1.9, 1.3, 0.14]);
   const letters = paint("#ffb52e");

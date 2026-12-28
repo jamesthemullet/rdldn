@@ -1,4 +1,4 @@
-import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, PAY_PER_COMMUTER } from "./announcer";
+import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, payPerCommuter, placesFor } from "./announcer";
 import { createAnnouncerBoard } from "./announcer-board";
 import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
@@ -238,6 +238,7 @@ import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
+import { createTowpathCyclists, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
@@ -366,6 +367,7 @@ const start = () => {
   const westTraffic = createAllTraffic(WORLD, Math.random, WEST_ROADS.slice(1));
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
+  const towpathCyclists = createTowpathCyclists();
   const walk = createWalk();
   const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
   /** Seconds until the pigeons are worth another joke. */
@@ -449,9 +451,10 @@ const start = () => {
   const endAnnouncing = (job: Announcing) => {
     const earned = earnedFrom(job);
     game.announcerSunday = game.sundays;
+    game.announcerShifts += 1;
     game.money += earned;
     controls.release();
-    talk.open(announcerDone(earned, earned >= GOOD_ANNOUNCING * PAY_PER_COMMUTER, job.sentWrong, job.missed));
+    talk.open(announcerDone(earned, job.sentRight >= GOOD_ANNOUNCING, job.sentWrong, job.missed));
   };
   const announcerBoard = createAnnouncerBoard(
     {
@@ -472,9 +475,10 @@ const start = () => {
     }
     const begin = () => {
       controls.release();
-      announcerBoard.open();
+      announcerBoard.open(game.announcerShifts);
     };
-    talk.open({ ...announcerOffer(PAY_PER_COMMUTER), action: { label: "Start a shift", run: begin } });
+    const shifts = game.announcerShifts;
+    talk.open({ ...announcerOffer(payPerCommuter(shifts), shifts, placesFor(shifts).length), action: { label: "Start a shift", run: begin } });
   };
   const diary = createDiary(
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
@@ -1443,6 +1447,20 @@ const start = () => {
     if (event.type === "hurt") sayQuip("cyclistHit");
   };
 
+  const handleTowpathCyclist = (event: TowpathCyclistEvent) => {
+    if (event.type === "bell") {
+      sayQuip("bell");
+      return;
+    }
+    if (event.type === "sunk") {
+      renderer.splat(event.at, "#5aa8c0");
+      sayQuip("sunk");
+      return;
+    }
+    handle(event);
+    if (event.type === "hurt") sayQuip("towpathHit");
+  };
+
   const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent) => {
     switch (event.type) {
       case "hurt":
@@ -1714,7 +1732,10 @@ const start = () => {
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }
       if (!visit && !talk.isOpen() && !loud && !strut) stepWalk(walk, game, STEP_SECONDS).forEach(handle);
-      if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
+      if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {
+        stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
+        stepTowpathCyclists(towpathCyclists, game, world, STEP_SECONDS).forEach(handleTowpathCyclist);
+      }
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
@@ -1771,7 +1792,7 @@ const start = () => {
       thinOut(eustonRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
     }
     updateBubble();
     updateSound();

@@ -1057,9 +1057,9 @@ export const PUB_WORDS: Record<string, PubWords> = {
 const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolean) => {
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
-  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone next to the Tube station on the Euston Road, and nobody’s minding it.";
+  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone on the Euston Road, outside King’s Cross station, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
-  if (area === "kings-cross") return "He needs cash. The Tube station on the Euston Road will pay anybody to shout at tourists.";
+  if (area === "kings-cross") return "He needs cash. The Tube station will pay anybody to shout at tourists. It’s over the Euston Road, round the back.";
   if (area === "notting-hill") return "He needs cash. There’s no work here, only lamps. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz, in Soho.";
   return "He needs cash. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz.";
 };
@@ -1423,6 +1423,7 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "Once famous for vice. Now famous for a shop that only sells one candle.",
       "Four pubs, three hundred platforms, and a wizard with a gift shop. Lord Gravy can only see the pubs.",
+      "Somebody’s written underneath: “ANNOUNCER WANTED. King’s Cross station, Euston Road side. Must be LOUD.”",
     ],
   },
   "granary-square": {
@@ -1857,6 +1858,7 @@ const BEATEN_BY = {
     "Nearly drowned by gravy with the consistency of tap water. Lord Gravy wakes on the top deck, damp and livid.",
   elon: "Run over by a truck that drives itself, badly. Lord Gravy wakes on the top deck with a tyre mark on his cape.",
   traffic: "Knocked flying in Camden, and shouted at for denting it. Lord Gravy wakes on the top deck. At least this one stopped.",
+  towpathCyclist: "Run over on a towpath by a man training for a race that nobody has organised. Lord Gravy wakes on the top deck with a tyre mark up his cape.",
   cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
   canal: "Knocked into the canal by somebody in lycra, who didn’t stop because of their heart rate. Lord Gravy wakes on the top deck with a duck in his tights.",
   yorkie: "Run down by a Yorkshire pudding that somebody forgot about in 2009. Lord Gravy wakes on the top deck, smelling of toast.",
@@ -2968,10 +2970,12 @@ export const MISHAPS = [
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
 /** The announcer job, outside King's Cross. */
-export const announcerOffer = (pay: number): Conversation => ({
+export const announcerOffer = (pay: number, shifts: number, platforms: number): Conversation => ({
   speaker: "An unattended microphone",
   lines: [
-    "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”",
+    shifts === 0
+      ? "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”"
+      : `“You again! I’m having two pasties this time. It’s busier than last week, mind. There’s ${platforms} platforms on.”`,
     `Commuters shout where they’re going. Lord Gravy shouts the platform. It’s ${money(pay)} for everybody he sends the right way.`,
     "“The board changes its mind, so shout what it says NOW. Get it wrong and they end up in Peterborough. They come back different.”",
   ],
@@ -3055,6 +3059,8 @@ export const QUIPS = {
   squatDeal: ["“The lentils are SAVED!”", "Deal done. Everybody votes to clap.", "“It’s so THICK! Moss, get a spoon!”"],
   beep: ["BEEP BEEP!", "HOOOONK!", "“Get out the ROAD, you gravy-soaked pillock!”", "“Is that crown a HELMET? No? MOVE!”"],
   bell: ["DING DING!", "“ON YOUR RIGHT! No, MY right!”", "“Coming THROUGH!”", "DING! DING DING DING!"],
+  towpathHit: ["“This is a CYCLE SUPERHIGHWAY!”", "“You’ve ruined my SEGMENT!”", "“I DINGED! What more do you WANT?”", "“These shorts cost two hundred POUNDS!”"],
+  sunk: ["SPLASH! He’s still pedalling.", "SPLASH! “My PADDED SHORTS! They’re FILLING UP!”", "In he goes. A duck’s got his helmet.", "SPLOSH! Ding. Ding. Blub."],
   cyclistHit: ["“You were in the PAVEMENT LANE!”", "“I’m saving the PLANET, mate!”", "“Watch where I’m GOING!”", "“That’s going on my YouTube!”"],
   runOver: ["“Mind my BUMPER!”", "“I’ve got a dashcam, you know!”", "“There’s a CROSSING, you muppet!”"],
   peaRunOver: ["A car got it. Cheers, driver.", "Pea on the road. Pea in the road.", "Mushy peas, no ladle needed."],

@@ -8,7 +8,7 @@ import { EAST_LOOKS, EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, KINGS_CROSS_STANDI
 import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
 import { PUBS } from "./pubs";
-import { createGame, MAX_ENERGY, PEA_SIGHT, resolveCollisions, type World } from "./sim";
+import { createGame, MAX_ENERGY, PEA_SIGHT, PLAYER_SPEED, resolveCollisions, type World } from "./sim";
 import { isStation } from "./trains";
 import { YORKIE_HOMES, YORKIE_SIGHT } from "./yorkies";
 
@@ -139,6 +139,10 @@ describe("the people of King's Cross", () => {
 });
 
 describe("the joggers", () => {
+  it("are all faster than he is on foot", () => {
+    for (const { speed } of createJoggers(JOGGER_LOOKS.length)) expect(speed).toBeGreaterThan(PLAYER_SPEED);
+  });
+
   const run = (at: Point, seconds: number, swing = 0) => {
     const game = createGame(world);
     Object.assign(game.player, at, { swing, facing: -Math.PI / 2 });

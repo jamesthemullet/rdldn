@@ -20,7 +20,7 @@ import { BT_TOWER, type Walk } from "./hampstead";
 import { makeHampstead } from "./hampstead-models";
 import { HAMPSTEAD_LOOKS } from "./hampstead-people";
 import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
-import { EAST_LOOKS } from "./kings-cross-people";
+import { EAST_LOOKS, FIRST_JOGGER, JOGGER_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
 import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
@@ -36,11 +36,13 @@ import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { makeTrain } from "./railway-models";
 import { BAR, ROOM } from "./room";
+import { distanceFor, sharpness } from "./screen-size";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
 import { DISTRICTS, SOHO_DOORS } from "./soho";
 import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
+import { createTowpathCyclists, type TowpathCyclist } from "./towpath-cyclists";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, type Visit } from "./visit";
@@ -60,7 +62,7 @@ const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LO
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
-const BUILD_WITHIN = 90;
+const BUILD_WITHIN = 105;
 /** How much further back the camera goes for the view from the top of a hill. */
 const HILL_VIEW = 0.6;
 const SPLAT_SECONDS = 6;
@@ -84,7 +86,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -107,7 +109,6 @@ export type Renderer = {
 /** Throws if the browser can't do 3D. */
 export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Renderer => {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   scene.background = SKY;
   const fog = new THREE.Fog(SKY, 34, 62);
@@ -133,6 +134,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
+  const towpathBicycles = createTowpathCyclists().map(makePavementCyclist);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -195,7 +197,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       model.root.add(nose);
       sunburns.push(nose);
     }
-    if (i % 2 === 0 && !headwear && hair.style !== "afro" && !isSeated) {
+    // Nobody after a personal best is going to do it in a bobble hat.
+    const isJogger = i >= FIRST_JOGGER && i < FIRST_JOGGER + JOGGER_LOOKS.length;
+    if (i % 2 === 0 && !isJogger && !headwear && hair.style !== "afro" && !isSeated) {
       const hat = makeSantaHat(2.05 * height);
       hat.visible = eventNow === "christmas";
       model.root.add(hat);
@@ -225,7 +229,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const streetLife = makeStreetLife(FLOCKS.reduce((total, { birds }) => total + birds, 0));
   street.add(loudNight.root, streetLife.root);
   const eventMarkers = eventSets.flatMap(({ arrows }) => arrows);
-  street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...punks);
+  street.add(train.root, closure.root, ...roads.map(({ root }) => root), ...bicycles, ...towpathBicycles, ...hauntings.map(({ root }) => root), makeGravyRun(), ...eventSets.map(({ root }) => root), snow, town, people.root, ...tins, ...punks);
   scene.add(street, pub.root, lord.root);
   const puddles: ReturnType<typeof makePuddle>[] = [];
   const peas: ReturnType<typeof makePea>[] = [];
@@ -245,6 +249,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
+    renderer.setPixelRatio(sharpness({ width, height }, window.devicePixelRatio));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Portrait phones are narrow, so widen the view to keep the street visible.
@@ -431,7 +436,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     zoom = shouldJump ? zoomTarget : THREE.MathUtils.damp(zoom, zoomTarget, 12, dt);
     shouldJump = false;
     // Follows the height the camera has got to, so it eases back as he climbs.
-    reach = zoom * (1 + (HILL_VIEW * (lookAt.y - 1)) / PRIMROSE_HILL.h);
+    reach = distanceFor({ width: canvas.clientWidth, height: canvas.clientHeight }, zoom) * (1 + (HILL_VIEW * (lookAt.y - 1)) / PRIMROSE_HILL.h);
     centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
     camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, reach);
     // The mist moves back as the camera does, or zooming out would just show fog.
@@ -487,7 +492,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, run, debate, inesExit, life, walk }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -531,6 +536,11 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       cyclists.forEach(({ x, z, direction }, i) => {
         bicycles[i].position.set(x, 0, z);
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
+      });
+      towpathCyclists.forEach(({ x, z, facing, sunkFor }, i) => {
+        towpathBicycles[i].visible = sunkFor === 0 && isInView({ x, z });
+        towpathBicycles[i].position.set(x, 0, z);
+        towpathBicycles[i].rotation.y = facing;
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
