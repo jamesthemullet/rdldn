@@ -347,7 +347,7 @@ const SortPosts = ({
           return (
             <li className="grid-item" key={post.slug}>
               <a
-                href={`/${post.slug}`}
+                href={`/${post.slug}/`}
                 className={`${post.closedDowns?.nodes[0]?.name ? "closed-down" : ""}`}
                 data-test-id="roast-link"
               >

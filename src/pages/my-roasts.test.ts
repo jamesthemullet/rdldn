@@ -49,7 +49,7 @@ describe("my-roasts page", () => {
 
     if (result instanceof Response) {
       expect(result.status).toBe(302);
-      expect(result.headers.get("location")).toBe("/sign-in");
+      expect(result.headers.get("location")).toBe("/sign-in/");
     } else {
       expect(result).toBe("");
     }

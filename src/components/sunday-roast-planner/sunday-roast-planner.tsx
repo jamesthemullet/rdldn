@@ -456,7 +456,7 @@ const SundayRoastPlanner = ({
                 {results.map((post) => (
                   <li key={post.slug} className="planner__result-card">
                     <div className="planner__result-main">
-                      <a href={`/${post.slug}`} className="planner__result-title">
+                      <a href={`/${post.slug}/`} className="planner__result-title">
                         {post.title}
                       </a>
                       <div className="planner__result-meta">

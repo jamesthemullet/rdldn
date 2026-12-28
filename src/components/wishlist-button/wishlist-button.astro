@@ -19,7 +19,7 @@ import "./wishlist-button.css";
 <div
   x-data={`wishlistButton(${JSON.stringify({ postSlug, postTitle, postRating: postRating ?? null })})`}
 >
-  <a x-show="signedOut" href="/sign-in" class="wishlist-btn wishlist-sign-in"
+  <a x-show="signedOut" href="/sign-in/" class="wishlist-btn wishlist-sign-in"
     >{signInText}</a
   >
   <button

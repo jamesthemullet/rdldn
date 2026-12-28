@@ -17,19 +17,19 @@ const { listLength, threadedComments, postId } = Astro.props;
 const { newsletterAfter, followAfter } = getListPromptPositions(listLength);
 
 const ingredientPages = [
-  { href: "/best-roast-beef-in-london", label: "Beef" },
-  { href: "/best-roast-lamb-in-london", label: "Lamb" },
-  { href: "/best-roast-pork-in-london", label: "Pork" },
-  { href: "/best-pork-belly-in-london", label: "Pork belly" },
-  { href: "/best-roast-chicken-in-london", label: "Chicken" },
-  { href: "/best-crackling-in-london", label: "Crackling" },
-  { href: "/best-roast-potatoes-in-london", label: "Roast potatoes" },
-  { href: "/best-yorkshire-puddings-in-london", label: "Yorkshire puddings" },
-  { href: "/best-gravy-in-london", label: "Gravy" },
-  { href: "/best-carrots-in-london", label: "Carrots" },
-  { href: "/best-cauliflower-cheese-in-london", label: "Cauliflower cheese" },
+  { href: "/best-roast-beef-in-london/", label: "Beef" },
+  { href: "/best-roast-lamb-in-london/", label: "Lamb" },
+  { href: "/best-roast-pork-in-london/", label: "Pork" },
+  { href: "/best-pork-belly-in-london/", label: "Pork belly" },
+  { href: "/best-roast-chicken-in-london/", label: "Chicken" },
+  { href: "/best-crackling-in-london/", label: "Crackling" },
+  { href: "/best-roast-potatoes-in-london/", label: "Roast potatoes" },
+  { href: "/best-yorkshire-puddings-in-london/", label: "Yorkshire puddings" },
+  { href: "/best-gravy-in-london/", label: "Gravy" },
+  { href: "/best-carrots-in-london/", label: "Carrots" },
+  { href: "/best-cauliflower-cheese-in-london/", label: "Cauliflower cheese" },
 ];
-const currentPath = Astro.url.pathname.replace(/\/$/, "");
+const currentPath = Astro.url.pathname.replace(/\/?$/, "/");
 const otherIngredientPages = ingredientPages.filter((page) => page.href !== currentPath);
 ---
 

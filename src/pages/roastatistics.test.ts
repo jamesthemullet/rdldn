@@ -128,9 +128,9 @@ describe("roastatistics page", () => {
     });
     expect(html).toContain("Roastatistics");
     expect(html).toContain("Welcome to roastatistics.");
-    expect(html).toContain("href=\"/best-yorkshire-puddings\"");
-    expect(html).toContain("href=\"/best-gravy\"");
-    expect(html).not.toContain("href=\"/feature-page\"");
+    expect(html).toContain("href=\"/best-yorkshire-puddings/\"");
+    expect(html).toContain("href=\"/best-gravy/\"");
+    expect(html).not.toContain("href=\"/feature-page/\"");
     expect(html).toContain('src="https://example.com/yorkshire-homepage.jpg"');
     expect(html).toContain('src="https://example.com/gravy-source.jpg"');
     expect(html).toContain('loading="eager"');

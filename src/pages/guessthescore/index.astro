@@ -454,7 +454,7 @@ const submitToken = `${nonce}:${timestamp}:${sig}`;
       },
 
       async copyResult() {
-        const text = `I scored ${this.totalScore}/100 on the Guess The Score game! Tier: ${this.tierLabel}\n\nThink you can do better? https://www.rdldn.co.uk/guessthescore/?ref=share`;
+        const text = `I scored ${this.totalScore}/100 on the Guess The Score game! Tier: ${this.tierLabel}\n\nThink you can do better? https://rdldn.co.uk/guessthescore/?ref=share`;
         try {
           await navigator.clipboard.writeText(text);
           this.copied = true;

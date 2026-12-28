@@ -319,7 +319,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
               {roastsSinceLastGreatRoast}{" "}
               {roastsSinceLastGreatRoast === 1 ? "roast dinner" : "roast dinners"})
               since our last 8+ rated roast dinner:{" "}
-              <a href={`/${lastGreatRoast.post.slug}`}>
+              <a href={`/${lastGreatRoast.post.slug}/`}>
                 {lastGreatRoast.post.title}
               </a>{" "}
               ({lastGreatRoast.rating?.toFixed(2)}).
@@ -353,7 +353,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
                 <>
                   {highestRatingEntry.rating.toFixed(2)}{" "}
                   (
-                  <a href={`/${highestRatingEntry.post.slug}`}>
+                  <a href={`/${highestRatingEntry.post.slug}/`}>
                     {highestRatingEntry.post.title}
                   </a>
                   )
@@ -368,7 +368,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
                 <>
                   {lowestRatingEntry.rating.toFixed(2)}{" "}
                   (
-                  <a href={`/${lowestRatingEntry.post.slug}`}>
+                  <a href={`/${lowestRatingEntry.post.slug}/`}>
                     {lowestRatingEntry.post.title}
                   </a>
                   )

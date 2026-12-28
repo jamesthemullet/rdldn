@@ -6,6 +6,13 @@
       "schedule": "0 9 * * 1"
     }
   ],
+  "redirects": [
+    {
+      "source": "/:path((?!api/|guessthescore/api/|_)[^.]*[^/.])",
+      "destination": "/:path/",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

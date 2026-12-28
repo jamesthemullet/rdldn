@@ -125,9 +125,9 @@ describe("index page", () => {
     expect(html).toContain('data-post-date="2026-10-01T12:00:00"');
 
     expect(html).toContain("Find Your Favourite Roast:");
-    expect(html).toContain('href="/page-267"');
+    expect(html).toContain('href="/page-267/"');
     expect(html).toContain("Roast By Location:");
-    expect(html).toContain('href="/page-5614"');
+    expect(html).toContain('href="/page-5614/"');
 
     expect(html).toContain("Interactive:");
     expect(html).toContain("Search:");
@@ -159,7 +159,7 @@ describe("index page", () => {
     });
 
     const html = await renderHomepage();
-    const card = html.slice(html.indexOf('href="/no-image-feature"'));
+    const card = html.slice(html.indexOf('href="/no-image-feature/"'));
     const img = card.slice(card.indexOf("<img"), card.indexOf(">", card.indexOf("<img")));
 
     expect(img).toMatch(/src="[^"]*dreaming of roast dinners\.png"/);

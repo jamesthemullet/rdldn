@@ -108,7 +108,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
       {
         lineComparison.map((line) => {
           const lineSlug = tubeLinePageSlugs[line.name];
-          const lineNameLink = lineSlug ? <a href={`/${lineSlug}`}>{line.name} line</a> : <>{line.name} line</>;
+          const lineNameLink = lineSlug ? <a href={`/${lineSlug}/`}>{line.name} line</a> : <>{line.name} line</>;
           const reviewWord = line.count === 1 ? "review" : "reviews";
           return (
             <li class="tube-line-chart-row">
@@ -120,7 +120,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
               </div>
               <p class="tube-line-summary">
                 The {lineNameLink} averages {line.average.toFixed(2)} based on {line.count} {reviewWord}
-                {line.bestPost && <> – best roast: <a href={`/${line.bestPost.slug}`}>{line.bestPost.title}</a></>}
+                {line.bestPost && <> – best roast: <a href={`/${line.bestPost.slug}/`}>{line.bestPost.title}</a></>}
               </p>
             </li>
           );
@@ -129,7 +129,7 @@ const threadedComments = organiseComments(singlePage.comments.nodes);
     </ul>
     <p>
       See the{" "}
-      <a href="/tube-stations-with-roast-dinner-reviews">
+      <a href="/tube-stations-with-roast-dinner-reviews/">
         tube station tracker
       </a> for every station reviewed.
     </p>

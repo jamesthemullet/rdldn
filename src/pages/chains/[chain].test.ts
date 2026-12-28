@@ -144,7 +144,7 @@ describe("chains detail page", () => {
     });
 
     expect(html).toContain("Reviews of venues owned by Alpha &amp; Co");
-    expect(html).toContain('href="/alpha-high"');
+    expect(html).toContain('href="/alpha-high/"');
     expect(html).toMatch(/Rating:<\/strong>\s*9\.8/);
     expect(html).toMatch(/Year visited:<\/strong>\s*2025/);
     expect(html).toContain("Re-reviewed: 2026");

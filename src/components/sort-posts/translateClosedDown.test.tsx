@@ -38,7 +38,7 @@ describe("translateClosedDown", () => {
     const props = result.props as { href: string; children: string };
 
     expect(result.type).toBe("a");
-    expect(props.href).toBe("/new-place");
+    expect(props.href).toBe("/new-place/");
     expect(props.children).toContain("2024");
   });
 

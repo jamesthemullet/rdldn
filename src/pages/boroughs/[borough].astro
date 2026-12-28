@@ -93,7 +93,7 @@ const description = `Lord Gravy has reviewed ${posts.length} roast dinner${posts
   />
 
   <div class="container borough-detail">
-    <a class="borough-back-link" href="/boroughs"><span aria-hidden="true">← </span>Browse all boroughs</a>
+    <a class="borough-back-link" href="/boroughs/"><span aria-hidden="true">← </span>Browse all boroughs</a>
     <div class="borough-summary">
       <p>
         <strong>Reviews:</strong> {posts.length}
@@ -121,12 +121,12 @@ const description = `Lord Gravy has reviewed ${posts.length} roast dinner${posts
             <li class="heading" data-rating={post.ratings?.nodes?.[0]?.name || ""}>
               <h3>
                 <span class="borough-rank">#{index + 1}</span>{" "}
-                <a href={`/${post.slug}`} rel="noopener noreferrer">
+                <a href={`/${post.slug}/`} rel="noopener noreferrer">
                   <Fragment set:html={sanitizeTitle(post.title)} />
                 </a>
               </h3>
               <a
-                href={`/${post.slug}`}
+                href={`/${post.slug}/`}
                 rel="noopener noreferrer"
                 class="featured-image"
               >

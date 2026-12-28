@@ -164,7 +164,7 @@ export const translateClosedDown = (
         const year = closedDown.split("re-reviewed-")[1];
         if (newSlug) {
           return (
-            <a href={`/${newSlug}`}>
+            <a href={`/${newSlug}/`}>
               Re-reviewed in {year}
             </a>
           );

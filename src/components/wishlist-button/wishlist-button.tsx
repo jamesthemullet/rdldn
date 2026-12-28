@@ -41,7 +41,7 @@ export default function WishlistButton({ postSlug, postTitle, postRating, iconOn
   if (!isSignedIn) {
     if (iconOnly) return null;
     return (
-      <a href="/sign-in" className="wishlist-btn wishlist-sign-in">
+      <a href="/sign-in/" className="wishlist-btn wishlist-sign-in">
         Sign in to save this to your list
       </a>
     );

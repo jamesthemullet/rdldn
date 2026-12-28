@@ -376,7 +376,7 @@ const reviewStructuredData =
             <dd>
               {post.owners?.nodes?.map((owner: { name: string }, index: number) => (
                 <>
-                  <a href={`/chains/${toOwnerSlug(owner.name)}`}>{owner.name}</a>
+                  <a href={`/chains/${toOwnerSlug(owner.name)}/`}>{owner.name}</a>
                   {index < (post.owners?.nodes?.length ?? 0) - 1 ? ", " : ""}
                 </>
               ))}

@@ -15,7 +15,7 @@ import "./visit-button.css";
   x-data={`visitButton(${JSON.stringify({ postSlug, postTitle, postRating: postRating ?? null })})`}
 >
   {!hideSignIn && (
-    <a x-show="signedOut" href="/sign-in" class="visit-btn visit-sign-in">Sign in to log a visit</a>
+    <a x-show="signedOut" href="/sign-in/" class="visit-btn visit-sign-in">Sign in to log a visit</a>
   )}
   <button
     x-show="!signedOut"
@@ -36,6 +36,6 @@ import "./visit-button.css";
     ></span>
   </button>
   <p class="visit-btn__hint" x-show="!signedOut && visited">
-    Rate this place from <a href="/my-roasts">My Roasts</a>.
+    Rate this place from <a href="/my-roasts/">My Roasts</a>.
   </p>
 </div>

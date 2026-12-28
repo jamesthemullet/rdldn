@@ -24,14 +24,14 @@ describe("header component", () => {
     expect(html).toContain('class="socials header-socials"');
     expect(html).toContain('id="nav-toggle"');
 
-    expect(html).toContain('href="/league-of-roasts"');
-    expect(html).toContain('href="/best-roast-lists"');
-    expect(html).toContain('href="/maps"');
-    expect(html).toContain('href="/to-do-list"');
-    expect(html).toContain('href="/search"');
-    expect(html).toContain('href="/archive"');
+    expect(html).toContain('href="/league-of-roasts/"');
+    expect(html).toContain('href="/best-roast-lists/"');
+    expect(html).toContain('href="/maps/"');
+    expect(html).toContain('href="/to-do-list/"');
+    expect(html).toContain('href="/search/"');
+    expect(html).toContain('href="/archive/"');
     expect(html).toContain('class="dropdown-toggle"');
-    expect(html).toContain('href="/advertise-with-us"');
+    expect(html).toContain('href="/advertise-with-us/"');
   });
 
   test("keeps the brand in the nav and renders a page-specific h1 on non-home routes", async () => {

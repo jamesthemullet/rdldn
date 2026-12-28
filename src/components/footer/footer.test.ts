@@ -15,7 +15,7 @@ describe("footer component", () => {
     const html = await container.renderToString(Footer);
 
     expect(html).toContain('class="socials footer-socials"');
-    expect(html).toContain('href="/search"');
+    expect(html).toContain('href="/search/"');
     expect(html).toContain("Search This Gravy Glory Hole");
     expect(html).toContain('<svg');
     expect(html).toMatch(/(&copy;|©)\s*2026 Roast Dinners In London/);

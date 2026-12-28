@@ -88,7 +88,7 @@ describe("TubeLinePageLayout", () => {
 			},
 		});
 
-		expect(html).toContain('href="/the-bank-tavern"');
+		expect(html).toContain('href="/the-bank-tavern/"');
 		expect(html).toContain("The Bank Tavern");
 		expect(html).toContain("8.5");
 	});
@@ -110,9 +110,9 @@ describe("TubeLinePageLayout", () => {
 			},
 		});
 
-		expect(html).toContain('href="/the-bank-tavern"');
+		expect(html).toContain('href="/the-bank-tavern/"');
 		// Liverpool Street has no matching post, so no link for it
-		expect(html).not.toContain("href=\"/liverpool-street");
+		expect(html).not.toContain("href=\"/liverpool-street/");
 	});
 
 	test("applies headingClass to the section heading", async () => {

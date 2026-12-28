@@ -135,7 +135,7 @@ const BestValue = ({
           {sortedPosts.map(({ post, adjustedPrice, rating, valueScore }) => (
             <tr key={post.slug}>
               <td>
-                <a href={`/${post.slug}`} data-test-id="value-link">
+                <a href={`/${post.slug}/`} data-test-id="value-link">
                   {post.title}
                 </a>
               </td>

@@ -66,7 +66,7 @@ const roastListStructuredData = {
     position: idx + 1,
     name: post.title,
     url:
-      post.slug && Astro.site ? new URL(post.slug, Astro.site).href : undefined,
+      post.slug && Astro.site ? new URL(`/${post.slug}/`, Astro.site).href : undefined,
   })),
 };
 ---

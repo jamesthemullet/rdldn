@@ -96,8 +96,8 @@ describe("archive page", () => {
     expect(fetchPostsByDate).toHaveBeenCalledWith("2025-01");
     expect(html).toContain("First Roast");
     expect(html).toContain("Second Roast");
-    expect(html).toContain("href=\"/best-roast-1\"");
-    expect(html).toContain("href=\"/best-roast-2\"");
+    expect(html).toContain("href=\"/best-roast-1/\"");
+    expect(html).toContain("href=\"/best-roast-2/\"");
     expect(html).toContain("src=\"https://example.com/roast-1.jpg\"");
     expect(html).toContain("alt=\"First Roast Alt\"");
     expect(html).toContain("alt=\"Photo of the roast dinner at Second Roast\"");

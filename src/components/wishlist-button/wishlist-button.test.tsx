@@ -63,7 +63,7 @@ describe("WishlistButton", () => {
     });
     await waitForEffects();
 
-    const link = host.querySelector('a[href="/sign-in"]');
+    const link = host.querySelector('a[href="/sign-in/"]');
     expect(link).not.toBeNull();
     expect(link?.textContent).toContain("Sign in to save this to your list");
 

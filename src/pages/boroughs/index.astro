@@ -135,7 +135,7 @@ const boroughStats: BoroughStat[] = [...postsByBorough.entries()]
             >
               <td>
                 {borough.hasPage ? (
-                  <a href={`/boroughs/${borough.slug}`}>{borough.name}</a>
+                  <a href={`/boroughs/${borough.slug}/`}>{borough.name}</a>
                 ) : (
                   borough.name
                 )}

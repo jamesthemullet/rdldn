@@ -41,11 +41,11 @@ if (tag) {
         {locationPosts.map((post) => (
           <li class="heading">
             <h4>
-              <a href={`/${post?.slug}`} rel="noopener noreferrer">
+              <a href={`/${post?.slug}/`} rel="noopener noreferrer">
                 <Fragment set:html={sanitizeTitle(post?.title)} />
               </a>
             </h4>
-            <a href={`/${post?.slug}`} rel="noopener noreferrer" aria-hidden="true" tabindex="-1">
+            <a href={`/${post?.slug}/`} rel="noopener noreferrer" aria-hidden="true" tabindex="-1">
               <img
                 src={post?.featuredImageUrl}
                 alt={`Photo of the roast dinner at ${post?.title}`}

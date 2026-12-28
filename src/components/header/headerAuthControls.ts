@@ -24,7 +24,7 @@ export const renderHeaderAuth = (root: ParentNode, signedIn: boolean, clerk: Hea
 export const bindSignInButtons = (
   root: ParentNode,
   getClerk: () => HeaderClerk | null | undefined,
-  fallback: () => void = () => window.location.assign("/sign-in")
+  fallback: () => void = () => window.location.assign("/sign-in/")
 ) => {
   for (const button of root.querySelectorAll<HTMLButtonElement>("[data-sign-in]")) {
     button.addEventListener("click", () => {

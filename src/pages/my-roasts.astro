@@ -13,7 +13,7 @@ const auth = Astro.locals.auth();
 const { userId: clerkId } = auth;
 
 if (!clerkId) {
-  return Astro.redirect("/sign-in");
+  return Astro.redirect("/sign-in/");
 }
 
 let items: (typeof wishlistItems.$inferSelect)[] = [];
@@ -75,7 +75,7 @@ try {
           {items.map((item) => (
             <li class="wishlist-item" data-slug={item.postSlug}>
               <div class="wishlist-item__info">
-                <a href={`/${item.postSlug}`}>{item.postTitle}</a>
+                <a href={`/${item.postSlug}/`}>{item.postTitle}</a>
                 {item.postRating && (
                   <span class="wishlist-item__rating">
                     Rating: {item.postRating}

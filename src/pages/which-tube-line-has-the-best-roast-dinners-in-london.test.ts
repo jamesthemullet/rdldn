@@ -141,21 +141,21 @@ describe("which-tube-line-has-the-best-roast-dinners-in-london page", () => {
     expect(html).toContain("Which Tube Line Has The Best Roast Dinners In London?");
 
     // Elizabeth: The Elizabeth Arms (9.0) + The Elizabeth Pub (7.0) + The Elizabeth Tavern (8.0) = 3 reviews, avg 8.00
-    expect(html).toContain('href="/best-roast-dinners-on-the-elizabeth-line"');
+    expect(html).toContain('href="/best-roast-dinners-on-the-elizabeth-line/"');
     expect(html).toContain("Elizabeth line");
     expect(html).toMatch(/averages\s+8\.00\s+based on\s+3\s+reviews/);
 
     // Jubilee: The Elizabeth Arms (interchange, 9.0) + The Jubilee Arms (6.0) + The Jubilee Tavern (8.0) = 3 reviews, avg 7.67
-    expect(html).toContain('href="/best-roast-dinners-on-the-jubilee-line"');
+    expect(html).toContain('href="/best-roast-dinners-on-the-jubilee-line/"');
     expect(html).toMatch(/averages\s+7\.67\s+based on\s+3\s+reviews/);
 
     // The Elizabeth Arms has the highest rating (9.0) but is closed down, so it must not be linked as "best roast"
-    expect(html).not.toContain('href="/the-elizabeth-arms"');
-    expect(html).toContain('href="/the-elizabeth-tavern"');
+    expect(html).not.toContain('href="/the-elizabeth-arms/"');
+    expect(html).toContain('href="/the-elizabeth-tavern/"');
     expect(html).toContain("The Elizabeth Tavern");
 
     // Jubilee's best open review is The Jubilee Tavern (8.0) — The Jubilee Arms (6.0) is lower
-    expect(html).toContain('href="/the-jubilee-tavern"');
+    expect(html).toContain('href="/the-jubilee-tavern/"');
     expect(html).toContain("The Jubilee Tavern");
 
     // Overground has only 1 review, below the minimum threshold — excluded
@@ -175,6 +175,6 @@ describe("which-tube-line-has-the-best-roast-dinners-in-london page", () => {
     expect(html).toContain('bar-fill elizabeth');
     expect(html).toContain('bar-fill jubilee');
 
-    expect(html).toContain('href="/tube-stations-with-roast-dinner-reviews"');
+    expect(html).toContain('href="/tube-stations-with-roast-dinner-reviews/"');
   });
 });
