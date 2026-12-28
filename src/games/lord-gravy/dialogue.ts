@@ -5,6 +5,7 @@
 import type { Comeback } from "./debate";
 import type { EventId } from "./events";
 import type { DancerId } from "./flamenco";
+import { JUGS_NEEDED, type JugArea } from "./gravy-jugs";
 import { TOO_WOBBLY } from "./gravy-run";
 import { type Hunt, says, stillToAsk, WITNESSES, type Witness } from "./potato-puzzle";
 import { PUBS } from "./pubs";
@@ -2111,6 +2112,7 @@ const BEATEN_BY = {
   cyclist: "Flattened by a bicycle, on a pavement, while being told it was his fault. Lord Gravy wakes on the top deck, dinging faintly.",
   canal: "Knocked into the canal by somebody in lycra, who didn’t stop because of their heart rate. Lord Gravy wakes on the top deck with a duck in his tights.",
   yorkie: "Run down by a Yorkshire pudding that somebody forgot about in 2009. Lord Gravy wakes on the top deck, smelling of toast.",
+  tar: "Resurfaced. Lord Gravy wakes on the top deck, very smooth, with a double yellow line up his back. A Nissan’s tried to park on him.",
 };
 
 export const nightBus = (fare: number, by: keyof typeof BEATEN_BY): Conversation => ({
@@ -3030,6 +3032,93 @@ export const encoreWon = (pay: number): Conversation => ({
   lines: ["“TWICE! At YOUR age! And you only needed the one sit-down!”", `“Here’s ${money(pay)}. It’s less than last time, darling, but so were you.”`],
 });
 export const loudWay = (found: number, needed: number) => (found < needed ? `Round up Anita’s acts · ${found}/${needed}` : "Go back to Anita");
+/** The Black Gravy. All of it's made up, apart from the tar: that's what the review said it tasted like. */
+export const TAR_WAKES: Conversation = {
+  speaker: "Something in the road",
+  lines: [
+    "SCHLOP. Every light in Islington’s gone out. The estate agents are screaming. It’s the first honest thing they’ve said all year.",
+    "It’s the GRAVY. It’s got up. It’s read its review. 1.60. It read it twice, and then it ate a moped.",
+    "It says it was never any good as a gravy. It’s found its calling. It’s going to be a ROAD.",
+  ],
+};
+export const TERRY_MEETS: Conversation = {
+  speaker: "Terry Macadam, from Highways",
+  lines: [
+    "“Is that YOUR gravy? It’s done this whole street since dinner time. No cones. No permit. It’s done a bloke called Clive.”",
+    "“And look at it. Not one pothole. Thirty years I’ve been in tarmac, and I’ve been shown up by a LUNCH.”",
+    "“Your ladle’ll go straight through. It wants thinning, with proper gravy. Three jugs, from three different bits of London. Nothing under an 8, or you’ll only upset it.”",
+    "“Ask at the bar, anywhere you’ve already had a good roast. I’ll stay here and disapprove of it.”",
+  ],
+};
+const JUG_PLACES: Record<JugArea, string> = { camden: "Camden", soho: "Soho", "notting-hill": "Notting Hill", "kings-cross": "King’s Cross or Islington" };
+const eitherOf = (places: string[]) => (places.length > 1 ? `${places.slice(0, -1).join(", ")} or ${places[places.length - 1]}` : (places[0] ?? ""));
+/** Ready is where he could get one now. The others would take another roast first. */
+export const terryWaiting = (jugs: number, ready: JugArea[], others: JugArea[]): Conversation => ({
+  speaker: "Terry Macadam, from Highways",
+  lines: [
+    jugs === 0 ? "“No gravy? It’s just done a roundabout. We didn’t HAVE a roundabout.”" : `“That’s ${jugs} out of ${JUGS_NEEDED}. Hurry up, it’s painting a bus lane.”`,
+    ready.length > 0
+      ? `“Try ${eitherOf(ready.map((area) => JUG_PLACES[area]))}. You’ve had a good roast there, so ask at the bar for a jug.”`
+      : `“You’ll have to eat another good one first, in ${eitherOf(others.map((area) => JUG_PLACES[area]))}. An 8 or more. It’s for the council.”`,
+  ],
+});
+export const TERRY_READY: Conversation = {
+  speaker: "Terry Macadam, from Highways",
+  lines: [
+    "“Three jugs? You absolute beauty. Pour them on your ladle and hit it with that. It’ll shrink every time you do.”",
+    "“It’ll throw bits of road at you. If there’s an orange ring round your feet, don’t be in it.”",
+    "“And when it goes runny, there’s one thing it can’t stand. I’ve got a bottle in the van. You’ll know the song.”",
+  ],
+};
+export const TAR_BEATEN = (pay: number): Conversation => ({
+  speaker: "The Black Gravy",
+  lines: [
+    "KETCHUP. Right in the face. It does the arms. It does the hips. It tries to say something, and it’s just vowels.",
+    "Then it lies down in the road, all by itself, and goes hard. It looks happy. It’s got a cycle lane.",
+    `The lights come on. Terry’s crying. “It’s the best road in London, that. Don’t eat it.” He’s given Lord Gravy ${money(pay)} and a cone.`,
+  ],
+});
+export const TERRY_AFTER: Conversation = {
+  speaker: "Terry Macadam, from Highways",
+  lines: [
+    "“They’ve come from all over to look at it. A man from Swindon had to sit down.”",
+    "“Every Sunday, about three o’clock, it smells of pork.” He takes his hat off. “We don’t dig it up. We’d never dig it up.”",
+  ],
+};
+export const jugTaken = (id: string, area: JugArea, jugs: number): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: [
+    {
+      camden: "“To fight a ROAD?” says a man at the bar. Nobody else has even looked up. This is Camden. It’s the third time today.",
+      soho: "“Is it for a sex thing?” says somebody at the next table. It’s not for a sex thing. They’ve gone back to their crumble, a bit let down.",
+      "notting-hill": "The jug’s from Portobello Road. The man who sold it said it was Victorian. It’s got a barcode.",
+      "kings-cross": "A commuter’s watching. “Is that allowed on the train?” It’s not going on a train. “No,” says the commuter. “Nor am I, by the look of it.”",
+    }[area],
+    jugs < JUGS_NEEDED ? `It’s hot, it’s brown, and it’s never once wanted to be a road. That’s ${jugs} out of ${JUGS_NEEDED}.` : "That’s all three. He’s clanking. He smells INCREDIBLE. Back to Terry, outside The Islington Town House.",
+  ],
+});
+export const jugOffer = (id: string): Conversation => ({
+  speaker: PUB_WORDS[id].name,
+  lines: ["Lord Gravy’s already had this roast. But the gravy’s still on the go, and there’s a road in Islington that needs a talking-to."],
+});
+export const TAR_RAN_AWAY = ["He’s legged it. It’s gone back to painting its lines.", "“Come back when you’re HARD!” says a road."];
+export const tarWay = (jugs: number, hasMetTerry: boolean) => {
+  if (jugs >= JUGS_NEEDED) return "Take the gravy to Terry, outside The Islington Town House";
+  return hasMetTerry || jugs > 0 ? `Jugs of good gravy ${jugs}/${JUGS_NEEDED} · Ask at pubs where he’s had an 8 or more` : "Ask the man in the hi-vis, outside The Islington Town House";
+};
+const TAR_HEIGHTS = ["Ten foot tall", "Seven foot tall", "Five foot tall", "Knee high, and livid"];
+export const tarGoal = (hasKetchup: boolean, isKetchupOut: boolean) => (hasKetchup ? "KETCHUP! Hit it!" : isKetchupOut ? "Grab the ketchup!" : "Hit it with proper gravy! Stay out of the orange rings!");
+export const tarStatus = (poured: number) => `The Black Gravy · ${TAR_HEIGHTS[poured]}`;
+export const TAR_MUTTERINGS = [
+  "“It’s done our drive. We didn’t ASK for a drive.”",
+  "“Is it gluten free?”",
+  "“It took my Deliveroo. It took the MAN.”",
+  "“The starter’s hiding. It won’t come out of the jar.”",
+  "“That’s put forty grand on the house.”",
+  "“ehcA eD éJeresA.” They’re whispering it backwards. They don’t know why.",
+  "“It’s very smooth, though, isn’t it?”",
+];
+
 export const LOUD_GOAL = "Ladle the placards! Keep them off the plug!";
 export const loudStatus = (volume: number, left: number) => `Volume ${volume}% · ${Math.ceil(left)}s left`;
 export const strutWay = (hasTurned: boolean) => (hasTurned ? "Strut back to Anita" : "Strut to the far end of Old Compton Street");
@@ -3344,6 +3433,12 @@ export const QUIPS = {
   tin: ["Granules! Go and thicken something."],
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],
   thickened: ["It’s thickening! Hit it again!"],
+  tarStuck: ["SCHLUP. It’s got his BOOTS!", "He’s STUCK! He’s being LAID!", "It’s in his TIGHTS! It’s still WARM!", "He’s got one leg in Islington and one leg in LUNCH!"],
+  tarThrough: ["Straight THROUGH it! The ladle’s come out black!", "It LIKED that!", "SCHLOP. That did nothing. It’s licked the ladle.", "You can’t thicken it. It’s ALREADY A ROAD."],
+  tarLands: ["SPLAT! That was a manhole a minute ago!", "It’s flinging KERBS!", "SPLAT! Mind the ZEBRA CROSSING!"],
+  ketchup: ["KETCHUP! He’s got the KETCHUP! NOW HIT IT!", "His arms are doing the DANCE! He can’t STOP them! HIT IT!"],
+  ketchupLanded: ["It’s RUNNY! Terry’s thrown some KETCHUP! GET IT!", "It’s seen the KETCHUP! It’s gone the colour of KETCHUP! GRAB IT!"],
+  poured: ["GLUG! It’s SHRINKING! It’s FURIOUS!", "Proper gravy! Right in the CHOPS! It’s crying a bit!", "GLUG GLUG! It’s remembered what it’s FOR!"],
   gravyBeaten: ["Now that’s a gravy.", "Reduced.", "Stick that in your boat."],
   sold: ["“You’ve saved my Sunday.”", "“Is it the thick stuff?”", "Sold. Act natural.", "“I can feel my Yorkshires again.”"],
   noGranules: ["No granules left. Find a tin."],

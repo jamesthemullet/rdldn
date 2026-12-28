@@ -2,6 +2,7 @@ import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, payPerCommut
 import { createAnnouncerBoard } from "./announcer-board";
 import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
+import { createCreepers, type Fight, type FightEvent, isDark, isInIslington, startFight, stepCreepers, stepFight, TERRY } from "./black-gravy";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
 import { hasLimeBikes, isHighStreetClosed, isResolutionSeason, isSnapElection, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
@@ -116,6 +117,8 @@ import {
   INTRO,
   jobDone,
   jobOffer,
+  jugOffer,
+  jugTaken,
   KNOCK_OFF_WRAP,
   LAMP_BOUGHT,
   LOUD_GOAL,
@@ -167,10 +170,21 @@ import {
   strutWay,
   sundaysLater,
   TABLE_READY,
+  TAR_BEATEN,
+  TAR_MUTTERINGS,
+  TAR_RAN_AWAY,
+  TAR_WAKES,
+  TERRY_AFTER,
+  TERRY_MEETS,
+  TERRY_READY,
   tableIn,
   tableReminder,
+  tarGoal,
+  tarStatus,
+  tarWay,
   tattooDone,
   tattooOffer,
+  terryWaiting,
   tubeJourney,
   WATCHING,
   WRONG_PUB,
@@ -183,6 +197,7 @@ import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
+import { areasLeft, canFillIn, JUGS_NEEDED, jugFrom, TAR_PUB } from "./gravy-jugs";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
@@ -263,6 +278,7 @@ const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
 /** As long as it takes to scroll past, which is set in lord-gravy.astro. */
 const ANNOUNCEMENT_SECONDS = 8;
+const TAR_PAY = 30;
 const HECKLE_SECONDS = 6;
 const PHOTO_PRICE = 1;
 const EXTRA_GRAVY_PRICE = 2.5;
@@ -391,6 +407,10 @@ const start = () => {
   /** The Sunday he last nicked a chip, so that he can't live off them. */
   let chipNickedOn = -1;
   let marrowEatenOn = -1;
+  let creepers = createCreepers();
+  /** Not saved. If he leaves it, he still has the jugs. */
+  let fight: Fight | null = null;
+  let hasMetTerry = false;
   let hasSignedBook = false;
   let shift: Shift | null = null;
   /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
@@ -718,6 +738,15 @@ const start = () => {
           },
         },
       });
+      return;
+    }
+    const jug = room.room === id && !room.hasOrdered ? jugFrom(game.tar, game.eatenAt, pub) : null;
+    if (jug) {
+      const fill = () => {
+        game.tar.jugs.push(jug);
+        talk.open(jugTaken(id, jug, game.tar.jugs.length));
+      };
+      talk.open({ ...jugOffer(id), action: { label: "Ask for a jug of gravy", run: fill } });
       return;
     }
     if (isBookedUp(quest, id)) {
@@ -1213,6 +1242,57 @@ const start = () => {
     talk.open(anitaImpressed(STRUT_PAY));
   };
 
+  const talkToTerry = () => {
+    const { stage, jugs } = game.tar;
+    if (stage === "set") talk.open(TERRY_AFTER);
+    else if (jugs.length >= JUGS_NEEDED) {
+      const begin = () => {
+        controls.release();
+        fight = startFight();
+      };
+      talk.open({ ...TERRY_READY, action: { label: "Fight the gravy", run: begin } });
+    } else if (hasMetTerry || jugs.length > 0) {
+      const left = areasLeft(game.tar);
+      talk.open(terryWaiting(jugs.length, left.filter((area) => canFillIn(area, game.eatenAt)), left));
+    } else {
+      hasMetTerry = true;
+      talk.open(TERRY_MEETS);
+    }
+  };
+
+  const handleFight = (event: FightEvent) => {
+    if (event.type === "nightBus" || event.type === "hurt") {
+      handle(event);
+      return;
+    }
+    if (event.type === "tarLands") {
+      sound.play("tarLands");
+      return;
+    }
+    if (event.type === "ranAway") {
+      fight = null;
+      flash(TAR_RAN_AWAY);
+      return;
+    }
+    if (event.type === "beaten") {
+      fight = null;
+      creepers = createCreepers();
+      renderer.splat(event.at, "#d8261c");
+      sound.play("ketchup");
+      game.tar.stage = "set";
+      game.money += TAR_PAY;
+      game.energy = MAX_ENERGY;
+      game.stuckFor = 0;
+      talk.open(TAR_BEATEN(TAR_PAY));
+      return;
+    }
+    if (event.type === "poured") {
+      renderer.splat(event.at, "#5b2c12");
+      if (event.left === 0) return;
+    }
+    if (event.type === "poured" || event.type === "ketchup" || event.type === "ketchupLanded" || event.type === "tarStuck" || event.type === "tarThrough") sayQuip(event.type);
+  };
+
   /** One marrow a week, for everybody. */
   const visitCorncobyn = () => {
     if (marrowEatenOn === game.sundays) {
@@ -1230,7 +1310,11 @@ const start = () => {
 
   const interactOutside = (id: string) => {
     // Nobody can hear him.
-    if (loud) return;
+    if (loud || fight) return;
+    if (id === TERRY.id) {
+      talkToTerry();
+      return;
+    }
     if (id in ACT_WORDS) {
       if (!strut) talkToAct(id);
       return;
@@ -1523,6 +1607,7 @@ const start = () => {
         run = null;
         strut = null;
         loud = null;
+        fight = null;
         renderer.jumpToPlayer();
         talk.open(nightBus(event.fare, event.by));
         break;
@@ -1671,18 +1756,19 @@ const start = () => {
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
     const planning = game.lessons === 3 && game.player.z > SOHO_WAKES ? loudWay(game.acts.length, ACTS.length) : next || (quest.hasPotato ? huntObjective(quest.hunt) : "");
-    const errand = strut ? strutWay(strut.hasTurned) : planning;
-    const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
+    const errand = strut ? strutWay(strut.hasTurned) : game.tar.stage === "loose" ? tarWay(game.tar.jugs.length, hasMetTerry) : planning;
+    const goal = fight ? tarGoal(fight.hasKetchup, fight.ketchup !== null) : loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
     find("objective").hidden = shift !== null || duty !== null || debate !== null || goal === "";
-    jobStatus.hidden = !shift && !duty && !run && !strut && !loud && !debate;
+    jobStatus.hidden = !shift && !duty && !run && !strut && !loud && !debate && !fight;
+    if (fight) setText(jobStatus, tarStatus(fight.poured));
     if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
     if (debate) setText(jobStatus, debateStatus(Math.min(ROUNDS, debate.round + 1), ROUNDS, debate.fans, LISTENERS));
     if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned, duty.tuts, MOST_TUTS));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
-    const nearby = visit ? visit.nearby : loud || duty ? null : game.nearby;
+    const nearby = visit ? visit.nearby : loud || duty || fight ? null : game.nearby;
     useButton.hidden = shift !== null || duty !== null;
     ladleButton.hidden = visit !== null;
     useButton.disabled = !nearby;
@@ -1755,13 +1841,28 @@ const start = () => {
       for (const event of stepVisit(room, input, STEP_SECONDS)) handleVisit(event, room);
     } else {
       const ines = inesPlace(game);
-      const here = ines ? { ...world, solids: [...world.solids, { ...ines, w: 0.8, d: 0.8 }], interactables: [...world.interactables, talkTo({ ...ines, id: INES }, game.inesMet > 2 ? "Inés" : undefined)] } : world;
+      const isTerryHere = game.tar.stage !== "asleep" && isInIslington(game.player);
+      const here =
+        ines || isTerryHere
+          ? {
+              ...world,
+              solids: [...world.solids, ...(ines ? [{ ...ines, w: 0.8, d: 0.8 }] : []), ...(isTerryHere ? [{ x: TERRY.x, z: TERRY.z, w: 0.8, d: 0.8 }] : [])],
+              interactables: [...world.interactables, ...(ines ? [talkTo({ ...ines, id: INES }, game.inesMet > 2 ? "Inés" : undefined)] : []), ...(isTerryHere ? [TERRY] : [])],
+            }
+          : world;
       step(game, input, STEP_SECONDS, here).forEach(handle);
       if (isOnHampsteadRoad(game.player)) {
         stepCrowd(hampsteadRoad, game, STEP_SECONDS);
         stepAcross(hampsteadBend, game, STEP_SECONDS);
       }
       if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
+      // Whether he has just come out, or ate there before any of this was built.
+      if (game.tar.stage === "asleep" && !visit && !talk.isOpen() && game.eatenAt.includes(TAR_PUB) && isInIslington(game.player)) {
+        game.tar.stage = "loose";
+        talk.open(TAR_WAKES);
+      }
+      if (fight && !talk.isOpen()) stepFight(fight, game, world, STEP_SECONDS).forEach(handleFight);
+      else if (!visit && !talk.isOpen() && isDark(game.tar, game.player)) stepCreepers(creepers, game, world, STEP_SECONDS).forEach(handleFight);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
         const { x } = game.player;
@@ -1814,7 +1915,7 @@ const start = () => {
       if (loud && !talk.isOpen()) stepLoud(loud, game, STEP_SECONDS).forEach(handleLoud);
       if (strut && !talk.isOpen()) handleStrut(stepStrut(strut, game, STEP_SECONDS));
       if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
-      if (!loud) stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
+      if (!loud && !fight) stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, isDark(game.tar, game.player) ? TAR_MUTTERINGS : event && (EVENT_MUTTERINGS[event] ?? null));
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
@@ -1850,7 +1951,7 @@ const start = () => {
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, tar: { stage: game.tar.stage, isDark: isDark(game.tar, game.player), creepers, fight } }, dt);
     }
     updateBubble();
     updateSound();

@@ -1,5 +1,6 @@
 // The rules of the game. No graphics, DOM or storage in here, so all of it can be tested.
 import type { Block, Interactable, Point } from "./camden";
+import { createTar, parseTar, type Tar } from "./gravy-jugs";
 import { keepOnMap } from "./london";
 
 export const MAX_ENERGY = 6;
@@ -14,6 +15,8 @@ const BIKE_BOOST = 1.9;
 /** What jerk gravy does to him. */
 export const FIERY_SECONDS = 30;
 const FIERY_BOOST = 1.35;
+/** How much of his speed he keeps with tar on his boots. */
+const STUCK_DRAG = 0.45;
 /** Nobody can see a pea this far off, so it has a rest. */
 const PEA_NAPS_BEYOND = 50;
 
@@ -69,7 +72,7 @@ export type Puddle = Point & {
   hitBySwing: number;
 };
 export type Tin = Point & { goneFor: number };
-export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "towpathCyclist" | "yorkie" | "canal";
+export type Culprit = "peas" | "gravy" | "elon" | "traffic" | "cyclist" | "towpathCyclist" | "yorkie" | "canal" | "tar";
 /** When he ate a roast, and what he scored it. */
 /** Only The Tamil Crown asks whether it was a roast dinner. */
 export type Stamp = { sundays: number; guess?: number; isRoast?: boolean };
@@ -138,6 +141,10 @@ export type Game = {
   bikeFor: number;
   /** Seconds until his mouth stops burning. Not saved. */
   fieryFor: number;
+  /** Seconds until his boots come unstuck. Not saved. */
+  stuckFor: number;
+  /** The Black Gravy, and what he has collected to deal with it. */
+  tar: Tar;
   nearby: Interactable | null;
 };
 export type Input = { x: number; z: number; use: boolean; ladle: boolean };
@@ -186,6 +193,7 @@ export type Save = {
   bookings: Record<string, number>;
   hasAlarm: boolean;
   eggs: number[];
+  tar: Tar;
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -235,6 +243,8 @@ export const createGame = (world: World, save?: Save): Game => ({
   queasyFor: 0,
   bikeFor: 0,
   fieryFor: 0,
+  stuckFor: 0,
+  tar: save?.tar ?? createTar(),
   nearby: null,
 });
 
@@ -246,7 +256,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, announcerSunday, announcerShifts, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, announcerSunday, announcerShifts, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs, tar }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -276,6 +286,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   bookings,
   hasAlarm,
   eggs,
+  tar,
 });
 
 const parseStamps = (data: unknown): Record<string, Stamp> => {
@@ -333,6 +344,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
       hasAlarm: data.hasAlarm === true,
       eggs: eggs.filter(isNumber),
+      tar: parseTar(data.tar),
     };
   } catch {
     return undefined;
@@ -398,7 +410,8 @@ const movePlayer = (game: Game, wanted: Input, dt: number, solids: Block[]) => {
   const scale = push > 1 ? 1 / push : 1;
   player.moving = push > 0.1;
   if (player.moving) player.facing = Math.atan2(input.x, input.z);
-  const speed = PLAYER_SPEED * (game.bikeFor > 0 ? BIKE_BOOST : 1) * (game.fieryFor > 0 ? FIERY_BOOST : 1);
+  const speed = PLAYER_SPEED * (game.bikeFor > 0 ? BIKE_BOOST : 1) * (game.fieryFor > 0 ? FIERY_BOOST : 1) * (game.stuckFor > 0 ? STUCK_DRAG : 1);
+  game.stuckFor = Math.max(0, game.stuckFor - dt);
   game.fieryFor = Math.max(0, game.fieryFor - dt);
   const next = {
     x: player.x + (player.moving ? input.x * scale * speed * dt : 0) + player.push.x * dt,

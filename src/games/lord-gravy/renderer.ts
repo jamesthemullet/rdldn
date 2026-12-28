@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
+import { makeBlackGravy, type TarScene } from "./black-gravy-models";
 import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
 import { makeCanal } from "./canal-models";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
@@ -57,6 +58,8 @@ const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** All it needs to know about somebody to draw them. */
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
 const DAYLIGHT = 1.9;
+/** Somebody's turned Islington off. Light enough to see what's coming. */
+const TAR_WEATHER = { sky: "#1a1d2b", sun: "#8f9fd8", strength: 0.75 };
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 /** Who haunts each closed pub, where it isn't a potato. */
 const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon" };
@@ -88,7 +91,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; tar: TarScene }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -293,13 +296,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   let wasLoud = false;
+  let wasDark = false;
   const setLight = () => {
-    const { sky, sun: sunlight, strength } = wasLoud ? LOUD_WEATHER : (eventNow && EVENT_WEATHER[eventNow]) ?? WEATHER[seasonNow];
+    const { sky, sun: sunlight, strength } = wasLoud ? LOUD_WEATHER : wasDark ? TAR_WEATHER : (eventNow && EVENT_WEATHER[eventNow]) ?? WEATHER[seasonNow];
     SKY.set(sky);
     fog.color.set(sky);
     sun.color.set(sunlight);
     sun.intensity = strength;
-    daylight.intensity = wasLoud ? DAYLIGHT / 2 : DAYLIGHT;
+    daylight.intensity = wasDark ? DAYLIGHT / 3 : wasLoud ? DAYLIGHT / 2 : DAYLIGHT;
   };
 
   /** Whether it could be in view, going by where the camera was looking a moment ago. */
@@ -336,6 +340,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     if (!rally) return;
     rally.root.visible = isAbout;
     if (isAbout) rally.draw(time, calm);
+  };
+
+  /** Not built until it gets up. */
+  let blackGravy: ReturnType<typeof makeBlackGravy> | null = null;
+  const drawTar = (tar: TarScene, { player, nearby }: Game, dt: number) => {
+    if (tar.isDark !== wasDark) {
+      wasDark = tar.isDark;
+      setLight();
+    }
+    if (tar.stage !== "asleep" && !blackGravy) {
+      blackGravy = makeBlackGravy();
+      street.add(blackGravy.root);
+    }
+    blackGravy?.draw(tar, player, nearby?.id, dt, time, calm);
   };
 
   /** Not built until he is on his way there. */
@@ -510,7 +528,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, tar }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -564,6 +582,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawInes(game, inesExit);
       drawCanal(game.player);
       drawRally();
+      drawTar(tar, game, dt);
       drawHampstead(walk, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {

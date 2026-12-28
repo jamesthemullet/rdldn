@@ -183,7 +183,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 
 ### Stop and play
 - [x] 🛑 James reads the new words, using the Meh button.
-- [ ] Rewrite everything on the Meh list.
+- [x] Rewrite everything on the Meh list.
 - [x] 🛑 James plays the chunk and agrees to carry on.
 - [ ] 🛑 Friends test: about five people who haven't seen it play from the start with no help. Write down where they get stuck and what makes them laugh.
 - [ ] Fix what the friends test finds.
@@ -254,12 +254,11 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.
 - [x] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House. The Baring is good enough to hide the second golden potato, and won't let him in until he has a Roast Reputation of 90, which makes him Lord of All Gravies. The internet makes him rule on whether The Tamil Crown's is a roast dinner. Everybody in the pub loves it.
-- [ ] **The Black Gravy.** The Islington Town House scored 1.60, so eating there should set off something dark and evil. The idea, all of it made up and none of it the pub's fault:
-  - [ ] He leaves a bit on the plate. The lights go out, and the gravy gets up.
-  - [ ] It follows him home. Islington goes dark, the street lamps go out one at a time, and black puddles creep after him. The sourdough couples whisper Las Ketchup backwards.
-  - [ ] The ladle goes straight through it. Only the best gravy in London can thin it down, so he has to fetch some from pubs he's already eaten at, in different areas. That makes it the first cross-city mission.
-  - [ ] The showdown is back outside the pub at midnight, with the ladle against a ten-foot gravy monster. Its real weakness is ketchup.
-  - [ ] 🛑 James says whether this is evil enough before it's built.
+- [x] **The Black Gravy.** The Islington Town House scored 1.60, so eating there sets off something dark and evil. James said to go ahead, and that it tasted like road resurfacing tar, so it has read its review and got a job as a road. All of it is made up and none of it the pub's fault. The rules are in `black-gravy.ts` and `gravy-jugs.ts`.
+  - [x] The lights go out, and the gravy gets up. Terry Macadam, from Highways, wants a word.
+  - [x] Islington stays dark. Lumps of it creep after him, put the street lamps out as they pass, and stick to his boots. Somebody whispers Las Ketchup backwards.
+  - [x] The ladle goes straight through it, so he has to fetch three jugs of gravy from pubs that scored 8 or more, in three different areas, where he has already eaten. It's the first cross-city mission.
+  - [x] The showdown is back outside the pub, against a ten-foot gravy monster. Each jug shrinks it, and then ketchup finishes it off. It ends up as the best road in London.
 - [ ] 🛑 James reads all the new words, and plays it.
 
 ### Chunk 4: Shoreditch and the City (37 pubs)
