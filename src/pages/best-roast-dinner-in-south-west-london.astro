@@ -8,7 +8,7 @@ import GET_ALL_POSTS from "../lib/queries/getAllPosts";
 import { organiseComments } from "../lib/utils";
 import type { Post } from "../types";
 
-const pageId = "5612";
+const pageId = "6915";
 const singlePage = await fetchPageData(pageId);
 
 const getSouthWestTopRatedRoasts = async (): Promise<{ topRated: Post[]; highRated: Post[] }> => {

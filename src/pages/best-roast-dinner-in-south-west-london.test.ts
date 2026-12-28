@@ -11,7 +11,7 @@ vi.mock("astro:assets", () => ({
 }));
 
 const mockPage = {
-  pageId: "5612",
+  pageId: "6915",
   title: "Best Roast Dinner in South West London",
   content: "<p>South West intro</p>",
   comments: { nodes: [] },
