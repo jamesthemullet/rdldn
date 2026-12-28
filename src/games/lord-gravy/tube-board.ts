@@ -46,8 +46,7 @@ export const createTubeBoard = ({ dialog, title, note, announcement, fare, list,
       announcement.textContent = announce();
       fare.textContent = TUBE_WORDS.fare(TUBE_FARE, game.money);
       list.replaceChildren(...tripsFrom(from).map(makeRow));
-      // Camden has The Enterprise for that.
-      work.hidden = !STATIONS[from].area;
+      work.hidden = !STATIONS[from].isBusy;
       dialog.showModal();
       dialog.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
     },

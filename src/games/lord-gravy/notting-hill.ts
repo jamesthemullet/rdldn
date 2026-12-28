@@ -8,7 +8,7 @@ import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london"
 import { WEST_STANDING } from "./notting-hill-people";
 import { CANE_LOOK } from "./people";
 import { build, type District, type OpenPub, TUBE } from "./soho";
-import { STATIONS, type StationId } from "./trains";
+import { STATIONS, type StationId, wayIn } from "./trains";
 
 const area = AREAS.find(({ id }) => id === "notting-hill");
 if (!area) throw new Error("Notting Hill is missing from london.ts");
@@ -57,7 +57,6 @@ const SOUTH_SHOPS: Record<number, Shop> = {
 const CANE_LADY: Point = { x: 22, z: 205.6 };
 const [oxfordStreet, bayswaterRoad] = WEST_ROADS;
 
-const wayIn = (id: StationId): Interactable => ({ id, x: STATIONS[id].x, z: STATIONS[id].z, label: `${STATIONS[id].name} station`, verb: "Go in" });
 /** The building behind the way in, given how deep it is. */
 const stationAt = (id: StationId, z: number) => ({ x: STATIONS[id].x, z, d: 8, ...TUBE, sign: STATIONS[id].name });
 

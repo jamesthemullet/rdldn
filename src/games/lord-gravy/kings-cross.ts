@@ -4,6 +4,7 @@ import type { Block, Interactable, Point } from "./camden";
 import { KINGS_CROSS_STANDING } from "./kings-cross-people";
 import { AREAS, CANAL_BRIDGES, CANAL_WATER, EAST_ROADS, KINGS_CROSS, TOWPATH } from "./london";
 import { build, type District, type OpenPub, TUBE } from "./soho";
+import { STATIONS, wayIn } from "./trains";
 
 const area = AREAS.find(({ id }) => id === "kings-cross");
 if (!area) throw new Error("King's Cross is missing from london.ts");
@@ -95,7 +96,7 @@ const kingsCross: District = {
     { x: 198, z: 86, w: 11, d: 8 },
     ...[54, 72, 86].map((z) => ({ x: 218, z, w: 12, d: z === 72 ? 12 : 8 })),
     // South of the Euston Road.
-    ...eastwards([146, 158, 170, 182], 107, 10, 7).map((plot) => (plot.x === 170 ? { ...plot, ...TUBE, sign: "King’s Cross" } : plot)),
+    ...eastwards([146, 158, 170, 182], 107, 10, 7).map((plot) => (plot.x === STATIONS["st-pancras"].x ? { ...plot, ...TUBE, sign: STATIONS["st-pancras"].name } : plot)),
     { x: 204, z: 107, w: 10, d: 7 },
     { x: 218, z: 107, w: 12, d: 7 },
     ...eastwards([146, 158, 170, 182], 122, 10, 8),
@@ -119,7 +120,7 @@ const kingsCross: District = {
     { id: "canal-tunnel", x: 218, z: 41.6, label: "The Islington Tunnel", verb: "Read" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [PLATFORM],
+  people: [PLATFORM, wayIn("st-pancras")],
 };
 
 export const EAST_DISTRICTS = [towpath, kingsCross];

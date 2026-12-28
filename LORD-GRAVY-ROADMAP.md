@@ -161,7 +161,7 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 ### Things to do
 - [x] New baddie: burnt Yorkshire puddings. They charge like bulls and are too hard for the ladle, so he gets one to roll through some spilt gravy, then flattens it. A man in Soho buys them as roof tiles, until his roof is done. See `yorkies.ts`.
 - [x] Pigeons, in every area. They fly off when he gets close, and come running for the crumbs. See `pigeons.ts`.
-- [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with a man in a hat who won't move, and "See it. Say it. Sorted." going off every few seconds. It's in every station, and read out loud if the sound is on.
+- [x] New job, on the Tube: teaching tourists which side of the escalator to stand on. Once a week, with a man in a hat who won't move, and "See it. Say it. Sorted." going off every few seconds. It's only in the busiest stations, Oxford Circus and King's Cross St Pancras, and read out loud if the sound is on.
 - [x] Oxford Street has proper shops, from Sparks & Mencers to We Sell Fridges, and a stall that sells Union Jack beanies.
 - [x] Bookings. Blacklock always has a table, six Sundays away. The Devonshire is nearly impossible, as in real life: its tables for three Sundays' time come out on a Thursday at 10:30 and have gone in 15 minutes, and he gets one go a week, when his alarm goes off between one Sunday and the next. His tables go in a diary, where he can cancel them. If he eats elsewhere on the day it costs him £20, or £50 somewhere really posh. He eats elsewhere until his table comes up, and can skip the wait if he has nowhere else left to eat.
 - [x] The Soho Silence Society: clipboards, high-vis and a petition against fun. They turn up wherever anybody is enjoying themselves, and not one of them lives there. A parody, so never the real society's name.
@@ -247,7 +247,8 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
 - [ ] Islington's streets, over the top of the tunnel.
-- [ ] King's Cross St Pancras station, once there's a pub open to eat at. The building's there already.
+- [x] King's Cross St Pancras station, on the Northern, Victoria and Circle lines.
+- [ ] A job that only King's Cross has: platform announcer. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
 
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.

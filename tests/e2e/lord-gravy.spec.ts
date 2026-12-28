@@ -484,6 +484,25 @@ test("he can get the Tube from Oxford Circus to Notting Hill once he has had a r
   await expect(page.locator("#prompt")).toHaveText("Notting Hill Gate station");
 });
 
+test("he can get the Tube home from King's Cross, but there's no escalator job in Notting Hill", async ({ page }) => {
+  await startWith({ x: 170, z: 112.8, money: 5, eatenAt: ["rotunda"] })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  const board = page.getByRole("dialog", { name: "King’s Cross St Pancras station" });
+  await expect(board.getByRole("button", { name: "Ask about the job" })).toBeVisible();
+  await board.getByRole("button", { name: "Camden Town: Get on (£2)" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#prompt")).toHaveText("Camden Town station");
+
+  await startWith({ x: -185, z: 292.8, money: 5, eatenAt: ["hillgate"] })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  const west = page.getByRole("dialog", { name: "Notting Hill Gate station" });
+  await expect(west).toBeVisible();
+  await expect(west.getByRole("button", { name: "Ask about the job" })).toBeHidden();
+});
+
 test("he can get a job on the escalators, even where he hasn't had a roast", async ({ page }) => {
   await startWith({ x: 40, z: 206.4, money: 0 })(page);
   await page.goto("/games/lord-gravy");

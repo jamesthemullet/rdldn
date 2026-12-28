@@ -9,6 +9,7 @@ import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london"
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
 import { PUBS } from "./pubs";
 import { createGame, MAX_ENERGY, PEA_SIGHT, resolveCollisions, type World } from "./sim";
+import { isStation } from "./trains";
 import { YORKIE_HOMES, YORKIE_SIGHT } from "./yorkies";
 
 const solids = [...SOLIDS, ...EAST_SOLIDS];
@@ -55,8 +56,9 @@ describe("the way to King's Cross", () => {
     }
   });
 
-  it("sends him back to Camden when he can't afford a roast, because there's no work here", () => {
-    expect(roastOffer("rotunda", 20, 5, true).lines[1]).toContain("The Enterprise in Camden");
+  it("sends him to the station when he can't afford a roast, unless he's done his shift this week", () => {
+    expect(roastOffer("rotunda", 20, 5, true).lines[1]).toContain("Euston Road");
+    expect(roastOffer("rotunda", 20, 5, false).lines[1]).toContain("The Enterprise");
     expect(roastOffer("rotunda", 20, 20, true).lines).toHaveLength(1);
   });
 
@@ -69,7 +71,7 @@ describe("the way to King's Cross", () => {
 
   it("has something to say everywhere, with no peas or Yorkshire puddings near", () => {
     for (const { id } of EAST_INTERACTABLES) {
-      expect(id in SIGNS, id).toBe(true);
+      expect(id in SIGNS || isStation(id), id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
     }
     for (const at of [...EAST_INTERACTABLES, ...EAST_DOORS, ...EAST_BUS_STOPS, ...INTERACTABLES]) {

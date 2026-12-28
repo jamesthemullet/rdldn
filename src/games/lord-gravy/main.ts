@@ -1238,7 +1238,10 @@ const start = () => {
     if (isStation(id)) {
       if (strut) sayQuip("noPubsMidStrut");
       else if (run) sayQuip("noTubeWithGravy");
-      else if (!isStationOpen(game, STATIONS[id])) talk.open({ ...stationShut(STATIONS[id].name), action: { label: ASK_FOR_JOB, run: offerEscalator } });
+      else if (!isStationOpen(game, STATIONS[id])) {
+        const { name, isBusy = false } = STATIONS[id];
+        talk.open({ ...stationShut(name, isBusy), action: isBusy ? { label: ASK_FOR_JOB, run: offerEscalator } : undefined });
+      }
       else {
         controls.release();
         tubeBoard.open(id);

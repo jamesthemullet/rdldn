@@ -1057,11 +1057,10 @@ export const PUB_WORDS: Record<string, PubWords> = {
 const whereToEarn = (id: string, canDoEscalator: boolean) => {
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
-  // Until its station opens.
-  if (area === "kings-cross") return "He needs cash. There’s no work round here, only candles. Back along the canal, The Enterprise in Camden pays him to collect glasses.";
-  return canDoEscalator
-    ? "He needs cash. The nearest Tube station will pay anybody to shout at tourists. Or there’s always showbiz."
-    : "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz.";
+  if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
+  if (area === "kings-cross") return "He needs cash. The Tube station on the Euston Road will pay anybody to shout at tourists.";
+  if (area === "notting-hill") return "He needs cash. There’s no work here, only lamps. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz, in Soho.";
+  return "He needs cash. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz.";
 };
 
 export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean): Conversation => ({
@@ -2880,6 +2879,7 @@ export const TUBE_WORDS = {
     "camden-town": "Northern line: severe delays, because it is Sunday. It is always Sunday.",
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
+    "st-pancras": "Six lines and four miles of corridor. The signs all point to each other.",
   } satisfies Record<StationId, string>,
   notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
   way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
@@ -2903,12 +2903,14 @@ export const ANNOUNCEMENTS = [
 ];
 
 /** Before he has had a roast in the area. */
-export const stationShut = (name: string): Conversation => ({
+export const stationShut = (name: string, isBusy: boolean): Conversation => ({
   speaker: `${name} station`,
   lines: [
     "“Sorry, sir. Nobody gets on here until they’ve had a roast round here. It’s in the small print.”",
     "The small print is in gravy. Lord Gravy checks it with his tongue. It’s legally binding.",
-    "“We do need somebody on the escalators, mind. You’ve got the voice for it. And the ladle.”",
+    isBusy
+      ? "“We do need somebody on the escalators, mind. You’ve got the voice for it. And the ladle.”"
+      : "“And no, there’s no job going. We’ve had nine people through today, and one of those was a pigeon.”",
   ],
 });
 
@@ -2964,10 +2966,16 @@ export const MISHAPS = [
   "“See it. Say it. Sorted.” A toddler joins in. Then his mum. By the next stop it’s in harmony.",
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
-export const tubeJourney = ({ to, change }: Trip, trips: number): Conversation => ({
+const STRAIGHT_THERE: Record<Trip["lines"][number], string> = {
+  Central: "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
+  Northern: "Straight there on the Northern line. It splits in two, joins up, and splits again, like a couple he knows in Morden.",
+  Victoria: "Straight there on the Victoria line. It screams the whole way. So does he, to be polite.",
+  Circle: "Straight there on the Circle line, which isn’t a circle. He’s been round twice to check.",
+};
+export const tubeJourney = ({ to, lines, change }: Trip, trips: number): Conversation => ({
   speaker: `The Tube to ${to.name}`,
   lines: [
-    change ? CHANGES[change] : "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
+    change ? CHANGES[change] : STRAIGHT_THERE[lines[0]],
     MISHAPS[trips % MISHAPS.length],
   ],
 });
