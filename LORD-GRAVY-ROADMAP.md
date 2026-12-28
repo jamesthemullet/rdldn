@@ -248,7 +248,7 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
 - [ ] Islington's streets, over the top of the tunnel.
 - [x] King's Cross St Pancras station, on the Northern, Victoria and Circle lines.
-- [ ] A job that only King's Cross has: platform announcer. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
+- [x] A job that only King's Cross has: platform announcer, once a week. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
 
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.

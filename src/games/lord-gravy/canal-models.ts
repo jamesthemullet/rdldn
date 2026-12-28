@@ -1,7 +1,7 @@
 // The canal from Camden to King's Cross and whatever is in it, and the odd bits of King's Cross that aren't just buildings.
 import * as THREE from "three";
 import type { Point } from "./camden";
-import { BOAT_MAN, CAR_PARK, FOUNTAINS, PLATFORM, TUNNEL_MOUTH } from "./kings-cross";
+import { BOAT_MAN, CAR_PARK, FOUNTAINS, MICROPHONE, PLATFORM, TUNNEL_MOUTH } from "./kings-cross";
 import { CANAL_BRIDGES, CANAL_WATER, TOWPATH } from "./london";
 import { ball, box, flat, HEIGHTS, makeSign, paint, part, type Vec } from "./models";
 import { HAIR, passerBy, SKIN } from "./people";
@@ -138,6 +138,26 @@ const makeTrolley = () => {
   return trolley;
 };
 
+/** The departures board that the announcer reads from, and what he should be reading it into. */
+const makeDepartures = () => {
+  const board = new THREE.Group();
+  board.position.set(MICROPHONE.x, 0, MICROPHONE.z - 1.2);
+  const steel = paint("#5a5e66");
+  const screen = part(box, paint("#14110c"), [0, 2.5, 0], [1.9, 1.3, 0.14]);
+  const letters = paint("#ffb52e");
+  board.add(
+    ...[-0.8, 0.8].map((x) => part(box, steel, [x, 1, 0], [0.1, 2, 0.1])),
+    screen,
+    ...[0.42, 0.14, -0.14, -0.42].flatMap((y, i) => [
+      part(box, letters, [-0.3, 2.5 + y, 0.08], [0.7 + (i % 2) * 0.25, 0.12, 0.02]),
+      part(box, letters, [0.7, 2.5 + y, 0.08], [0.12, 0.12, 0.02]),
+    ]),
+    part(box, steel, [0, 0.6, 0.5], [0.05, 1.2, 0.05]),
+    part(ball, paint("#26262c"), [0, 1.25, 0.5], [0.11, 0.14, 0.11])
+  );
+  return board;
+};
+
 export const makeCanal = () => {
   const root = new THREE.Group();
   const still = new THREE.Group();
@@ -155,7 +175,8 @@ export const makeCanal = () => {
     makeLock(),
     makeTunnel(),
     makeStations(),
-    makeTrolley()
+    makeTrolley(),
+    makeDepartures()
   );
   still.updateMatrixWorld(true);
   still.traverse((thing) => {

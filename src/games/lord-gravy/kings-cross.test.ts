@@ -3,7 +3,7 @@ import { INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
 import { PUB_WORDS, roastOffer, SIGNS } from "./dialogue";
 import { createJoggers, JOGGING_LINE, LINE_LENGTH, pointAlong, stepJoggers, TOO_CLOSE } from "./joggers";
-import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { EAST_LOOKS, EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, KINGS_CROSS_STANDING, YORK_WAY } from "./kings-cross-people";
 import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
@@ -57,7 +57,8 @@ describe("the way to King's Cross", () => {
   });
 
   it("sends him to the station when he can't afford a roast, unless he's done his shift this week", () => {
-    expect(roastOffer("rotunda", 20, 5, true).lines[1]).toContain("Euston Road");
+    expect(roastOffer("rotunda", 20, 5, true, true).lines[1]).toContain("microphone");
+    expect(roastOffer("rotunda", 20, 5, true).lines[1]).toContain("shout at tourists");
     expect(roastOffer("rotunda", 20, 5, false).lines[1]).toContain("The Enterprise");
     expect(roastOffer("rotunda", 20, 20, true).lines).toHaveLength(1);
   });
@@ -71,7 +72,7 @@ describe("the way to King's Cross", () => {
 
   it("has something to say everywhere, with no peas or Yorkshire puddings near", () => {
     for (const { id } of EAST_INTERACTABLES) {
-      expect(id in SIGNS || isStation(id), id).toBe(true);
+      expect(id in SIGNS || isStation(id) || id === MICROPHONE.id, id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
     }
     for (const at of [...EAST_INTERACTABLES, ...EAST_DOORS, ...EAST_BUS_STOPS, ...INTERACTABLES]) {

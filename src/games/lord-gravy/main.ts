@@ -1,3 +1,5 @@
+import { type Announcing, canAnnounce, earnedFrom, GOOD_ANNOUNCING, PAY_PER_COMMUTER } from "./announcer";
+import { createAnnouncerBoard } from "./announcer-board";
 import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
@@ -34,10 +36,13 @@ import {
   ANITA_STRUT,
   ANITA_VERDICTS,
   ANNOUNCEMENTS,
+  ANNOUNCER_REST,
   ARGUMENTS,
   ASK_FOR_JOB,
   alreadyEaten,
   anitaImpressed,
+  announcerDone,
+  announcerOffer,
   BEANIE_BOUGHT,
   BENCH_OFFER,
   BIKE_UNLOCKED,
@@ -177,7 +182,7 @@ import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEv
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
 import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
-import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
@@ -441,11 +446,41 @@ const start = () => {
     tables: find("booking-tables"),
     reload: find<HTMLButtonElement>("booking-reload"),
   });
+  const endAnnouncing = (job: Announcing) => {
+    const earned = earnedFrom(job);
+    game.announcerSunday = game.sundays;
+    game.money += earned;
+    controls.release();
+    talk.open(announcerDone(earned, earned >= GOOD_ANNOUNCING * PAY_PER_COMMUTER, job.sentWrong, job.missed));
+  };
+  const announcerBoard = createAnnouncerBoard(
+    {
+      dialog: find<HTMLDialogElement>("announcer"),
+      clock: find("announcer-clock"),
+      board: find("announcer-departures"),
+      commuter: find("announcer-commuter"),
+      patience: find("announcer-patience"),
+      result: find("announcer-result"),
+      platforms: find("announcer-platforms"),
+    },
+    { onDone: endAnnouncing }
+  );
+  const offerAnnouncing = () => {
+    if (!canAnnounce(game)) {
+      talk.open(ANNOUNCER_REST);
+      return;
+    }
+    const begin = () => {
+      controls.release();
+      announcerBoard.open();
+    };
+    talk.open({ ...announcerOffer(PAY_PER_COMMUTER), action: { label: "Start a shift", run: begin } });
+  };
   const diary = createDiary(
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
     game,
     {
-      canOpen: () => !talk.isOpen() && !passport.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !announcerBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       onCancel: () => saveNow(),
     }
@@ -462,7 +497,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !announcerBoard.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
       notes: () => (quest.hunt && !quest.hunt.isFound ? [HUNT_PLACES, ...huntNotes(quest.hunt)] : []),
@@ -689,7 +724,7 @@ const start = () => {
       talk.open(mothersDayFull(tableAt));
       return;
     }
-    const offer = roastOffer(roastId, roast.price, game.money, canWorkEscalator(game));
+    const offer = roastOffer(roastId, roast.price, game.money, canWorkEscalator(game), canAnnounce(game));
     talk.open({
       ...offer,
       lines: [...missing(id), ...(isMothersDay ? [MOTHERS_DAY_TABLE] : []), ...(isBooked ? [TABLE_READY] : []), ...offer.lines],
@@ -1235,6 +1270,12 @@ const start = () => {
       lookAtBikes();
       return;
     }
+    if (id === MICROPHONE.id) {
+      if (strut) sayQuip("noPubsMidStrut");
+      else if (run) sayQuip("noTubeWithGravy");
+      else offerAnnouncing();
+      return;
+    }
     if (isStation(id)) {
       if (strut) sayQuip("noPubsMidStrut");
       else if (run) sayQuip("noTubeWithGravy");
@@ -1617,6 +1658,10 @@ const start = () => {
   const tick = () => {
     if (bookingSite.isOpen()) {
       bookingSite.step(STEP_SECONDS);
+      return;
+    }
+    if (announcerBoard.isOpen()) {
+      announcerBoard.step(STEP_SECONDS);
       return;
     }
     if (talk.isOpen() || meh.isOpen() || passport.isOpen() || diary.isOpen() || tubeBoard.isOpen()) return;

@@ -503,6 +503,33 @@ test("he can get the Tube home from King's Cross, but there's no escalator job i
   await expect(west.getByRole("button", { name: "Ask about the job" })).toBeHidden();
 });
 
+test("he can shout platforms at King's Cross, once a week", async ({ page }) => {
+  await startWith({ x: 176, z: 112.8, money: 0 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Tap it" }).click({ timeout: 30_000 });
+  const next = page.getByRole("button", { name: "Next" });
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: "Start a shift" }).click();
+  const board = page.getByRole("dialog", { name: "King’s Cross: departures" });
+  await expect(async () => {
+    const shout = (await board.locator("#announcer-commuter").textContent())?.toLowerCase() ?? "";
+    for (const row of await board.locator("li").allTextContents()) {
+      const [place, platform] = row.split("Platform ");
+      if (shout.includes(place.toLowerCase())) await page.keyboard.press(platform);
+    }
+    await expect(board.locator("#announcer-clock")).toContainText("Earned £2", { timeout: 200 });
+  }).toPass({ timeout: 20_000 });
+  await board.getByRole("button", { name: "Walk off" }).click();
+  await expect(page.locator("#talk-line")).toContainText("Lord Gravy earned £");
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#money")).not.toHaveText("£0");
+  await page.getByRole("button", { name: "Tap it" }).click();
+  await expect(page.locator("#talk-line")).toContainText("no voice left");
+});
+
 test("he can get a job on the escalators, even where he hasn't had a roast", async ({ page }) => {
   await startWith({ x: 40, z: 206.4, money: 0 })(page);
   await page.goto("/games/lord-gravy");

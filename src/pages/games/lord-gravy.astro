@@ -115,6 +115,20 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
         </form>
       </dialog>
 
+      <dialog id="announcer" class="meh-list" aria-labelledby="announcer-title">
+        <h2 id="announcer-title">King’s Cross: departures</h2>
+        <p id="announcer-clock" class="booking-clock"></p>
+        <ul id="announcer-departures" class="departures departures-board"></ul>
+        <p id="announcer-commuter" class="announcer-commuter" aria-live="polite"></p>
+        <i id="announcer-patience" class="announcer-patience" aria-hidden="true"></i>
+        <p>Which platform?</p>
+        <div id="announcer-platforms" class="announcer-platforms"></div>
+        <p id="announcer-result" class="announcer-result"></p>
+        <form method="dialog" class="talk-actions">
+          <button class="meh">Walk off</button>
+        </form>
+      </dialog>
+
       <dialog id="booking" class="booking" aria-labelledby="booking-title">
         <h2 id="booking-title">The Devonshire: a table for one</h2>
         <p id="booking-clock" class="booking-clock"></p>
@@ -553,6 +567,65 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
   }
   .tube-trips :global(li[data-line="Victoria"]) {
     border-left-color: #0098d4;
+  }
+  .departures-board {
+    padding-left: 12px;
+    font-size: 18px;
+    list-style: none;
+  }
+  .departures-board :global(li) {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 6px;
+  }
+  /* These two have just swapped. */
+  .departures-board :global(li.changed) {
+    background: #ffb52e;
+    color: #14110c;
+  }
+  /* The same height whatever they shout, so that the buttons stay put. */
+  .announcer-commuter {
+    display: flex;
+    align-items: center;
+    min-height: 3em;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .announcer-patience {
+    display: block;
+    height: 8px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    background: #f0b13e;
+    transform-origin: left;
+  }
+  .announcer-platforms {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .announcer-platforms :global(button) {
+    min-height: 60px;
+    border: 0;
+    border-radius: 14px;
+    background: #f0b13e;
+    color: #2a1508;
+    font: inherit;
+    font-size: 24px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .announcer-platforms :global(button:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .meh-list:global(.glared-at) .announcer-platforms {
+    opacity: 0.4;
+  }
+  .announcer-result {
+    min-height: 1.5em;
+    margin-top: 10px;
   }
   .booking {
     width: min(420px, calc(100% - 24px));

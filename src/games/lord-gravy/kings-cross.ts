@@ -19,6 +19,7 @@ const BRICK = "#9a5a3e";
 const WAREHOUSE = { x: 65, z: -7, w: 12, d: 7, h: 7.6, wall: BRICK, sign: "Storage, Mostly" };
 export const BOAT_MAN: Interactable = { id: "narrowboat", x: 101, z: 4.4, label: "A man on a boat", verb: "Talk" };
 export const PLATFORM: Interactable = { id: "platform", x: 159.6, z: 80, label: "Platform 9¾", verb: "Run at it" };
+export const MICROPHONE: Interactable = { id: "microphone", x: 176, z: 112.1, label: "An unattended microphone", verb: "Tap it" };
 export const FOUNTAINS = { minX: 153, maxX: 167, minZ: 11, maxZ: 20 };
 
 const towpath: District = {
@@ -120,7 +121,7 @@ const kingsCross: District = {
     { id: "canal-tunnel", x: 218, z: 41.6, label: "The Islington Tunnel", verb: "Read" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [PLATFORM, wayIn("st-pancras")],
+  people: [PLATFORM, wayIn("st-pancras"), MICROPHONE],
 };
 
 export const EAST_DISTRICTS = [towpath, kingsCross];

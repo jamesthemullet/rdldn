@@ -1054,21 +1054,22 @@ export const PUB_WORDS: Record<string, PubWords> = {
 };
 
 /** Where he can go for cash, which depends on how far he's wandered. */
-const whereToEarn = (id: string, canDoEscalator: boolean) => {
+const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolean) => {
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
+  if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone next to the Tube station on the Euston Road, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
   if (area === "kings-cross") return "He needs cash. The Tube station on the Euston Road will pay anybody to shout at tourists.";
   if (area === "notting-hill") return "He needs cash. There’s no work here, only lamps. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz, in Soho.";
   return "He needs cash. Oxford Circus will pay anybody to shout at tourists. Or there’s always showbiz.";
 };
 
-export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean): Conversation => ({
+export const roastOffer = (id: string, price: number, purse: number, canDoEscalator: boolean, canDoAnnouncer = false): Conversation => ({
   speaker: PUB_WORDS[id].name,
   lines:
     purse >= price
       ? [`A roast is ${money(price)}. Lord Gravy has ${money(purse)} and no self-control.`]
-      : [`A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`, whereToEarn(id, canDoEscalator)],
+      : [`A roast is ${money(price)}. Lord Gravy has ${money(purse)}. He sniffs somebody else’s until it gets awkward.`, whereToEarn(id, canDoEscalator, canDoAnnouncer)],
 });
 
 /** York & Albany, once he has had its roast. It has closed in real life, and really did have squatters. */
@@ -2966,6 +2967,54 @@ export const MISHAPS = [
   "“See it. Say it. Sorted.” A toddler joins in. Then his mum. By the next stop it’s in harmony.",
   "“Please move down inside the carriage.” A man with a double bass has never heard anything so rude.",
 ];
+/** The announcer job, outside King's Cross. */
+export const announcerOffer = (pay: number): Conversation => ({
+  speaker: "An unattended microphone",
+  lines: [
+    "“Oi. You with the crown. You’ve got a voice like a bin lorry. Hold this. I’m going for a pasty.”",
+    `Commuters shout where they’re going. Lord Gravy shouts the platform. It’s ${money(pay)} for everybody he sends the right way.`,
+    "“The board changes its mind, so shout what it says NOW. Get it wrong and they end up in Peterborough. They come back different.”",
+  ],
+});
+export const ANNOUNCER_REST: Conversation = {
+  speaker: "An unattended microphone",
+  lines: ["He’s got no voice left. He taps it. He breathes on it a bit. Eleven people run for a train.", "He can have another go next Sunday."],
+};
+const inPeterborough = (sentWrong: number) => {
+  if (sentWrong === 0) return "Nobody at all went to Peterborough. Peterborough’s been on the phone. It had put a buffet out.";
+  if (sentWrong === 1) return "Alan’s in Peterborough. He only wanted a wee.";
+  return `There are ${sentWrong} more people in Peterborough. They’ve elected Alan.`;
+};
+export const announcerDone = (earned: number, wasGood: boolean, sentWrong: number, missed: number): Conversation => ({
+  speaker: "Back from the pasty",
+  lines: [
+    earned > 0 ? `Lord Gravy earned ${money(earned)}.` : "Lord Gravy earned nothing. He’d been holding the pasty man’s torch.",
+    inPeterborough(sentWrong),
+    wasGood && missed < 3
+      ? "“They’re all on the right trains,” says the pasty man. He’s gone white. “They’ll EXPECT it now.”"
+      : "“That’s about what we normally do,” says the pasty man. There’s pastry on the timetable.",
+  ],
+});
+/** What the board, the microphone and the queue say. */
+export const ANNOUNCER = {
+  status: (left: number, earned: number) => `${Math.ceil(left)}s left · Earned ${money(earned)}`,
+  platform: (number: number) => `Platform ${number}`,
+  shouts: [
+    (place: string) => `“${place.toUpperCase()}! Where’s ${place.toUpperCase()}?”`,
+    (place: string) => `“${place}, mate? My mum’s cooking!”`,
+    (place: string) => `“Is it ${place}? I’ve got a CAKE!”`,
+    (place: string) => `“${place}! I’ve been here since TUESDAY!”`,
+    (place: string) => `“${place}, please. I need a wee, and I’m saving it.”`,
+  ],
+  glare: "The whole station is looking at him.",
+  results: {
+    right: ["Right! They’re running!", "Right! They’ve left a shoe!", "Right! Somebody kissed him. On the ladle."],
+    wrong: ["Wrong. That’s the Peterborough train.", "Wrong. Enjoy Peterborough, Alan.", "Wrong. Peterborough. AGAIN."],
+    missed: ["Gone. They’re waving at the back of a train.", "Missed it. They’ve lain down.", "Too slow. The cake’s been sat on."],
+    changed: ["The board’s changed its mind.", "Hang on. The board’s moved.", "The board does that. Nobody knows why."],
+  },
+};
+
 const STRAIGHT_THERE: Record<Trip["lines"][number], string> = {
   Central: "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
   Northern: "Straight there on the Northern line. It splits in two, joins up, and splits again, like a couple he knows in Morden.",
