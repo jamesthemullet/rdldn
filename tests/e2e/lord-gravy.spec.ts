@@ -193,9 +193,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/26" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/30" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(26);
+  await expect(passport.getByRole("listitem")).toHaveCount(30);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -465,6 +465,39 @@ test("he can go back to Bar & Block in 2025, and it's haunted after that", async
   await page.getByRole("button", { name: "Find the remote" }).click();
   await expect(page.locator("#talk-line")).toContainText("pork chop");
   expect(errors).toEqual([]);
+});
+
+test("he can walk from King's Cross to Islington, and have the worst roast in London", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 226, z: 72, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  const savedX = () =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event("pagehide"));
+      return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").x as number;
+    });
+  await expect.poll(savedX, { timeout: 15_000 }).toBeGreaterThan(236);
+  await page.keyboard.up("ArrowRight");
+  await page.close();
+
+  const second = await page.context().newPage();
+  second.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 256, z: 66.6, money: 20 })(second);
+  await second.goto("/games/lord-gravy");
+  await goToBar(second);
+  await second.getByRole("button", { name: "Buy it (£14.50)" }).click();
+  await expect(second.locator("#money")).toHaveText("£5.50");
+  expect(errors).toEqual([]);
+});
+
+test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
+  await startWith({ x: 290, z: 47.4, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Haggle" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "A mannequin" })).toBeVisible();
 });
 
 test("he can get the Tube from Oxford Circus to Notting Hill once he has had a roast in both", async ({ page }) => {

@@ -17,6 +17,8 @@ export const LINE_LENGTH = line.length;
 export const pointAlong = line.at;
 /** The slowest of them. He's in a cape, and full of roast, so he can't outrun any of them on foot. */
 const SPEED = PLAYER_SPEED + 1.1;
+/** A lot more of them in January, when it's their New Year's resolution. */
+export const joggersOut = (isJanuary: boolean) => (isJanuary ? 12 : 5);
 const HIT_DISTANCE = 0.95;
 const SHOUT_DISTANCE = 12;
 /** Any closer to the water than this and he goes in. */

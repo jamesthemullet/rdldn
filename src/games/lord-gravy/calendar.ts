@@ -23,6 +23,9 @@ export const sundaysToSleepOff = (sundays: number, random: () => number = Math.r
   return random() < LIE_IN_CHANCE && !wouldMissIt ? 2 : 1;
 };
 
+/** When everybody is going to be a different person this year. It's over by February. */
+export const isResolutionSeason = (date: Date) => date.getUTCMonth() === 0;
+
 /** The real ones turned up in December 2018. */
 const BIKES_ARRIVE = Date.UTC(2018, 11, 16);
 export const hasLimeBikes = (date: Date) => date.getTime() >= BIKES_ARRIVE;

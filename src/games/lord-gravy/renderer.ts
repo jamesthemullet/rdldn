@@ -42,7 +42,7 @@ import { type Game, SWING_SECONDS } from "./sim";
 import { DISTRICTS, SOHO_DOORS } from "./soho";
 import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
-import { createTowpathCyclists, type TowpathCyclist } from "./towpath-cyclists";
+import { createTowpathCyclists, JANUARY_CYCLISTS, type TowpathCyclist } from "./towpath-cyclists";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, type Visit } from "./visit";
@@ -134,7 +134,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const closure = makeClosure();
   const train = makeTrain();
   const bicycles = createPavementCyclists().map(makePavementCyclist);
-  const towpathBicycles = createTowpathCyclists().map(makePavementCyclist);
+  const towpathBicycles = createTowpathCyclists(JANUARY_CYCLISTS).map(makePavementCyclist);
   const boat = makeGravyBoat();
   lord.body.add(boat.root);
   lord.root.add(stack.root, potato, bike);
@@ -537,6 +537,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         bicycles[i].position.set(x, 0, z);
         bicycles[i].rotation.y = direction === 1 ? 0 : Math.PI;
       });
+      for (const bicycle of towpathBicycles) bicycle.visible = false;
       towpathCyclists.forEach(({ x, z, facing, sunkFor }, i) => {
         towpathBicycles[i].visible = sunkFor === 0 && isInView({ x, z });
         towpathBicycles[i].position.set(x, 0, z);

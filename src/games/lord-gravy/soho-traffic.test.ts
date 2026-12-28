@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ALL_ROADS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
+import { EAST_CAR_PARK } from "./islington";
 import { CAR_PARK } from "./kings-cross";
 import { EAST_ROADS, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { createGame, type World } from "./sim";
@@ -23,7 +24,7 @@ describe("where the traffic starts and stops", () => {
       const middle = (road.minZ + road.maxZ) / 2;
       for (const end of endsOf(road)) {
         const at = road.isNorthbound ? { x: middle, z: end } : { x: end, z: middle };
-        if (Math.abs(at.x - CAR_PARK.x) < CAR_PARK.w / 2 - 2 && Math.abs(at.z - CAR_PARK.z) < CAR_PARK.d / 2) continue;
+        if ([CAR_PARK, EAST_CAR_PARK].some(({ x, z, w, d }) => Math.abs(at.x - x) < w / 2 - 2 && Math.abs(at.z - z) < d / 2)) continue;
         for (const { minX, maxX, minZ, maxZ } of OPEN_GROUND) {
           const away = Math.hypot(Math.max(minX - at.x, at.x - maxX, 0), Math.max(minZ - at.z, at.z - maxZ, 0));
           expect(away, JSON.stringify(at)).toBeGreaterThan(20);

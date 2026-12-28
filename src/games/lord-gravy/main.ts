@@ -4,7 +4,7 @@ import { BEANIE_PRICE, BEANIE_SELLER, buyBeanie, swapBeanie } from "./beanie";
 import { napOnBench } from "./bench";
 import { book, cancelTable, chargeNoShow, hasNowhereElse, hasSoonerTable, missedTables, needsBooking, noShowFee, ONLINE_ONLY, sundaysToWait, tablesToday } from "./booking";
 import { createBookingSite } from "./booking-site";
-import { hasLimeBikes, isHighStreetClosed, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
+import { hasLimeBikes, isHighStreetClosed, isResolutionSeason, showDate, sundayAfter, sundaysToSleepOff, sundaysUntil } from "./calendar";
 import {
   BIKE_PLACES,
   CLOSURE_PLACES,
@@ -181,9 +181,9 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
-import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
+import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
 import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
-import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
+import { ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
@@ -238,7 +238,7 @@ import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
 import { getTattoo, TATTOOS } from "./tattoos";
-import { createTowpathCyclists, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
+import { createTowpathCyclists, cyclistsOut, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
@@ -275,6 +275,8 @@ const isOnHampsteadRoad = ({ x, z }: { x: number; z: number }) => x > -30 && x <
 /** And for how far east, as long as he's north of Soho. */
 const TOWPATH_WAKES = 15;
 const KINGS_CROSS_WAKES = 90;
+const KINGS_CROSS_SLEEPS = 320;
+const ISLINGTON_WAKES = 180;
 /** How close the Soho Silence Society has to be to hear a ladle. */
 const SHUSH_DISTANCE = 6;
 const BOA_PRICE = 12;
@@ -355,19 +357,22 @@ const start = () => {
   const westStanders = createStanders(PORTOBELLO);
   const yorkWay = createCrowd(Math.random, YORK_WAY);
   const eustonRoad = createAcross(Math.random, EUSTON_ROAD);
-  const eastStanders = createStanders(YORK_WAY);
+  const upperStreet = createCrowd(Math.random, UPPER_STREET);
+  const essexRoad = createAcross(Math.random, ESSEX_ROAD);
+  const eastStanders = [...createStanders(YORK_WAY), ...createStanders(UPPER_STREET)];
   const eastTraffic = createAllTraffic(WORLD, Math.random, EAST_ROADS);
-  const joggers = createJoggers(JOGGER_LOOKS.length);
+  let isJanuary = false;
+  let joggers = createJoggers(joggersOut(isJanuary));
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
   const hampsteadBend = createAcross(Math.random, HAMPSTEAD_BEND);
-  const everyone = () => [...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const everyone = () => [...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
   const westTraffic = createAllTraffic(WORLD, Math.random, WEST_ROADS.slice(1));
   const traffic = createAllTraffic(WORLD);
   const cyclists = createPavementCyclists();
-  const towpathCyclists = createTowpathCyclists();
+  let towpathCyclists = createTowpathCyclists(cyclistsOut(isJanuary));
   const walk = createWalk();
   const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
   /** Seconds until the pigeons are worth another joke. */
@@ -1537,6 +1542,8 @@ const start = () => {
       case "potatoStolen":
       case "catSwipe":
       case "behindYou":
+        sayQuip(isJanuary ? "resolution" : "behindYou");
+        break;
       case "shoved":
       case "watchPaused":
       case "yorkieClonk":
@@ -1589,6 +1596,11 @@ const start = () => {
       renderer.setClosure(isClosed);
       for (const each of traffic) if (each.road === HIGH_STREET) setClosed(each, isClosed);
       fillStreets();
+    }
+    if (isJanuary !== isResolutionSeason(today)) {
+      isJanuary = isResolutionSeason(today);
+      joggers = createJoggers(joggersOut(isJanuary));
+      towpathCyclists = createTowpathCyclists(cyclistsOut(isJanuary));
     }
     if (season === seasonOf(today)) return;
     season = seasonOf(today);
@@ -1727,8 +1739,15 @@ const start = () => {
         if (!talk.isOpen()) for (const road of sohoTraffic) stepTraffic(road, game, sohoCrowd, world, STEP_SECONDS).forEach(handleTraffic);
       }
       else if (game.player.x > KINGS_CROSS_WAKES) {
-        stepCrowd(yorkWay, game, STEP_SECONDS);
-        stepAcross(eustonRoad, game, STEP_SECONDS);
+        const { x } = game.player;
+        if (x < KINGS_CROSS_SLEEPS) {
+          stepCrowd(yorkWay, game, STEP_SECONDS);
+          stepAcross(eustonRoad, game, STEP_SECONDS);
+        }
+        if (x > ISLINGTON_WAKES) {
+          stepCrowd(upperStreet, game, STEP_SECONDS);
+          stepAcross(essexRoad, game, STEP_SECONDS);
+        }
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }
       if (!visit && !talk.isOpen() && !loud && !strut) stepWalk(walk, game, STEP_SECONDS).forEach(handle);
@@ -1790,6 +1809,8 @@ const start = () => {
       thinOut(hampsteadBend, pace.size, game.player);
       thinOut(yorkWay, pace.size / 2, game.player);
       thinOut(eustonRoad, pace.size / 2, game.player);
+      thinOut(upperStreet, pace.size / 2, game.player);
+      thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
       renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);

@@ -1,6 +1,7 @@
 // The canal from Camden to King's Cross and whatever is in it, and the odd bits of King's Cross that aren't just buildings.
 import * as THREE from "three";
-import type { Point } from "./camden";
+import type { Block, Point } from "./camden";
+import { TUNNEL_EXIT } from "./islington";
 import { BOAT_MAN, CAR_PARK, FOUNTAINS, MICROPHONE, PLATFORM, TUNNEL_MOUTH } from "./kings-cross";
 import { CANAL_BRIDGES, CANAL_WATER, TOWPATH } from "./london";
 import { ball, box, flat, HEIGHTS, makeSign, paint, part, type Vec } from "./models";
@@ -19,6 +20,8 @@ const BOATS: (Point & { name: string; colour: string; isTurned?: boolean })[] = 
   { x: 137.4, z: 20, name: "", colour: "#3a5a9a", isTurned: true },
   { x: 163, z: 33, name: "Ship Happens", colour: "#8a4a8a" },
   { x: 196, z: 33, name: "Second Mortgage", colour: "#c9a23a" },
+  { x: 341, z: 46, name: "Sir Sails-a-Lot", colour: "#2f6b7a" },
+  { x: 372, z: 46, name: "No Fixed Aboat", colour: "#a8433f" },
 ];
 const makeBoat = ({ x, z, name, colour, isTurned }: (typeof BOATS)[number], i: number) => {
   const root = new THREE.Group();
@@ -62,6 +65,7 @@ const DUCKS = [
   { x: 136, z: 30, far: 3, along: "z" },
   { x: 184, z: 35.4, far: 5, along: "x" },
   { x: 211, z: 34.6, far: 6, along: "x" },
+  { x: 356, z: 47.6, far: 6, along: "x" },
 ] as const;
 const FAMILY = 4;
 
@@ -86,11 +90,11 @@ const makeBridges = () =>
     return [deck, ...(isRoad ? [flat("#5a5a62", middle - 2, middle + 2, minZ - 0.3, maxZ + 0.3, SURFACE + 0.06)] : []), ...rails];
   });
 
-const makeTunnel = () => {
-  const { x, z, w, d } = TUNNEL_MOUTH;
+/** The way is which side the water is on. */
+const makeTunnel = ({ x, z, w, d }: Block, way: 1 | -1) => {
   const tunnel = new THREE.Group();
   tunnel.position.set(x, 0, z);
-  const mouth = part(drum, paint("#17120f"), [-w / 2 - 0.02, 0.2, 0], [2.6, 0.1, 2.6]);
+  const mouth = part(drum, paint("#17120f"), [way * (w / 2 + 0.02), 0.2, 0], [2.6, 0.1, 2.6]);
   mouth.rotation.z = Math.PI / 2;
   tunnel.add(part(box, paint("#8a5a44"), [0, 2, 0], [w, 4, d]), part(box, paint("#5f8f4a"), [0, 4.2, 0], [w + 0.4, 0.5, d + 0.4]), mouth);
   return tunnel;
@@ -164,16 +168,18 @@ export const makeCanal = () => {
   still.add(
     ...TOWPATH.map(({ minX, maxX, minZ, maxZ }) => flat("#b39c74", Math.max(44, minX), Math.min(140, maxX), minZ, maxZ, HEIGHTS.crossRoad)),
     flat("#b39c74", 140, 223, 37, 43, HEIGHTS.crossRoad),
+    flat("#b39c74", 320, 385, 38, 44, HEIGHTS.crossRoad),
     // Camden has already done it as far as the lock.
     ...CANAL_WATER.map(({ minX, maxX, minZ, maxZ }) => flat(WATER, Math.max(84, minX), maxX, minZ, maxZ, SURFACE)),
     // The edge, painted white by somebody who has seen what happens.
-    ...[[44, 134, 3.1, 3.4], [134, 134.3, 3.1, 36.9], [134, 223, 36.9, 37.2]].map(([minX, maxX, minZ, maxZ]) => flat("#e8e2d4", minX, maxX, minZ, maxZ, SURFACE + 0.02)),
+    ...[[44, 134, 3.1, 3.4], [134, 134.3, 3.1, 36.9], [134, 223, 36.9, 37.2], [320, 400, 43.8, 44.1]].map(([minX, maxX, minZ, maxZ]) => flat("#e8e2d4", minX, maxX, minZ, maxZ, SURFACE + 0.02)),
     flat("#c9c2b4", FOUNTAINS.minX, FOUNTAINS.maxX, FOUNTAINS.minZ, FOUNTAINS.maxZ, HEIGHTS.road),
     // The way into the car park.
     part(box, paint("#17120f"), [CAR_PARK.x - CAR_PARK.w / 2 - 0.02, 1.6, 18.8], [0.1, 3.2, 3.8]),
     ...makeBridges(),
     makeLock(),
-    makeTunnel(),
+    makeTunnel(TUNNEL_MOUTH, -1),
+    makeTunnel(TUNNEL_EXIT, 1),
     makeStations(),
     makeTrolley(),
     makeDepartures()

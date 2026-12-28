@@ -1,7 +1,8 @@
 // The way from Camden to King's Cross along the canal, and the streets when he gets there. The real canal wiggles,
 // and this one turns corners. Where it all is comes from london.ts.
 import type { Block, Interactable, Point } from "./camden";
-import { KINGS_CROSS_STANDING } from "./kings-cross-people";
+import { islington, TUNNEL_EXIT } from "./islington";
+import { ISLINGTON_STANDING, KINGS_CROSS_STANDING } from "./kings-cross-people";
 import { AREAS, CANAL_BRIDGES, CANAL_WATER, EAST_ROADS, KINGS_CROSS, TOWPATH } from "./london";
 import { build, type District, type OpenPub, TUBE } from "./soho";
 import { STATIONS, wayIn } from "./trains";
@@ -52,7 +53,7 @@ const towpath: District = {
   people: [BOAT_MAN],
 };
 
-/** The four that are this side of the tunnel. The rest are in Islington. */
+/** The four that are this side of the tunnel. The rest are in islington.ts. */
 const PUB_FRONTS: Record<string, OpenPub> = {
   "drake-and-morgan": { wall: "#c9c4ba", sign: "Drake & Morgan", front: { trim: "#2a3a3a", accent: "#c98a4a", features: ["bigWindows", "awning", "plants"] } },
   rotunda: { wall: "#cfd6d4", sign: "Rotunda", front: { trim: "#3a5a66", accent: "#e0b050", features: ["drum", "bigWindows"] } },
@@ -63,16 +64,18 @@ const PUB_FRONTS: Record<string, OpenPub> = {
 const kingsCross: District = {
   id: "kings-cross",
   patches: [KINGS_CROSS],
-  ground: { minX: 130, maxX: 290, minZ: -40, maxZ: 190 },
+  ground: { minX: 130, maxX: 240, minZ: -40, maxZ: 190 },
   roads: {
     down: [
       { minX: 171.5, maxX: 175.5, minZ: 5, maxZ: eustonRoad.minZ },
       { minX: 153, maxX: 157, minZ: 69, maxZ: eustonRoad.minZ },
       { minX: 206, maxX: 210, minZ: 44, maxZ: eustonRoad.minZ },
       { minX: 190, maxX: 194, minZ: eustonRoad.maxZ, maxZ: 142 },
+      // Round the corner to Islington.
+      { minX: 226, maxX: 230, minZ: 60, maxZ: 73.5 },
     ],
     across: [
-      { minX: 96, maxX: 285, minZ: eustonRoad.minZ, maxZ: eustonRoad.maxZ },
+      { minX: 96, maxX: 241, minZ: eustonRoad.minZ, maxZ: eustonRoad.maxZ },
       { minX: 178, maxX: 230, minZ: 60, maxZ: 63.5 },
       { minX: 140, maxX: 230, minZ: 112, maxZ: 116 },
       { minX: 140, maxX: 230, minZ: 128.5, maxZ: 132.5 },
@@ -111,7 +114,7 @@ const kingsCross: District = {
     { x: 166.4, z: 0.5, w: 8, d: 8 },
     ...[50, 61, 72, 83].map((z) => ({ x: 134.4, z, w: 10, d: 10 })),
     ...[104, 115, 126].map((z) => ({ x: 134.4, z, w: 10, d: 10 })),
-    ...[12, 23, 50, 61, 72, 83, 104, 115, 126].map((z) => ({ x: 235.6, z, w: 10, d: 10 })),
+    ...[104, 115, 126].map((z) => ({ x: 235.6, z, w: 10, d: 10 })),
     ...eastwards([146, 157, 168, 179, 205, 216, 227], 139.6, 10, 8),
   ]),
   parks: [],
@@ -125,7 +128,7 @@ const kingsCross: District = {
   people: [PLATFORM, wayIn("st-pancras"), MICROPHONE],
 };
 
-export const EAST_DISTRICTS = [towpath, kingsCross];
+export const EAST_DISTRICTS: District[] = [towpath, kingsCross, islington];
 const isOverWater = ({ minZ, maxZ }: (typeof CANAL_WATER)[number]) => CANAL_BRIDGES.filter((bridge) => bridge.minZ < maxZ && bridge.maxZ > minZ);
 /** The water, with gaps where he can get over it. */
 const WATER: Block[] = CANAL_WATER.flatMap((water) => {
@@ -141,7 +144,9 @@ export const EAST_SOLIDS: Block[] = [
   ...EAST_DISTRICTS.flatMap(({ buildings }) => buildings),
   ...WATER,
   TUNNEL_MOUTH,
-  ...[...kingsCross.trees, ...KINGS_CROSS_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+  TUNNEL_EXIT,
+  ...EAST_DISTRICTS.flatMap(({ stalls = [] }) => stalls),
+  ...[...EAST_DISTRICTS.flatMap(({ trees, locals = [] }) => [...trees, ...locals]), ...KINGS_CROSS_STANDING, ...ISLINGTON_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const EAST_INTERACTABLES: Interactable[] = EAST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
 export const EAST_DOORS: Interactable[] = EAST_DISTRICTS.flatMap(({ doors = [] }) => doors);
@@ -150,6 +155,8 @@ export const EAST_BUS_STOPS: Point[] = [
   { x: 149, z: 28 },
   { x: 201, z: 114 },
   { x: 225, z: 62 },
+  { x: 265.4, z: 57 },
+  { x: 342, z: 35 },
 ];
 export const EAST_PEA_HOMES: Point[] = [
   { x: 130, z: 22 },
@@ -158,4 +165,9 @@ export const EAST_PEA_HOMES: Point[] = [
   { x: 182, z: 66 },
   { x: 196, z: 131 },
   { x: 225, z: 114 },
+  { x: 246, z: 11 },
+  { x: 309, z: 12 },
+  { x: 309, z: 67 },
+  { x: 341, z: 11 },
+  { x: 362, z: 41 },
 ];

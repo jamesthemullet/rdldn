@@ -246,13 +246,14 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`. There are cyclists as well, in the next lane, who go in the canal if he gets the ladle in first. See `towpath-cyclists.ts`.
 - [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
-- [ ] Islington's streets, over the top of the tunnel.
+- [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, and the canal where it comes out again. See `islington.ts`.
+- [x] In January there are more than twice as many joggers and cyclists on the towpath, all with New Year's resolutions.
 - [x] King's Cross St Pancras station, on the Northern, Victoria and Circle lines.
 - [x] A job that only King's Cross has: platform announcer, once a week. Commuters shout where they're going, and he has to shout the right platform before the train leaves, while the board keeps changing its mind.
 
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.
-- [ ] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House.
+- [x] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House. The Baring is good enough to hide the second golden potato.
 - [ ] 🛑 James reads all the new words, and plays it.
 
 ### Chunk 4: Shoreditch and the City (37 pubs)

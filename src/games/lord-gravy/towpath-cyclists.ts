@@ -16,7 +16,9 @@ const CYCLING_LINE: Point[] = [
 const line = makeLine(CYCLING_LINE);
 export const CYCLING_LENGTH = line.length;
 export const cyclingAlong = line.at;
-const HOW_MANY = 3;
+/** Everybody got a bike for Christmas. */
+export const JANUARY_CYCLISTS = 7;
+export const cyclistsOut = (isJanuary: boolean) => (isJanuary ? JANUARY_CYCLISTS : 3);
 const SPEED = PLAYER_SPEED + 3;
 const HIT_DISTANCE = 0.9;
 /** Far enough off that he has about a second, even when they're coming straight at him. */
@@ -42,9 +44,9 @@ const place = (cyclist: TowpathCyclist) => {
   Object.assign(cyclist, { x, z, facing: cyclist.direction === 1 ? heading : heading + Math.PI });
 };
 
-export const createTowpathCyclists = (): TowpathCyclist[] =>
-  Array.from({ length: HOW_MANY }, (_, i) => {
-    const cyclist: TowpathCyclist = { x: 0, z: 0, along: ((i + 0.8) / HOW_MANY) * CYCLING_LENGTH, direction: i % 2 === 0 ? -1 : 1, facing: 0, hasRung: false, stoppedFor: 0, sunkFor: 0 };
+export const createTowpathCyclists = (howMany: number): TowpathCyclist[] =>
+  Array.from({ length: howMany }, (_, i) => {
+    const cyclist: TowpathCyclist = { x: 0, z: 0, along: ((i + 0.8) / howMany) * CYCLING_LENGTH, direction: i % 2 === 0 ? -1 : 1, facing: 0, hasRung: false, stoppedFor: 0, sunkFor: 0 };
     place(cyclist);
     return cyclist;
   });

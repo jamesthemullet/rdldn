@@ -4,7 +4,7 @@ import { JOGGING_LINE } from "./joggers";
 import { EAST_SOLIDS } from "./kings-cross";
 import { CANAL_WATER, isInside, OPEN_GROUND } from "./london";
 import { createGame, MAX_ENERGY, resolveCollisions, type World } from "./sim";
-import { CYCLING_LENGTH, createTowpathCyclists, cyclingAlong, SUNK_SECONDS, stepTowpathCyclists } from "./towpath-cyclists";
+import { CYCLING_LENGTH, createTowpathCyclists, cyclingAlong, cyclistsOut, SUNK_SECONDS, stepTowpathCyclists } from "./towpath-cyclists";
 
 const solids = [...SOLIDS, ...EAST_SOLIDS];
 const world: World = { start: { x: 0, z: 0 }, solids, peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
@@ -15,7 +15,7 @@ const LANE = cyclingAlong(0).z;
 const run = (at: Point, seconds: number, swing = 0) => {
   const game = createGame(world);
   Object.assign(game.player, at, { swing, facing: -Math.PI / 2 });
-  const [cyclist] = createTowpathCyclists();
+  const [cyclist] = createTowpathCyclists(cyclistsOut(false));
   Object.assign(cyclist, { along: 20, direction: 1 });
   const seen = [];
   for (let t = 0; t < seconds; t += dt) seen.push(...stepTowpathCyclists([cyclist], game, world, dt, () => 0.5));
