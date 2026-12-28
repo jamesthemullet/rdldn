@@ -44,6 +44,10 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   "cock-and-bottle": { label: "Some very short notes", verb: "Read" },
   "prince-bonaparte": { label: "A review he hasn’t saved", verb: "Save" },
   hillgate: { label: "The squash", verb: "Sniff" },
+  rotunda: { label: "The last toilet rolls", verb: "Guard" },
+  harrison: { label: "A microwave", verb: "Press" },
+  "drake-and-morgan": { label: "A blanket", verb: "Snuggle" },
+  "bar-and-block": { label: "A pot of peas", verb: "Arrest" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];

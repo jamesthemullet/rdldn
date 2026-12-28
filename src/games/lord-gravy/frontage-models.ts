@@ -60,6 +60,19 @@ const BUILD: Record<FrontFeature, (building: Building, trim: string, accent: str
       strip.rotation.x = 0.35;
       return strip;
     }),
+  /** Round, made of glass, and on the roof, where nobody can bump into it. */
+  drum: ({ h }, trim) => {
+    const drum = new THREE.CylinderGeometry(1, 1, 1, 20);
+    return [
+      makeMesh(drum, trim, [0, h + 0.5, 0], [3.4, 0.2, 3.4]),
+      makeMesh(drum, GLASS, [0, h + 1.4, 0], [3, 1.7, 3]),
+      makeMesh(drum, trim, [0, h + 2.3, 0], [3.4, 0.2, 3.4]),
+      ...Array.from({ length: 10 }, (_, i) => {
+        const at = (i / 10) * Math.PI * 2;
+        return slab(trim, [Math.sin(at) * 3, h + 1.4, Math.cos(at) * 3], [0.16, 1.7, 0.16]);
+      }),
+    ];
+  },
   plants: ({ d }) =>
     [-2, 2].flatMap((x) => [
       makeMesh(tube(0.26, 0.2), "#c9552f", [x, 0.25, d / 2 + 0.3], [1, 0.5, 1]),

@@ -254,6 +254,22 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.dark, hair: { style: "short", colour: HAIR.grey }, top: "#2f5a7a", bottom: BLACK, holds: "phone" },
     { skin: SKIN.light, hair: { style: "long", colour: HAIR.blonde }, top: "#e08a2a", bottom: "#3a3a46", aid: "wheelchair" },
   ],
+  rotunda: [
+    { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#5a6a7a", bottom: DENIM, glasses: true, beard: true, holds: "phone" },
+    { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.grey }, top: "#7a2f4a", bottom: BLACK, skirt: "long", old: true, holds: "cocktail" },
+  ],
+  harrison: [
+    { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, headwear: { style: "cap", colour: "#a8433f" }, top: "#3a3a46", bottom: DENIM, beard: true, holds: "phone" },
+    { skin: SKIN.light, hair: { style: "bun", colour: HAIR.brown }, top: "#4a8a7a", bottom: "#4a3a2a", glasses: true, drink: "pint" },
+  ],
+  "drake-and-morgan": [
+    { skin: SKIN.olive, hair: { style: "long", colour: HAIR.brown }, top: "#d8a0a0", bottom: "#3a4358", holds: "cocktail" },
+    { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#e0b030", bottom: BLACK, build: 1.15, holds: "cocktail" },
+  ],
+  "bar-and-block": [
+    { skin: SKIN.pale, hair: { style: "short", colour: HAIR.ginger }, top: "#8ad0e0", bottom: "#c8b890", build: 1.2, drink: "pint" },
+    { skin: SKIN.brown, hair: { style: "braids", colour: HAIR.black }, top: "#e0702f", bottom: DENIM, aid: "stick" },
+  ],
   "york-albany-squat": [
     { skin: SKIN.light, hair: { style: "braids", colour: "#3aa08a" }, top: "#b0522f", bottom: "#4a5a3a", glasses: true },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#6a4a8a", bottom: DENIM, beard: true, drink: "juice" },
@@ -429,6 +445,10 @@ export const BAR_STAFF: Record<string, Person> = {
   "cock-and-bottle": { skin: SKIN.light, hair: { style: "bob", colour: HAIR.grey }, top: "#7a2a24", bottom: BLACK },
   "prince-bonaparte": { skin: SKIN.deep, hair: { style: "bald", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK, beard: true },
   hillgate: { skin: SKIN.olive, hair: { style: "long", colour: HAIR.black }, top: "#2f5a6a", bottom: BLACK },
+  rotunda: { skin: SKIN.dark, hair: { style: "bob", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK },
+  harrison: { skin: SKIN.pale, hair: { style: "short", colour: HAIR.black }, top: "#1f3a30", bottom: DENIM, beard: true },
+  "drake-and-morgan": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK, glasses: true },
+  "bar-and-block": { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#7a2420", bottom: BLACK },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };
 

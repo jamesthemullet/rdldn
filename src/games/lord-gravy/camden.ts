@@ -13,6 +13,7 @@ export type FrontFeature =
   | "porch"
   | "bigWindows"
   | "awning"
+  | "drum"
   | "plants";
 /** Camden's shops like you to know what they sell. */
 export type StuckOn = "boot" | "jeans" | "dragon";

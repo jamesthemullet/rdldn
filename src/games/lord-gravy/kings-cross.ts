@@ -2,8 +2,11 @@
 // and this one turns corners. Where it all is comes from london.ts.
 import type { Block, Interactable, Point } from "./camden";
 import { KINGS_CROSS_STANDING } from "./kings-cross-people";
-import { CANAL_BRIDGES, CANAL_WATER, EAST_ROADS, KINGS_CROSS, TOWPATH } from "./london";
-import { build, type District, TUBE } from "./soho";
+import { AREAS, CANAL_BRIDGES, CANAL_WATER, EAST_ROADS, KINGS_CROSS, TOWPATH } from "./london";
+import { build, type District, type OpenPub, TUBE } from "./soho";
+
+const area = AREAS.find(({ id }) => id === "kings-cross");
+if (!area) throw new Error("King's Cross is missing from london.ts");
 
 const eastwards = (xs: number[], z: number, w: number, d: number) => xs.map((x) => ({ x, z, w, d }));
 const [eustonRoad] = EAST_ROADS;
@@ -46,6 +49,14 @@ const towpath: District = {
   people: [BOAT_MAN],
 };
 
+/** The four that are this side of the tunnel. The rest are in Islington. */
+const PUB_FRONTS: Record<string, OpenPub> = {
+  "drake-and-morgan": { wall: "#c9c4ba", sign: "Drake & Morgan", front: { trim: "#2a3a3a", accent: "#c98a4a", features: ["bigWindows", "awning", "plants"] } },
+  rotunda: { wall: "#cfd6d4", sign: "Rotunda", front: { trim: "#3a5a66", accent: "#e0b050", features: ["drum", "bigWindows"] } },
+  "bar-and-block": { wall: "#4a4a50", sign: "Bar & Block", front: { trim: "#7a2420", accent: "#e8d8b0", features: ["bigWindows", "hangingSign"] } },
+  harrison: { wall: "#8a4632", sign: "The Harrison", front: { trim: "#1f3a30", accent: "#d8b45f", features: ["hangingSign", "baskets", "blackboard"] } },
+};
+
 const kingsCross: District = {
   id: "kings-cross",
   patches: [KINGS_CROSS],
@@ -72,11 +83,7 @@ const kingsCross: District = {
     // The two stations. The first is the pretty one.
     { x: 146, z: 82, w: 10, d: 16, h: 9, wall: "#b5502f", roof: "#4a5560", sign: "St Pancras" },
     { x: 165.3, z: 72, w: 9, d: 36, h: 6, wall: "#d8bf8a", sign: "King’s Cross" },
-    // Wherever a pub will go.
-    { x: 155, z: 64, w: 10, d: 8 },
-    { x: 189, z: 54, w: 10, d: 8 },
-    { x: 183, z: 86, w: 10, d: 8 },
-    { x: 204, z: 122, w: 10, d: 8 },
+    ...Object.entries(PUB_FRONTS).map(([id, front]) => ({ ...area.pubs[id], w: 10, d: 8, ...front })),
     // Between the canal and the stations.
     { x: 146, z: 50, w: 10, d: 7 },
     { x: 156, z: 50, w: 8, d: 7 },
@@ -111,6 +118,7 @@ const kingsCross: District = {
     { id: "granary-square", x: 163, z: 25.4, label: "Granary Square", verb: "Read" },
     { id: "canal-tunnel", x: 218, z: 41.6, label: "The Islington Tunnel", verb: "Read" },
   ],
+  doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
   people: [PLATFORM],
 };
 
@@ -133,6 +141,7 @@ export const EAST_SOLIDS: Block[] = [
   ...[...kingsCross.trees, ...KINGS_CROSS_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const EAST_INTERACTABLES: Interactable[] = EAST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
+export const EAST_DOORS: Interactable[] = EAST_DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const EAST_BUS_STOPS: Point[] = [
   { x: 114, z: 8 },
   { x: 149, z: 28 },

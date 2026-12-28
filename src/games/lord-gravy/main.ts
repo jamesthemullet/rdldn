@@ -88,6 +88,7 @@ import {
   gravyRunStatus,
   gravyRunWay,
   HAUNTED,
+  HAUNTINGS,
   HECKLES,
   HENS_AFTER,
   HENS_LOST,
@@ -107,8 +108,6 @@ import {
   INTRO,
   jobDone,
   jobOffer,
-  KITTY_AT_REST,
-  KITTY_HAUNTED,
   KNOCK_OFF_WRAP,
   LAMP_BOUGHT,
   LOUD_GOAL,
@@ -177,7 +176,7 @@ import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEv
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
 import { createJoggers, type JoggerEvent, stepJoggers } from "./joggers";
-import { EAST_BUS_STOPS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
+import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { EUSTON_ROAD, FIRST_JOGGER, JOGGER_LOOKS, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
@@ -280,7 +279,7 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS],
 };
 
 const find = <T extends HTMLElement>(id: string): T => {
@@ -1284,7 +1283,8 @@ const start = () => {
       return visit;
     };
     if (isBoardedUp(pub, game.eatenAt)) {
-      if (id === "cafe-kitty") talk.open({ ...KITTY_HAUNTED, action: { label: "Close the lid", run: () => talk.open(KITTY_AT_REST) } });
+      const ghost = HAUNTINGS[id];
+      if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
       else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(true) } });
       return;
     }
@@ -1295,7 +1295,7 @@ const start = () => {
 
   const leavePub = (id: string) => {
     visit = null;
-    const door = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS].find((thing) => thing.id === id);
+    const door = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS].find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
     wakeUp();
     controls.release();

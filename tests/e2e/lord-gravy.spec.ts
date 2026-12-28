@@ -193,9 +193,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/21" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/25" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(21);
+  await expect(passport.getByRole("listitem")).toHaveCount(25);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -439,6 +439,25 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await goToBar(page);
   await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
   await expect(page.locator("#money")).toHaveText("£5.50");
+});
+
+test("he can have a roast in King's Cross, and the closed pub is haunted afterwards", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 189, z: 59.6, money: 25 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£20)" }).click();
+  await expect(page.locator("#money")).toHaveText("£5");
+
+  await startWith({ x: 183, z: 91.6, money: 5, eatenAt: ["bar-and-block"] })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "The ghost of some air conditioning" })).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Find the remote" }).click();
+  await expect(page.locator("#talk-line")).toContainText("pork chop");
+  expect(errors).toEqual([]);
 });
 
 test("he can get the Tube from Oxford Circus to Notting Hill once he has had a roast in both", async ({ page }) => {

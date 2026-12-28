@@ -11,7 +11,7 @@ export type Pub = {
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
   /** Where it is, if it isn't Camden. */
-  area?: "soho" | "notting-hill";
+  area?: "soho" | "notting-hill" | "kings-cross";
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
   needs?: number;
 };
@@ -43,6 +43,11 @@ export const PUBS: Pub[] = [
   { id: "cock-and-bottle", slug: "the-cock-bottle-notting-hill", roast: { price: 19, score: 7.11 }, area: "notting-hill" },
   { id: "prince-bonaparte", slug: "prince-bonaparte-notting-hill", roast: { price: 17.5, score: 7.09 }, area: "notting-hill" },
   { id: "hillgate", slug: "the-hillgate-notting-hill", roast: { price: 19, score: 7.06 }, area: "notting-hill" },
+  { id: "rotunda", slug: "rotunda-kings-cross", roast: { price: 20, score: 8.25 }, area: "kings-cross" },
+  { id: "harrison", slug: "harrison-kings-cross", roast: { price: 13.95, score: 7.99 }, area: "kings-cross" },
+  { id: "drake-and-morgan", slug: "drake-morgan-kings-cross", roast: { price: 20, score: 3.82 }, area: "kings-cross" },
+  // He went back in 2025, when it got 3.90: see bar-block-kings-cross-2025-re-visit.
+  { id: "bar-and-block", slug: "bar-block-kings-cross", roast: { price: 13.5, score: 8.34 }, hasClosed: true, area: "kings-cross" },
 ];
 
 export const isBoardedUp = ({ id, hasClosed }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(id);
