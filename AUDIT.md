@@ -68,6 +68,7 @@ anywhere else in the codebase.
 - 2026-12-16 — scheduled maintenance run: resolved test coverage item "best-value.tsx + useValueFilter.tsx uncovered lines 96-98" by adding a unit test for the copyShareableLink clipboard callback, bringing useValueFilter.tsx to 100% line/function coverage (section 1)
 - 2026-12-11 — scheduled maintenance run: resolved test coverage item "wishlist-button.tsx uncovered lines 54-56" by adding a unit test for the uncontrolled saved→unsaved toggle, bringing the file to 100% line coverage (section 1)
 - 2026-12-13 — scheduled maintenance run: resolved test coverage item "sunday-roast-planner.tsx uncovered branches around lines 80/301/322/445" by adding unit tests for the location-filter reset buttons, tab switching, link sharing, tube-line URL restore, and inflation-adjusted price display, bringing the file from 86.7% to 92.02% stmt coverage (section 1)
+- 2026-12-29 — full audit: 68 new findings (7 test coverage, 9 a11y, 10 performance, 4 SEO, 4 responsive/UX, 11 security, 5 README, 18 code quality), 3 items resolved
 
 ## 1. Test coverage — unit gaps and e2e
 
@@ -84,13 +85,29 @@ anywhere else in the codebase.
 - [x] `src/components/sort-posts/sort-posts.tsx` is the weakest unit-covered component (69.49% stmt, uncovered block 376-388) and its show/hide-columns + combined sort+filter+pagination interplay isn't e2e-tested — extend/add `tests/e2e/league-of-roasts-sort.spec.ts` covering sort order changes combined with an active filter (found: 2026-08-31) (resolved: 2026-12-09, PR #786 — added unit tests covering the inflation-adjusted price rendering block (lines 376-388) and the signed-in wishlist-priming effect/`handleSaveToggle` toggle, bringing `sort-posts.tsx` from 69.49%/65.95% to 100%/100% stmt/line coverage; a Playwright e2e spec covering combined sort+filter+pagination interplay still needs a live dev server unavailable in this cloud checkout)
 - [x] `src/pages/guessthescore/api/scores.ts` (uncovered line 17, likely an error path) — add an error-state case to `tests/e2e/guessthescore.spec.ts` for when the leaderboard fetch fails (found: 2026-08-31) (resolved: 2026-11-01, PR #747)
 - [ ] `src/components/header/HeaderAuth.tsx` has a unit test with a mock but no e2e spec verifying real signed-in vs signed-out header states — add `tests/e2e/header-auth.spec.ts` (found: 2026-08-31)
+- [ ] `yarn test:coverage` fails with the default 5s test timeout: instrumentation slowed 6 tests past their limits (`src/pages/slug.test.ts:35`, `crowd.test.ts:48`, and four in `traffic.test.ts`), and the failure also suppresses the coverage table; all 1,439 tests pass with `--testTimeout=120000` — raise the timeout for coverage runs (found: 2026-12-29)
+- [ ] `src/entrypoints/alpine.ts` has no test file and 0% coverage, though it holds the save, visited and rating logic for post pages — add `src/entrypoints/alpine.test.ts` (found: 2026-12-29)
+- [ ] `src/components/halloween-easter-eggs/halloween-easter-eggs.astro` has no test file and 0% line coverage — add a render test (found: 2026-12-29)
+- [ ] `src/lib/ratingBadge.ts` is at 78% statement / 56% branch coverage, the weakest tested file in `src/lib` — cover the remaining branches (found: 2026-12-29)
+- [ ] `src/pages/flags.astro` is at 50% statement coverage — test the untested half (the POST handler that sets flag cookies is the main logic) (found: 2026-12-29)
+- [ ] `src/pages/api/visits/[slug].ts` and `src/pages/api/wishlist/[slug].ts` are at about 90% — add tests for the uncovered early-return responses (found: 2026-12-29)
+- [ ] `/archive` has no e2e spec — add `tests/e2e/archive.spec.ts` covering choosing a month from the dropdown and seeing that month's reviews (found: 2026-12-29)
 
 ## 2. Accessibility
 
 - [x] Serious axe violation "frame-title": the Bluesky embed iframe on post pages (e.g. `/ember-yard-soho`, via `src/pages/[slug].astro`) has no accessible name — give the injected `iframe[data-bluesky-id]` a `title` attribute (found: 2026-08-31) (resolved: 2026-09-12, PR #652)
 - [x] `/maps` has 317 individually keyboard-focusable Leaflet markers (`tabindex="0"`, `role="button"`) with no "skip past markers" mechanism, forcing keyboard/screen-reader users to tab through all of them to reach content below the map — add a skip link (found: 2026-08-31) (resolved: 2026-09-04, PR #638)
-- [ ] Browser-tool viewport resizing did not work in this audit session (`window.innerWidth` stayed ~2560px regardless of requested width) — mobile-viewport a11y/layout (~375px) and the mobile hamburger nav's interactive open/close were not verified this run; re-check with working device emulation (found: 2026-08-31)
+- [x] Browser-tool viewport resizing did not work in this audit session (`window.innerWidth` stayed ~2560px regardless of requested width) — mobile-viewport a11y/layout (~375px) and the mobile hamburger nav's interactive open/close were not verified this run; re-check with working device emulation (found: 2026-08-31) (resolved: 2026-12-29, verified during audit — checked at 375px with Playwright device emulation; new issues listed separately)
 - [ ] `/my-roasts` could not be a11y-checked — redirects straight to hosted Clerk sign-in; re-verify with a authenticated test session (found: 2026-08-31)
+- [ ] Dark mode: the header brand link and Sign in button are white on `rgb(232, 224, 216)`, a contrast of 1.3:1, on nearly every route tested — `.nav-container` (`header.css:13`) uses `--roast-main-text` as its background, which turns light in dark mode (found: 2026-12-29)
+- [ ] Dark mode: `.game-intro` on `/guessthescore` is hard-coded to `#555` (`game.css:19`), a contrast of 2.5:1 — use a theme variable (found: 2026-12-29)
+- [ ] Dark mode: `.planner__step-label` on `/find-a-roast` has a contrast of 3.26:1 (`sunday-roast-planner.css:15`) — lighten the dark-theme colour (found: 2026-12-29)
+- [ ] Closed mobile nav links are still keyboard-focusable: `#nav-menu` is hidden only by `max-height: 0`, so tabbing past the hamburger moves focus into invisible links — add `visibility: hidden` while closed (`header.css:131`) (found: 2026-12-29)
+- [ ] On desktop the About submenu opens only on mouse hover (`header.css:213`), so keyboard users can't reach "Advertise With Us" from the nav — also open it on `:focus-within` (found: 2026-12-29)
+- [ ] `/guessthescore` image alt text gives the restaurant's name before the guess, while the visible name stays hidden until the reveal (`guessthescore/index.astro:87`) — use neutral alt text until revealed (found: 2026-12-29)
+- [ ] `/guessthescore` doesn't announce the result of a guess, and focus drops to `<body>` when the submit button hides — move focus to the reveal section or make it a live region (`guessthescore/index.astro:121`) (found: 2026-12-29)
+- [ ] The `/guessthescore` leaderboard name input has two `id` attributes (`guessthescore/index.astro:163,165`) — remove the second (found: 2026-12-29)
+- [ ] axe "label-content-name-mismatch" on post pages: `#copy-review-btn` shows "Copy text" but its `aria-label` doesn't contain that text (`share-review-button.astro:78`) (found: 2026-12-29)
 
 ## 3. Performance
 
@@ -103,6 +120,16 @@ anywhere else in the codebase.
 - [x] `src/pages/api/passport/og.ts:6-10` regenerates a `@vercel/og` image on every request with no `Cache-Control` header, so neither CDN nor browser caches it despite repeatable params (found: 2026-08-31) (resolved: 2026-09-02, PR #631)
 - [x] `src/components/featured-post-header/featured-post-header.astro:12` renders the hero image as a raw `<img loading="eager">` with no `width`/`height` (CLS risk); `astro.config.mjs` has no `image.domains`/`remotePatterns` for the WordPress media host, forcing all WP-hosted images through plain `<img>` with no AVIF/WebP conversion or responsive `srcset` — configure remote image domains (found: 2026-08-31) (resolved: 2026-10-27, PR #735)
 - [x] `src/components/best-posts-list/best-posts-list.astro:44-53` has correct `width`/`height`/`loading="lazy"` but still serves the raw full-size WordPress `sourceUrl` rather than a resized/optimized variant, for the same remote-image-config reason above (found: 2026-08-31) (resolved: 2026-10-29, PR #741)
+- [ ] `/archive` is still not CDN-cached: the `export const response` header (`archive.astro:10`) has no effect, and production sends `max-age=0, must-revalidate` with `X-Vercel-Cache: MISS` on every request — use `Astro.response.headers.set(...)` (found: 2026-12-29)
+- [ ] `/annual-roastatistics` has the same ineffective `export const response` header (`annual-roastatistics.astro:15`); one uncached production request took 8.4s to first byte — use `Astro.response.headers.set(...)` (found: 2026-12-29)
+- [ ] The homepage is server-rendered with no `Cache-Control` header, so every visit is a CDN `MISS` and a function run (2.0s to first byte on the first request) — set `s-maxage` / `stale-while-revalidate` in `index.astro` (found: 2026-12-29)
+- [ ] `/guessthescore` serves its hero as a 2.5MB unoptimised PNG from Vercel's CDN (`guessthescore/index.astro:25` passes `guessTheScoreImg.src`) — serve a resized WebP/AVIF (found: 2026-12-29)
+- [ ] `/find-a-roast` serves its hero as a 2.3MB unoptimised PNG from Vercel's CDN (`find-a-roast.astro:40`) — serve a resized WebP/AVIF (found: 2026-12-29)
+- [ ] `logo-3.png` (1.9MB) is served unoptimised as the hero on `/boroughs` and `/best-value-roast-dinners-london`, and is the fallback hero in 8 other page and layout files — replace it with a resized WebP/AVIF (found: 2026-12-29)
+- [ ] The 404 page loads six unoptimised JPEGs totalling about 1.1MB from Vercel's CDN (`404.astro:8-13`) — resize them; bots hitting missing URLs don't all load images, but real visitors do (found: 2026-12-29)
+- [ ] The homepage newsletter popup loads its Substack iframe straight away while hidden (`newsletter-popup.astro:14`), even for people who dismissed it; each embed is roughly 1.7MB of script and 200+ requests — set `src` only when the popup opens (found: 2026-12-29)
+- [ ] `/maps` has a mobile layout shift of 0.49 (anything over 0.25 is "poor"): the newsletter block jumps down when the `client:only` map appears (`maps.astro:93`) — reserve the map and filter height (found: 2026-12-29)
+- [ ] The preloaded site font is an uncompressed-format TTF (`BaseLayout.astro:50`) — convert `LovedbytheKing-Regular` to WOFF2 to cut a request made on every page (found: 2026-12-29)
 
 ## 4. SEO / metadata
 
@@ -113,13 +140,21 @@ anywhere else in the codebase.
 - [x] Every route renders a single sr-only `<h1>Roast Dinners in London</h1>` via `header.astro:18`/BaseLayout, and no route's page-specific title becomes a visible h1 — no route has a visible, page-topic-specific h1 (found: 2026-08-31) (resolved: 2026-11-26, PR #768)
 - [x] `src/pages/privacy-policy.astro:16` renders its own visible `<h1>Privacy Policy</h1>` in addition to the global sr-only h1, giving that route two h1 elements — remove one (found: 2026-08-31) (resolved: 2026-09-11, PR #651)
 - [x] Page titles are inconsistently branded — some routes append `"| Roast Dinners in London"` (`boroughs/index.astro:85`, `guessthescore/index.astro:45`) while others don't (`chains/index.astro:47`, `archive.astro:44`, `my-roasts.astro:41`); BaseLayout applies no shared title template — standardize via a shared suffix (found: 2026-08-31) (resolved: 2026-09-17, PR #663)
+- [ ] The fallback `og:image` / `twitter:image` is a relative URL (`/_astro/logo-1….png`, `BaseLayout.astro:88,107`), which social sites generally can't load; affects `/boroughs`, `/guessthescore`, `/maps`, `/find-a-roast`, `/archive` and others — make it absolute using `Astro.site` (found: 2026-12-29)
+- [ ] Noindexed pages output two robots tags (`noindex, follow` from `astro-seo` and a second `noindex`, `BaseLayout.astro:113`) — remove the manual one (found: 2026-12-29)
+- [ ] `/annual-roastatistics` uses the generic sitewide meta description — add a page-specific fallback (`annual-roastatistics.astro:282`) (found: 2026-12-29)
+- [ ] `/tube-stations-with-roast-dinner-reviews` uses the generic sitewide meta description — add a page-specific fallback (`tube-stations-with-roast-dinner-reviews.astro:605`) (found: 2026-12-29)
 
 ## 5. Responsive / UX
 
 - [x] Console warning on every page load: "Alpine Warning: Alpine has already been initialized on this page. Calling Alpine.start() more than once can cause problems" — check `src/entrypoints/alpine.ts` and its invocation sites for a double-start (found: 2026-08-31) (resolved: 2026-09-14, PR #658)
 - [x] `/search` page's help copy includes the example query "Trump is a paedo" — reads as a leftover joke/placeholder naming a real public figure with a defamatory claim; replace with an innocuous example before any public-facing use (found: 2026-08-31) (resolved: 2026-09-15, PR #659)
-- [ ] True small-viewport (~375px) layout and the mobile hamburger nav's interactive behavior were not verifiable this run due to a browser-tool viewport-resize limitation — re-run a manual/device-emulated check across homepage, post page, borough/chain listing, guessthescore, and the newsletter popup for mobile overlap (found: 2026-08-31)
-- [ ] One transient observation: on a single early visit to `/boroughs`, both `.header-signin-desktop` and `.header-signin-mobile` briefly rendered simultaneously before `.header-signin-mobile` correctly hid via its `@media (min-width:1024px)` rule; did not reproduce on reload — likely a dev-only HMR/hydration timing artifact, but worth a quick look at `src/components/header/HeaderAuth.tsx` if it recurs in production (found: 2026-08-31)
+- [x] True small-viewport (~375px) layout and the mobile hamburger nav's interactive behavior were not verifiable this run due to a browser-tool viewport-resize limitation — re-run a manual/device-emulated check across homepage, post page, borough/chain listing, guessthescore, and the newsletter popup for mobile overlap (found: 2026-08-31) (resolved: 2026-12-29, verified during audit — no horizontal overflow on 19 routes at 375px and the popup fits; the nav clipping found is listed separately)
+- [x] One transient observation: on a single early visit to `/boroughs`, both `.header-signin-desktop` and `.header-signin-mobile` briefly rendered simultaneously before `.header-signin-mobile` correctly hid via its `@media (min-width:1024px)` rule; did not reproduce on reload — likely a dev-only HMR/hydration timing artifact, but worth a quick look at `src/components/header/HeaderAuth.tsx` if it recurs in production (found: 2026-08-31) (resolved: 2026-12-29, verified during audit — did not recur in 3 production loads; `HeaderAuth.tsx` has since been replaced)
+- [ ] On a 375px screen the open mobile menu is cut off at 500px (`max-height`, `header.css:176`) with overflow hidden: signed out, "About" is clipped and the "Advertise With Us" submenu can't be reached — raise the limit or let the menu scroll (found: 2026-12-29)
+- [ ] The save and visited buttons on post pages show nothing when a request fails (`alpine.ts:60-78`, `115-133`) — add an error message (found: 2026-12-29)
+- [ ] Comment replies show nothing on a network failure: the `fetch` in `add-comment.astro:54` has no error handling, so the message is never set (found: 2026-12-29)
+- [ ] Comment replies skip validation: the button is `type="button"` and the handler never checks the form (`add-comment.astro:28`), so blank replies are sent despite `required` — call `form.reportValidity()` first (found: 2026-12-29)
 
 ## 6. Security
 
@@ -127,6 +162,17 @@ anywhere else in the codebase.
 - [x] `src/pages/roastatistics.astro:89` has the same issue — `set:html={singlePage.content}` bypasses `sanitizeContent` — add sanitization (found: 2026-08-31) (resolved: 2026-09-19, PR #668)
 - [x] `src/middleware.ts:4` only lists `/api/wishlist`, `/api/profile`, and `/my-roasts` as protected prefixes; `/api/visits` and `/api/visits/[slug]` aren't covered by middleware (each handler independently checks auth so there's no current bypass, but a future new route could easily forget the manual check) — centralize the protected-route list (found: 2026-08-31) (resolved: 2026-09-21, PR #670)
 - [x] No Content-Security-Policy header is set in `vercel.json` (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy are already present and correctly apply to all routes via the `/(.*)` catch-all) — nice-to-have for a small project, add a CSP header (found: 2026-08-31) (resolved: 2026-10-25, PR #733)
+- [ ] The bad-bot list contains `Python-requests` but the library's real user agent is lowercase `python-requests/…`, so it isn't blocked (production returned 200) — match case-insensitively (`src/middleware.ts:12`) (found: 2026-12-29)
+- [ ] Bad bots are blocked only on server-rendered pages: `AhrefsBot` got a 403 on `/` but a 200 on prerendered `/maps/`, because middleware doesn't run there, and most routes are prerendered — add a Vercel Firewall user-agent rule, which would also cut CDN usage (found: 2026-12-29)
+- [ ] `sanitizeContent` allows iframes from any host (`src/lib/sanitize.ts:4`) — add `allowedIframeHostnames` for the embeds actually used (found: 2026-12-29)
+- [ ] Structured data is inserted with plain `JSON.stringify` (`BaseLayout.astro:119`), so a CMS title or description containing `</script>` would break out of the tag — escape `<` as `\u003c` (found: 2026-12-29)
+- [ ] `POST /api/visits` accepts `postSlug`, `postTitle` and `notes` of any length (`visits.ts:15`) — add maximum lengths (found: 2026-12-29)
+- [ ] `POST /api/wishlist` accepts `postSlug` and `postTitle` of any length (`wishlist.ts:14`) — add maximum lengths (found: 2026-12-29)
+- [ ] `POST /guessthescore/api/personal-best` parses JSON with no error handling (`personal-best.ts:43`), so a malformed body from a signed-in user throws instead of returning 400 (found: 2026-12-29)
+- [ ] Score tokens can be reused: `submit-score.ts` never records the nonce, so one token can post scores for 2 hours (10 an hour per IP) — store used nonces with an expiry (found: 2026-12-29)
+- [ ] `yarn audit` reports high-severity `tar` advisories via `@astrojs/vercel > @vercel/nft > @mapbox/node-pre-gyp` (build tooling, so low practical risk), fixed in 8.0.2 — bump or add a resolution (found: 2026-12-29)
+- [ ] `yarn audit` reports two high-severity `domutils` advisories via `astro > svgo > css-select`, fixed in 4.1.0 — bump or add a resolution (found: 2026-12-29)
+- [ ] Nice to have: the Content-Security-Policy is still report-only with nowhere to send reports (`vercel.json`); no violations were logged on the 19 routes checked — switch to enforcing after checking signed-in pages (found: 2026-12-29)
 
 ## 7. README / feature alignment
 
@@ -146,6 +192,11 @@ anywhere else in the codebase.
 - [x] README has no "Features" section at all — only intro + commands + tech stack — despite a large surface of live discovery/ranking/stats pages (search, find-a-roast, maps, league-of-roasts, roastatistics, boroughs, chains); add a brief features overview (found: 2026-08-31) (resolved: 2026-10-12, PR #701)
 - [x] `src/pages/to-do-list.astro` exists as a live route with no README mention — clarify whether it's user-facing or an internal planning page, and document or remove accordingly (found: 2026-08-31) (resolved: 2026-10-15, PR #708)
 - [x] `src/pages/flags.astro` (feature-flag admin/debug page) exists as a live route with no README mention — document its purpose or restrict/remove if unintended to be public (found: 2026-08-31) (resolved: 2026-10-16, PR #710)
+- [ ] README's Tech stack says Astro 6, but the project is on Astro 7 (`package.json`) (found: 2026-12-29)
+- [ ] README's Commands table is missing `yarn test:e2e:preview` (found: 2026-12-29)
+- [ ] README's Tech stack section doesn't mention `three` (used by the Lord Gravy game) (found: 2026-12-29)
+- [ ] README's Features section doesn't mention the RSS feed (`/rss.xml`) (found: 2026-12-29)
+- [ ] README's Features section doesn't mention the embeddable rating badge (`/api/badge/[slug].svg`) (found: 2026-12-29)
 
 ## 8. Code quality
 
@@ -158,3 +209,21 @@ anywhere else in the codebase.
 - [x] `src/components/comment/comment.astro`'s reply form is shown/hidden via directly toggling `formContainer.style.display` (lines 77, 118-119) instead of a CSS class, and the component has no CSS file — refactor (found: 2026-08-31)
 - [x] `astro.config.mjs.bak` and `vitest.config.ts.bak` at the repo root are stale (predate the Clerk integration) — safe to delete (found: 2026-08-31) (resolved: 2026-10-24, PR #730)
 - [x] `knip.json`'s `ignoreBinaries: ["wait-on", "axe"]` is flagged by `yarn knip` itself as a removable configuration hint — clean it up (found: 2026-08-31) (resolved: 2026-10-24, PR #731)
+- [ ] `src/pages/annual-roastatistics.astro` has a 68-line `<style>` block — move it to a `.css` file, per the project convention (found: 2026-12-29)
+- [ ] `src/pages/chains/[chain].astro` has a 21-line `<style>` block — move it to a `.css` file (found: 2026-12-29)
+- [ ] `src/pages/roast-dinner-inflation.astro` has a 38-line `<style>` block — move it to a `.css` file (found: 2026-12-29)
+- [ ] `src/pages/which-month-are-roast-dinners-better.astro` has a 31-line `<style>` block — move it to a `.css` file (found: 2026-12-29)
+- [ ] `src/pages/games/lord-gravy.astro` has 616 lines of `<style>` — move them to a `.css` file (found: 2026-12-29)
+- [ ] The five `which-area-*` / `which-borough-*` pages each hand-write the same `GET_ALL_POSTS` pagination loop — use `getAllRoastDinnerPosts()` (found: 2026-12-29)
+- [ ] The other five `which-*` pages (fare zones, favourite meat, best chain, month, tube line) hand-write the same loop — use `getAllRoastDinnerPosts()` (found: 2026-12-29)
+- [ ] The three `are-*` pages, `does-the-day-…`, `geographical-spread-…` and `roast-dinner-inflation.astro` hand-write the same loop — use `getAllRoastDinnerPosts()` (found: 2026-12-29)
+- [ ] `league-of-roasts`, `find-a-roast`, `best-value-…`, `tube-stations-…`, `…-with-mashed-potato` and `best-roast-dinner-in-south-west-london` hand-write the same loop — use `getAllRoastDinnerPosts()` (found: 2026-12-29)
+- [ ] `getUserId` and the create-user-if-missing code are copied across `api/visits.ts`, `api/wishlist.ts` and `guessthescore/api/personal-best.ts` — extract a shared helper (found: 2026-12-29)
+- [ ] `wishlistButton` and `visitButton` in `src/entrypoints/alpine.ts:27-135` are near-identical — build both from one factory (found: 2026-12-29)
+- [ ] `best-carrots-in-london.astro` and `best-gravy-in-london.astro` differ only in a page ID and keyword, and the other ingredient pages follow the same shape — extract a shared layout (found: 2026-12-29)
+- [ ] `src/middleware.ts` exports a Next.js-style `config.matcher` that Astro ignores and nothing imports — remove it (found: 2026-12-29)
+- [ ] `src/pages/[slug].astro:4-8` exports a `response` header object that has no effect — remove it (found: 2026-12-29)
+- [ ] `biome.json` points at the 2.4.16 schema while 2.6.12 is installed, and Biome flags a deprecated setting at line 27 — run `biome migrate` (found: 2026-12-29)
+- [ ] `yarn knip` reports that `accented` no longer needs to be in `knip.json`'s `ignoreDependencies` — remove it (found: 2026-12-29)
+- [ ] `@vercel/kv` is deprecated in favour of Upstash Redis — swap `src/lib/kv.ts` to `@upstash/redis` when convenient (found: 2026-12-29)
+- [ ] `does-the-day-a-review-is-published-affect-the-rating.astro:60` casts `Object.keys()` with `as unknown as number[]`, but the values are strings at runtime — convert with `.map(Number)` (found: 2026-12-29)
