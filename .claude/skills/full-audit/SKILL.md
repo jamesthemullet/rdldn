@@ -30,7 +30,7 @@ one-off report — it's a living checklist that accumulates across runs. Each ru
 never replaces:
 
 - `AUDIT.md` has one `## <n>. <Category>` section per category below, in the same order, each
-  containing a flat markdown checklist (`- [ ] finding text (found: YYYY-MM-DD)`).
+  containing a flat markdown checklist (`- [ ] **[severity]** finding text (found: YYYY-MM-DD)`).
 - **Before writing anything**, read the current `AUDIT.md` in full (create it from the template
   below if it doesn't exist yet).
 - For each category, compare this run's findings against what's already listed in that section:
@@ -213,6 +213,17 @@ catch.
 - This is a personal/small project — keep findings proportionate. Don't recommend enterprise-
   scale tooling (e.g. a full CI a11y pipeline) as a "blocker"; note it as a "nice to have" instead
   unless it's actually broken for a real user.
+- **Start every new finding with a severity**, straight after the checkbox: `**[blocker]**`,
+  `**[high]**`, `**[medium]**` or `**[low]**`.
+  - `[blocker]`: exploitable now, loses or leaks data, or breaks a main user flow in production.
+  - `[high]`: a real security, accessibility or functional problem that real users will hit.
+  - `[medium]`: worth fixing, but limited in effect or easy to work around.
+  - `[low]`: tidy-ups, nice-to-haves and extra test coverage of low-risk code.
+  When unsure between two, pick the lower one and say why. Give the count per severity in the
+  run-log line. Don't add severities to lines from earlier audits.
+- When you finish, check for open "AUDIT.md complete – re-run" issues
+  (`gh issue list --state open --search "AUDIT.md complete in:title"`). This run makes them out of
+  date, so list them in your summary for the user to close. Don't close them yourself.
 - Cite every finding with a route, file:line, or screenshot — no vague "could be improved"
   entries.
 - **Out of scope — never report:** shuffle randomness/bias (e.g. `.sort(() => Math.random() - 0.5)`
