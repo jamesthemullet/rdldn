@@ -77,6 +77,7 @@ import {
   debateShout,
   debateStatus,
   debateWon,
+  detectiveWords,
   devonshireBooked,
   ESCALATOR_REST,
   EVENT_MUTTERINGS,
@@ -143,6 +144,7 @@ import {
   noShow,
   notHeardOfHim,
   objective,
+  PHONE_BOX_WORDS,
   PHOTO_TAKEN,
   POTATO_FOUND,
   PUB_WORDS,
@@ -212,8 +214,10 @@ import { createMeh } from "./meh";
 import { WEST_BUS_STOPS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
 import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
+import { PARK_TOWN } from "./park-people";
 import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
+import { isPhoneBox, PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
 import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
@@ -235,6 +239,7 @@ import {
   toQuestSave,
 } from "./quest";
 import { RALLY_PLACES, type Rally, stepRally } from "./rally";
+import { PARK_BUS_STOPS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
 import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
@@ -268,6 +273,7 @@ import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
 import { SQUAT, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
 import { createYorkies, ROOFER, sellTiles, stepYorkies, tilesWanted, type YorkieEvent } from "./yorkies";
+import { createZoo, stepZoo, type ZooEvent } from "./zoo";
 
 const SAVE_KEY = "lord-gravy-save-v1";
 const QUEST_KEY = "lord-gravy-quest-v1";
@@ -296,6 +302,8 @@ const BAYSWATER_WAKES = 20;
 const PORTOBELLO_WAKES = -100;
 /** Or near enough to see somebody on it. */
 const isOnHampsteadRoad = ({ x, z }: { x: number; z: number }) => x > -30 && x < 110 && z > 15 && z < 230;
+/** The same, for Regent's Park and Baker Street. */
+const isByThePark = ({ x, z }: { x: number; z: number }) => x < 10 && z > -10 && z < 205;
 /** And for how far east, as long as he's north of Soho. */
 const TOWPATH_WAKES = 15;
 const KINGS_CROSS_WAKES = 90;
@@ -307,12 +315,12 @@ const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS],
-  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...PHONE_BOX_SOLIDS],
+  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS],
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PHONE_BOX_DOORS],
 };
 
 /** And everything else in Camden. */
@@ -398,7 +406,10 @@ const start = () => {
   let joggers = createJoggers(joggersOut(isJanuary));
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
   const hampsteadBend = createAcross(Math.random, HAMPSTEAD_BEND);
-  const everyone = () => [...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const parkCrowd = createCrowd(Math.random, PARK_TOWN);
+  const zoo = createZoo();
+  let phoneBoxesTried = 0;
+  const everyone = () => [...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
@@ -1287,6 +1298,11 @@ const start = () => {
 
   const talkToBarry = () => talk.open({ unlaid: ROAD_UNLAID, wet: ROAD_WET, set: ROAD_SET }[roadState(game)]);
 
+  const meetDetective = () => {
+    const last = game.eatenAt.at(-1);
+    talk.open(detectiveWords(last ? PUB_WORDS[last].name : null));
+  };
+
   const interactOutside = (id: string) => {
     // Nobody can hear him.
     if (loud) return;
@@ -1302,9 +1318,14 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective }[id];
     if (lookAt) {
       lookAt();
+      return;
+    }
+    if (isPhoneBox(id)) {
+      talk.open({ speaker: "A phone box", lines: PHONE_BOX_WORDS[phoneBoxesTried % PHONE_BOX_WORDS.length] });
+      phoneBoxesTried += 1;
       return;
     }
     if (id === "lamps") {
@@ -1558,7 +1579,7 @@ const start = () => {
     if (event.type === "hurt") sayQuip("towpathHit");
   };
 
-  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent) => {
+  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent | ZooEvent) => {
     switch (event.type) {
       case "hurt":
         if (run) {
@@ -1617,6 +1638,10 @@ const start = () => {
         break;
       case "allEggs":
         talk.open(ALL_EGGS);
+        break;
+      case "licked":
+      case "copied":
+        sayQuip(event.type);
         break;
       case "peaEgg":
       case "sold":
@@ -1830,6 +1855,10 @@ const start = () => {
         stepCrowd(hampsteadRoad, game, STEP_SECONDS);
         stepAcross(hampsteadBend, game, STEP_SECONDS);
       }
+      if (isByThePark(game.player)) {
+        stepCrowd(parkCrowd, game, STEP_SECONDS);
+        if (!talk.isOpen()) stepZoo(zoo, game, STEP_SECONDS).forEach(handle);
+      }
       if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
@@ -1913,13 +1942,14 @@ const start = () => {
       thinOut(portobello, pace.size * 0.6, game.player);
       thinOut(hampsteadRoad, pace.size, game.player);
       thinOut(hampsteadBend, pace.size, game.player);
+      thinOut(parkCrowd, pace.size, game.player);
       thinOut(yorkWay, pace.size / 2, game.player);
       thinOut(eustonRoad, pace.size / 2, game.player);
       thinOut(upperStreet, pace.size / 2, game.player);
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller, zoo }, dt);
     }
     updateBubble();
     updateSound();

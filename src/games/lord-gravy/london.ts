@@ -156,6 +156,11 @@ export const HAMPSTEAD_ROAD: Patch[] = [
   { minX: 68, maxX: 82, minZ: 143, maxZ: 210 },
 ];
 
+/** Down from Camden's corner of it to the far side. */
+export const REGENTS_PARK: Patch = { minX: -76, maxX: -38, minZ: 34, maxZ: 120 };
+/** The bit of Westminster that has been built. The rest of it is a long way south. */
+export const BAKER_STREET: Patch = { minX: -76, maxX: -38, minZ: 118, maxZ: 158 };
+
 /** Along Oxford Street, down past Marble Arch, then west again beside Hyde Park. It bends more than the real one. */
 export const BAYSWATER_ROAD: Patch[] = [
   { minX: -78, maxX: 46, minZ: 205, maxZ: 218 },
@@ -193,6 +198,8 @@ export const CANAL_BRIDGES: (Patch & { isRoad: boolean })[] = [
 export const OPEN_GROUND: Patch[] = [
   BOUNDS,
   ...HAMPSTEAD_ROAD,
+  REGENTS_PARK,
+  BAKER_STREET,
   ...BAYSWATER_ROAD,
   ...TOWPATH,
   KINGS_CROSS,
