@@ -1658,9 +1658,6 @@ const start = () => {
       case "potatoCaught":
       case "potatoStolen":
       case "catSwipe":
-      case "behindYou":
-        sayQuip(isJanuary ? "resolution" : "behindYou");
-        break;
       case "shoved":
       case "watchPaused":
       case "yorkieClonk":

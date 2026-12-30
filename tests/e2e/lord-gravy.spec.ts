@@ -641,6 +641,13 @@ test("a pub can be tested from its own link, without touching the save", async (
   expect(money).toBe(30);
 });
 
+test("he says the right thing when he picks up a tin", async ({ page }) => {
+  await startWith({ x: 4.5, z: -10, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#quip")).toHaveText("Granules! Go and thicken something.", { timeout: 30_000 });
+  await expect(page.locator("#granules")).toHaveText("3");
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");
