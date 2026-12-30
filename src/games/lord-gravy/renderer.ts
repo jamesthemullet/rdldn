@@ -26,9 +26,12 @@ import { makeLoudNight } from "./loud-night-models";
 import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
+import { makePark, makePhoneBoxes } from "./park-models";
+import { PARK_LOOKS } from "./park-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { DANCER_LOOKS, isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
 import { makePerson, type PersonModel } from "./person-model";
+import { PHONE_BOX_DOORS } from "./phone-boxes";
 import { FLOCKS } from "./pigeons";
 import { makePubInterior, makeStack } from "./pub-interior";
 import { isBoardedUp, PUBS } from "./pubs";
@@ -37,6 +40,7 @@ import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { makeTrain } from "./railway-models";
 import { TEENAGERS } from "./rally";
 import { makeRally } from "./rally-models";
+import { PARK_DISTRICTS } from "./regents-park";
 import { BAR, ROOM } from "./room";
 import { distanceFor, sharpness } from "./screen-size";
 import type { Season } from "./seasons";
@@ -51,6 +55,7 @@ import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, type Visit } from "./visit";
 import { makeStreetLife, type StreetLife } from "./yorkie-models";
+import type { Zoo } from "./zoo";
 
 /** From down on the pavement, where the BT Tower looks as big as it is. */
 const LOOKING_UP = { from: new THREE.Vector3(72.5, 1.6, 201), at: new THREE.Vector3(BT_TOWER.x + 2, BT_TOWER.height * 0.5, BT_TOWER.z) };
@@ -62,7 +67,7 @@ const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 /** Who haunts each closed pub, where it isn't a potato. */
 const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon" };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -90,7 +95,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -311,7 +316,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const districts = new Map<string, DistrictModel>();
   /** Builds whatever he is getting close to. Once it's there, it stays. */
   const buildNearby = ({ x, z }: Point) => {
-    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS]) {
+    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS]) {
       if (districts.has(district.id)) continue;
       const { minX, maxX, minZ, maxZ } = district.ground;
       const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
@@ -364,6 +369,20 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       street.add(canal.root);
     }
     canal?.draw(time, calm, isInView);
+  };
+
+  const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
+  markers.push(...phoneBoxArrows);
+  street.add(makePhoneBoxes(), ...phoneBoxArrows);
+
+  /** Not built until he's in the west of Camden, on his way there. */
+  let park: ReturnType<typeof makePark> | null = null;
+  const drawPark = (zoo: Zoo, player: Point) => {
+    if (!park && player.x < 20 && player.z > -30 && player.z < 230) {
+      park = makePark();
+      street.add(park.root);
+    }
+    park?.draw(zoo, player, time, calm, isInView);
   };
 
   /** From 0 to 1, as he tips his head back. */
@@ -528,7 +547,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller, zoo }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -585,6 +604,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawCanal(game.player);
       drawRally();
       drawHampstead(walk, game.player);
+      drawPark(zoo, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {

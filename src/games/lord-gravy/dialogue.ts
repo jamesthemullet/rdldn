@@ -1773,6 +1773,82 @@ export const SIGNS: Record<string, Conversation> = {
       "“That’s just the wall, sir. The gift shop’s round there.” It’s £45 for a scarf. He’s dribbling a bit.",
     ],
   },
+  "to-baker-street": {
+    speaker: "Which way to Baker Street",
+    lines: [
+      "Baker Street: straight on through the park. If you’re being licked, you’ve gone too close to the giraffe.",
+      "“No cycling. No barbecues. No capes.” That last one’s in fresh paint.",
+    ],
+  },
+  zoo: {
+    speaker: "London Zoo",
+    lines: [
+      "It costs more than a roast dinner to get in. Lord Gravy looks over the fence, like everybody else in the park.",
+      "“PLEASE DON’T FEED THE ANIMALS.” Somebody’s added: “OR THE ONE IN THE CAPE.”",
+    ],
+  },
+  giraffe: {
+    speaker: "A giraffe",
+    lines: [
+      "Six feet of neck. Imagine gravy going down that. He has to hold on to the fence for a minute.",
+      "It’s got a tongue like a wet sock, and it’s looking at his crown.",
+    ],
+  },
+  penguins: {
+    speaker: "Some penguins",
+    lines: [
+      "Nine of them, in dinner jackets, waiting for him to say something. It’s his cousin’s wedding all over again.",
+      "They think he’s got fish. He shows them a gravy granule. One of them’s sick.",
+    ],
+  },
+  lion: {
+    speaker: "A lion",
+    lines: [
+      "He sleeps for twenty hours a day, and people bring him beef. Lord Gravy asks if they’re hiring.",
+      "One eye opens. It looks at the ladle. It’s seen bigger. It shuts again.",
+    ],
+  },
+  gorilla: {
+    speaker: "A gorilla",
+    lines: [
+      "The gorilla looks at Lord Gravy. Lord Gravy looks at the gorilla. One of them’s eaten something off his own chest today, and it wasn’t the gorilla.",
+      "He copies people, apparently. Lord Gravy gets a firmer grip on his ladle.",
+    ],
+  },
+  "boating-lake": {
+    speaker: "The boating lake",
+    lines: [
+      "A couple have been going round in a pedalo since their first date. They’ve got a mortgage now. They still can’t find the bank.",
+      "“NO GRAVY WITHIN 50 METRES OF THE LAKE.” He’s about forty-nine metres too close. He’s never felt so alive.",
+    ],
+  },
+  "boot-camp": {
+    speaker: "A boot camp",
+    lines: [
+      "“DROP AND GIVE ME TWENTY!” “Twenty what?” “TWENTY!” He gives her twenty granules. It’s all he’s got.",
+      "He does one star jump. Something falls out of his tights. It’s a parsnip. Nobody says anything.",
+    ],
+  },
+  waxworks: {
+    speaker: "Madame Two Spuds",
+    lines: [
+      "Famous people, made out of potato. The King Edward’s very lifelike. Tom Cruise is a new potato on a box.",
+      "There’s one of Lord Gravy, by the bins. It’s gone green and it’s starting to sprout. He asks who told them.",
+    ],
+  },
+  "london-business-school-sign": {
+    speaker: "London Business School",
+    lines: [
+      "It’s got pillars, a flag, and a canteen. He can smell the canteen. It isn’t helping.",
+      "“You cannot get access to the canteen unless you are a student or teacher.” He’s wearing a crown and a cape. He’d need a disguise. And a pen.",
+    ],
+  },
+  "baker-street": {
+    speaker: "Baker Street station",
+    lines: [
+      "Five lines, ten platforms, and a busker who only knows one song. It’s the one with the saxophone. He hasn’t got a saxophone. He’s doing it with his mouth.",
+    ],
+  },
   "to-soho": {
     speaker: "Which way to Soho",
     lines: [
@@ -2552,6 +2628,21 @@ export const LOCAL_MUTTERINGS = {
     "“It’s a lovely park. Shame about the seventeen boot camps.”",
     "“A goose has got my sandwich. I’m not going back for it.”",
     "“You can’t have a barbecue here. I asked. Then I cried.”",
+  ],
+  zoo: [
+    "“That penguin’s got a better coat than you, Keith.”",
+    "“Mummy, why’s the King outside the cage?”",
+    "“We didn’t go in. We’ve got a fence and a sandwich.”",
+    "“I’ve adopted a dung beetle. He never writes.”",
+    "“The gorilla looked at me like my ex did.”",
+    "“It’s all fun and games till a llama spits in your Fanta.”",
+  ],
+  "baker-street": [
+    "“There’s no 221B. There’s a gift shop and a man called Gary.”",
+    "“I’ve deduced that it’s raining, Mark. I’m WET.”",
+    "“Forty minutes’ queue for a waxwork of a weatherman.”",
+    "“They do a Master’s in spreadsheets. It’s eighty grand.”",
+    "“Are you getting the sax solo stuck in your head? Every time.”",
   ],
   soho: [
     "“That place is opening soon. It’s been opening soon since Easter.”",
@@ -3372,7 +3463,35 @@ export const tubeJourney = ({ to, lines, change }: Trip, trips: number): Convers
   ],
 });
 
+/** He's a lettings agent. The detective's got a different spelling and a better lawyer. */
+export const detectiveWords = (lastRoast: string | null): Conversation => ({
+  speaker: "Sherlock Homes",
+  lines: lastRoast
+    ? [
+        `“You’ve been to ${lastRoast}.” Lord Gravy gasps. “How did you KNOW?” “It’s down your tights.”`,
+        "“You live alone, you’ve never owned an iron, and that’s a parsnip.” “AMAZING!” “I’ve also got a studio flat. The bath’s in the oven. Two grand a month.”",
+      ]
+    : [
+        "“You haven’t had a roast yet.” Lord Gravy gasps. “How did you KNOW?” “You’re licking my window.”",
+        "“It’s elementary. So’s this flat: no roof, no floor, great transport links. Two grand a month.”",
+      ],
+});
+
+/** A different one each time, whichever box he goes in. */
+export const PHONE_BOX_WORDS: string[][] = [
+  ["It smells of chips, wee and 1996.", "He picks up the phone. No dialling tone. Just a man, breathing. It’s him. He’s got it the wrong way round."],
+  ["There’s a card stuck to the glass. “BUSTY YORKSHIRES. Hot, golden and rising. Ring Brenda.”", "He rings Brenda. She does a lovely batter. It’s 200 degrees, and don’t open the door."],
+  ["“STRICT DINNER LADY. You WILL finish your sprouts.”", "Somebody’s torn all the numbers off. There were forty of them."],
+  ["He rings his mother, and reverses the charges.", "“Have you got a job yet?” He does the beeps with his mouth, and hangs up."],
+  ["Two tourists are in here, taking a photo of the phone.", "He asks if they’re going to use it. “Use it for WHAT?” they say."],
+  ["It’s a tiny library now. It’s got one book: Fifty Shades of Gravy.", "Page 50’s stuck to page 51. It IS gravy. He’s checked."],
+  ["There’s a pair of blue tights and a phone number on the floor. Somebody got changed in here in a hurry.", "They’re his size. He leaves them. He takes them. He leaves them."],
+  ["The phone’s ringing! He answers it. “Is that the pizza place?” “No.” “Can I have a large pepperoni?”", "“It’s a PHONE BOX.” “Fine. Medium.”"],
+];
+
 export const QUIPS = {
+  licked: ["LICKED! Right across the crown!", "SLURP. It’s had the gravy off his ear.", "He’s been kissed by worse. Not by much.", "It tastes the crown. It pulls a face."],
+  copied: ["The gorilla’s copying him. He’s better at it.", "The gorilla does it back. With more wrist.", "Ten out of ten, from a gorilla.", "The gorilla’s shaking his head."],
   potatoLoose: ["A ROAST POTATO! It’s getting AWAY!", "Loose roastie! AFTER IT!", "“Come BACK! I LOVE you!”", "There’s a potato making a break for Soho!"],
   potatoCaught: ["GOT it! Crispy. Slightly bitten. Bit of road on it.", "Caught it! In his MOUTH!", "Got it. Five-second rule. It’s been eleven.", "He’s eaten it. He didn’t even slow down."],
   potatoStolen: ["A pigeon’s had it! In front of EVERYONE!", "Gone. Taken by a pigeon. He’s on his knees.", "“That was MINE, you feathered GIT!”", "The pigeon’s got the potato. It’s showing the others."],

@@ -82,6 +82,9 @@ describe("overhearing people", () => {
     ["high-street", 3, 23],
     ["primrose-hill", -64, -20],
     ["regents-park", -58, 12],
+    ["regents-park", -58, 96],
+    ["zoo", -58, 56],
+    ["baker-street", -46, 140],
     ["heath", -30, -56],
     ["soho", 96, 250],
   ])("hears local talk in %s", (id, x, z) => {

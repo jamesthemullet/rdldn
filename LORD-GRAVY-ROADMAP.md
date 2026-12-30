@@ -19,8 +19,9 @@ the [game plan](./docs/ideas/lord-gravy-game-plan.md), and its words are defined
 2. Do that one box and nothing else. If it is too big for one pull request, split it here first.
 3. Never merge. Open a pull request, with a screenshot if anything looks different.
 4. Lines in “curly quotes” about a real pub must be real quotes from its review. Never invent anything about its staff, hygiene or crimes.
-5. Keep all words in `dialogue.ts`, or files like it, so James can read them.
-6. Before opening the pull request, run the unit tests, the game's browser tests, the type check, lint and knip.
+5. Every new area needs red phone boxes: add them to `PHONE_BOXES` in `phone-boxes.ts`. A test fails if an area hasn't got one.
+6. Keep all words in `dialogue.ts`, or files like it, so James can read them.
+7. Before opening the pull request, run the unit tests, the game's browser tests, the type check, lint and knip.
 
 ## Every pub is made by hand
 
@@ -274,6 +275,12 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - The George, The Strand (9.02), Kerridge’s Bar & Grill (8.88), The Connaught Grill (8.22, £78), The Footman (8.15, then 4.99), The Grill At The Dorchester (7.80, £80), Tattershall Castle (5.07) and London Business School (2.30, £5.85).
 - Jobs that pay enough for an £80 roast, as a ridiculous life achievement.
 - The third golden potato, hidden at random somewhere in chunks 3 to 6, and won with a heist or a chase.
+
+#### Moved up: London Business School
+James's second ever roast, so it comes early, after Lord Gravy's first. It was a mystery shop. The rest of Westminster waits its turn.
+
+- [x] The walk through Regent's Park from Camden, past London Zoo, the boating lake and a boot camp, to the first block of Baker Street. Phone boxes all over the map. See `regents-park.ts`, `zoo.ts` and `phone-boxes.ts`.
+- [ ] The mission: after his first roast, a phone box in Camden rings. Dressed as a student, he asks about joining the gym, buys what's on the list from the shop, has the roast in the canteen (2.30, £5.85) and fills in a report from memory. The more he noticed, the more he's paid. Nobody rumbles him, because nobody rumbled James. He can take the train there once he's had the roast.
 
 ### Events the first release can reach
 Christmas 2016 and the snap election (June 2017). The date only depends on how many roasts he has eaten, so about 45 of them reach the end of 2017, wherever he has been.
