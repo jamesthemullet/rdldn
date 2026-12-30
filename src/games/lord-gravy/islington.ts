@@ -4,6 +4,7 @@ import type { Block, Building, Interactable } from "./camden";
 import { AREAS, ISLINGTON, KINGS_CROSS } from "./london";
 import { HAIR, type Person, passerBy, SKIN } from "./people";
 import { build, type District, type OpenPub } from "./soho";
+import { FOREMAN } from "./tar";
 
 const area = AREAS.find(({ id }) => id === "kings-cross");
 if (!area) throw new Error("Islington is missing from london.ts");
@@ -92,7 +93,7 @@ export const islington: District = {
     { id: "to-hackney", x: 381, z: 37, label: "Which way to Hackney", verb: "Read" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [MANNEQUIN, CORNCOBYN],
+  people: [MANNEQUIN, CORNCOBYN, FOREMAN],
   locals: [
     { ...MANNEQUIN, look: MANNEQUIN_LOOK },
     { ...CORNCOBYN, look: CORNCOBYN_LOOK },

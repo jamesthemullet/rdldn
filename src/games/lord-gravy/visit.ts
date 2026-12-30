@@ -50,7 +50,7 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   "bar-and-block": { label: "A pot of peas", verb: "Arrest" },
   "bar-and-block-2025": { label: "A wet knife", verb: "Dry" },
   "old-queens-head": { label: "One pea", verb: "Confront" },
-  "islington-town-house": { label: "A card machine", verb: "Tap" },
+  "islington-town-house": { label: "A bottle of ketchup", verb: "Worship" },
   baring: { label: "A moving box", verb: "Unpack" },
   "tamil-crown": { label: "A ballot box", verb: "Vote" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },

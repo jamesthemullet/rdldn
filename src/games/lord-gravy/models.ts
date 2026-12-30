@@ -527,6 +527,8 @@ export type LordGravyModel = {
   /** A present from Anita Basting. */
   beanie: THREE.Object3D;
   boa: THREE.Object3D;
+  /** Gravy, from The Islington Town House. */
+  stain: THREE.Object3D;
 };
 
 const makeTattoo = (draw: (context: CanvasRenderingContext2D) => void, at: Vec) => {
@@ -649,9 +651,17 @@ export const makeLordGravy = (): LordGravyModel => {
   // Over the crown, which has gone straight through it.
   const beanie = merge(makeBeanie([0, 2.32, 0]));
   beanie.visible = false;
-  body.add(sunburn, boa, beanie);
+  const spills: { at: Vec; size: Vec }[] = [
+    { at: [0.04, 1.24, 0.41], size: [0.24, 0.19, 0.07] },
+    { at: [0.17, 1.02, 0.47], size: [0.09, 0.2, 0.06] },
+    { at: [-0.12, 1.06, 0.47], size: [0.07, 0.13, 0.05] },
+    { at: [-0.2, 0.72, 0.49], size: [0.1, 0.08, 0.05] },
+  ];
+  const stain = copies(ball, "#0c0908", spills);
+  stain.visible = false;
+  body.add(sunburn, boa, beanie, stain);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos, sunburn, boa, beanie };
+  return { root, body, arm, legs, tattoos, sunburn, boa, beanie, stain };
 };
 
 const peaSkin = paint("#78c544");

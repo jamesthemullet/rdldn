@@ -43,6 +43,10 @@ test("Lord Gravy can start the game, walk about and keep his progress", async ({
   expect(errors).toEqual([]);
 });
 
+/** He walks in slow motion on a computer that can't draw him fast enough. */
+const SLOW_WALK = { timeout: 20_000 };
+test.describe.configure({ timeout: 60_000 });
+
 const startWith = (save: object) => (page: Page) =>
   page.addInitScript((value) => {
     localStorage.setItem("lord-gravy-save-v1", value);
@@ -53,7 +57,9 @@ const goToBar = async (page: Page) => {
   await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(page.locator("#ladle")).toBeHidden();
   await page.keyboard.down("ArrowUp");
-  await expect(page.locator("#prompt")).toHaveText("The bar");
+  await expect(page.locator("#prompt")).toHaveText("The bar", SLOW_WALK);
+  // Right up to it. It's in reach before he's past the front table, and then he'd walk left into that and stay there.
+  await page.waitForTimeout(500);
   await page.keyboard.up("ArrowUp");
   await page.getByRole("button", { name: "Order" }).click();
 };
@@ -68,9 +74,9 @@ test("he can buy a roast and win money for guessing its score", async ({ page })
   await expect(page.locator("#money")).toHaveText("£7");
   // Across to the left-hand aisle, then down to the table by the door.
   await page.keyboard.down("ArrowLeft");
-  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall", SLOW_WALK);
   await page.keyboard.down("ArrowDown");
-  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await expect(page.locator("#prompt")).toHaveText("Your roast", SLOW_WALK);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Eat" }).click();
@@ -156,9 +162,9 @@ test("eating at the right pub wins the golden potato, and the game remembers", a
   await page.getByRole("button", { name: "Buy it (£16)" }).click();
   await page.getByRole("button", { name: "Right then" }).click();
   await page.keyboard.down("ArrowLeft");
-  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall", SLOW_WALK);
   await page.keyboard.down("ArrowDown");
-  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await expect(page.locator("#prompt")).toHaveText("Your roast", SLOW_WALK);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Eat" }).click();
@@ -339,7 +345,7 @@ test("York & Albany is haunted once he has eaten there, and the squatters buy gr
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Climb in" }).click();
   await page.keyboard.down("ArrowUp");
-  await expect(page.locator("#prompt")).toHaveText("The bar");
+  await expect(page.locator("#prompt")).toHaveText("The bar", SLOW_WALK);
   await page.keyboard.up("ArrowUp");
   await page.getByRole("button", { name: "Deal", exact: true }).click();
   await page.getByRole("button", { name: "Next" }).click();
@@ -500,9 +506,9 @@ test("he has to rule on whether The Tamil Crown's is a roast dinner, and it goes
   await page.getByRole("button", { name: "Buy it (£32)" }).click();
   await page.getByRole("button", { name: "Right then" }).click();
   await page.keyboard.down("ArrowLeft");
-  await expect(page.locator("#prompt")).toHaveText("Something on the wall");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall", SLOW_WALK);
   await page.keyboard.down("ArrowDown");
-  await expect(page.locator("#prompt")).toHaveText("Your roast");
+  await expect(page.locator("#prompt")).toHaveText("Your roast", SLOW_WALK);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Eat" }).click();
@@ -535,6 +541,78 @@ test("there's a rally outside Jeremy Corncobyn's house for the 2017 election", a
   await page.getByRole("button", { name: "Talk", exact: true }).click();
   await expect(page.locator("#talk-line")).toContainText("eleven teenagers");
   expect(errors).toEqual([]);
+});
+
+/** Eats at The Islington Town House, scores it, and gets asked how it was. */
+const eatTheRoad = async (page: Page) => {
+  await startWith({ x: 256, z: 66.6, money: 20 })(page);
+  await page.goto("/games/lord-gravy");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await page.keyboard.down("ArrowLeft");
+  await expect(page.locator("#prompt")).toHaveText("Something on the wall", SLOW_WALK);
+  await page.keyboard.down("ArrowDown");
+  await expect(page.locator("#prompt")).toHaveText("Your roast", SLOW_WALK);
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Eat" }).click();
+  for (let line = 0; line < 4; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  // Miles off, so that he doesn't win anything for it.
+  await page.getByLabel("Score out of 10").fill("9");
+  await page.getByRole("button", { name: "That’s my score" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.getByRole("heading", { name: "How was it?" })).toBeVisible();
+};
+
+test("he says that the worst roast in London was fine, so he gets nothing back", async ({ page }) => {
+  await eatTheRoad(page);
+  await page.getByRole("button", { name: "“Fine, thanks.”" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  await expect(page.locator("#talk")).toBeHidden();
+  await expect(page.locator("#money")).toHaveText("£5.50");
+});
+
+test("he holds out for half his money back", async ({ page }) => {
+  await eatTheRoad(page);
+  await page.getByRole("button", { name: "“It tasted like a ROAD.”" }).click();
+  for (let line = 0; line < 2; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("button", { name: "Take 25% (£3.63)" })).toBeVisible();
+  await page.getByRole("button", { name: "Not good enough" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Take 50% (£7.25)" }).click();
+  await expect(page.locator("#money")).toHaveText("£12.75");
+});
+
+test("he demands all of his money back, and gets thrown out with none of it", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await eatTheRoad(page);
+  await page.getByRole("button", { name: "“It tasted like a ROAD.”" }).click();
+  for (let line = 0; line < 2; line += 1) await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Not good enough" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "I want ALL of it" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Right then" }).click();
+  // The ladle only comes out in the street.
+  await expect(page.locator("#ladle")).toBeVisible();
+  await expect(page.locator("#money")).toHaveText("£5.50");
+  expect(errors).toEqual([]);
+});
+
+test("a pub can be tested from its own link, without touching the save", async ({ page }) => {
+  await startWith({ x: 12, z: -8, money: 30, eatenAt: ["islington-town-house"] })(page);
+  await page.goto("/games/lord-gravy?pub=islington-town-house");
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£85.50");
+  const money = await page.evaluate(() => {
+    window.dispatchEvent(new Event("pagehide"));
+    return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").money as number;
+  });
+  expect(money).toBe(30);
 });
 
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
@@ -665,7 +743,8 @@ test("he can walk down Hampstead Road into Soho", async ({ page }) => {
       page.evaluate(() => {
         window.dispatchEvent(new Event("pagehide"));
         return JSON.parse(localStorage.getItem("lord-gravy-save-v1") ?? "{}").z as number;
-      })
+      }),
+      SLOW_WALK
     )
     .toBeGreaterThan(216);
   await page.keyboard.up("ArrowDown");

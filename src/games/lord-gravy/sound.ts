@@ -59,7 +59,7 @@ const KERCHING: Effect = {
   ],
 };
 /** What goes with each of QUIPS, with a swing of the ladle, and before an announcement. Most of them say enough on their own. */
-export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" | "castanets", Effect>> = {
+export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" | "castanets" | "ketchupSong", Effect>> = {
   swing: { hisses: [{ filter: "bandpass", at: 1400, seconds: 0.14, loud: 0.12 }] },
   yorkieClonk: { tones: [{ from: 410, to: 380, seconds: 0.25, loud: 0.25, wave: "triangle" }, { from: 1130, seconds: 0.12, loud: 0.08, wave: "square" }] },
   yorkieCharge: { hisses: [{ filter: "lowpass", at: 260, seconds: 0.9, loud: 0.6 }] },
@@ -79,6 +79,12 @@ export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" 
   gravied: SPLAT,
   elonHit: SPLAT,
   told: KERCHING,
+  tarred: SPLAT,
+  // Not that one. Nobody could prove it was that one.
+  ketchupSong: {
+    tones: [0, 5, 3, 7, 7, 10, 3, 0].map((semitones, i) => ({ from: pitch(392, semitones), seconds: 0.13, loud: 0.14, wave: "square" as const, after: i * 0.12 })),
+    hisses: [0, 3, 6].map((beat) => ({ filter: "bandpass" as const, at: 1500, seconds: 0.08, loud: 0.3, after: beat * 0.12 })),
+  },
   castanets: { hisses: [0, 0.12, 0.18, 0.24, 0.42, 0.54, 0.6, 0.66].map((after) => ({ filter: "bandpass", at: 2400, seconds: 0.05, loud: 0.5, after })) },
   // Bing bong.
   announced: { tones: [{ from: 660, seconds: 0.5, loud: 0.2 }, { from: 520, seconds: 0.6, loud: 0.2, after: 0.35 }] },

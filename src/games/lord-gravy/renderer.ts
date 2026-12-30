@@ -44,6 +44,8 @@ import { type Game, SWING_SECONDS } from "./sim";
 import { DISTRICTS, SOHO_DOORS } from "./soho";
 import { SOHO_LOOKS } from "./soho-people";
 import { makeEaster, makeMothersDay } from "./spring-models";
+import { type Boots, isStained, type Roller, roadState, TAR_ROAD } from "./tar";
+import { makeFootprints, makeTarRoad } from "./tar-models";
 import { createTowpathCyclists, JANUARY_CYCLISTS, type TowpathCyclist } from "./towpath-cyclists";
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
@@ -88,9 +90,9 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
-  drawVisit: (visit: Visit, dt: number) => void;
+  drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
   splat: (at: Point, color: string) => void;
   /** Where a spot just above somebody's head is on the screen, in pixels. */
@@ -338,6 +340,22 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     if (isAbout) rally.draw(time, calm);
   };
 
+  /** Not built until he goes to look at it. */
+  let tarRoad: ReturnType<typeof makeTarRoad> | null = null;
+  const footprints = makeFootprints();
+  street.add(footprints.mesh);
+  const drawTar = (game: Game, { prints }: Boots, roller: Roller) => {
+    footprints.draw(prints);
+    const isAbout = isInView({ x: TAR_ROAD.minX, z: TAR_ROAD.minZ }) || isInView({ x: TAR_ROAD.maxX, z: TAR_ROAD.maxZ });
+    if (isAbout && !tarRoad) {
+      tarRoad = makeTarRoad();
+      street.add(tarRoad.root);
+    }
+    if (!tarRoad) return;
+    tarRoad.root.visible = isAbout;
+    if (isAbout) tarRoad.draw(roadState(game), roller, time, calm);
+  };
+
   /** Not built until he is on his way there. */
   let canal: ReturnType<typeof makeCanal> | null = null;
   const drawCanal = ({ x, z }: Point) => {
@@ -510,7 +528,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -545,6 +563,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
       lord.beanie.visible = game.beanie === "on";
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
+      lord.stain.visible = isStained(game);
+      drawTar(game, boots, roller);
       drawBaddies(game);
       people.draw(quest, time, calm);
       drawCrowd(crowd, game.player, isLoud);
@@ -597,9 +617,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lookedUp = calm ? Number(walk.isLookingUp) : THREE.MathUtils.damp(lookedUp, Number(walk.isLookingUp), 3, dt);
       follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
     },
-    drawVisit: (visit, dt) => {
+    drawVisit: (visit, game, dt) => {
       time += dt;
       showStreet(false);
+      lord.stain.visible = isStained(game);
       stack.root.visible = false;
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;
