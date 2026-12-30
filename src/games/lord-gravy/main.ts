@@ -1618,6 +1618,9 @@ const start = () => {
       case "allEggs":
         talk.open(ALL_EGGS);
         break;
+      case "behindYou":
+        sayQuip(isJanuary ? "resolution" : "behindYou");
+        break;
       case "peaEgg":
       case "sold":
       case "noGranules":
@@ -1633,9 +1636,6 @@ const start = () => {
       case "potatoCaught":
       case "potatoStolen":
       case "catSwipe":
-      case "behindYou":
-        sayQuip(isJanuary ? "resolution" : "behindYou");
-        break;
       case "shoved":
       case "watchPaused":
       case "yorkieClonk":
