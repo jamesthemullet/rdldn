@@ -5,6 +5,7 @@ import { islington, TUNNEL_EXIT } from "./islington";
 import { ISLINGTON_STANDING, KINGS_CROSS_STANDING } from "./kings-cross-people";
 import { AREAS, CANAL_BRIDGES, CANAL_WATER, EAST_ROADS, KINGS_CROSS, TOWPATH } from "./london";
 import { build, type District, type OpenPub, TUBE } from "./soho";
+import { FOREMAN, TAR_SOLIDS } from "./tar";
 import { STATIONS, wayIn } from "./trains";
 
 const area = AREAS.find(({ id }) => id === "kings-cross");
@@ -146,7 +147,8 @@ export const EAST_SOLIDS: Block[] = [
   TUNNEL_MOUTH,
   TUNNEL_EXIT,
   ...EAST_DISTRICTS.flatMap(({ stalls = [] }) => stalls),
-  ...[...EAST_DISTRICTS.flatMap(({ trees, locals = [] }) => [...trees, ...locals]), ...KINGS_CROSS_STANDING, ...ISLINGTON_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+  ...[...EAST_DISTRICTS.flatMap(({ trees, locals = [] }) => [...trees, ...locals]), ...KINGS_CROSS_STANDING, ...ISLINGTON_STANDING, FOREMAN].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+  ...TAR_SOLIDS,
 ];
 export const EAST_INTERACTABLES: Interactable[] = EAST_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
 export const EAST_DOORS: Interactable[] = EAST_DISTRICTS.flatMap(({ doors = [] }) => doors);

@@ -254,12 +254,10 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 #### Pubs
 - [x] The four that are in King's Cross: Rotunda, The Harrison, Drake & Morgan and Bar & Block, which he can go back to from 2025, as James did. After that it's haunted by its own air conditioning.
 - [x] The four that are in Islington: The Baring, The Tamil Crown, The Old Queen’s Head and The Islington Town House. The Baring is good enough to hide the second golden potato, and won't let him in until he has a Roast Reputation of 90, which makes him Lord of All Gravies. The internet makes him rule on whether The Tamil Crown's is a roast dinner. Everybody in the pub loves it.
-- [ ] **The Black Gravy.** The Islington Town House scored 1.60, so eating there should set off something dark and evil. The idea, all of it made up and none of it the pub's fault:
-  - [ ] He leaves a bit on the plate. The lights go out, and the gravy gets up.
-  - [ ] It follows him home. Islington goes dark, the street lamps go out one at a time, and black puddles creep after him. The sourdough couples whisper Las Ketchup backwards.
-  - [ ] The ladle goes straight through it. Only the best gravy in London can thin it down, so he has to fetch some from pubs he's already eaten at, in different areas. That makes it the first cross-city mission.
-  - [ ] The showdown is back outside the pub at midnight, with the ladle against a ten-foot gravy monster. Its real weakness is ketchup.
-  - [ ] 🛑 James says whether this is evil enough before it's built.
+- [x] **The black gravy.** The Islington Town House scored 1.60, because the gravy tasted of road resurfacing tar. (A boss fight with it was built and binned: James didn't like it. The jokes belong at the table.) See `tar.ts`.
+  - [x] After he has scored it, somebody asks how it was. If he says it was fine, that's that. If he tells the truth, he's offered 25% off, then 50%, and if he still wants more he's thrown out with nothing. (Pulling the pork out of the gravy was built as a game and binned.)
+  - [x] Outside, Barry Cade's gang have run out of tar for the road, until Lord Gravy eats there. After that it's finished, wet and sticks to his boots, and Gary can't get off the steamroller.
+  - [x] It's down his front, and people mention it, until he has a roast that scored 8 or more.
 - [ ] 🛑 James reads all the new words, and plays it.
 
 ### Chunk 4: Shoreditch and the City (37 pubs)

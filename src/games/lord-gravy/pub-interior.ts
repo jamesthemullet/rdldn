@@ -473,12 +473,14 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
   // It knows what it's done.
   "old-queens-head": () =>
     makeProp(part(new THREE.CylinderGeometry(0.6, 0.5, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]), part(ball, paint("#5fae3a"), [0, 0.16, 0], [0.11, 0.11, 0.11])),
+  // The only thing in the building that can help him.
   "islington-town-house": () =>
     makeProp(
-      part(box, paint("#26262c"), [0, 0.1, 0], [0.5, 0.18, 0.9]),
-      part(box, paint("#9fd8a0"), [0, 0.2, -0.22], [0.38, 0.02, 0.26]),
-      ...[0, 1, 2].flatMap((row) => [-0.12, 0, 0.12].map((x) => part(box, paint("#dfe3ea"), [x, 0.2, 0.06 + row * 0.12], [0.08, 0.03, 0.08]))),
-      part(box, paint("#ffffff"), [0, 0.3, -0.5], [0.34, 0.3, 0.02])
+      part(new THREE.CylinderGeometry(0.85, 0.85, 0.02, 24), new THREE.MeshBasicMaterial({ color: "#ffd860", transparent: true, opacity: 0.45, depthWrite: false }), [0, 0.02, 0]),
+      part(new THREE.CylinderGeometry(0.2, 0.24, 0.6, 12), new THREE.MeshLambertMaterial({ color: "#d8201a", emissive: "#7a0f0a" }), [0, 0.32, 0]),
+      part(new THREE.CylinderGeometry(0.08, 0.18, 0.24, 12), new THREE.MeshLambertMaterial({ color: "#d8201a", emissive: "#7a0f0a" }), [0, 0.74, 0]),
+      part(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), paint("#f7f3ea"), [0, 0.92, 0]),
+      part(new THREE.TorusGeometry(0.3, 0.035, 6, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#ffe28a" }), [0, 1.2, 0])
     ),
   // CDs, mostly.
   baring: () =>

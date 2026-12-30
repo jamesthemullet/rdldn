@@ -57,6 +57,7 @@ import {
   CHIPS_GUARDED,
   CORNCOBYN_AGAIN,
   CORNCOBYN_ELECTION,
+  type Conversation,
   caneLady,
   clueFrom,
   comeBackIn,
@@ -66,6 +67,7 @@ import {
   DEBATE_LOST,
   DEBATE_REST,
   DECKS_ON,
+  DEMAND_ALL,
   DEVONSHIRE_FULL,
   DEVONSHIRE_MISSED,
   dancerWords,
@@ -95,16 +97,19 @@ import {
   gravyRunOffer,
   gravyRunStatus,
   gravyRunWay,
+  HALF_OFFER,
   HAUNTED,
   HAUNTINGS,
   HECKLES,
   HENS_AFTER,
   HENS_LOST,
+  HOLD_OUT,
   HOLE_ANSWERED,
   HOLE_OFFER,
   HOLE_QUESTIONS,
   HOLE_REST,
   HOLE_RUMBLED,
+  HOW_WAS_IT,
   HUNT_PLACES,
   hensOffer,
   holeFinished,
@@ -144,6 +149,9 @@ import {
   picnicWaiting,
   punkOffer,
   QUIPS,
+  ROAD_SET,
+  ROAD_UNLAID,
+  ROAD_WET,
   ROAST_ON_ITS_WAY,
   ROAST_VOTE,
   reputationTitle,
@@ -153,10 +161,13 @@ import {
   roastVerdict,
   roastVoted,
   rooferTalk,
+  SAY_FINE,
   SECOND_POTATO_FOUND,
   SIGNS,
   SNACK_WORDS,
   SOFA_OFFER,
+  STAIN_MUTTERINGS,
+  saidFine,
   sameAgain,
   snackOffer,
   sofaSat,
@@ -167,10 +178,16 @@ import {
   strutWay,
   sundaysLater,
   TABLE_READY,
+  TELL_TRUTH,
+  THROWN_OUT,
+  TOLD_TRUTH,
   tableIn,
   tableReminder,
+  takeOffer,
   tattooDone,
   tattooOffer,
+  tookHalf,
+  tookQuarter,
   tubeJourney,
   WATCHING,
   WRONG_PUB,
@@ -243,6 +260,7 @@ import { FIRST_MARCHER, OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 import { createSound } from "./sound";
 import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from "./strut";
 import { createTalk } from "./talk";
+import { createBoots, createRoller, isStained, percentOff, roadState, rollerBlock, stepBoots, stepRoller, TAR_PUB } from "./tar";
 import { getTattoo, TATTOOS } from "./tattoos";
 import { createTowpathCyclists, cyclistsOut, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
@@ -297,6 +315,9 @@ const WORLD: World = {
   interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS],
 };
 
+/** And everything else in Camden. */
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS];
+
 const find = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing #${id}`);
@@ -348,11 +369,14 @@ const start = () => {
       },
     }
   );
-  const save = parseSave(read(SAVE_KEY));
+  // For testing: add ?pub=islington-town-house to the address to start outside it, hungry and rich. Nothing is saved.
+  const testDoor = DOORS.find(({ id }) => id === new URLSearchParams(window.location.search).get("pub"));
+  const testSave = testDoor && JSON.stringify({ x: testDoor.x, z: testDoor.z + 2, money: 100, energy: MAX_ENERGY, peasSquashed: 0 });
+  const save = parseSave(testSave ?? read(SAVE_KEY));
   /** Camden, plus whatever today's date has put in it. */
   let world = WORLD;
   const game = createGame(world, save);
-  const quest = createQuest(parseQuestSave(read(QUEST_KEY)));
+  const quest = createQuest(parseQuestSave(testDoor ? null : read(QUEST_KEY)));
   const crowd = createCrowd();
   const standers = createStanders();
   const sohoCrowd = createCrowd(Math.random, SOHO_TOWN);
@@ -368,6 +392,8 @@ const start = () => {
   const eastStanders = [...createStanders(YORK_WAY), ...createStanders(UPPER_STREET)];
   const eastTraffic = createAllTraffic(WORLD, Math.random, EAST_ROADS);
   const rally: Rally = { quietFor: 0 };
+  const boots = createBoots();
+  const roller = createRoller();
   let isJanuary = false;
   let joggers = createJoggers(joggersOut(isJanuary));
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
@@ -420,6 +446,7 @@ const start = () => {
   const pubNow = (): Pub | undefined => PUBS.find(({ id }) => id === visit?.pubId);
   // The save doesn't remember being indoors, so a roast he has paid for but not eaten is refunded.
   const saveNow = () => {
+    if (testDoor) return;
     const refund = visit?.hasOrdered ? (pubNow()?.roast?.price ?? 0) : 0;
     write(SAVE_KEY, JSON.stringify({ ...toSave(game), money: game.money + refund }));
     write(QUEST_KEY, JSON.stringify(toQuestSave(quest)));
@@ -616,6 +643,32 @@ const start = () => {
     talk.open({ ...ROAST_VOTE, choices: [{ label: "It’s a roast dinner", run: vote(true) }, { label: "It is NOT", run: vote(false) }] });
   };
 
+  /** Only The Islington Town House ever asked. He has already paid, so anything they knock off comes back to him. */
+  const askHowItWas = (room: Visit, price: number, onDone: () => void) => {
+    const refund = (percent: number, words: (back: number) => Conversation) => {
+      const back = percentOff(price, percent);
+      const run = () => {
+        game.money += back;
+        sound.play("sold");
+        talk.open({ ...words(back), onDone });
+      };
+      return { label: takeOffer(percent, back), run };
+    };
+    const getThrownOut = () => talk.open({ ...THROWN_OUT, onDone: () => leavePub(room.pubId) });
+    const holdOut = () => talk.open({ ...HALF_OFFER, choices: [refund(50, tookHalf), { label: DEMAND_ALL, run: getThrownOut }] });
+    const complain = () => {
+      room.partyFor = PARTY_SECONDS;
+      talk.open({ ...TOLD_TRUTH, choices: [refund(25, tookQuarter), { label: HOLD_OUT, run: holdOut }] });
+    };
+    talk.open({
+      ...HOW_WAS_IT,
+      choices: [
+        { label: SAY_FINE, run: () => talk.open({ ...saidFine(price), onDone }) },
+        { label: TELL_TRUTH, run: complain },
+      ],
+    });
+  };
+
   /** Without a table, he is eating on the street. */
   const eat = (pub: Pub, table: Visit | null) => {
     const { id, slug, roast } = roastIn(pub, table);
@@ -655,6 +708,7 @@ const start = () => {
           onDone: () => {
             sayQuip("stamped");
             if (id === "tamil-crown") holdVote(id, finish);
+            else if (id === TAR_PUB && table) askHowItWas(table, roast.price, finish);
             else finish();
           },
         });
@@ -852,7 +906,10 @@ const start = () => {
         flash(BOOK_SIGNED);
       };
       talk.open({ ...extra, action: { label: "Sign it in gravy", run } });
-    } else talk.open(extra);
+    } else {
+      if (id === TAR_PUB) sound.play("ketchupSong");
+      talk.open(extra);
+    }
   };
 
   const lookAtSnack = (snack: Snack) => {
@@ -1228,6 +1285,8 @@ const start = () => {
     talk.open({ ...words, action: { label: "Eat the marrow", run } });
   };
 
+  const talkToBarry = () => talk.open({ unlaid: ROAD_UNLAID, wet: ROAD_WET, set: ROAD_SET }[roadState(game)]);
+
   const interactOutside = (id: string) => {
     // Nobody can hear him.
     if (loud) return;
@@ -1243,7 +1302,7 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry }[id];
     if (lookAt) {
       lookAt();
       return;
@@ -1388,7 +1447,7 @@ const start = () => {
 
   const leavePub = (id: string) => {
     visit = null;
-    const door = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS].find((thing) => thing.id === id);
+    const door = DOORS.find((thing) => thing.id === id);
     if (door) Object.assign(game.player, { x: door.x, z: door.z + 0.6, facing: 0 });
     wakeUp();
     controls.release();
@@ -1721,6 +1780,13 @@ const start = () => {
   const showFps = new URLSearchParams(window.location.search).has("fps");
   fps.hidden = !showFps;
 
+  /** What everybody's talking about: whatever is all down his front, until he has heard it all, and then today's event. */
+  const mutterings = () => {
+    const unheard = isStained(game) ? STAIN_MUTTERINGS.filter((line) => !overheard.said.includes(line)) : [];
+    if (unheard.length > 0) return unheard;
+    return event && (EVENT_MUTTERINGS[event] ?? null);
+  };
+
   const tick = () => {
     if (bookingSite.isOpen()) {
       bookingSite.step(STEP_SECONDS);
@@ -1756,7 +1822,10 @@ const start = () => {
     } else {
       const ines = inesPlace(game);
       const here = ines ? { ...world, solids: [...world.solids, { ...ines, w: 0.8, d: 0.8 }], interactables: [...world.interactables, talkTo({ ...ines, id: INES }, game.inesMet > 2 ? "Inés" : undefined)] } : world;
-      step(game, input, STEP_SECONDS, here).forEach(handle);
+      const isByRoller = game.player.x > ISLINGTON_WAKES && game.player.z < SOHO_WAKES;
+      if (isByRoller && stepRoller(roller, game, STEP_SECONDS)) sayQuip("rollerBlocked");
+      step(game, input, STEP_SECONDS, isByRoller ? { ...here, solids: [...here.solids, rollerBlock(roller)] } : here).forEach(handle);
+      if (stepBoots(boots, game)) sayQuip("tarred");
       if (isOnHampsteadRoad(game.player)) {
         stepCrowd(hampsteadRoad, game, STEP_SECONDS);
         stepAcross(hampsteadBend, game, STEP_SECONDS);
@@ -1814,7 +1883,7 @@ const start = () => {
       if (loud && !talk.isOpen()) stepLoud(loud, game, STEP_SECONDS).forEach(handleLoud);
       if (strut && !talk.isOpen()) handleStrut(stepStrut(strut, game, STEP_SECONDS));
       if (run && !talk.isOpen()) stepRun(run, game, everyone(), STEP_SECONDS).forEach(handleRun);
-      if (!loud) stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, event && (EVENT_MUTTERINGS[event] ?? null));
+      if (!loud) stepOverheard(overheard, everyone(), game.player, STEP_SECONDS, mutterings());
       if (!visit && !talk.isOpen()) stepQuest(quest, game, input, STEP_SECONDS, world).forEach(handle);
       if (!visit && !talk.isOpen() && event === "easter") stepEggs(game, world).forEach(handle);
     }
@@ -1834,7 +1903,7 @@ const start = () => {
     if (!talk.isOpen()) walk.isLookingUp = false;
     if (duty) renderer.drawDuty(duty, dt);
     else if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
-    else if (visit) renderer.drawVisit(visit, dt);
+    else if (visit) renderer.drawVisit(visit, game, dt);
     else {
       watchPace(pace, elapsed);
       thinOut(crowd, pace.size, game.player);
@@ -1850,7 +1919,7 @@ const start = () => {
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller }, dt);
     }
     updateBubble();
     updateSound();

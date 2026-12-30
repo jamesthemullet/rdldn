@@ -993,18 +993,18 @@ export const PUB_WORDS: Record<string, PubWords> = {
     },
     roast: {
       plate: [
-        "“something smells burnt” It’s not the kitchen. It’s the plate. It’s the GRAVY.",
-        "“you know when you try to caramelise sugar, and you do it for too long and it goes black?” There’s a man outside in a hi-vis, asking for it back.",
-        "“it was one of the best cooked bits of pork belly that I’ve ever had.” It’s under there somewhere. He can hear it calling.",
-        "“I left 2 and I don’t leave food.” Two potatoes. He’s told them it isn’t their fault.",
+        "“something smells burnt” Lord Gravy checks his cape. It’s not him, for once. It’s the gravy.",
+        "He tilts the plate. Everything slides off except the gravy.",
+        "“it was one of the best cooked bits of pork belly that I’ve ever had.” It’s been pedestrianised.",
+        "“I left 2 and I don’t leave food.” Two potatoes, in there for good. Archaeologists will say it was a ritual.",
       ],
       verdict: "“I could legitimately give it a 0 out of 10.”",
     },
     extra: {
-      speaker: "A card machine",
+      speaker: "A bottle of ketchup",
       lines: [
-        "“the first payment of £7.12. And then went downstairs.” Half price, one at a time, with a flight of stairs in between.",
-        "Lord Gravy taps it. It asks if he’d like to add a tip. He would. The tip is “KETCHUP.”",
+        "“It really would have been far better with…you know what I’m gonna saaaayyyah.”",
+        "“KETCHUP.” Lord Gravy kneels. It’s the closest he’s been to God since the christening.",
       ],
     },
   },
@@ -1522,6 +1522,81 @@ export const jobDone = (earned: number, wasGood: boolean): Conversation => {
   return { speaker: "Time, please", lines: [`${pay} ${next}`] };
 };
 
+/** After dinner at The Islington Town House. All of it's in the review, apart from being thrown out. */
+export const HOW_WAS_IT: Conversation = {
+  speaker: "How was it?",
+  lines: ["Somebody’s asked how his dinner was. His teeth are black, and he can’t put his fork down. It won’t come off."],
+};
+export const SAY_FINE = "“Fine, thanks.”";
+export const TELL_TRUTH = "“It tasted like a ROAD.”";
+export const saidFine = (price: number): Conversation => ({
+  speaker: "“Fine, thanks.”",
+  lines: [`He’s paid ${money(price)} to eat a pothole, and he’s said thank you. You can’t teach that. You’ve got to be born here.`],
+});
+export const TOLD_TRUTH: Conversation = {
+  speaker: "The truth",
+  lines: [
+    "“instead of saying fine like a normal British gentleman would, I actually told him how bad it was.” They’ll want his passport back.",
+    "“Curiously, the music volume was shortly turned up and we barely saw him for another hour.” Lord Gravy’s danced to all of it.",
+    "Then, finally: “offering 25% off.”",
+  ],
+};
+export const takeOffer = (percent: number, back: number) => `Take ${percent}% (${money(back)})`;
+export const HOLD_OUT = "Not good enough";
+export const tookQuarter = (back: number): Conversation => ({
+  speaker: "25% off",
+  lines: [`${money(back)} back. He’s never been so insulted, or so pleased.`],
+});
+export const HALF_OFFER: Conversation = {
+  speaker: "Not good enough",
+  lines: ["“I requested instead to speak to the manager.” He’s gone up on tiptoe to say it.", "It’s worked. “offered 50% off.”"],
+};
+export const DEMAND_ALL = "I want ALL of it";
+export const tookHalf = (back: number): Conversation => ({
+  speaker: "50% off",
+  lines: [`${money(back)} back! He does a lap of honour. One of his shoes stays where it is.`],
+});
+export const THROWN_OUT: Conversation = {
+  speaker: "He wants ALL of it",
+  lines: [
+    "“ALL of it! And DAMAGES! And a new SHIRT!” He’s climbed on a chair. The chair’s stuck to him.",
+    "He lands on the pavement, crown first. He’s got none of his money back. He’s got a chair.",
+  ],
+};
+
+/** Outside, where they need something black and sticky. */
+const BARRY = "Barry Cade, resurfacing";
+export const ROAD_UNLAID: Conversation = {
+  speaker: BARRY,
+  lines: [
+    "“Half a road, and we’ve run out of tar. There’s none ANYWHERE.”",
+    "“It’s got to be black, it’s got to be sticky, and it’s got to smell like a house fire.” They all look at the pub. “No. That’d be MAD.”",
+  ],
+};
+export const ROAD_WET: Conversation = {
+  speaker: BARRY,
+  lines: [
+    "“Don’t ask where we got it.” Lord Gravy doesn’t need to ask. He can still taste it.",
+    "“Best road I’ve ever laid. It’s got THYME in it.”",
+    "“Gary only had to go over it once. He can’t get OFF.”",
+  ],
+};
+export const ROAD_SET: Conversation = {
+  speaker: BARRY,
+  lines: [
+    "“Set like a ROCK. The council tried to dig it up on Tuesday. They’ve lost the digger.”",
+    "“Gary’s still up there. His wife throws him sandwiches.”",
+  ],
+};
+/** From anybody who has seen his front. He only hears each one once. */
+export const STAIN_MUTTERINGS = [
+  "“Mummy, that man’s been RESURFACED.”",
+  "“Don’t look. He’s had a DINNER.”",
+  "“I had that on my drive. Forty quid a metre.”",
+  "“Try white vinegar.” “Try a DRILL.”",
+  "“Is that gravy?” “It smells like the M25.”",
+];
+
 /** One man digging. See roadworks.ts. */
 export const HOLE_OFFER: Conversation = {
   speaker: "A hole",
@@ -1674,6 +1749,7 @@ export const SIGNS: Record<string, Conversation> = {
       "She doesn’t say anything. It’s going better than most of his dates.",
     ],
   },
+  "tar-gang": ROAD_UNLAID,
   corncobyn: {
     speaker: "Jeremy Corncobyn",
     lines: [
@@ -3340,6 +3416,8 @@ export const QUIPS = {
   bikeDumped: ["Time’s up. He leaves it across a doorway.", "Ride over. Straight in the middle of the pavement.", "He parks it on its side, like a professional."],
   peaSquashed: ["Mushy.", "Not on my plate.", "Pea off.", "Give peas no chance.", "Splat.", "See it. Say it. Splatted."],
   peasEaten: ["Some went in his mouth. Energy up. Dignity down.", "Mushy peas count as food. Energy up. Tell nobody.", "He licked the ladle. Energy up. He feels sick."],
+  tarred: ["SCHLOP. There go his boots.", "SCHLUP. Not AGAIN.", "“It’s WET, you pillock!”"],
+  rollerBlocked: ["“SHIFT! It doesn’t do CORNERS!”", "“I can’t STOP! ...Oh. I can.”", "He was nearly a pizza."],
   peaEgg: ["That’s no egg! It’s a pea in a wrapper!"],
   tin: ["Granules! Go and thicken something."],
   tooWatery: ["Straight through it. It needs granules.", "That’s just water. Find some granules."],
