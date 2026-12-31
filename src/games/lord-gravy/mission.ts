@@ -43,7 +43,7 @@ type OnIt = Partial<Pick<Game, "mission">>;
 /** In disguise, from the call until he has handed in his report. */
 export const isUndercover = ({ mission }: OnIt) => Boolean(mission && mission.stage !== "done");
 
-/** Where the front door takes him, if they'd let him in at all. */
+/** Which room the next part of the job is in. They won't let him in at all without one. */
 export const roomFor = (mission: Mission | null) => {
   if (mission?.stage === "gym") return GYM;
   if (mission?.stage === "shop") return SHOP;

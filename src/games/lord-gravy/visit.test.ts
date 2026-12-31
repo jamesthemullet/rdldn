@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { INTERACTABLES } from "./camden";
 import { HAUNTINGS, PUB_WORDS } from "./dialogue";
 import { EAST_DOORS } from "./kings-cross";
+import { SCHOOL } from "./mission";
 import { WEST_DOORS } from "./notting-hill";
 import { PUBS } from "./pubs";
 import { PARK_DOORS } from "./regents-park";
 import { DOORMAT } from "./room";
+import { roomMiddle, SCHOOL_ROOMS } from "./school";
 import type { Input } from "./sim";
 import { SOHO_DOORS } from "./soho";
 import { DINNER_TABLE, EXTRA_TABLE, EXTRAS, PEOPLE_SPOTS, SQUAT, startVisit, stepVisit, type Visit, WALL_SPOT } from "./visit";
@@ -84,8 +86,9 @@ describe("the closed pubs", () => {
 
 describe("what's on the table", () => {
   const lookAtTable = (room: string) => {
-    const visit = room === SQUAT ? startVisit("york-albany", SQUAT) : startVisit(room);
-    Object.assign(visit.player, { x: EXTRA_TABLE.x, z: EXTRA_TABLE.z - 1.4 });
+    const inSchool = SCHOOL_ROOMS.includes(room) ? SCHOOL : room;
+    const visit = startVisit(room === SQUAT ? "york-albany" : inSchool, room);
+    Object.assign(visit.player, { x: EXTRA_TABLE.x + roomMiddle(room), z: EXTRA_TABLE.z - 1.4 });
     stepVisit(visit, { x: 0, z: 0, use: false, ladle: false }, 1 / 60);
     return visit.nearby?.id;
   };

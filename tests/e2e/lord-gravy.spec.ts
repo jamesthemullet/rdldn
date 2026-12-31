@@ -481,12 +481,16 @@ test("he can go mystery shopping at London Business School", async ({ page }) =>
   await done.click();
   await next.click();
   await done.click();
-  // Out of one door and in at the next.
-  await page.keyboard.down("ArrowDown");
-  await expect.poll(() => page.locator("#prompt").textContent(), SLOW_WALK).toBe("");
+  // Along to the wall, down it to the doorway, and as far as he can get into the shop.
+  await page.keyboard.down("ArrowRight");
   await page.waitForTimeout(2500);
+  await page.keyboard.down("ArrowDown");
+  await page.waitForTimeout(5000);
   await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.down("ArrowLeft");
   await goTo("ArrowUp", "The bar");
+  await page.keyboard.up("ArrowLeft");
   await page.getByRole("button", { name: "Shop", exact: true }).click();
   await next.click();
   await page.getByRole("button", { name: "Yellow" }).click();

@@ -35,7 +35,7 @@ describe("the ringing phone", () => {
 });
 
 describe("the job", () => {
-  it("goes gym, shop, canteen, and then nobody lets him in", () => {
+  it("goes gym, shop, canteen, and then nobody lets him back in", () => {
     const mission = createMission();
     expect(roomFor(null)).toBeNull();
     const rooms = (["gym", "shop", "canteen", "report", "done"] as const).map((stage) => roomFor({ ...mission, stage }));

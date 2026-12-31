@@ -3386,6 +3386,7 @@ export const passportRank = (stamped: number, total: number) => {
 export const TUBE_WORDS = {
   notes: {
     "camden-town": "Northern line: severe delays, because it is Sunday. It is always Sunday.",
+    "warren-street": "It’s between two better stations. Everybody here is on their way to a different one. Lord Gravy feels at home.",
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
     "st-pancras": "Six lines and four miles of corridor. The signs all point to each other.",
@@ -3460,6 +3461,7 @@ export const escalatorDone = (earned: number, wasGood: boolean, announced: numbe
 
 const CHANGES: Record<string, string> = {
   "Warren Street": "He changes at Warren Street, which turns out to be one long corridor with a rumour of a train at the end.",
+  "Oxford Circus": "He changes at Oxford Circus, along with everybody else in the world. He’s carried to the right platform by the crowd. He never touched the floor.",
   "Tottenham Court Road": "He changes at Tottenham Court Road. It’s a five-minute walk, and it’s uphill in both directions.",
   "King’s Cross St Pancras": "He changes at King’s Cross St Pancras. He follows a sign that says “Circle line”. He passes it twice more.",
 };
@@ -3632,9 +3634,9 @@ export const GYM_QUESTIONS = [
 ];
 export const GYM_DONE: Conversation = {
   speaker: "Mission going well",
-  lines: ["Nobody’s mentioned the crown. Nobody’s mentioned the cone. He’s basically invisible.", "He can have a look round first. When he’s seen enough, the shop’s out of the door."],
+  lines: ["Nobody’s mentioned the crown. Nobody’s mentioned the cone. He’s basically invisible.", "He can have a look round first. When he’s seen enough, the shop’s next door."],
 };
-export const GYM_LEAFLETS: Conversation = { speaker: "The gym desk", lines: ["He’s already asked. He’s got eleven leaflets. The shop’s out of the door."] };
+export const GYM_LEAFLETS: Conversation = { speaker: "The gym desk", lines: ["He’s already asked. He’s got eleven leaflets. The shop’s next door."] };
 
 export const SHOP_LIST: Conversation = {
   speaker: "The till",
@@ -3648,10 +3650,19 @@ export const shopDone = (colour: number, total: number): Conversation => ({
   speaker: "A receipt",
   lines: [
     `One sandwich, one notepad, one ${PEN_COLOURS[colour]} highlighter. Total: ${money(total)}. He puts the receipt somewhere safe. It’s in the sandwich.`,
-    "“Thank you, fellow shopper,” he says, and winks with both eyes. The canteen’s out of the door.",
+    "“Thank you, fellow shopper,” he says, and winks with both eyes. The canteen’s next door.",
   ],
 });
-export const SHOP_AGAIN: Conversation = { speaker: "The till", lines: ["He’s got everything on the list. The canteen’s out of the door. He can smell it from here. It isn’t good news."] };
+export const SHOP_AGAIN: Conversation = { speaker: "The till", lines: ["He’s got everything on the list. The canteen’s next door. He can smell it from here. It isn’t good news."] };
+/** If he wanders ahead of the job. */
+export const SHOP_TOO_SOON: Conversation = { speaker: "The till", lines: ["He’s meant to ask about the gym first. It’s back through the doorway, on the left. He buys nothing, suspiciously."] };
+export const canteenTooSoon = (stage: Stage): Conversation => ({
+  speaker: "The canteen",
+  lines: [
+    stage === "gym" ? "He’s meant to ask about the gym first, and then go to the shop. They’re back the way he came." : "He’s meant to go to the shop first. It’s back through the doorway, on the left.",
+    "A real student wouldn’t have a roast without a highlighter.",
+  ],
+});
 export const TUB_BOUGHT = ["He’s cracked. He’s put it down as “stationery”.", "Bought it. It’s for the notepad.", "It’s in the backpack. It’s already leaking."];
 export const TUB_RESISTED = "He’s already bought one. This one’s its sister. He’s got to walk away.";
 

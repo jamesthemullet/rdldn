@@ -1,8 +1,9 @@
 // Going into a pub: talk to people, order at the bar, sit down and eat.
 import type { Block, Interactable, Point } from "./camden";
-import { GYM, SHOP } from "./mission";
+import { GYM, SCHOOL, SHOP } from "./mission";
 import { PUBS } from "./pubs";
 import { BAR, DOORMAT, ROOM_SOLIDS, type RoomWalker, TABLES, walkInRoom } from "./room";
+import { roomMiddle, SCHOOL_ROOMS, SCHOOL_SOLIDS, schoolRoomAt } from "./school";
 import { type Input, nearestInReach } from "./sim";
 
 /** Where people stand. Each pub decides who is there and what they say. */
@@ -62,11 +63,13 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
 export const EXTRA_TABLE = TABLES[5];
 
 const SPEED = 6;
-const SOLIDS: Block[] = [...ROOM_SOLIDS, ...PEOPLE_SPOTS.map((at) => ({ ...at, w: 0.7, d: 0.7 }))];
+const peopleIn = (room: string): Block[] => PEOPLE_SPOTS.map(({ x, z }) => ({ x: x + roomMiddle(room), z, w: 0.7, d: 0.7 }));
+const PUB_SOLIDS: Block[] = [...ROOM_SOLIDS, ...peopleIn("")];
+const ALL_SCHOOL_SOLIDS: Block[] = [...SCHOOL_SOLIDS, ...SCHOOL_ROOMS.flatMap(peopleIn)];
 
 export type Visit = {
   pubId: string;
-  /** Whose people, words and decor to use. The same as the pub, unless it has changed since he was last there. */
+  /** Whose people, words and decor to use. The same as the pub, unless it has changed since he was last there. At the school, it's whichever room he's standing in. */
   room: string;
   player: RoomWalker;
   /** True from paying for a roast until it has been eaten. */
@@ -82,7 +85,7 @@ export type VisitEvent = { type: "use"; id: string } | { type: "leave" } | { typ
 export const startVisit = (pubId: string, room = pubId): Visit => ({
   pubId,
   room,
-  player: { x: DOORMAT.x, z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
+  player: { x: DOORMAT.x + roomMiddle(room), z: DOORMAT.z - 1.8, facing: Math.PI, moving: false, safe: 0 },
   hasOrdered: false,
   isTriumphant: false,
   partyFor: 0,
@@ -96,8 +99,9 @@ const barVerb = ({ pubId, room }: Visit) => {
   return PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work";
 };
 
-const spotsIn = (visit: Visit): Interactable[] => {
-  const { hasOrdered, player } = visit;
+/** Measured from the middle of the room he's in. */
+const spotsIn = (visit: Visit, player: Point): Interactable[] => {
+  const { hasOrdered } = visit;
   const extra = EXTRAS[visit.room];
   return [
   // He can order from anywhere along the bar.
@@ -105,7 +109,7 @@ const spotsIn = (visit: Visit): Interactable[] => {
   { id: "wall", ...WALL_SPOT, label: "Something on the wall", verb: "Look" },
   ...PEOPLE_SPOTS.map((at, i) => ({ id: `person-${i}`, ...at, label: "A punter", verb: "Talk" })),
   ...(extra ? [{ id: "extra", x: EXTRA_TABLE.x, z: EXTRA_TABLE.z, ...extra }] : []),
-  ...(hasOrdered
+  ...(hasOrdered && (visit.pubId !== SCHOOL || visit.room === SCHOOL)
     ? [{ id: "dinner", ...dinnerSpot(player), label: "Your roast", verb: "Eat" }]
     : []),
   ];
@@ -114,11 +118,15 @@ const spotsIn = (visit: Visit): Interactable[] => {
 export const stepVisit = (visit: Visit, input: Input, dt: number): VisitEvent[] => {
   const { player } = visit;
   visit.partyFor = Math.max(0, visit.partyFor - dt);
-  walkInRoom(player, input, SPEED, dt, SOLIDS);
-  visit.nearby = nearestInReach(spotsIn(visit), player);
+  const isSchool = visit.pubId === SCHOOL;
+  walkInRoom(player, input, SPEED, dt, isSchool ? ALL_SCHOOL_SOLIDS : PUB_SOLIDS);
+  if (isSchool) visit.room = schoolRoomAt(player.x);
+  const inRoom = { x: player.x - roomMiddle(visit.room), z: player.z };
+  visit.nearby = nearestInReach(spotsIn(visit, inRoom), inRoom);
   if (input.use && visit.nearby) return [{ type: "use", id: visit.nearby.id }];
 
-  const onMat = Math.abs(player.x - DOORMAT.x) < 1 && player.z > DOORMAT.z - 0.4;
+  // The school only has one way out, by the gym.
+  const onMat = (!isSchool || visit.room === GYM) && Math.abs(inRoom.x - DOORMAT.x) < 1 && player.z > DOORMAT.z - 0.4;
   if (!onMat || input.z < 0.3) return [];
   // Nobody walks out on a roast they have paid for.
   return [{ type: visit.hasOrdered ? "forgotDinner" : "leave" }];

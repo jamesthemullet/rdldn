@@ -23,7 +23,7 @@ import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { EAST_LOOKS, FIRST_JOGGER, JOGGER_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
-import { isUndercover } from "./mission";
+import { GYM, isUndercover, roomFor, SCHOOL } from "./mission";
 import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
@@ -42,7 +42,8 @@ import { makeTrain } from "./railway-models";
 import { TEENAGERS } from "./rally";
 import { makeRally } from "./rally-models";
 import { PARK_DISTRICTS } from "./regents-park";
-import { BAR, ROOM } from "./room";
+import { BAR, DOORMAT, ROOM } from "./room";
+import { NEXT_DOOR, roomMiddle } from "./school";
 import { distanceFor, sharpness } from "./screen-size";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
@@ -558,6 +559,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   // The room is small, so the camera only drifts after him.
   const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
+  /** The school is three rooms wide, so there it goes all the way with him. */
+  const SCHOOL_EDGES = { ...ROOM_EDGES, minX: -NEXT_DOOR - ROOM.w / 2, maxX: NEXT_DOOR + ROOM.w / 2 };
+  const followAtSchool = ({ x, z, moving }: Point & { moving: boolean }, dt: number) => follow(x, z * 0.4 + 0.3, { edges: SCHOOL_EDGES, moving }, dt);
 
   /** She turns up all over London, so she isn't part of anywhere. */
   const drawInes = (game: Game, exit: Exit | null) => {
@@ -692,16 +696,21 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       people.forEach(({ root: person, canHop }, i) => {
         person.visible = true;
         // They turn to look at him.
-        person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
+        person.rotation.y = Math.atan2(visit.player.x - roomMiddle(visit.room) - person.position.x, visit.player.z - person.position.z);
         person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * (isParty ? 7 : 2) + i * 2)) * (isParty ? 0.3 : 0.06);
       });
       potato.visible = visit.isTriumphant;
       if (!calm) potato.rotation.y = time * 2;
       roast.visible = visit.hasOrdered;
-      const next = visit.hasOrdered ? DINNER_TABLE : BAR;
+      const isSchool = visit.pubId === SCHOOL;
+      // At the school, it's whichever room the job has got to, and then the way out.
+      const nextRoom = isSchool ? roomFor(game.mission) : visit.room;
+      const whereNext = nextRoom ? BAR : DOORMAT;
+      const next = visit.hasOrdered ? DINNER_TABLE : whereNext;
       pub.pointer.visible = true;
-      pub.pointer.position.set(next.x, 2.4 + (calm ? 0 : Math.sin(time * 3) * 0.15), next.z);
-      followIndoors(visit.player, dt);
+      pub.pointer.position.set(next.x + roomMiddle(nextRoom ?? GYM), 2.4 + (calm ? 0 : Math.sin(time * 3) * 0.15), next.z);
+      if (isSchool) followAtSchool(visit.player, dt);
+      else followIndoors(visit.player, dt);
     },
     drawShift: (shift, pubId, dt) => {
       time += dt;

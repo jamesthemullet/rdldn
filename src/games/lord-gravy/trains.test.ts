@@ -5,10 +5,10 @@ import { EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
 import { PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createGame, PEA_SIGHT, resolveCollisions } from "./sim";
-import { SOHO_SOLIDS } from "./soho";
+import { SOHO_CHARACTERS, SOHO_SOLIDS } from "./soho";
 import { isStationOpen, STATIONS, TUBE_FARE, travel, tripsFrom } from "./trains";
 
-const { "camden-town": camden, "oxford-circus": oxford, "notting-hill-gate": notting, "st-pancras": pancras } = STATIONS;
+const { "camden-town": camden, "warren-street": warren, "oxford-circus": oxford, "notting-hill-gate": notting, "st-pancras": pancras } = STATIONS;
 const newGame = (changes = {}) =>
   Object.assign(createGame({ start: { x: 0, z: 0 }, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] }), changes);
 
@@ -19,6 +19,7 @@ describe("the Tube map", () => {
 
   it("changes where it really does, and the other way round on the way back", () => {
     expect(tripsFrom("camden-town").map(({ lines, change }) => [...lines, change])).toEqual([
+      ["Northern", undefined],
       ["Northern", "Victoria", "Warren Street"],
       ["Northern", "Central", "Tottenham Court Road"],
       ["Northern", undefined],
@@ -34,7 +35,7 @@ describe("the Tube map", () => {
 
 describe("the stations", () => {
   it.each(Object.values(STATIONS))("lets him in and out at $name", ({ id, x, z }) => {
-    expect([...INTERACTABLES, ...WEST_INTERACTABLES, ...EAST_INTERACTABLES, ...PARK_INTERACTABLES].find((thing) => thing.id === id)).toMatchObject({ x, z, verb: "Go in" });
+    expect([...INTERACTABLES, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...EAST_INTERACTABLES, ...PARK_INTERACTABLES].find((thing) => thing.id === id)).toMatchObject({ x, z, verb: "Go in" });
     expect(resolveCollisions({ x, z: z + 0.6 }, 0.5, [...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS])).toMatchObject({ x, z: z + 0.6 });
     for (const home of [...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES]) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
   });
@@ -47,16 +48,16 @@ it("only needs somebody on the escalators where it's really busy", () => {
 describe("which stations are open", () => {
   const open = (eatenAt: string[]) => Object.values(STATIONS).filter((station) => isStationOpen({ eatenAt }, station));
 
-  it("is only Camden until he has eaten somewhere else", () => {
-    expect(open([])).toEqual([camden]);
-    expect(open(["lock-tavern"])).toEqual([camden]);
+  it("is only Camden and Warren Street until he has eaten somewhere else", () => {
+    expect(open([])).toEqual([camden, warren]);
+    expect(open(["lock-tavern"])).toEqual([camden, warren]);
   });
 
   it("includes anywhere he has had a roast", () => {
-    expect(open(["temper"])).toEqual([camden, oxford]);
-    expect(open(["hillgate"])).toEqual([camden, notting]);
-    expect(open(["temper", "hillgate"])).toEqual([camden, oxford, notting]);
-    expect(open(["rotunda"])).toEqual([camden, pancras]);
+    expect(open(["temper"])).toEqual([camden, warren, oxford]);
+    expect(open(["hillgate"])).toEqual([camden, warren, notting]);
+    expect(open(["temper", "hillgate"])).toEqual([camden, warren, oxford, notting]);
+    expect(open(["rotunda"])).toEqual([camden, warren, pancras]);
   });
 });
 
@@ -75,7 +76,7 @@ describe("getting on", () => {
   });
 
   it("goes wrong in a different way each time", () => {
-    const [trip] = tripsFrom("camden-town");
+    const [, trip] = tripsFrom("camden-town");
     const seen = MISHAPS.map((_, i) => tubeJourney(trip, i).lines[1]);
     expect(new Set(seen).size).toBe(MISHAPS.length);
     expect(tubeJourney(trip, MISHAPS.length).lines[1]).toBe(seen[0]);

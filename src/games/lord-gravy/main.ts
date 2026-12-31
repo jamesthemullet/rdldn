@@ -61,6 +61,7 @@ import {
   CORNCOBYN_ELECTION,
   type Conversation,
   caneLady,
+  canteenTooSoon,
   clueFrom,
   comeBackIn,
   DAVE_OFFER,
@@ -185,6 +186,7 @@ import {
   SECOND_POTATO_FOUND,
   SHOP_AGAIN,
   SHOP_LIST,
+  SHOP_TOO_SOON,
   SIGNS,
   SNACK_WORDS,
   SOFA_OFFER,
@@ -1406,7 +1408,7 @@ const start = () => {
   };
   const buyTheList = (mission: Mission) => {
     if (mission.stage !== "shop") {
-      talk.open(SHOP_AGAIN);
+      talk.open(mission.stage === "gym" ? SHOP_TOO_SOON : SHOP_AGAIN);
       return;
     }
     const total = RECEIPTS[mission.facts.total];
@@ -1456,7 +1458,8 @@ const start = () => {
     else if (room === SHOP && id === "extra") {
       const { extra } = PUB_WORDS[SHOP];
       if (extra) resistTub(extra);
-    } else if (room === SCHOOL && id === "bar" && !hasOrdered && mission.stage === "canteen") readMenu(() => visit && goToBar(pub, visit));
+    } else if (room === SCHOOL && id === "bar" && (mission.stage === "gym" || mission.stage === "shop")) talk.open(canteenTooSoon(mission.stage));
+    else if (room === SCHOOL && id === "bar" && !hasOrdered && mission.stage === "canteen") readMenu(() => visit && goToBar(pub, visit));
     else return false;
     return true;
   };
@@ -1618,8 +1621,7 @@ const start = () => {
       return visit;
     };
     if (id === SCHOOL) {
-      const room = roomFor(game.mission);
-      if (room) enter(room);
+      if (roomFor(game.mission)) enter(GYM);
       else talk.open(schoolShut(game.eatenAt.includes(SCHOOL)));
       return;
     }
@@ -1646,13 +1648,7 @@ const start = () => {
 
   const handleVisit = (event: VisitEvent, room: Visit) => {
     if (event.type === "leave") {
-      // On to the next part of the job, if he has done this one.
-      const next = room.pubId === SCHOOL ? roomFor(game.mission) : null;
-      if (next && next !== room.room) {
-        visit = startVisit(SCHOOL, next);
-        controls.release();
-        renderer.jumpToPlayer();
-      } else leavePub(room.pubId);
+      leavePub(room.pubId);
       return;
     }
     if (event.type === "forgotDinner") {
