@@ -23,10 +23,11 @@ import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { EAST_LOOKS, FIRST_JOGGER, JOGGER_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
+import { isUndercover } from "./mission";
 import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
-import { makePark, makePhoneBoxes } from "./park-models";
+import { makePark, makePhoneBoxes, makeRinging } from "./park-models";
 import { PARK_LOOKS } from "./park-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { DANCER_LOOKS, isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
@@ -95,7 +96,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller; zoo: Zoo; ringing: Point | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -373,7 +374,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
 
   const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
   markers.push(...phoneBoxArrows);
-  street.add(makePhoneBoxes(), ...phoneBoxArrows);
+  const ringer = makeRinging();
+  street.add(makePhoneBoxes(), ringer, ...phoneBoxArrows);
+  const drawRinging = (at: Point | null) => {
+    ringer.visible = at !== null && isInView(at);
+    if (!at) return;
+    ringer.position.set(at.x, 3.1, at.z);
+    // It shakes for as long as it rings.
+    ringer.rotation.z = calm || time % 1.6 > 1 ? 0 : Math.sin(time * 40) * 0.12;
+  };
 
   /** Not built until he's in the west of Camden, on his way there. */
   let park: ReturnType<typeof makePark> | null = null;
@@ -547,7 +556,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller, zoo }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller, zoo, ringing }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -583,6 +592,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lord.beanie.visible = game.beanie === "on";
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       lord.stain.visible = isStained(game);
+      lord.disguise.visible = isUndercover(game);
       drawTar(game, boots, roller);
       drawBaddies(game);
       people.draw(quest, time, calm);
@@ -605,6 +615,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawRally();
       drawHampstead(walk, game.player);
       drawPark(zoo, game.player);
+      drawRinging(ringing);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {
@@ -641,6 +652,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       time += dt;
       showStreet(false);
       lord.stain.visible = isStained(game);
+      lord.disguise.visible = isUndercover(game);
       stack.root.visible = false;
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;

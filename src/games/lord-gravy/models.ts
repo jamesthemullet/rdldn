@@ -529,6 +529,8 @@ export type LordGravyModel = {
   boa: THREE.Object3D;
   /** Gravy, from The Islington Town House. */
   stain: THREE.Object3D;
+  /** Dressed as a student, for the business school. */
+  disguise: THREE.Object3D;
 };
 
 const makeTattoo = (draw: (context: CanvasRenderingContext2D) => void, at: Vec) => {
@@ -582,6 +584,30 @@ const drawGravyBoat = (context: CanvasRenderingContext2D) => {
   blob(context, "#ffffff", 56, 24, 6, 5);
   blob(context, "#7a3e1d", 36, 25, 18, 6);
   blob(context, "#ffffff", 34, 54, 12, 5);
+};
+
+/** What he thinks a student looks like. The crown stays on. */
+const makeDisguise = () => {
+  const hoodie = paint("#5a6fa8");
+  const dark = paint("#3f4f80");
+  const string = paint("#f4f4f4");
+  const pack = paint("#c8402f");
+  const cone = paint("#f0702a");
+  const root = new THREE.Group();
+  root.add(
+    part(new THREE.CylinderGeometry(0.45, 0.62, 0.95, 8), hoodie, [0, 1.05, 0]),
+    part(new THREE.TorusGeometry(0.4, 0.13, 6, 12).rotateX(Math.PI / 2), dark, [0, 1.5, -0.06]),
+    part(box, dark, [0, 0.86, 0.56], [0.5, 0.26, 0.06]),
+    ...[-0.12, 0.12].map((x) => part(box, string, [x, 1.25, 0.52], [0.03, 0.34, 0.03])),
+    // The backpack, with the cone strapped on top.
+    part(box, pack, [0, 1.12, -0.8], [0.72, 0.8, 0.36]),
+    part(box, paint("#8f2a20"), [0, 0.95, -1], [0.5, 0.34, 0.08]),
+    ...[-0.3, 0.3].map((x) => part(box, pack, [x, 1.2, 0.46], [0.1, 0.5, 0.06])),
+    part(box, cone, [0, 1.55, -0.8], [0.62, 0.06, 0.62]),
+    part(new THREE.CylinderGeometry(0.05, 0.24, 0.8, 10), cone, [0, 1.95, -0.8]),
+    part(new THREE.CylinderGeometry(0.115, 0.165, 0.2, 10), string, [0, 2, -0.8])
+  );
+  return root;
 };
 
 export const makeLordGravy = (): LordGravyModel => {
@@ -659,9 +685,11 @@ export const makeLordGravy = (): LordGravyModel => {
   ];
   const stain = copies(ball, "#0c0908", spills);
   stain.visible = false;
-  body.add(sunburn, boa, beanie, stain);
+  const disguise = makeDisguise();
+  disguise.visible = false;
+  body.add(sunburn, boa, beanie, stain, disguise);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos, sunburn, boa, beanie, stain };
+  return { root, body, arm, legs, tattoos, sunburn, boa, beanie, stain, disguise };
 };
 
 const peaSkin = paint("#78c544");

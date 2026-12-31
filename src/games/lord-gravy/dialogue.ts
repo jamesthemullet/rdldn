@@ -6,6 +6,7 @@ import type { Comeback } from "./debate";
 import type { EventId } from "./events";
 import type { DancerId } from "./flamenco";
 import { TOO_WOBBLY } from "./gravy-run";
+import { RECEIPTS, type Stage } from "./mission";
 import { type Hunt, says, stillToAsk, WITNESSES, type Witness } from "./potato-puzzle";
 import { PUBS } from "./pubs";
 import type { StationId, Trip } from "./trains";
@@ -1008,6 +1009,86 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  "london-business-school": {
+    name: "London Business School",
+    people: [
+      {
+        speaker: "Somebody studying the price",
+        lines: [
+          "“keep your prices low and your quality lower. Well, it works for McDonald’s.”",
+          "They’ve put it on a slide. It’s got an arrow on it. Lord Gravy nods at the arrow, like a student.",
+        ],
+      },
+      {
+        speaker: "Somebody chewing",
+        lines: [
+          "“the larger ones were crunchier than your average apple”",
+          "It’s a carrot. They started it on Tuesday.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A sign on the door",
+      lines: [
+        "“You cannot get access to the canteen unless you are a student or teacher.”",
+        "He pulls his hood up over his crown. It’s made his head look like a tent.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“at the top, hidden away, is a portion of salad. Yes, salad. On a roast dinner.” He looks underneath it for an apology.",
+        "“truly some of the worst roast potatoes I have had in a long time. Cold, hard in the middle, rather greasy” He once lodged with a man like that.",
+        "The Yorkshire: “the saltiest accompaniment to any roast dinner I have ever attempted.” “It was even served upside down.” Upside down, it holds no gravy. It holds a grudge.",
+        "The gravy: “Basically water, with a few drops of oil and something to make it brown.” He takes his crown off, for a moment’s silence. He puts it back on. He’s undercover.",
+      ],
+      verdict: "“I have not had too many worse roast dinners in my life, and boy I have had quite a few roast dinners in my time.”",
+    },
+    extra: {
+      speaker: "The menu",
+      lines: [
+        "“The choice was salad, make your own pizza, lasagna or a roast dinner – presciently advertised as a Sunday Rollover.”",
+        "He’s done a Sunday rollover before. He was asleep, and it was off a sofa.",
+      ],
+    },
+  },
+  "lbs-gym": {
+    name: "The gym",
+    people: [
+      {
+        speaker: "A student doing squats",
+        lines: ["They go down. They come up. They go down again. Lord Gravy asks if they’ve lost something."],
+      },
+      {
+        speaker: "A student with a protein shake",
+        lines: ["It’s brown, it’s thick and it’s got lumps in. He asks what it goes with. It doesn’t go with ANYTHING. They just DRINK it. He’s found his people."],
+      },
+    ],
+    extra: {
+      speaker: "A treadmill",
+      lines: ["He walks for ten minutes and he’s still here. He’s had buses like this.", "He presses “Incline”. He declines."],
+    },
+  },
+  "lbs-shop": {
+    name: "The shop",
+    people: [
+      {
+        speaker: "A student buying nine energy drinks",
+        lines: ["They’ve got an essay due on Monday. It’s about sleep."],
+      },
+      {
+        speaker: "A student with a loyalty card",
+        lines: ["One more stamp and they get a free pencil. They’ve spent four hundred pounds. They’re top of the class in finance."],
+      },
+    ],
+    wall: {
+      speaker: "A noticeboard",
+      lines: ["There’s a room to let. No smoking, no pets, no gravy. He’s being targeted."],
+    },
+    extra: {
+      speaker: "A tub of gravy granules",
+      lines: ["It isn’t on the list. It’s looking at him."],
+    },
+  },
   baring: {
     name: "The Baring",
     people: [
@@ -1226,6 +1307,7 @@ export const PUB_WORDS: Record<string, PubWords> = {
 const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolean) => {
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
+  if (area === "baker-street") return "He needs cash. He’s spent his expenses, like an MP. The Enterprise, up in Camden, pays him to collect glasses.";
   if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone on the Euston Road, outside King’s Cross station, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
   if (area === "kings-cross") return "He needs cash. The Tube station will pay anybody to shout at tourists. It’s over the Euston Road, round the back.";
@@ -1841,12 +1923,6 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "It’s got pillars, a flag, and a canteen. He can smell the canteen. It isn’t helping.",
       "“You cannot get access to the canteen unless you are a student or teacher.” He’s wearing a crown and a cape. He’d need a disguise. And a pen.",
-    ],
-  },
-  "baker-street": {
-    speaker: "Baker Street station",
-    lines: [
-      "Five lines, ten platforms, and a busker who only knows one song. It’s the one with the saxophone. He hasn’t got a saxophone. He’s doing it with his mouth.",
     ],
   },
   "to-soho": {
@@ -3313,6 +3389,7 @@ export const TUBE_WORDS = {
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
     "st-pancras": "Six lines and four miles of corridor. The signs all point to each other.",
+    "baker-street": "There’s a busker who only knows one song. It’s the one with the saxophone. He hasn’t got a saxophone. He’s doing it with his mouth.",
   } satisfies Record<StationId, string>,
   notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
   way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
@@ -3384,6 +3461,7 @@ export const escalatorDone = (earned: number, wasGood: boolean, announced: numbe
 const CHANGES: Record<string, string> = {
   "Warren Street": "He changes at Warren Street, which turns out to be one long corridor with a rumour of a train at the end.",
   "Tottenham Court Road": "He changes at Tottenham Court Road. It’s a five-minute walk, and it’s uphill in both directions.",
+  "King’s Cross St Pancras": "He changes at King’s Cross St Pancras. He follows a sign that says “Circle line”. He passes it twice more.",
 };
 /** One for each trip, in order, so that he never gets the same one twice running. */
 export const MISHAPS = [
@@ -3452,6 +3530,7 @@ export const ANNOUNCER = {
 const STRAIGHT_THERE: Record<Trip["lines"][number], string> = {
   Central: "Straight there on the Central line, which is kept at 180 degrees, or 160 with a fan. He comes out crispy on the outside.",
   Northern: "Straight there on the Northern line. It splits in two, joins up, and splits again, like a couple he knows in Morden.",
+  Bakerloo: "Straight there on the Bakerloo line. It’s brown, it’s warm and it’s older than his nan. It’s the closest thing to gravy on the whole map.",
   Victoria: "Straight there on the Victoria line. It screams the whole way. So does he, to be polite.",
   Circle: "Straight there on the Circle line, which isn’t a circle. He’s been round twice to check.",
 };
@@ -3489,7 +3568,126 @@ export const PHONE_BOX_WORDS: string[][] = [
   ["The phone’s ringing! He answers it. “Is that the pizza place?” “No.” “Can I have a large pepperoni?”", "“It’s a PHONE BOX.” “Fine. Medium.”"],
 ];
 
+/** Mystery shopping at London Business School. The rules are in mission.ts. */
+const THE_VOICE = "A voice on the phone";
+export const PEN_COLOURS = ["pink", "yellow", "green"];
+/** What's on the gym wall. He'll be asked. */
+export const GYM_POSTERS = [
+  { name: "A kitten on a branch", line: "It’s a kitten, hanging off a branch. “HANG IN THERE.” He’d have fetched a ladder. He wouldn’t have stopped for a photo." },
+  { name: "A man lifting a car", line: "It’s a man, lifting a car. “BELIEVE.” He’ll never get it home like that." },
+  { name: "A rowing team", line: "It’s eight people in a boat. “TEAMWORK.” They’re all facing backwards. No wonder they need each other." },
+];
+export const missionCall = (expenses: number): Conversation => ({
+  speaker: THE_VOICE,
+  lines: [
+    "He picks it up. “We saw you eat that roast,” says a voice. “You’ve got an eye for detail. And some of it’s still in your eye.”",
+    "“It’s a mystery shop, at London Business School. You go in, you act like a student, and you tell us what you saw.”",
+    `There’s a disguise under the shelf, and ${money(expenses)} for expenses. Lord Gravy looks both ways. It’s finally happened. It’s MI5.`,
+  ],
+});
+export const ACCEPT_MISSION = "Accept the mission";
+export const missionBrief = (colour: number): Conversation => ({
+  speaker: THE_VOICE,
+  lines: [
+    `“Ask about joining the gym. Buy a sandwich, a notepad and a ${PEN_COLOURS[colour].toUpperCase()} highlighter from the shop. Then have the roast in the canteen.”`,
+    "“And NOTICE things. We’ll ask you questions afterwards. The more you get right, the more we pay.”",
+    "“Get the Tube to Baker Street, or walk there through Regent’s Park from Camden. Then ring us from any phone box.”",
+    "He puts on the hoodie, the backpack and a traffic cone. The crown stays on. “Nobody will ever know,” he says, to a pigeon.",
+  ],
+});
+export const missionReminder = (colour: number): Conversation => ({
+  speaker: THE_VOICE,
+  lines: [
+    `“London Business School, on Baker Street. The gym, then the shop, then the roast. And it’s a ${PEN_COLOURS[colour].toUpperCase()} highlighter.”`,
+    "“Is this line secure?” he says. “It’s a phone box, Gravy. There’s a man outside waiting to use it.”",
+  ],
+});
+export const missionWay = (stage: Stage) =>
+  ({
+    gym: "Undercover · Ask about the gym at London Business School, Baker Street",
+    shop: "Undercover · Buy what’s on the list from the school shop",
+    canteen: "Undercover · Have the roast in the school canteen",
+    report: "Undercover · Report back from any phone box",
+    done: "",
+  })[stage];
+export const PHONE_RINGING = "Answer the ringing phone box";
+
+export const schoolShut = (hasBeen: boolean): Conversation => ({
+  speaker: "London Business School",
+  lines: hasBeen
+    ? ["He’s been in once, and he got out. He isn’t pushing his luck.", "Also, he can still taste it."]
+    : ["“You cannot get access to the canteen unless you are a student or teacher.” He’s a lord. It’s the wrong sort of useless."],
+});
+
+export const GYM_DESK: Conversation = {
+  speaker: "The gym desk",
+  lines: ["Lord Gravy leans on the desk, like a student. The desk’s got wheels. They set off together.", "He comes back. He’s got to ask about joining. What would a student say?"],
+};
+export const GYM_AGAIN = "One more question, so it looks natural.";
+/** Nobody rumbles him, whatever he asks. Nobody rumbled James. */
+export const GYM_QUESTIONS = [
+  { ask: "“How much is it to join?”", answer: "He’s handed a price list. He reads it, nods, and sits down on the floor for a bit." },
+  { ask: "“Where do you keep the gravy?”", answer: "He’s shown the water fountain. He looks at it with real pity." },
+  { ask: "“Hello, I am a student.”", answer: "It isn’t a question. Nobody minds. He’s given a leaflet. He says it again, to the leaflet." },
+];
+export const GYM_DONE: Conversation = {
+  speaker: "Mission going well",
+  lines: ["Nobody’s mentioned the crown. Nobody’s mentioned the cone. He’s basically invisible.", "He can have a look round first. When he’s seen enough, the shop’s out of the door."],
+};
+export const GYM_LEAFLETS: Conversation = { speaker: "The gym desk", lines: ["He’s already asked. He’s got eleven leaflets. The shop’s out of the door."] };
+
+export const SHOP_LIST: Conversation = {
+  speaker: "The till",
+  lines: ["A sandwich. A notepad. And a highlighter. He didn’t write down the colour. He hadn’t got a notepad.", "Which highlighter?"],
+};
+export const shopSkint = (total: number): Conversation => ({
+  speaker: "The till",
+  lines: [`It’s ${money(total)}. He hasn’t got ${money(total)}. He’s spent his expenses, like an MP.`, "The Enterprise, up in Camden, pays him to collect glasses."],
+});
+export const shopDone = (colour: number, total: number): Conversation => ({
+  speaker: "A receipt",
+  lines: [
+    `One sandwich, one notepad, one ${PEN_COLOURS[colour]} highlighter. Total: ${money(total)}. He puts the receipt somewhere safe. It’s in the sandwich.`,
+    "“Thank you, fellow shopper,” he says, and winks with both eyes. The canteen’s out of the door.",
+  ],
+});
+export const SHOP_AGAIN: Conversation = { speaker: "The till", lines: ["He’s got everything on the list. The canteen’s out of the door. He can smell it from here. It isn’t good news."] };
+export const TUB_BOUGHT = ["He’s cracked. He’s put it down as “stationery”.", "Bought it. It’s for the notepad.", "It’s in the backpack. It’s already leaking."];
+export const TUB_RESISTED = "He’s already bought one. This one’s its sister. He’s got to walk away.";
+
+export const CANTEEN_MENU: Conversation = {
+  speaker: "The canteen",
+  lines: ["Salad, make your own pizza, lasagna, or the Sunday Rollover. What’ll it be?"],
+};
+export const NOT_THE_ROAST = [
+  { order: "Salad", refusal: "He says “salad” out loud, to see how it feels. It feels like a Tuesday. “There was only one real choice.”" },
+  { order: "Make your own pizza", refusal: "He’s come OUT for dinner. If he wanted to make his own, he’d have a kitchen. “There was only one real choice.”" },
+  { order: "Lasagna", refusal: "It’s a roast dinner that’s been sat on. He’s tempted. “There was only one real choice.”" },
+];
+export const SUNDAY_ROLLOVER = "The Sunday Rollover";
+
+export const REPORT_START = "“Go ahead, Gravy. What did you see?” He clears his throat. He sees himself in the glass. He looks fantastic.";
+export const REPORT_QUESTIONS = [
+  { ask: "“What was on the poster in the gym?”", options: GYM_POSTERS.map(({ name }) => name) },
+  { ask: "“How much did you spend in the shop?” The receipt’s in the sandwich. He’s eaten the sandwich.", options: RECEIPTS.map(money) },
+  { ask: "“And what was hidden at the top of the roast?”", options: ["Some extra beef", "A salad", "A second Yorkshire"] },
+  { ask: "“Last one. The Yorkshire pudding. Which way was it facing?”", options: ["The right way up", "On its side", "Upside down"] },
+];
+export const reportDone = (right: number, outOf: number, paid: number, hasRightPen: boolean): Conversation => ({
+  speaker: `${right} out of ${outOf}`,
+  lines: [
+    hasRightPen ? "“And it was the right highlighter. Lovely.”" : "“And that was the wrong highlighter, Gravy.”",
+    right === outOf
+      ? `“That’s everything. That’s UNCANNY.” ${money(paid)} drops out of the coin slot. “I noticed it all,” he says. “I can’t STOP noticing it. Mainly the salt.”`
+      : right === 0
+        ? "“Were you even THERE?” Nothing drops out of the coin slot. He checks it with his finger. His finger’s stuck."
+        : `“Not bad, for a man with a cone.” ${money(paid)} drops out of the coin slot, one coin at a time.`,
+    "He takes off the disguise. It’s him! It was him all along! The pigeon’s speechless.",
+  ],
+});
+
 export const QUIPS = {
+  ringing: ["RING RING! It’s that phone box!", "That phone’s RINGING! Somebody get it!", "RING RING! It’s for him. He can just tell."],
   licked: ["LICKED! Right across the crown!", "SLURP. It’s had the gravy off his ear.", "He’s been kissed by worse. Not by much.", "It tastes the crown. It pulls a face."],
   copied: ["The gorilla’s copying him. He’s better at it.", "The gorilla does it back. With more wrist.", "Ten out of ten, from a gorilla.", "The gorilla’s shaking his head."],
   potatoLoose: ["A ROAST POTATO! It’s getting AWAY!", "Loose roastie! AFTER IT!", "“Come BACK! I LOVE you!”", "There’s a potato making a break for Soho!"],

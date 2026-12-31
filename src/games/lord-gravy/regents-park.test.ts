@@ -3,12 +3,12 @@ import { type Point, SOLIDS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
 import { detectiveWords, SIGNS } from "./dialogue";
 import { HAMPSTEAD_BEND } from "./hampstead-people";
-import { AREAS } from "./london";
 import { PARK_LOOKS, PARK_TOWN } from "./park-people";
 import { PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
-import { PARK_BUS_STOPS, PARK_DISTRICTS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
+import { PARK_BUS_STOPS, PARK_DISTRICTS, PARK_DOORS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createGame, PEA_SIGHT, PLAYER_SPEED, resolveCollisions } from "./sim";
 import { SOHO_SOLIDS } from "./soho";
+import { isStation } from "./trains";
 import { ANIMALS, createZoo, PENS, stepZoo } from "./zoo";
 
 const solids = [...SOLIDS, ...SOHO_SOLIDS, ...PARK_SOLIDS, ...PHONE_BOX_SOLIDS];
@@ -35,14 +35,12 @@ describe("the way to Baker Street", () => {
   it("can be walked from Camden, to everything there is", () => {
     const boxes = PHONE_BOX_DOORS.filter(({ x, z }) => x < -38 && z > 36 && z < 160);
     expect(boxes).toHaveLength(2);
-    const school = AREAS.find(({ id }) => id === "westminster")?.pubs["london-business-school"] ?? { x: 0, z: 0 };
-    const door = { x: school.x, z: school.z + 5 };
-    const missed = [...PARK_INTERACTABLES, ...PARK_BUS_STOPS, ...PARK_PEA_HOMES, ...boxes, door].filter((at) => !reachable.some((spot) => gap(spot, at) < 1.5));
+    const missed = [...PARK_INTERACTABLES, ...PARK_BUS_STOPS, ...PARK_PEA_HOMES, ...boxes, ...PARK_DOORS].filter((at) => !reachable.some((spot) => gap(spot, at) < 1.5));
     expect(missed).toEqual([]);
   });
 
   it("has something to say everywhere, and no peas near any of it", () => {
-    for (const { id } of PARK_INTERACTABLES) expect(id === "detective" || id in SIGNS, id).toBe(true);
+    for (const { id } of PARK_INTERACTABLES) expect(id === "detective" || isStation(id) || id in SIGNS, id).toBe(true);
     for (const at of [...PARK_INTERACTABLES, ...PARK_BUS_STOPS]) {
       for (const home of PARK_PEA_HOMES) expect(gap(home, at), JSON.stringify([home, at])).toBeGreaterThan(PEA_SIGHT);
     }

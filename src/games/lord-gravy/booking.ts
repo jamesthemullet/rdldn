@@ -44,7 +44,7 @@ export const chargeNoShow = (game: Pick<Game, "bookings" | "money">, id: string)
 export const hasNowhereElse = (game: Pick<Game, "eatenAt" | "stamps" | "debatesWon">, quest: Quest) => {
   const reputation = reputationOf(game, quest);
   const canEatAt = (pub: Pub) =>
-    pub.roast && !needsBooking(pub.id) && !isBookedUp(quest, pub.id) && !hasHadRoast(quest, game.eatenAt, pub.id) && isLetIn(pub, reputation);
+    pub.roast && !pub.isUndercover && !needsBooking(pub.id) && !isBookedUp(quest, pub.id) && !hasHadRoast(quest, game.eatenAt, pub.id) && isLetIn(pub, reputation);
   return !PUBS.some(canEatAt);
 };
 

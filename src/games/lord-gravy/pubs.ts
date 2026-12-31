@@ -16,7 +16,9 @@ export type Pub = {
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
   /** Where it is, if it isn't Camden. */
-  area?: "soho" | "notting-hill" | "kings-cross";
+  area?: "soho" | "notting-hill" | "kings-cross" | "baker-street";
+  /** Only lets him in while he's undercover. See mission.ts. */
+  isUndercover?: boolean;
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
   needs?: number;
 };
@@ -63,6 +65,8 @@ export const PUBS: Pub[] = [
   { id: "islington-town-house", slug: "the-islington-town-house", roast: { price: 14.5, score: 1.6 }, area: "kings-cross" },
   { id: "baring", slug: "the-baring-islington", roast: { price: 27, score: 8.42 }, needs: 90, area: "kings-cross" },
   { id: "tamil-crown", slug: "the-tamil-crown-islington", roast: { price: 32, score: 8.11 }, area: "kings-cross" },
+  // Not a pub. The second roast of all, on a mystery shop.
+  { id: "london-business-school", slug: "london-business-school-baker-street", roast: { price: 5.85, score: 2.3 }, isUndercover: true, area: "baker-street" },
 ];
 
 /** Everything he can get a stamp for. */

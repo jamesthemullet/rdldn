@@ -1,5 +1,6 @@
 // Going into a pub: talk to people, order at the bar, sit down and eat.
 import type { Block, Interactable, Point } from "./camden";
+import { GYM, SHOP } from "./mission";
 import { PUBS } from "./pubs";
 import { BAR, DOORMAT, ROOM_SOLIDS, type RoomWalker, TABLES, walkInRoom } from "./room";
 import { type Input, nearestInReach } from "./sim";
@@ -53,6 +54,9 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   "islington-town-house": { label: "A bottle of ketchup", verb: "Worship" },
   baring: { label: "A moving box", verb: "Unpack" },
   "tamil-crown": { label: "A ballot box", verb: "Vote" },
+  "london-business-school": { label: "The menu", verb: "Read" },
+  "lbs-gym": { label: "A treadmill", verb: "Get on" },
+  "lbs-shop": { label: "A tub of gravy granules", verb: "Resist" },
   [SQUAT]: { label: "The washing-up rota", verb: "Read" },
 };
 export const EXTRA_TABLE = TABLES[5];
@@ -87,6 +91,8 @@ export const startVisit = (pubId: string, room = pubId): Visit => ({
 
 const barVerb = ({ pubId, room }: Visit) => {
   if (room === SQUAT) return "Deal";
+  if (room === GYM) return "Enquire";
+  if (room === SHOP) return "Shop";
   return PUBS.find(({ id }) => id === pubId)?.roast ? "Order" : "Work";
 };
 

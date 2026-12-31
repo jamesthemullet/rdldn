@@ -24,6 +24,7 @@ import { createAcross, createCrowd, createStanders, stepAcross, stepCrowd, thinO
 import { createPace, watchPace } from "./crowd-size";
 import { answer, canDebate, comebackOrder, DEBATE_PAY, type Debate, HIS_CRATE, LISTENERS, OFF_THE_CRATE, ROUNDS, shuffle, startDebate } from "./debate";
 import {
+  ACCEPT_MISSION,
   ACT_WORDS,
   ALARM,
   ALARM_SET,
@@ -53,6 +54,7 @@ import {
   beanieAgain,
   beanieOffer,
   bikeOffer,
+  CANTEEN_MENU,
   CHIP_NICKED,
   CHIPS_GUARDED,
   CORNCOBYN_AGAIN,
@@ -94,6 +96,12 @@ import {
   GET_ON_CRATE,
   GRAVY_ALL_GONE,
   GRAVY_RUN_NAG,
+  GYM_AGAIN,
+  GYM_DESK,
+  GYM_DONE,
+  GYM_LEAFLETS,
+  GYM_POSTERS,
+  GYM_QUESTIONS,
   gravyDelivered,
   gravyRunOffer,
   gravyRunStatus,
@@ -137,25 +145,35 @@ import {
   MARROW_EATEN,
   MISHAPS,
   MOTHERS_DAY_TABLE,
+  missionBrief,
+  missionCall,
+  missionReminder,
+  missionWay,
   money,
   mothersDayFull,
   NO_ARMS_LEFT,
+  NOT_THE_ROAST,
   nightBus,
   noShow,
   notHeardOfHim,
   objective,
+  PEN_COLOURS,
   PHONE_BOX_WORDS,
+  PHONE_RINGING,
   PHOTO_TAKEN,
   POTATO_FOUND,
   PUB_WORDS,
   picnicWaiting,
   punkOffer,
   QUIPS,
+  REPORT_QUESTIONS,
+  REPORT_START,
   ROAD_SET,
   ROAD_UNLAID,
   ROAD_WET,
   ROAST_ON_ITS_WAY,
   ROAST_VOTE,
+  reportDone,
   reputationTitle,
   reputationUp,
   roastEaten,
@@ -165,12 +183,18 @@ import {
   rooferTalk,
   SAY_FINE,
   SECOND_POTATO_FOUND,
+  SHOP_AGAIN,
+  SHOP_LIST,
   SIGNS,
   SNACK_WORDS,
   SOFA_OFFER,
   STAIN_MUTTERINGS,
+  SUNDAY_ROLLOVER,
   saidFine,
   sameAgain,
+  schoolShut,
+  shopDone,
+  shopSkint,
   snackOffer,
   sofaSat,
   speakersCorner,
@@ -183,6 +207,8 @@ import {
   TELL_TRUTH,
   THROWN_OUT,
   TOLD_TRUTH,
+  TUB_BOUGHT,
+  TUB_RESISTED,
   tableIn,
   tableReminder,
   takeOffer,
@@ -211,6 +237,7 @@ import { ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, UPPER_STREET, YORK_WAY } from ".
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
 import { ACTS, ENCORE_PAY, LOUD_PAY, type Loud, type LoudEvent, startLoud, stepLoud } from "./loud-night";
 import { createMeh } from "./meh";
+import { createMission, EXPENSES, finishMission, GYM, isUndercover, type Mission, MOST_RIGHT, RECEIPTS, ringingBox, roomFor, SCHOOL, SHOP, TUB_PRICE } from "./mission";
 import { WEST_BUS_STOPS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
 import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { createOverheard, parseSaid, stepOverheard } from "./overheard";
@@ -239,7 +266,7 @@ import {
   toQuestSave,
 } from "./quest";
 import { RALLY_PLACES, type Rally, stepRally } from "./rally";
-import { PARK_BUS_STOPS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
+import { PARK_BUS_STOPS, PARK_DOORS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
 import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
@@ -251,6 +278,7 @@ import {
   FIERY_SECONDS,
   hireBike,
   MAX_ENERGY,
+  MAX_GRANULES,
   parseSave,
   pay,
   sellBoa,
@@ -320,11 +348,12 @@ const WORLD: World = {
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PHONE_BOX_DOORS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...PHONE_BOX_DOORS],
 };
 
 /** And everything else in Camden. */
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS];
+const RING_SECONDS = 4;
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS];
 
 const find = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -379,7 +408,7 @@ const start = () => {
   );
   // For testing: add ?pub=islington-town-house to the address to start outside it, hungry and rich. Nothing is saved.
   const testDoor = DOORS.find(({ id }) => id === new URLSearchParams(window.location.search).get("pub"));
-  const testSave = testDoor && JSON.stringify({ x: testDoor.x, z: testDoor.z + 2, money: 100, energy: MAX_ENERGY, peasSquashed: 0 });
+  const testSave = testDoor && JSON.stringify({ x: testDoor.x, z: testDoor.z + 2, money: 100, energy: MAX_ENERGY, peasSquashed: 0, mission: testDoor.id === SCHOOL ? createMission() : null });
   const save = parseSave(testSave ?? read(SAVE_KEY));
   /** Camden, plus whatever today's date has put in it. */
   let world = WORLD;
@@ -409,6 +438,10 @@ const start = () => {
   const parkCrowd = createCrowd(Math.random, PARK_TOWN);
   const zoo = createZoo();
   let phoneBoxesTried = 0;
+  /** Seconds until the ringing phone box can be heard again. */
+  let ringIn = 1;
+  let hasHeardRinging = false;
+  let hasBoughtTub = false;
   const everyone = () => [...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
@@ -708,6 +741,7 @@ const start = () => {
     // Before the guess, so closing the game halfway through can't get him a second one.
     game.eatenAt.push(id);
     game.stamps[id] = { sundays: eatenOn };
+    if (id === SCHOOL && game.mission) game.mission.stage = "report";
     talk.open({
       ...roastEaten(id),
       onGuess: (guess) => {
@@ -810,7 +844,7 @@ const start = () => {
       return;
     }
     // A booking is a booking, whoever's mother it is.
-    const isMothersDay = event === "mothers-day" && !isBooked;
+    const isMothersDay = event === "mothers-day" && !isBooked && !pub.isUndercover;
     const tableAt = mothersDayTable(quest, game.eatenAt);
     if (isMothersDay && id !== tableAt) {
       talk.open(mothersDayFull(tableAt));
@@ -1303,6 +1337,119 @@ const start = () => {
     talk.open(detectiveWords(last ? PUB_WORDS[last].name : null));
   };
 
+  const takeMission = () => {
+    const mission = createMission();
+    game.mission = mission;
+    game.money += EXPENSES;
+    saveNow();
+    talk.open(missionBrief(mission.facts.colour));
+  };
+  /** Asks one thing at a time, and doesn't say how he did until the end. */
+  const giveReport = (answers: number[] = []) => {
+    const question = REPORT_QUESTIONS[answers.length];
+    if (question) {
+      const { ask, options } = question;
+      const choices = options.map((label, i) => ({ label, run: () => giveReport([...answers, i]) }));
+      talk.open({ speaker: "Reporting back", lines: [...(answers.length === 0 ? [REPORT_START] : []), ask], choices });
+      return;
+    }
+    const hasRightPen = game.mission?.hasRightPen ?? false;
+    const result = finishMission(game, answers);
+    if (!result) return;
+    if (result.paid > 0) sound.play("sold");
+    saveNow();
+    talk.open(reportDone(result.right, MOST_RIGHT, result.paid, hasRightPen));
+  };
+  /** Any box will do, wherever he is. */
+  const answerPhone = () => {
+    if (!game.mission) talk.open({ ...missionCall(EXPENSES), action: { label: ACCEPT_MISSION, run: takeMission } });
+    else if (game.mission.stage === "report") giveReport();
+    else talk.open(missionReminder(game.mission.facts.colour));
+  };
+  const hearPhone = () => {
+    if (!ringingBox(game) || loud || strut || talk.isOpen()) return;
+    ringIn -= STEP_SECONDS;
+    if (ringIn > 0) return;
+    ringIn = RING_SECONDS;
+    if (hasHeardRinging) sound.play("ringing");
+    else sayQuip("ringing");
+    hasHeardRinging = true;
+  };
+
+  /** Two questions, and never the same one twice. */
+  const askAtGym = (mission: Mission, asked: number[] = []) => {
+    if (mission.stage !== "gym") {
+      talk.open(GYM_LEAFLETS);
+      return;
+    }
+    if (asked.length === 2) {
+      mission.stage = "shop";
+      saveNow();
+      talk.open(GYM_DONE);
+      return;
+    }
+    const choices = GYM_QUESTIONS.flatMap(({ ask, answer }, i) =>
+      asked.includes(i) ? [] : [{ label: ask, run: () => talk.open({ speaker: GYM_DESK.speaker, lines: [answer], onDone: () => askAtGym(mission, [...asked, i]) }) }]
+    );
+    talk.open({ ...GYM_DESK, lines: asked.length === 0 ? GYM_DESK.lines : [GYM_AGAIN], choices });
+  };
+  const buyTheList = (mission: Mission) => {
+    if (mission.stage !== "shop") {
+      talk.open(SHOP_AGAIN);
+      return;
+    }
+    const total = RECEIPTS[mission.facts.total];
+    if (game.money < total) {
+      talk.open(shopSkint(total));
+      return;
+    }
+    const buy = (colour: number) => () => {
+      if (!pay(game, total)) return;
+      mission.hasRightPen = colour === mission.facts.colour;
+      mission.stage = "canteen";
+      sound.play("sold");
+      saveNow();
+      talk.open(shopDone(colour, total));
+    };
+    talk.open({ ...SHOP_LIST, choices: PEN_COLOURS.map((colour, i) => ({ label: colour[0].toUpperCase() + colour.slice(1), run: buy(i) })) });
+  };
+  const resistTub = (tub: Conversation) => {
+    if (hasBoughtTub) {
+      talk.open({ ...tub, lines: [TUB_RESISTED] });
+      return;
+    }
+    const run = () => {
+      if (!pay(game, TUB_PRICE)) return;
+      hasBoughtTub = true;
+      game.granules = Math.min(MAX_GRANULES, game.granules + 1);
+      flash(TUB_BOUGHT);
+    };
+    const canBuy = game.money >= TUB_PRICE && game.granules < MAX_GRANULES;
+    talk.open({ ...tub, action: canBuy ? { label: `Buy it (${money(TUB_PRICE)})`, run } : undefined });
+  };
+  const readMenu = (order: () => void) =>
+    talk.open({
+      ...CANTEEN_MENU,
+      choices: [
+        ...NOT_THE_ROAST.map(({ order: label, refusal }) => ({ label, run: () => talk.open({ speaker: CANTEEN_MENU.speaker, lines: [refusal], onDone: () => readMenu(order) }) })),
+        { label: SUNDAY_ROLLOVER, run: order },
+      ],
+    });
+  /** The rooms that only the mission has. Returns whether it was dealt with here. */
+  const doAtSchool = (id: string, { room, hasOrdered }: Visit, pub: Pub): boolean => {
+    const { mission } = game;
+    if (!mission) return false;
+    if (room === GYM && id === "bar") askAtGym(mission);
+    else if (room === GYM && id === "wall") talk.open({ speaker: "A poster", lines: [GYM_POSTERS[mission.facts.poster].line] });
+    else if (room === SHOP && id === "bar") buyTheList(mission);
+    else if (room === SHOP && id === "extra") {
+      const { extra } = PUB_WORDS[SHOP];
+      if (extra) resistTub(extra);
+    } else if (room === SCHOOL && id === "bar" && !hasOrdered && mission.stage === "canteen") readMenu(() => visit && goToBar(pub, visit));
+    else return false;
+    return true;
+  };
+
   const interactOutside = (id: string) => {
     // Nobody can hear him.
     if (loud) return;
@@ -1321,6 +1468,10 @@ const start = () => {
     const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective }[id];
     if (lookAt) {
       lookAt();
+      return;
+    }
+    if (isPhoneBox(id) && (isUndercover(game) || (!game.mission && game.eatenAt.length > 0))) {
+      answerPhone();
       return;
     }
     if (isPhoneBox(id)) {
@@ -1455,6 +1606,12 @@ const start = () => {
       renderer.jumpToPlayer();
       return visit;
     };
+    if (id === SCHOOL) {
+      const room = roomFor(game.mission);
+      if (room) enter(room);
+      else talk.open(schoolShut(game.eatenAt.includes(SCHOOL)));
+      return;
+    }
     if (isBoardedUp(pub, game.eatenAt)) {
       const ghost = HAUNTINGS[id];
       if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
@@ -1478,7 +1635,13 @@ const start = () => {
 
   const handleVisit = (event: VisitEvent, room: Visit) => {
     if (event.type === "leave") {
-      leavePub(room.pubId);
+      // On to the next part of the job, if he has done this one.
+      const next = room.pubId === SCHOOL ? roomFor(game.mission) : null;
+      if (next && next !== room.room) {
+        visit = startVisit(SCHOOL, next);
+        controls.release();
+        renderer.jumpToPlayer();
+      } else leavePub(room.pubId);
       return;
     }
     if (event.type === "forgotDinner") {
@@ -1487,6 +1650,7 @@ const start = () => {
     }
     const pub = pubNow();
     if (!pub) return;
+    if (pub.id === SCHOOL && doAtSchool(event.id, room, pub)) return;
     const { people, wall } = PUB_WORDS[room.room];
     if (event.id === "bar" && room.room === SQUAT) dealWithSquatters();
     else if (event.id === "bar") goToBar(pub, room);
@@ -1752,7 +1916,9 @@ const start = () => {
       elonHitsNeeded: ELON_HITS_NEEDED,
     });
     const planning = game.lessons === 3 && game.player.z > SOHO_WAKES ? loudWay(game.acts.length, ACTS.length) : next || (quest.hasPotato ? huntObjective(quest.hunt) : "");
-    const errand = strut ? strutWay(strut.hasTurned) : planning;
+    const { mission } = game;
+    const job = mission && isUndercover(game) ? missionWay(mission.stage) : ringingBox(game) ? PHONE_RINGING : planning;
+    const errand = strut ? strutWay(strut.hasTurned) : job;
     const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
     find("objective").hidden = shift !== null || duty !== null || debate !== null || goal === "";
@@ -1856,6 +2022,7 @@ const start = () => {
         stepCrowd(parkCrowd, game, STEP_SECONDS);
         if (!talk.isOpen()) stepZoo(zoo, game, STEP_SECONDS).forEach(handle);
       }
+      hearPhone();
       if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
       if (game.player.z > SOHO_WAKES) {
@@ -1946,7 +2113,7 @@ const start = () => {
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller, zoo }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller, zoo, ringing: ringingBox(game) }, dt);
     }
     updateBubble();
     updateSound();

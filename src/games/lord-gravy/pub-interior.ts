@@ -43,6 +43,9 @@ type Look = {
   roti?: boolean;
   /** The Old Queen's Head: garlic alioli, and one pea that shouldn't have been there. */
   alioli?: boolean;
+  /** London Business School hid a salad on it, and served the Yorkshire pudding the wrong way up. */
+  salad?: boolean;
+  upsideDown?: boolean;
   /** Strung along the back wall. */
   bunting?: boolean;
   neon?: string;
@@ -155,6 +158,9 @@ const LOOKS: Record<string, Look> = {
   "islington-town-house": { wall: "#8a8f9a", panel: "#26262c", floor: "#6b4a30", picture: "#3a9a45", gravy: "#0c0908", pork: true, veg: "#c9702a" },
   baring: { wall: "#f2efe6", panel: "#2f4a44", floor: "#c9a878", picture: "#e8e2d4", gravy: "#4a2412", meat: "#b04a4a", veg: "#9ab85a", burnt: true },
   "tamil-crown": { wall: "#d9a05a", panel: "#7a2f1a", floor: "#8a5c33", picture: "#3a7a5a", gravy: "#c9742a", meat: "#8a4a30", veg: "#8a2f6a", noYorkshire: true, roti: true },
+  "london-business-school": { wall: "#e8eaee", panel: "#24344f", floor: "#a8aab0", picture: "#c8402f", gravy: "#9a7450", meat: "#c0605a", veg: "#c8b83a", salad: true, upsideDown: true },
+  "lbs-gym": { wall: "#c8d4dc", panel: "#24344f", floor: "#4a5058", picture: "#f0d060", gravy: "#9a7450" },
+  "lbs-shop": { wall: "#f0e8d8", panel: "#7a2a4a", floor: "#b8a890", picture: "#c98a52", gravy: "#9a7450" },
   // The same room, eight years more tired.
   "bar-and-block-2025": { wall: "#9a948a", panel: "#5a5654", floor: "#6f5a46", picture: "#7aa060", gravy: "#9a7448", meat: "#dccfb4", veg: "#b8c890", pigs: true },
   // The same room after a few months of house meetings.
@@ -168,14 +174,14 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, pigs, burnt, roti, alioli, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, salad, upsideDown, heap, tray, pigs, burnt, roti, alioli, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
     part(new THREE.CylinderGeometry(0.72, 0.6, 0.08, 16), paint("#f7f3ea"), [0, 0.04, 0]),
     part(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 16), paint(gravy), [0, 0.09, 0]),
     part(box, paint(meat ?? (wedges ? "#7a6458" : "#8b4a3a")), [0.2, 0.15, 0.2], [0.5, pork ? 0.18 : 0.1, 0.3]),
-    ...(noYorkshire ? [] : [part(new THREE.CylinderGeometry(0.26, 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22])]),
+    ...(noYorkshire ? [] : [part(new THREE.CylinderGeometry(upsideDown ? 0.17 : 0.26, upsideDown ? 0.26 : 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22])]),
     // Greens instead of a carrot, for anyone having the pork.
     part(box, paint(veg), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
   );
@@ -204,6 +210,7 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
     root.add(flat, part(ball, paint("#c98a4a"), [0.3, 0.24, -0.2], [0.07, 0.02, 0.06]), part(ball, paint("#c98a4a"), [0.12, 0.2, -0.32], [0.06, 0.02, 0.05]));
   }
   if (alioli) root.add(part(ball, paint("#fbf6dc"), [0.42, 0.14, 0], [0.18, 0.07, 0.16]), part(ball, paint("#5fae3a"), [-0.32, 0.15, 0.42], [0.06, 0.06, 0.06]));
+  if (salad) root.add(...[[-0.12, -0.5], [0.02, -0.46], [0.1, -0.54], [-0.04, -0.56]].map(([x, z], i) => part(ball, paint(i === 2 ? "#d8302a" : "#7fd04a"), [x, 0.18, z], i === 2 ? [0.07, 0.07, 0.07] : [0.12, 0.07, 0.1])));
   if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
   if (wellington) {
     root.add(
@@ -494,6 +501,22 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(box, paint("#26262c"), [0, 0.4, 0], [0.8, 0.8, 0.6]),
       part(box, paint("#f4efe4"), [0, 0.45, 0.31], [0.5, 0.3, 0.01]),
       part(box, paint("#f7f3ea"), [0, 0.92, 0], [0.34, 0.3, 0.02])
+    ),
+  "london-business-school": () =>
+    makeProp(part(box, paint("#24344f"), [0, 0.45, 0], [0.8, 0.9, 0.05]), ...[0.7, 0.52, 0.34, 0.16].map((y) => part(box, paint("#f7f3ea"), [0, y, 0.03], [0.56, 0.06, 0.02]))),
+  "lbs-gym": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.08, 0.1], [0.8, 0.14, 1.3]),
+      part(box, paint("#5a626c"), [0, 0.16, 0.1], [0.6, 0.03, 1.2]),
+      ...[-0.36, 0.36].map((x) => part(box, paint("#c8d0d8"), [x, 0.6, -0.45], [0.07, 1, 0.07])),
+      part(box, paint("#26262c"), [0, 1.1, -0.45], [0.84, 0.3, 0.08]),
+      part(box, paint("#5fd08a"), [0, 1.12, -0.4], [0.4, 0.16, 0.02])
+    ),
+  "lbs-shop": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.28, 0.24, 0.6, 14), paint("#8a3a1c"), [0, 0.3, 0]),
+      part(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 14), paint("#f0b13e"), [0, 0.64, 0]),
+      part(new THREE.CylinderGeometry(0.29, 0.27, 0.24, 14), paint("#f7f3ea"), [0, 0.34, 0])
     ),
   // In a puddle that comes back every time.
   "bar-and-block-2025": () =>

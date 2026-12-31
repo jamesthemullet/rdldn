@@ -3,6 +3,7 @@ import { INTERACTABLES } from "./camden";
 import { MISHAPS, tubeJourney } from "./dialogue";
 import { EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS } from "./kings-cross";
 import { WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
+import { PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createGame, PEA_SIGHT, resolveCollisions } from "./sim";
 import { SOHO_SOLIDS } from "./soho";
 import { isStationOpen, STATIONS, TUBE_FARE, travel, tripsFrom } from "./trains";
@@ -21,6 +22,7 @@ describe("the Tube map", () => {
       ["Northern", "Victoria", "Warren Street"],
       ["Northern", "Central", "Tottenham Court Road"],
       ["Northern", undefined],
+      ["Northern", "Circle", "King’s Cross St Pancras"],
     ]);
     expect(tripsFrom("notting-hill-gate").find(({ to }) => to === camden)?.lines).toEqual(["Central", "Northern"]);
   });
@@ -32,9 +34,9 @@ describe("the Tube map", () => {
 
 describe("the stations", () => {
   it.each(Object.values(STATIONS))("lets him in and out at $name", ({ id, x, z }) => {
-    expect([...INTERACTABLES, ...WEST_INTERACTABLES, ...EAST_INTERACTABLES].find((thing) => thing.id === id)).toMatchObject({ x, z, verb: "Go in" });
-    expect(resolveCollisions({ x, z: z + 0.6 }, 0.5, [...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS])).toMatchObject({ x, z: z + 0.6 });
-    for (const home of [...WEST_PEA_HOMES, ...EAST_PEA_HOMES]) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
+    expect([...INTERACTABLES, ...WEST_INTERACTABLES, ...EAST_INTERACTABLES, ...PARK_INTERACTABLES].find((thing) => thing.id === id)).toMatchObject({ x, z, verb: "Go in" });
+    expect(resolveCollisions({ x, z: z + 0.6 }, 0.5, [...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS])).toMatchObject({ x, z: z + 0.6 });
+    for (const home of [...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES]) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
   });
 });
 
