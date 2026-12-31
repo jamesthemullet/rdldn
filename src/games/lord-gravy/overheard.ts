@@ -23,7 +23,7 @@ const LOCALITIES: (Block & { id: Locality })[] = [
   { id: "baker-street", x: -57, z: 138, w: 38, d: 40 },
   { id: "heath", x: -46.5, z: -56, w: 59, d: 28 },
   { id: "kentish-town", x: 66.5, z: -41, w: 43, d: 58 },
-  { id: "harrow", x: -417, z: -222.5, w: 66, d: 145 },
+  { id: "harrow", x: -417, z: -192.5, w: 66, d: 205 },
   { id: "soho", x: 97.5, z: 261, w: 105, d: 106 },
   { id: "high-street", x: 0, z: -17, w: 16, d: 106 },
 ];

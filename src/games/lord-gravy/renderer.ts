@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
-import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
+import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS, viewAt } from "./camden";
 import { makeCanal, waterHeight } from "./canal-models";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
@@ -417,7 +417,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const drawRinging = (at: Point | null) => {
     ringer.visible = at !== null && isInView(at);
     if (!at) return;
-    ringer.position.set(at.x, 3.1, at.z);
+    ringer.position.set(at.x, 3.1 + heightAt(at), at.z);
     // It shakes for as long as it rings.
     ringer.rotation.z = calm || time % 1.6 > 1 ? 0 : Math.sin(time * 40) * 0.12;
   };
@@ -532,8 +532,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
-  type View = { edges: typeof BOUNDS; moving: boolean; height?: number; from?: THREE.Vector3 };
-  const follow = (x: number, z: number, { edges, moving, height = 0, from = CAMERA_OFFSET }: View, dt: number) => {
+  type View = { edges: typeof BOUNDS; moving: boolean; height?: number; /** How far up something with a view he is. */ view?: number; from?: THREE.Vector3 };
+  let widened = 0;
+  const follow = (x: number, z: number, { edges, moving, height = 0, view = 0, from = CAMERA_OFFSET }: View, dt: number) => {
     if (shouldJump) Object.assign(pan, { x: 0, z: 0 });
     if (moving) {
       pan.x = THREE.MathUtils.damp(pan.x, 0, 6, dt);
@@ -546,9 +547,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     if (shouldJump) lookAt.copy(target);
     else lookAt.lerp(target, 1 - Math.exp(-7 * dt));
     zoom = shouldJump ? zoomTarget : THREE.MathUtils.damp(zoom, zoomTarget, 12, dt);
+    // Eases back as he climbs.
+    widened = shouldJump ? view : THREE.MathUtils.damp(widened, view, 7, dt);
     shouldJump = false;
-    // Follows the height the camera has got to, so it eases back as he climbs.
-    reach = distanceFor({ width: canvas.clientWidth, height: canvas.clientHeight }, zoom) * (1 + (HILL_VIEW * (lookAt.y - 1)) / PRIMROSE_HILL.h);
+    reach = distanceFor({ width: canvas.clientWidth, height: canvas.clientHeight }, zoom) * (1 + (HILL_VIEW * widened) / PRIMROSE_HILL.h);
     centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
     camera.position.copy(centre).addScaledVector(from, reach);
     // The mist moves back as the camera does, or zooming out would just show fog.
@@ -707,7 +709,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       // Low enough down to see both of them over the top of what they're saying.
       const middle = debate ? { x: (HIS_CRATE.x + RIVAL_CRATE.x) / 2, z: HIS_CRATE.z + 5 } : { x, z };
       lookedUp = calm ? Number(walk.isLookingUp) : THREE.MathUtils.damp(lookedUp, Number(walk.isLookingUp), 3, dt);
-      follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height }, dt);
+      follow(middle.x, middle.z, { edges: OPEN_GROUND.find((patch) => isInside(game.player, patch)) ?? BOUNDS, moving, height, view: viewAt(game.player) }, dt);
     },
     drawVisit: (visit, game, dt) => {
       time += dt;
@@ -804,7 +806,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawLord({ x, z, facing: ride.isOutbound ? -0.7 : 0.7, moving: false, safe: 0 }, 0);
       lord.root.position.y = y;
       lord.arm.visible = true;
-      follow(x, z, { edges: { minX: x, maxX: x, minZ: z, maxZ: z }, moving: true, height: 1.4, from: TRACKSIDE }, dt);
+      follow(x, z, { edges: { minX: x, maxX: x, minZ: z, maxZ: z }, moving: true, height: 1.4, view: 1.4, from: TRACKSIDE }, dt);
     },
     splat: ({ x, z }, color) => {
       let splat = splats.find(({ left }) => left === 0);

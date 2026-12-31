@@ -135,10 +135,10 @@ export const AREAS: Area[] = [
     id: "harrow",
     name: "Harrow on the Hill",
     isTrainOnly: true,
-    patches: [{ minX: -450, maxX: -384, minZ: -295, maxZ: -150 }],
+    patches: [{ minX: -450, maxX: -384, minZ: -295, maxZ: -90 }],
     pubs: {
-      castle: { x: -394.5, z: -212 },
-      "white-horse": { x: -417.5, z: -182 },
+      castle: { x: -417.5, z: -158 },
+      "white-horse": { x: -436.5, z: -104 },
     },
   },
 ];
@@ -203,7 +203,7 @@ export const TOWPATH: Patch[] = [
 /** All of it that has been built, and a bit of Camden, so that he can get from one to the other. */
 export const KENTISH_TOWN: Patch = { minX: 42, maxX: 88, minZ: BOUNDS.minZ, maxZ: -12 };
 /** All of it. Nothing joins it to anywhere else. */
-export const HARROW: Patch = { minX: -450, maxX: -384, minZ: -295, maxZ: -150 };
+export const HARROW: Patch = { minX: -450, maxX: -384, minZ: -295, maxZ: -90 };
 /** As far east as York Way and the Caledonian Road. */
 export const KINGS_CROSS: Patch = { minX: 140, maxX: 230, minZ: 5, maxZ: 135 };
 /** Over the top of the tunnel, then along Essex Road to where the canal comes out. They overlap, so that he can get from one to the next. */

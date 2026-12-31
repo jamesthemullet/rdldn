@@ -2048,7 +2048,14 @@ export const SIGNS: Record<string, Conversation> = {
     speaker: "Harrow town centre",
     lines: [
       "“Harrow is a nice place to have a family.” Lord Gravy hasn’t got one. He’s got a ladle. He holds its hand.",
-      "This way for the shops. That way for the hedges. Keep going up until somebody tells you that you’ve left London.",
+      "That way for the shops. This way for the hedges. Keep going up until somebody tells you that you’ve left London.",
+    ],
+  },
+  "the-grove": {
+    speaker: "The way up",
+    lines: [
+      "It’s a hill. It’s called Harrow on the Hill. They did warn him.",
+      "Lord Gravy looks at his legs. His legs look at the station. He tells them there are two pubs. They’re off without him.",
     ],
   },
   "naan-the-wiser": {
@@ -2096,10 +2103,10 @@ export const SIGNS: Record<string, Conversation> = {
     ],
   },
   "harrow-hill": {
-    speaker: "The top of the Hill",
+    speaker: "The view from the churchyard",
     lines: [
-      "You can see London from up here. Everybody’s got their back to it.",
-      "Lord Gravy lies down and rolls to the bottom. It’s his favourite thing he’s done this year. He’s got a sheep.",
+      "You can see the station, the shops and nine sorts of hedge. Everybody up here’s got their back to it.",
+      "Lord Gravy lies down and rolls to the bottom. He has to walk all the way back up. It’s his favourite thing he’s done this year. He’s got a sheep.",
     ],
   },
   boredum: {

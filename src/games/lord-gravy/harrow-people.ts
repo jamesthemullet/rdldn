@@ -64,13 +64,13 @@ const makePupil = (x: number, z: number, i: number): Local & { x: number; z: num
 /** On the border, which he drew himself. */
 export const BORDER_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#4f5f4a", "#5a4a3a", { old: true, glasses: true, headwear: { style: "cap", colour: "#7a6a48" }, holds: "clipboard", over: { style: "sash", colour: "#8c1c13" } });
 /** In pairs, who are talking to each other. */
-const HARROW_STANDING = [at(-413.6, -192.5, 40), at(-412.4, -192.5, 41), makePupil(-398.2, -170, 0), makePupil(-397, -170, 1)];
+const HARROW_STANDING = [at(-430.6, -156, 40), at(-429.4, -156, 41), makePupil(-398.4, -147.4, 0), makePupil(-397.2, -147.4, 1)];
 /** In the same order as the paths, so that the tweed is all in the village. */
 const KINDS: (HillLocal | null)[] = [null, null, "villager", "villager"];
 /** Up and down the road. */
 export const HARROW_HIGH_STREET: Town = {
   // Both sides of the road from the station through the suburbs, then both sides of the village.
-  paths: [[-292, -229], [-220, -154]].flatMap(([minZ, maxZ]) => ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ, maxZ }))),
+  paths: [[-292, -232], [-222, -116]].flatMap(([minZ, maxZ]) => ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ, maxZ }))),
   shareOut: [0, 1, 2, 3],
   people: Array.from({ length: 16 }, (_, i) => makeLocal(KINDS[i % KINDS.length], i)),
   standing: HARROW_STANDING,

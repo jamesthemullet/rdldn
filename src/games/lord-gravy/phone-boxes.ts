@@ -8,7 +8,7 @@ export const PHONE_BOXES: Point[] = [
   // Kentish Town.
   [82, -16.6],
   // Harrow on the Hill.
-  [-391.5, -271],
+  [-394.5, -168],
   // Hampstead Road.
   [6, 80], [45, 144],
   // Soho.

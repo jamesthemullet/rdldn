@@ -19,7 +19,7 @@ export const STATIONS: Record<StationId, Station> = {
   "st-pancras": { id: "st-pancras", name: "King’s Cross St Pancras", area: "kings-cross", x: 170, z: 112.1, isBusy: true },
   "baker-street": { id: "baker-street", name: "Baker Street", area: "baker-street", x: -71, z: 155.8 },
   // Always open, because he can't walk there to have a roast first.
-  harrow: { id: "harrow", name: "Harrow-on-the-Hill", x: -394.5, z: -287 },
+  harrow: { id: "harrow", name: "Harrow-on-the-Hill", x: -394.5, z: -246 },
 };
 /** The way into one, for the list of things he can use. */
 export const wayIn = (id: StationId): Interactable => ({ id, x: STATIONS[id].x, z: STATIONS[id].z, label: `${STATIONS[id].name} station`, verb: "Go in" });

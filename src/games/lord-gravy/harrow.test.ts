@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HARROW_HILL, type Point } from "./camden";
+import { HARROW_SLOPES, HARROW_VIEW, heightAt, type Point, viewAt } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
 import { roastOffer, SIGNS } from "./dialogue";
 import { HILL_BUS_STOPS, HILL_DISTRICTS, HILL_DOORS, HILL_INTERACTABLES, HILL_PEA_HOMES, HILL_SOLIDS } from "./harrow";
@@ -48,15 +48,38 @@ describe("Harrow on the Hill", () => {
     for (const home of HILL_PEA_HOMES) expect(resolveCollisions(home, 0.5, solids)).toMatchObject(home);
   });
 
-  it("has no buildings in the road, on the hill or on top of each other", () => {
+  it("has no buildings in the road, on a slope or on top of each other", () => {
     for (const { buildings, roads } of HILL_DISTRICTS) {
       buildings.forEach((a, i) => {
         for (const { minX, maxX } of roads.down) expect(a.x + a.w / 2 <= minX || a.x - a.w / 2 >= maxX, `${a.x}, ${a.z}`).toBe(true);
-        const nearest = { x: Math.min(a.x + a.w / 2, Math.max(a.x - a.w / 2, HARROW_HILL.x)), z: Math.min(a.z + a.d / 2, Math.max(a.z - a.d / 2, HARROW_HILL.z)) };
-        expect(gap(nearest, HARROW_HILL), `${a.x}, ${a.z}`).toBeGreaterThanOrEqual(HARROW_HILL.r);
+        expect(Math.abs(heightAt({ x: a.x, z: a.z + a.d / 2 }) - heightAt({ x: a.x, z: a.z - a.d / 2 })), `${a.x}, ${a.z}`).toBeLessThan(0.1);
         for (const b of buildings.slice(i + 1)) expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.z - b.z) >= (a.d + b.d) / 2, `${a.x}, ${a.z} and ${b.x}, ${b.z}`).toBe(true);
       });
     }
+  });
+
+  it("is uphill all the way from the station to the church and The Castle, and The White Horse is down the other side", () => {
+    const at = (id: string): Point => [...HILL_DOORS, ...HILL_INTERACTABLES].find((thing) => thing.id === id) ?? { x: Number.NaN, z: Number.NaN };
+    const [castle, horse, church, school] = ["castle", "white-horse", "harrow-church", "harrow-school"].map(at);
+    expect(heightAt(STATIONS.harrow)).toBe(0);
+    for (const place of [castle, church, school]) expect(heightAt(place)).toBeCloseTo(HARROW_SLOPES.high);
+    expect(heightAt(horse)).toBeCloseTo(HARROW_SLOPES.low);
+    // The church is on the way to the High Street, with the school east of it and The Castle west.
+    expect(church.z).toBeLessThan(castle.z);
+    expect(castle.x).toBeLessThan(school.x);
+    let before = 0;
+    for (let z = STATIONS.harrow.z; z <= castle.z; z += 1) {
+      const now = heightAt({ x: -406, z });
+      expect(now).toBeGreaterThanOrEqual(before);
+      // Steep, but not a ladder.
+      expect(now - before).toBeLessThan(0.35);
+      before = now;
+    }
+  });
+
+  it("only moves the camera back for the view", () => {
+    expect(viewAt(HARROW_VIEW)).toBe(3);
+    expect(viewAt({ x: -406, z: -160 })).toBe(0);
   });
 
   it("tells him he can get home for nothing", () => {
