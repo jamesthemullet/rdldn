@@ -33,7 +33,7 @@ const makeLocal = (kind: NorthLocal | null, i: number): Local => {
       height,
       glasses: i % 2 === 0,
       beard: i % 3 === 0,
-      headwear: { style: "beanie", colour: BEANIES[i % BEANIES.length] },
+      headwear: { style: "woolly", colour: BEANIES[i % BEANIES.length] },
       holds: i % 3 === 1 ? "phone" : undefined,
     }),
     kind,
@@ -41,7 +41,7 @@ const makeLocal = (kind: NorthLocal | null, i: number): Local => {
 };
 const at = (x: number, z: number, i: number) => ({ x, z, ...makeLocal("edgeless", i) });
 
-export const NO_EDGE_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.brown], "#26262c", "#c9b48a", { glasses: true, headwear: { style: "beanie", colour: "#d8a03a" }, kit: ["bumbag"] });
+export const NO_EDGE_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.brown], "#26262c", "#c9b48a", { glasses: true, headwear: { style: "woolly", colour: "#d8a03a" }, kit: ["bumbag"] });
 /** In pairs, who are talking to each other. */
 export const KENTISH_STANDING = [at(47, -47, 40), at(48.2, -47, 41), at(84.4, -57, 42), at(85.6, -57, 43)];
 const KINDS: (NorthLocal | null)[] = ["edgeless", null, "edgeless", "edgeless", null];

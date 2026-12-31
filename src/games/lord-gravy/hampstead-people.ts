@@ -13,7 +13,7 @@ const EXTRAS: Partial<Person>[] = [
   { old: true, aid: "stick" },
   { glasses: true, build: 1.12 },
   { headwear: { style: "headscarf", colour: "#7a4a6a" }, skirt: "long" },
-  { beard: true, headwear: { style: "beanie", colour: "#a83a3a" } },
+  { beard: true, headwear: { style: "woolly", colour: "#a83a3a" } },
   { aid: "wheelchair" },
 ];
 /** The lists are all different lengths, so that no two of them match. */

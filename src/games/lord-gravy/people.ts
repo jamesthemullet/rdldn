@@ -20,7 +20,8 @@ export type Person = {
   old?: boolean;
   beard?: boolean;
   glasses?: boolean;
-  headwear?: { style: "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil" | "sunHat" | "flagHat" | "beanie" | "slogan" | "rose"; colour: string };
+  /** A "beanie" is the Union Jack one that tourists buy, whatever colour it says. A "woolly" is any other. */
+  headwear?: { style: "woolly" | "headscarf" | "turban" | "cap" | "wig" | "beret" | "veil" | "sunHat" | "flagHat" | "beanie" | "slogan" | "rose"; colour: string };
   /** Worn on top of everything else. */
   over?: { style: "sash" | "boa" | "hiVis"; colour: string };
   /** What gives a tourist away. */

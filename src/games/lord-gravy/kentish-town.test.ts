@@ -3,7 +3,7 @@ import { INTERACTABLES, type Point, ROADS, SOLIDS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
 import { SIGNS } from "./dialogue";
 import { NO_EDGE, NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
-import { KENTISH_ROAD, NORTH_LOOKS } from "./kentish-town-people";
+import { KENTISH_ROAD, NO_EDGE_LOOK, NORTH_LOOKS } from "./kentish-town-people";
 import { EAST_SOLIDS } from "./kings-cross";
 import { PARK_LOOKS, PARK_TOWN } from "./park-people";
 import { createGame, PEA_SIGHT, resolveCollisions } from "./sim";
@@ -72,6 +72,10 @@ describe("the people of Kentish Town", () => {
     expect(KENTISH_ROAD.firstLook).toBe(PARK_TOWN.firstLook + PARK_LOOKS.length);
     expect(NORTH_LOOKS).toHaveLength(KENTISH_ROAD.people.length + KENTISH_ROAD.standing.length);
     expect(new Set(NORTH_LOOKS.map((look) => JSON.stringify(look))).size).toBe(NORTH_LOOKS.length);
+  });
+
+  it("aren't dressed as tourists", () => {
+    for (const { headwear } of [...NORTH_LOOKS, NO_EDGE_LOOK]) expect(["beanie", "flagHat"]).not.toContain(headwear?.style);
   });
 
   it("have clear paths, and never get stuck", () => {
