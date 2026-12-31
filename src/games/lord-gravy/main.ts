@@ -262,7 +262,7 @@ import { isPhoneBox, PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
 import { createPhoneMenu } from "./phone-menu";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
-import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
+import { canRevisit, guessBonus, hasMovedOn, isBoardedUp, newFront, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
   ELON_HITS_NEEDED,
@@ -1688,7 +1688,7 @@ const start = () => {
       else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(SQUAT) } });
       return;
     }
-    const room = enter(pub.revisit && canRevisit(pub, game) ? pub.revisit.id : id);
+    const room = enter(pub.revisit && hasMovedOn(pub, game) ? pub.revisit.id : id);
     // Where there's no roast there's a job, so offer it straight away.
     if (!pub.roast) goToBar(pub, room);
   };
@@ -2006,7 +2006,7 @@ const start = () => {
     ladleButton.hidden = visit !== null;
     useButton.disabled = !nearby;
     setText(useButton, nearby?.verb ?? "Talk");
-    setText(find("prompt"), nearby && !talk.isOpen() && !shift ? nearby.label : "");
+    setText(find("prompt"), nearby && !talk.isOpen() && !shift ? (newFront(nearby.id, game)?.sign ?? nearby.label) : "");
   };
 
   /** Indoors is always busy, and always a bit too warm. */

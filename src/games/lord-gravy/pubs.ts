@@ -3,7 +3,7 @@ import { sundayAfter } from "./calendar";
 
 export type Roast = { price: number; score: number };
 /** A second review, for anywhere he can go back to once it's that year. It has its own room, stamp and score. */
-export type Revisit = { id: string; slug: string; roast: Roast; year: number };
+export type Revisit = { id: string; slug: string; roast: Roast; year: number; /** If it has changed hands since: what it says over the door, and what they painted it. */ front?: { sign: string; wall: string } };
 export type Pub = {
   id: string;
   slug: string;
@@ -51,6 +51,13 @@ export const PUBS: Pub[] = [
   { id: "prince-bonaparte", slug: "prince-bonaparte-notting-hill", roast: { price: 17.5, score: 7.09 }, area: "notting-hill" },
   { id: "hillgate", slug: "the-hillgate-notting-hill", roast: { price: 19, score: 7.06 }, area: "notting-hill" },
   { id: "lion-and-unicorn", slug: "the-lion-and-unicorn-kentish-town", roast: { price: 17.5, score: 7.81 }, area: "kentish-town" },
+  {
+    id: "oxford",
+    slug: "oxford-kentish-town",
+    roast: { price: 16, score: 7.2 },
+    revisit: { id: "parakeet", slug: "the-parakeet-kentish-town", roast: { price: 26.5, score: 7 }, year: 2024, front: { sign: "The Parakeet", wall: "#3f7a5a" } },
+    area: "kentish-town",
+  },
   { id: "junction-tavern", slug: "junction-tavern-kentish-town", roast: { price: 16, score: 5.11 }, area: "kentish-town" },
   { id: "rotunda", slug: "rotunda-kings-cross", roast: { price: 20, score: 8.25 }, area: "kings-cross" },
   { id: "harrison", slug: "harrison-kings-cross", roast: { price: 13.95, score: 7.99 }, area: "kings-cross" },
@@ -80,6 +87,14 @@ export const EVERY_ROAST: { id: string; slug: string; roast: Roast; needs?: numb
 /** Whether it's time to go back somewhere that he has already been. */
 export const canRevisit = ({ id, revisit }: Pub, { eatenAt, sundays }: { eatenAt: string[]; sundays: number }) =>
   revisit !== undefined && eatenAt.includes(id) && !eatenAt.includes(revisit.id) && sundayAfter(sundays).getUTCFullYear() >= revisit.year;
+
+/** Whether it's the later version of itself for good, or about to be. */
+export const hasMovedOn = (pub: Pub, game: { eatenAt: string[]; sundays: number }) => canRevisit(pub, game) || (pub.revisit !== undefined && game.eatenAt.includes(pub.revisit.id));
+/** Its new name and colour, once it has them. */
+export const newFront = (id: string, game: { eatenAt: string[]; sundays: number }) => {
+  const pub = PUBS.find((each) => each.id === id);
+  return pub?.revisit?.front && hasMovedOn(pub, game) ? pub.revisit.front : undefined;
+};
 
 export const isBoardedUp = ({ id, hasClosed, revisit }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(revisit?.id ?? id);
 

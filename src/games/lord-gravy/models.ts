@@ -132,6 +132,7 @@ export type BuildingModel = {
 };
 
 const DOOR_HEIGHT = 2.2;
+const BOARD = "board";
 export const makeBuilding = (building: Building): BuildingModel => {
   const { x, z, w, d, h, sign, stuckOn, shop, isTerrace } = building;
   const group = new THREE.Group();
@@ -169,6 +170,7 @@ export const makeBuilding = (building: Building): BuildingModel => {
     const mesh = part(new THREE.PlaneGeometry(1, 1), board, shop?.isOnRoof ? [0, h + 1, 0] : [0, 2.95, front + (shop ? 0.6 : 0.35)], [width, width * 0.156, 1]);
     // Tipped back towards the camera so that it can be read from above.
     mesh.rotation.x = -0.5;
+    mesh.name = BOARD;
     group.add(mesh);
   }
   if (stuckOn) {
@@ -177,6 +179,15 @@ export const makeBuilding = (building: Building): BuildingModel => {
     group.add(thing.root);
   }
   return { building, group, materials, roof };
+};
+
+/** Under new management. */
+export const repaint = ({ group, materials: [wall] }: BuildingModel, front: { sign: string; wall: string }) => {
+  if (wall instanceof THREE.MeshLambertMaterial) wall.color.set(front.wall);
+  const board = group.getObjectByName(BOARD);
+  if (!(board instanceof THREE.Mesh) || !(board.material instanceof THREE.MeshBasicMaterial)) return;
+  board.material.map?.dispose();
+  board.material.map = signTexture(front.sign);
 };
 
 /** How far the scenery carries on past the roadworks, so the edge of the world stays out of sight. */

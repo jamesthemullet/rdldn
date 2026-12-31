@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { sundaysUntil } from "./calendar";
 import { START } from "./camden";
-import { canRevisit, EVERY_ROAST, isBoardedUp, PUBS } from "./pubs";
+import { canRevisit, EVERY_ROAST, isBoardedUp, newFront, PUBS } from "./pubs";
 import { createGame, FIERY_SECONDS, type Input, sellGranules, step, type World } from "./sim";
 
 const world: World = { start: START, solids: [], peaHomes: [], puddleHomes: [], tins: [], busStops: [], interactables: [] };
@@ -28,6 +28,16 @@ it("only boards up a closed pub once he has eaten there", () => {
   expect(boarded([])).toEqual([]);
   expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty"]);
   expect(boarded(EVERY_ROAST.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty", "bar-and-block"]);
+});
+
+it("turns The Oxford into The Parakeet in 2024, once he has been, and never back", () => {
+  const front = (date: string, ...eatenAt: string[]) => newFront("oxford", { eatenAt, sundays: sundaysUntil(date) ?? 0 })?.sign;
+  expect(front("2023-12-31", "oxford")).toBeUndefined();
+  expect(front("2024-01-21")).toBeUndefined();
+  expect(front("2024-01-21", "oxford")).toBe("The Parakeet");
+  expect(front("2024-02-04", "oxford", "parakeet")).toBe("The Parakeet");
+  // Bar & Block kept its name.
+  expect(newFront("bar-and-block", { eatenAt: ["bar-and-block"], sundays: 430 })).toBeUndefined();
 });
 
 it("has him back at Bar & Block once, from 2025, if he has been before", () => {

@@ -47,6 +47,8 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   "prince-bonaparte": { label: "A review he hasn’t saved", verb: "Save" },
   hillgate: { label: "The squash", verb: "Sniff" },
   "lion-and-unicorn": { label: "The table by the fire", verb: "Sweat" },
+  oxford: { label: "A little pot of cauliflower cheese", verb: "Knock" },
+  parakeet: { label: "An enormous gravy jug", verb: "Dive in" },
   "junction-tavern": { label: "A fishcake", verb: "Forgive" },
   rotunda: { label: "The last toilet rolls", verb: "Guard" },
   harrison: { label: "A microwave", verb: "Press" },

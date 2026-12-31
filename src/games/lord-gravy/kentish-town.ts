@@ -13,6 +13,8 @@ const [, topRoad] = ROADS;
 /** The ones he can go in. The rest of area.pubs are plain buildings until they open. */
 const OPEN: Record<string, OpenPub> = {
   "lion-and-unicorn": { wall: "#7a3038", sign: "The Lion & Unicorn", front: { trim: "#2a1a14", accent: "#d8b45f", features: ["hangingSign", "plants", "blackboard"] } },
+  // Until it's The Parakeet. See the revisit in pubs.ts.
+  oxford: { wall: "#a8583f", sign: "The Oxford", front: { trim: "#2c3d4f", accent: "#e8dcc0", features: ["bigWindows", "baskets"] } },
   "junction-tavern": { wall: "#a8744a", sign: "Junction Tavern", front: { trim: "#24343c", accent: "#5f9aa8", features: ["terrace", "bigWindows"] } },
 };
 /** He moved here for the edge. */
@@ -77,5 +79,5 @@ export const NORTH_BUS_STOPS: Point[] = [
 ];
 export const NORTH_PEA_HOMES: Point[] = [
   { x: 86, z: -31 },
-  { x: 62, z: -24 },
+  { x: 63, z: -22 },
 ];

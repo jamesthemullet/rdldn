@@ -1,6 +1,7 @@
 // Only the main things he can do, and whatever needs a real browser. The rules are covered by the
 // unit tests in src/games/lord-gravy, which are far quicker, so most new features don't need a test here.
 import { expect, type Page, test } from "@playwright/test";
+import { EVERY_ROAST } from "../../src/games/lord-gravy/pubs";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "flag_lordGravy", value: "true", url: baseURL }]);
@@ -199,9 +200,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/31" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: `Passport 1/${EVERY_ROAST.length}` }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(31);
+  await expect(passport.getByRole("listitem")).toHaveCount(EVERY_ROAST.length);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -534,6 +535,26 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await goToBar(page);
   await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
   await expect(page.locator("#money")).toHaveText("£5.50");
+});
+
+test("The Oxford is The Parakeet when he goes back in 2024, and stays that way", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#prompt")).toHaveText("The Oxford", { timeout: 30_000 });
+
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 400, eatenAt: ["oxford"] })(page);
+  await page.reload();
+  await expect(page.locator("#prompt")).toHaveText("The Parakeet", { timeout: 30_000 });
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£26.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£3.50");
+
+  await startWith({ x: 55.5, z: -24.4, money: 5, sundays: 401, eatenAt: ["oxford", "parakeet"] })(page);
+  await page.reload();
+  await expect(page.locator("#prompt")).toHaveText("The Parakeet", { timeout: 30_000 });
+  expect(errors).toEqual([]);
 });
 
 test("he can go back to Bar & Block in 2025, and it's haunted after that", async ({ page }) => {

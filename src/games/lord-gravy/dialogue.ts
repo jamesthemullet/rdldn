@@ -883,6 +883,90 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  oxford: {
+    name: "The Oxford",
+    people: [
+      {
+        speaker: "Somebody on a first date",
+        lines: [
+          "“Why are mountains so funny?” “Because they are hill areas.”",
+          "“She told me she loved gravy”, he says. They’ve set a date. Lord Gravy’s the bridesmaid.",
+        ],
+      },
+      {
+        speaker: "Somebody with some kale",
+        lines: [
+          "“when will avocado be on a roast dinner?”",
+          "Lord Gravy asks them to say it again, slowly, for the police.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A poster for the newsletter",
+      lines: [
+        "“The sign-up works, just the redirect page is not valid.”",
+        "Lord Gravy’s signed up. It’s sent him to a cupboard. He likes it in there. He’s had two newsletters and a mop.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“Or slightly roasted potatoes.” Somebody’s shown them a picture of an oven.",
+        "“There was one strip of carrot on the plate” He’s named it Keith. He can’t eat Keith. He’s eaten Keith.",
+        "“so succulent, rather quite gorgeous.” That’s the pork belly. Lord Gravy gives his own a slap. They’ll let him know when it stops.",
+        "“We were promised endless gravy” It’s “little more than what came out of the tap.” He’s run himself a bath.",
+      ],
+      verdict: "“It isn’t a million miles away from being a very good roast dinner.”",
+    },
+    extra: {
+      speaker: "A little pot of cauliflower cheese",
+      lines: [
+        "“I really do not understand why this was in a separate pot.” It asked for its own room. The parsnips snore.",
+        "“just three mouthfuls though I do have a big mouth.” One mouthful. He’s still got the pot in.",
+      ],
+    },
+  },
+  parakeet: {
+    name: "The Parakeet",
+    people: [
+      {
+        speaker: "Somebody asking about the wine",
+        lines: [
+          "“His knowledge of food and wine was exceptional”",
+          "They’ve only asked for tap water. He’s told them about the tap. He’s told them about its mother. They’re both in tears.",
+        ],
+      },
+      {
+        speaker: "Somebody doing Dry January",
+        lines: [
+          "“I resisted and had some pink thing.”",
+          "It’s got an umbrella in it. It’s June. Nobody’s had the heart to tell them.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "Some gorgeous dark wood",
+      lines: [
+        "“it is rather dark inside.”",
+        "Lord Gravy’s been chatting up a panel for ten minutes. It’s a very good listener. It’s got lovely knots.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“one was quite dry, one was quite burnt” They’re fingerling potatoes, “instead of roast potatoes”. Lord Gravy puts his crown over his heart.",
+        "“I could just taste that I was eating smoked meat.” That’s the lamb. It’s tried to give up. It’s on patches.",
+        "“it was topped with croutons. Why?” The lamb had them done on holiday.",
+        "“The Yorkshire pudding was dry, crispy and a bit tired.” It’s got a big day tomorrow. It’s being a hat.",
+      ],
+      verdict: "“I did feel a tad underwhelmed by the food”",
+    },
+    extra: {
+      speaker: "An enormous gravy jug",
+      lines: [
+        "“Look at the size of the gravy jug that The Parakeet had for us” Lord Gravy’s in his trunks. He’s got his armbands on. He’s in.",
+        "“it was water.” He gets out. He’s CLEAN. He’ll have to start again.",
+      ],
+    },
+  },
   "junction-tavern": {
     name: "Junction Tavern",
     people: [
