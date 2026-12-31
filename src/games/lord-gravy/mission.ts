@@ -63,7 +63,7 @@ export const ringingBox = ({ mission, eatenAt, player }: Pick<Game, "mission" | 
 export const answersTo = ({ poster, total }: Facts) => [poster, total, 1, 2];
 /** One for each thing he remembered, and one for buying the right pen. */
 export const MOST_RIGHT = 5;
-export const markReport = ({ facts, hasRightPen }: Mission, answers: number[]) =>
+const markReport = ({ facts, hasRightPen }: Mission, answers: number[]) =>
   answersTo(facts).filter((right, i) => answers[i] === right).length + Number(hasRightPen);
 
 /** Pays him, and gives him his own clothes back. */
