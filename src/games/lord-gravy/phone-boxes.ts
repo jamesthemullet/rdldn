@@ -5,6 +5,8 @@ import type { Block, Interactable, Point } from "./camden";
 export const PHONE_BOXES: Point[] = [
   // Camden.
   [6, 22.5], [-6, -22], [-22, -36.5], [24.5, -36.5], [-63, 12],
+  // Kentish Town.
+  [82, -16.6],
   // Hampstead Road.
   [6, 80], [45, 144],
   // Soho.

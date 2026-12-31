@@ -1748,6 +1748,34 @@ export const sofaSat = (hasRested: boolean): Conversation => ({
 });
 
 export const SIGNS: Record<string, Conversation> = {
+  "to-kentish-town": {
+    speaker: "Which way to Kentish Town",
+    lines: [
+      "Kentish Town: straight on. Kent: a very long way behind you, and you’d need a pasty.",
+      "Somebody’s drawn a skull on it, in washable pen. They’ve signed it, and left a number in case anybody minds.",
+    ],
+  },
+  "welcome-to-kentish-town": {
+    speaker: "Welcome to Kentish Town",
+    lines: [
+      "“It kind of looks like it should be next to Shoreditch, but just doesn’t have any edge to it at all”",
+      "Lord Gravy looks round for the edge. He finds one. It’s a kerb. He’s fallen off it.",
+    ],
+  },
+  boredum: {
+    speaker: "The Boredum",
+    lines: [
+      "Tonight: The Reasonable Volumes. Support from Have You All Got Coats. Doors at seven, home by ten.",
+      "There’s a mosh pit. You have to book. It’s got a table in it, and a little card with your name on.",
+    ],
+  },
+  "city-farm": {
+    speaker: "A city farm",
+    lines: [
+      "“PLEASE DO NOT FEED THE GOAT.” He can’t see a goat. There’s a sign that used to say something else, and it’s been eaten.",
+      "Something behind the shed’s chewing. It stops. It’s seen the cape.",
+    ],
+  },
   "bt-tower": {
     speaker: "The BT Tower",
     lines: [
@@ -2720,6 +2748,14 @@ export const LOCAL_MUTTERINGS = {
     "“They do a Master’s in spreadsheets. It’s eighty grand.”",
     "“Are you getting the sax solo stuck in your head? Every time.”",
   ],
+  "kentish-town": [
+    "“There’s nothing wrong with Kentish Town. That’s what’s wrong with it.”",
+    "“It’s up and coming. It’s been up and coming since 1986.”",
+    "“I’m not lost. I’m between Camden and somewhere nice.”",
+    "“That goat’s had my scarf. It didn’t even like it.”",
+    "“We’ve got four coffee shops and they’re all called Bean something.”",
+    "“It’s nowhere near Kent. I’ve written to them.”",
+  ],
   soho: [
     "“That place is opening soon. It’s been opening soon since Easter.”",
     "“I came here for one drink in 1987.”",
@@ -2971,7 +3007,48 @@ const EAST_LINES = {
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type EastLocal = keyof typeof EAST_LINES;
-export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES };
+const NORTH_LINES = {
+  edgeless: {
+    mutterings: [
+      "“I’ve ripped these jeans myself. Mum’s hemmed the hole.”",
+      "“I nearly got a tattoo. I’ve still got the leaflet.”",
+      "“I went to a warehouse party. It was in Homebase.”",
+      "“I crossed on the red man once. I went back and said sorry.”",
+      "“I’m basically a rebel. I don’t rinse my yoghurt pots.”",
+      "“It’s like Shoreditch here, but you can get a seat.”",
+      "“I’ve started a band. We’re called Terms and Conditions.”",
+    ],
+    chats: [
+      ["“Are you coming to the rave?”", "“What time’s it finish? I’ve got a sponge in.”"],
+      ["“I live life on the edge.”", "“You live next to a Lidl, Tim.”"],
+      ["“Do I look dangerous?”", "“You look like you’ve lost a library book.”"],
+    ],
+  },
+} satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
+export type NorthLocal = keyof typeof NORTH_LINES;
+export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES, ...NORTH_LINES };
+
+/** He wants some advice, and the only bit that works is gravy. */
+export const NO_EDGE_ASKS: Conversation = {
+  speaker: "A man with no edge",
+  lines: [
+    "“I moved here to be edgy. I’ve got the hat. I’ve got the bag. I’m in bed by nine.”",
+    "“Look at YOU, though. You look DANGEROUS. What’s your secret?”",
+  ],
+};
+export const EDGE_ADVICE = [
+  { say: "“Break the law.”", happens: "He puts a jam jar in the wrong bin. He takes it out again. He washes it. He says sorry to the bin." },
+  { say: "“Get a tattoo.”", happens: "He’s got one. It says “MUM”. She chose the font. She was there. She held his coat." },
+];
+export const FLICK_GRAVY = "Flick gravy at him";
+export const HAS_AN_EDGE: Conversation = {
+  speaker: "A man with an edge",
+  lines: ["He shuts his eyes. SPLAT. “I’m DANGEROUS!” he shouts. “I’m a DANGEROUS MAN!”", "He runs off to show everybody. He runs back. He’s left his umbrella."],
+};
+export const STILL_HAS_AN_EDGE: Conversation = {
+  speaker: "A man with an edge",
+  lines: ["“I’ve told everyone it’s blood,” he whispers. There’s a dog licking his jumper.", "“They’ve asked me to leave the choir,” he says. He’s never been so happy."],
+};
 export type LocalKind = keyof typeof LOCAL_LINES;
 
 export const speakersCorner = (rounds: number): Conversation => ({
@@ -3386,6 +3463,7 @@ export const passportRank = (stamped: number, total: number) => {
 export const TUBE_WORDS = {
   notes: {
     "camden-town": "Northern line: severe delays, because it is Sunday. It is always Sunday.",
+    "kentish-town": "Two sorts of train stop here, and they don’t talk to each other. It’s been like that since the divorce.",
     "warren-street": "It’s between two better stations. Everybody here is on their way to a different one. Lord Gravy feels at home.",
     "oxford-circus": "There are eight exits. Whichever one he picks, he wanted the other one.",
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",

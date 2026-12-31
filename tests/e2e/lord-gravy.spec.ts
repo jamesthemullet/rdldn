@@ -710,6 +710,22 @@ test("he says the right thing when he picks up a tin", async ({ page }) => {
   await expect(page.locator("#granules")).toHaveText("3");
 });
 
+test("he can walk to Kentish Town from Camden, and give a man an edge", async ({ page }) => {
+  await startWith({ x: 40, z: -36, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#prompt")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("d");
+  await expect(page.locator("#prompt")).toHaveText("Welcome to Kentish Town", { timeout: 20_000 });
+  await page.keyboard.up("d");
+
+  await startWith({ x: 75, z: -43.6, money: 5 })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Flick gravy at him" }).click();
+  await expect(page.getByRole("heading", { name: "A man with an edge" })).toBeVisible();
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");

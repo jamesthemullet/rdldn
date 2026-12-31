@@ -68,6 +68,8 @@ export type Walker = Point & {
   kind?: LocalKind;
   /** They never leave it, apart from the odd one who crosses the High Street. */
   path: Path;
+  /** Stopped at the kerb, until the lights change. */
+  isWaiting?: boolean;
   /** On the way over the High Street, to a path on the far side. */
   isCrossing: boolean;
   direction: 1 | -1;
@@ -158,11 +160,17 @@ const stayOnSide = (walker: Walker) => {
 
 /** How far back from the road they wait. */
 const KERB = 0.7;
+const SHUFFLE_SPEED = 0.8;
+const QUEUE_GAP = 1.1;
 const isInRoad = ({ z }: Point) => WALKED_OVER.some(({ minZ, maxZ }) => z > minZ - KERB && z < maxZ + KERB);
+const pastKerb = ({ z, direction }: Pick<Walker, "z" | "direction">, road: number) => {
+  const { minZ, maxZ } = WALKED_OVER[road];
+  return direction === 1 ? z - (minZ - KERB) : maxZ + KERB - z;
+};
 /** The road that the next step would take them into, or -1 if they aren't at a kerb. */
 export const roadAhead = ({ z, direction }: Pick<Walker, "z" | "direction">) =>
-  WALKED_OVER.findIndex(({ minZ, maxZ }) => {
-    const past = direction === 1 ? z - (minZ - KERB) : maxZ + KERB - z;
+  WALKED_OVER.findIndex((_, road) => {
+    const past = pastKerb({ z, direction }, road);
     return past > -0.05 && past < KERB;
   });
 
@@ -190,9 +198,10 @@ const crossHighStreet = (walker: Walker, dt: number) => {
   if ((walker.x - middle) * side >= nearest) walker.isCrossing = false;
 };
 
-const walk = (walker: Walker, others: Point[], dt: number, random: () => number, greens: boolean[], sideGreens: boolean[]) => {
+const walk = (walker: Walker, others: Point[], queue: Crowd, dt: number, random: () => number, greens: boolean[], sideGreens: boolean[]) => {
   const { middle, side, nearest, furthest, minZ, maxZ } = walker.path;
   walker.chatIn = Math.max(0, walker.chatIn - dt);
+  walker.isWaiting = false;
   if (walker.pauseFor > 0) {
     walker.pauseFor = Math.max(0, walker.pauseFor - dt);
     if (walker.pauseFor === 0) walker.friend = null;
@@ -204,11 +213,20 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number,
   }
   const road = roadAhead(walker);
   if (greens[road] === false) {
+    walker.isWaiting = true;
+    // Somebody has shoved them forward, so they shuffle back off the edge.
+    if (pastKerb(walker, road) > KERB / 2) walker.z -= walker.direction * SHUFFLE_SPEED * dt;
     const farSide = PATHS.slice(0, 2).find((path) => path !== walker.path);
     if (!sideGreens[road] || !farSide || !PATHS.slice(0, 2).includes(walker.path) || random() > CROSS_CHANCE * dt) return;
     walker.path = farSide;
     walker.lane = pickLane(farSide, random);
     walker.isCrossing = true;
+    walker.isWaiting = false;
+    return;
+  }
+  // There's a queue for the kerb, so they stand in it.
+  if (road < 0 && queue.some((other) => other.isWaiting && other.direction === walker.direction && isInTheWay(walker, other) && Math.abs(other.z - walker.z) < QUEUE_GAP)) {
+    walker.isWaiting = true;
     return;
   }
   walker.nextStop -= dt;
@@ -242,6 +260,9 @@ const walk = (walker: Walker, others: Point[], dt: number, random: () => number,
   walker.facing = Math.atan2(across, along);
   stayOnSide(walker);
 };
+
+/** The ones on the kerb let people off the road before they get on it. It's not the Northern line. */
+const isLettingPast = (a: Walker, b: Walker) => a.direction !== b.direction && Boolean(a.isWaiting || b.isWaiting);
 
 /** Two people who pass each other may stop for a natter. */
 const maybeChat = (a: Walker, b: Walker, random: () => number) => {
@@ -313,22 +334,25 @@ export const stepCrowd = (
   sideGreens: boolean[] = []
 ) => {
   const before = crowd.map(({ z }) => z);
+  const kerbs = crowd.map((walker) => roadAhead(walker));
   crowd.forEach((walker, i) => {
     const others = crowd.filter((other) => other !== walker && Math.abs(other.z - walker.z) < NEARBY);
-    walk(walker, [player, ...PUNKS, ...others], dt, random, greens, sideGreens);
+    walk(walker, [player, ...PUNKS, ...others], others, dt, random, greens, sideGreens);
     for (const other of others) {
       // The ones before this in the list have already had a look at each other.
       if (crowd.indexOf(other) < i) continue;
       maybeChat(walker, other, random);
       // Nobody stands on ceremony in the middle of the High Street, or they'd be stuck there.
-      if (!walker.isCrossing && !other.isCrossing) separate(walker, other, 0.5);
+      if (!walker.isCrossing && !other.isCrossing && !isLettingPast(walker, other)) separate(walker, other, 0.5);
     }
   });
-  for (const walker of crowd) {
+  for (const [i, walker] of crowd.entries()) {
     // A copy, because nobody shifts a punk.
     for (const punk of PUNKS) separate(walker, { ...punk }, 1);
     separate(walker, player, player.moving ? 0.5 : 1);
     stayOnSide(walker);
+    // However hard they're pushed from behind, nobody goes under a bus.
+    if (walker.isWaiting && kerbs[i] >= 0) walker.z -= walker.direction * Math.max(0, pastKerb(walker, kerbs[i]) - KERB + 0.1);
     if (!walker.isCrossing) continue;
     const line = nearestLine(walker);
     walker.z = Math.min(line + CROSS_WOBBLE, Math.max(line - CROSS_WOBBLE, walker.z));

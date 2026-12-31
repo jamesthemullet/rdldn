@@ -56,6 +56,12 @@ const REAL: Record<string, [number, number]> = {
   "prince-bonaparte": [51.51733, -0.19561],
   hillgate: [51.50889, -0.19655],
   "mall-tavern": [51.50851, -0.19386],
+  "junction-tavern": [51.55509, -0.14],
+  "bull-and-gate": [51.5518, -0.14159],
+  oxford: [51.54975, -0.14052],
+  "lion-and-unicorn": [51.54809, -0.1398],
+  "lord-southampton": [51.54974, -0.15631],
+  enterprise: [51.54402, -0.15263],
 };
 
 const planned = AREAS.flatMap(({ id: area, pubs }) => Object.entries(pubs).map(([id, at]) => ({ id, area, ...at })));
@@ -92,8 +98,8 @@ const waterAt = (line: Point[], x: number) => {
 };
 
 describe("London", () => {
-  it("has the 42 pubs that Camden doesn't, and knows where they really are", () => {
-    expect(planned).toHaveLength(42);
+  it("has the 46 pubs that Camden doesn't, and knows where they really are", () => {
+    expect(planned).toHaveLength(46);
     expect(places.filter(({ north, east }) => Number.isNaN(north + east))).toEqual([]);
   });
 

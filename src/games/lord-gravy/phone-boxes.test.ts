@@ -3,6 +3,8 @@ import { BOUNDS, INTERACTABLES, type Point, ROADS, SOLIDS } from "./camden";
 import { PATHS } from "./crowd";
 import { PHONE_BOX_WORDS } from "./dialogue";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
+import { NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_INTERACTABLES, NORTH_SOLIDS } from "./kentish-town";
+import { KENTISH_ROAD } from "./kentish-town-people";
 import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_SOLIDS } from "./kings-cross";
 import { ESSEX_ROAD, EUSTON_ROAD, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, type Patch, SOHO_ROADS, WEST_ROADS } from "./london";
@@ -15,11 +17,11 @@ import { resolveCollisions } from "./sim";
 import { DISTRICTS, SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
 import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 
-const districts = [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS];
-const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS];
+const districts = [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS];
+const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS];
 const things = [
-  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS,
-  ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS,
+  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES,
+  ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS,
 ];
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Joggers and cyclists need all of it. */
@@ -58,7 +60,7 @@ describe("the phone boxes", () => {
   });
 
   it("don't have anybody walking through them", () => {
-    const down = [...PATHS, ...[SOHO_TOWN, PORTOBELLO, YORK_WAY, UPPER_STREET, HAMPSTEAD_TOWN, PARK_TOWN].flatMap(({ paths }) => paths)];
+    const down = [...PATHS, ...[SOHO_TOWN, PORTOBELLO, YORK_WAY, UPPER_STREET, HAMPSTEAD_TOWN, PARK_TOWN, KENTISH_ROAD].flatMap(({ paths }) => paths)];
     const across = [OLD_COMPTON, OXFORD_STREET, EUSTON_ROAD, ESSEX_ROAD, HAMPSTEAD_BEND].flatMap(({ paths }) => paths);
     const isOn = (over: number, along: number) => ({ middle, side, nearest, furthest, minZ, maxZ }: (typeof PATHS)[number]) => {
       const out = (over - middle) * side;

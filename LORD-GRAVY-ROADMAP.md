@@ -54,6 +54,7 @@ character with something for Lord Gravy to do.
 |---|---|
 | Camden | Punks (built), goths (only at Halloween so far), and tourists who have stopped dead |
 | Soho | Theatre types who never stop performing, media people having a “quick catch-up”, lost hen parties, gorgeous gay men and drag queens with a put-down for everything he's wearing, and **the Soho Silence Society**, who object to all of it and live in Surrey |
+| Kentish Town | People trying very hard to have an edge, who have ironed their ripped jeans and are home by ten |
 | Notting Hill | Tourists hunting for a blue door, people who have paid £9 for a broken lamp and won't stop telling you it's vintage, and trustafarians called Barnaby |
 | King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
 | Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |
@@ -149,6 +150,20 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 - [x] The first five pubs: The Duke of Wellington (8.40, then 7.71 in 2025), The Mall Tavern (7.99), The Cock & Bottle (7.11), The Prince Bonaparte (7.09) and The Hillgate (7.06). Its other pubs stay in the expansions.
 - [x] 🛑 James decides whether this replaces King's Cross and Islington in the first release, or is extra. It's extra: he wants everything.
 - [x] 🛑 James reads the new words and plays it.
+
+## Next: Kentish Town (5 pubs)
+
+Moved up from the expansions by James, and built before he has read King's Cross and Islington's words. It's just east of Camden, along the top road, and north of the canal.
+
+- [x] The walk and the streets: the top road carries on into Kentish Town, with a Tube station, a phone box, its own locals and a man with no edge. There's a plain building wherever a pub will go. **The station is always open until the pubs are**, like Warren Street's. After that, give it `area: "kentish-town"` in `STATIONS`.
+- [ ] The Lion & Unicorn (7.81, £17.50: always sat right by the fire, with cauliflower cheese he didn't order) and the Junction Tavern (5.11, £16: "Fishcake at roast club", and somebody has to ask permission).
+- [ ] The Oxford (7.20, £16), which is The Parakeet (7.00, £26.50) when he goes back in 2024. Same building, two names, so use `revisit`.
+- [ ] Bull & Gate (6.03, £17). Read the review first.
+- [ ] The Gipsy Queen (8.68, £17.50, closed). It's further west in real life, so it goes in Camden, near The Lord Southampton. It's haunted once he has eaten there, and could hide a golden potato.
+- [ ] The area's own job, quest and baddie, once James has played the first two pubs.
+- [ ] 🛑 James reads the new words and plays it.
+
+Left for later: The Vine (7.21), which doesn't fit where it really is, and Nanny Bill's at The Abbey Tavern (7.22), a pop-up.
 
 ## Chunk 2: Soho (17 pubs)
 

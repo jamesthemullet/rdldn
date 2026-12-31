@@ -60,6 +60,8 @@ export type Road = {
    * z is how far across the map it is, and its x is how far down.
    */
   isNorthbound?: boolean;
+  /** Where its traffic comes from and goes to, if that isn't just past the edge of Camden. */
+  ends?: [number, number];
   /** For roads outside Camden: what uses it, how many seconds apart in each lane, and between where. */
   flow?: { mix: [Kind, number][]; every: [number, number]; ends: [number, number] };
 };
@@ -68,7 +70,8 @@ const BACK_STREET_CROSSINGS = [-33, 33].map((x) => ({ x, halfWidth: 2.4 }));
 /** From south to north. */
 export const ROADS: Road[] = [
   { minZ: 17, maxZ: 20.6, crossings: [{ x: -58, halfWidth: 2.4 }, HIGH_STREET_CROSSING, ...BACK_STREET_CROSSINGS] },
-  { minZ: -41.2, maxZ: -37.6, crossings: [HIGH_STREET_CROSSING, ...BACK_STREET_CROSSINGS] },
+  // All the way through Kentish Town, and out of the other side.
+  { minZ: -41.2, maxZ: -37.6, crossings: [HIGH_STREET_CROSSING, ...BACK_STREET_CROSSINGS, { x: 67, halfWidth: 5 }], ends: [-100, 112] },
 ];
 
 /** One way, and full of buses. It takes turns with the roads it crosses. */
