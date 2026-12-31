@@ -521,6 +521,8 @@ export type LordGravyModel = {
   body: THREE.Group;
   arm: THREE.Group;
   legs: THREE.Mesh[];
+  /** Unless a pigeon has it. */
+  crown: THREE.Object3D;
   /** By id, all hidden until he gets them. */
   tattoos: Record<string, THREE.Mesh>;
   sunburn: THREE.Mesh;
@@ -610,6 +612,18 @@ const makeDisguise = () => {
   return root;
 };
 
+export const makeCrown = () => {
+  const gold = paint(GOLD);
+  const crown = new THREE.Group();
+  crown.add(part(new THREE.CylinderGeometry(0.42, 0.36, 0.2, 8), gold, [0, 2.3, 0]));
+  const spike = new THREE.ConeGeometry(0.11, 0.3, 4);
+  for (let i = 0; i < 6; i += 1) {
+    const angle = (i / 6) * Math.PI * 2;
+    crown.add(part(spike, gold, [Math.sin(angle) * 0.34, 2.5, Math.cos(angle) * 0.34]));
+  }
+  return crown;
+};
+
 export const makeLordGravy = (): LordGravyModel => {
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -618,7 +632,6 @@ export const makeLordGravy = (): LordGravyModel => {
   const skin = paint("#ecc095");
   const hair = paint("#4a2a12");
   const dark = paint(DARK);
-  const gold = paint(GOLD);
   const steel = paint("#dfe3ea");
 
   const legs = [-0.22, 0.22].map((x) => part(box, dark, [x, 0.28, 0], [0.24, 0.56, 0.28]));
@@ -633,14 +646,10 @@ export const makeLordGravy = (): LordGravyModel => {
     part(ball, dark, [-0.16, 1.88, 0.4], [0.06, 0.08, 0.05]),
     part(ball, dark, [0.16, 1.88, 0.4], [0.06, 0.08, 0.05]),
     part(ball, skin, [0, 1.78, 0.44], [0.09, 0.08, 0.1]),
-    part(box, hair, [0, 1.66, 0.42], [0.36, 0.08, 0.08]),
-    part(new THREE.CylinderGeometry(0.42, 0.36, 0.2, 8), gold, [0, 2.3, 0])
+    part(box, hair, [0, 1.66, 0.42], [0.36, 0.08, 0.08])
   );
-  const spike = new THREE.ConeGeometry(0.11, 0.3, 4);
-  for (let i = 0; i < 6; i += 1) {
-    const angle = (i / 6) * Math.PI * 2;
-    body.add(part(spike, gold, [Math.sin(angle) * 0.34, 2.5, Math.cos(angle) * 0.34]));
-  }
+  const crown = makeCrown();
+  body.add(crown);
 
   const tattoos = {
     chicken: makeTattoo(drawChicken, [0.52, 1.27, 0.32]),
@@ -689,7 +698,7 @@ export const makeLordGravy = (): LordGravyModel => {
   disguise.visible = false;
   body.add(sunburn, boa, beanie, stain, disguise);
   root.add(shadow(0.7), body, ...legs);
-  return { root, body, arm, legs, tattoos, sunburn, boa, beanie, stain, disguise };
+  return { root, body, arm, legs, crown, tattoos, sunburn, boa, beanie, stain, disguise };
 };
 
 const peaSkin = paint("#78c544");

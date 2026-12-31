@@ -140,6 +140,8 @@ export type Game = {
   queasyFor: number;
   /** Up to his ankles in a road. Not saved. */
   isStuckInTar: boolean;
+  /** Where he is in the canal, and seconds until he climbs out where he went in. Not saved. See towpath.ts. */
+  swim: { at: Point; left: number } | null;
   /** Seconds left on a hired bike. Not saved. */
   bikeFor: number;
   /** Seconds until his mouth stops burning. Not saved. */
@@ -241,6 +243,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   eggs: save?.eggs ?? [],
   mission: save?.mission ?? null,
   isStuckInTar: false,
+  swim: null,
   queasyFor: 0,
   bikeFor: 0,
   fieryFor: 0,
@@ -564,16 +567,25 @@ const isWalkingIn = ({ player, nearby }: Game, input: Input) =>
   Math.abs(player.x - nearby.x) < 0.8 &&
   player.z < nearby.z - 0.4;
 
+const TREADING_WATER: Input = { x: 0, z: 0, use: false, ladle: false };
+const stepSwim = (game: Game, dt: number) => {
+  if (!game.swim) return;
+  game.swim.left -= dt;
+  if (game.swim.left <= 0) game.swim = null;
+};
+
 /** Moves the game on by dt seconds and reports what happened. */
 export const step = (
   game: Game,
-  input: Input,
+  wanted: Input,
   dt: number,
   world: World,
   random: () => number = Math.random
 ): GameEvent[] => {
   const events: GameEvent[] = [];
   const { player } = game;
+  stepSwim(game, dt);
+  const input = game.swim ? TREADING_WATER : wanted;
   movePlayer(game, input, dt, world.solids);
   if (game.bikeFor > 0) {
     game.bikeFor = Math.max(0, game.bikeFor - dt);

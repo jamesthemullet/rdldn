@@ -10,6 +10,8 @@ import { makePerson } from "./person-model";
 
 const WATER = "#2f7f8c";
 const SURFACE = HEIGHTS.road + 0.03;
+/** Camden's stretch of it, as far as the lock, is further down. */
+export const waterHeight = ({ x }: Point) => (x < 84 ? -0.6 : SURFACE);
 const cone = new THREE.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4);
 const drum = new THREE.CylinderGeometry(1, 1, 1, 12);
 

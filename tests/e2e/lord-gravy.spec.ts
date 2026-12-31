@@ -948,3 +948,29 @@ test("the streets can be drawn in every season and during every event", async ({
     expect(errors, shown).toEqual([]);
   }
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("most of the stats are in a menu, and the first tap goes full screen", async ({ page, browserName }) => {
+    await startWith({ x: 3.5, z: 23, money: 7 })(page);
+    await page.goto("/games/lord-gravy");
+    const menu = page.locator("#menu-open");
+    await expect(page.locator("#money")).toHaveText("£7", { timeout: 30_000 });
+    await expect(page.locator("#energy")).toBeVisible();
+    for (const id of ["money", "reputation", "passport-open", "zoom"]) await expect(page.locator(`#${id}`)).toBeHidden();
+
+    await menu.tap();
+    for (const id of ["money", "reputation", "passport-open", "zoom"]) await expect(page.locator(`#${id}`)).toBeVisible();
+    if (browserName === "chromium") {
+      const isFullScreen = () => page.evaluate(() => document.fullscreenElement !== null);
+      await expect.poll(isFullScreen).toBe(true);
+      await page.locator("#full-screen").tap();
+      await expect.poll(isFullScreen).toBe(false);
+    }
+
+    await page.locator("#passport-open").tap();
+    await expect(page.getByRole("dialog", { name: "Roast Passport" })).toBeVisible();
+    await expect(page.locator("#reputation")).toBeHidden();
+  });
+});

@@ -125,7 +125,7 @@ const makeTower = () => {
   return root;
 };
 
-const makeThief = () => {
+export const makeThief = () => {
   const pigeon = new THREE.Group();
   const wings = [-1, 1].map((side) => part(box, paint("#b4bac4"), [side * 0.45, 0.1, 0], [0.7, 0.06, 0.4]));
   pigeon.add(part(ball, paint("#8d95a1"), [0, 0, 0], [0.28, 0.25, 0.42]), part(ball, paint("#5c6470"), [0, 0.3, 0.36], [0.17, 0.17, 0.17]), part(box, paint("#e0a030"), [0, 0.28, 0.56], [0.08, 0.06, 0.16]), ...wings);
