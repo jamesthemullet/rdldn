@@ -482,11 +482,15 @@ test("he can go mystery shopping at London Business School", async ({ page }) =>
   await done.click();
   await next.click();
   await done.click();
-  // Along to the wall, down it to the doorway, and as far as he can get into the shop.
+  // Along to the wall, down it to the doorway, and as far as he can get into the shop, which is the only room with
+  // any granules. Waiting for what he walks past, not for a time, because a busy machine takes longer.
+  const prompt = page.locator("#prompt");
+  await expect(prompt).toHaveText("The bar");
   await page.keyboard.down("ArrowRight");
-  await page.waitForTimeout(2500);
+  await expect(prompt).toHaveText("", SLOW_WALK);
   await page.keyboard.down("ArrowDown");
-  await page.waitForTimeout(5000);
+  await expect(prompt).toHaveText("A tub of gravy granules", SLOW_WALK);
+  await expect(prompt).toHaveText("", SLOW_WALK);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowRight");
   await page.keyboard.down("ArrowLeft");
