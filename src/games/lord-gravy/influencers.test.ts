@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES, PEA_HOMES, type Point, PRIMROSE_HILL, SOLIDS } from "./camden";
 import { PATHS } from "./crowd";
-import { INFLUENCER_WORDS } from "./dialogue";
+import { IN_SHOT, INFLUENCER_WORDS } from "./dialogue";
+import { POSER_SOLIDS, POSERS, RESIDENT, SOLO_POSERS, STREET_FRIEND_AWAY, walkIntoShot } from "./influencer-street";
 import { FRIEND_AWAY, INFLUENCER_SOLIDS, INFLUENCERS, type InfluencerId, isInfluencer, photobomb, SHOOTS } from "./influencers";
 import { AREAS, isInside } from "./london";
-import { WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
-import { PORTOBELLO } from "./notting-hill-people";
+import { WEST_BUS_STOPS, WEST_DISTRICTS, WEST_DOORS, WEST_INTERACTABLES, WEST_PEA_HOMES, WEST_SOLIDS } from "./notting-hill";
+import { PORTOBELLO, WEST_STANDING } from "./notting-hill-people";
 import { PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
 import { PEA_SIGHT, resolveCollisions } from "./sim";
 import { SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
@@ -13,6 +14,50 @@ import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const isIn = (id: string, at: Point) => AREAS.find((area) => area.id === id)?.patches.some((patch) => isInside(at, patch));
+
+describe("the pastel street", () => {
+  const solids = [...WEST_SOLIDS, ...INFLUENCER_SOLIDS, ...POSER_SOLIDS];
+  const isClear = (at: Point) => gap(resolveCollisions(at, 0.5, solids), at) < 0.01;
+
+  it("can be walked down, and he's in every photo by the end", () => {
+    const ruined = new Set<number>();
+    let at = { x: -247, z: 270 };
+    for (let step = 0; step < 3000 && at.x < -160; step += 1) {
+      at = resolveCollisions({ x: at.x + 0.08, z: at.z }, 0.5, solids);
+      walkIntoShot(ruined, at);
+    }
+    expect(at.x).toBeGreaterThanOrEqual(-160);
+    expect(ruined.size).toBe(POSERS.length);
+  });
+
+  it("has no way round the back of anybody", () => {
+    for (const { x } of POSERS) {
+      const ways = Array.from({ length: 70 }, (_, i) => ({ x, z: 267 + i * 0.1 })).filter(isClear);
+      expect(ways.length).toBeGreaterThan(5);
+      for (const way of ways) expect(walkIntoShot(new Set(), way), JSON.stringify(way)).not.toBeNull();
+    }
+  });
+
+  it("has nobody in a wall, or stood on somebody else", () => {
+    const posers = [...POSERS.flatMap(({ x, z }) => [{ x, z }, { x, z: z + STREET_FRIEND_AWAY }]), ...SOLO_POSERS, RESIDENT];
+    const people = [...posers, ...SHOOTS.flatMap(({ x, z }) => [{ x, z }, { x, z: z + FRIEND_AWAY }]), ...WEST_STANDING];
+    for (const { x, z } of posers) {
+      expect(gap(resolveCollisions({ x, z }, 0.5, [...WEST_DISTRICTS.flatMap(({ buildings }) => buildings)]), { x, z }), `${x}, ${z}`).toBeLessThan(0.01);
+      expect(people.filter((other) => gap(other, { x, z }) < 1), `${x}, ${z}`).toHaveLength(1);
+      expect(isIn("notting-hill", { x, z })).toBe(true);
+      for (const stop of WEST_BUS_STOPS) expect(gap(stop, { x, z })).toBeGreaterThan(1);
+    }
+  });
+
+  it("only counts each photo once, and has something to say about all of them", () => {
+    const ruined = new Set<number>();
+    const [{ x, z }] = POSERS;
+    expect(walkIntoShot(ruined, { x: x + 3, z: z + 1 })).toBeNull();
+    expect(walkIntoShot(ruined, { x, z: z + 1 })).toBe(0);
+    expect(walkIntoShot(ruined, { x, z: z + 1 })).toBeNull();
+    expect(new Set(IN_SHOT).size).toBe(POSERS.length);
+  });
+});
 
 describe("the influencers", () => {
   it("are only where there's something worth standing in front of", () => {

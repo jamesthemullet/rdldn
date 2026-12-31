@@ -765,6 +765,18 @@ test("he can ruin somebody's photo on Primrose Hill", async ({ page }) => {
   await expect(page.locator("#talk-line")).toContainText("big hairy moon");
 });
 
+test("he can't walk down the prettiest street in Notting Hill without being in the photos", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: -247, z: 270, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await expect(page.locator("#quip")).toContainText("CLICK", { timeout: 30_000 });
+  await page.keyboard.up("ArrowRight");
+  expect(errors).toEqual([]);
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");

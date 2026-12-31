@@ -109,7 +109,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Lime bikes, dumped all over the pavement: £1 for 30 fast seconds, then he dumps it as well. They turn up in December 2018, like the real ones.
 
 ### Things to do
-- [x] Influencers, only where there's something to stand in front of: a stranger's doorstep in Notting Hill, the view from Primrose Hill and a cold lunch in Soho. He can take the photo, or get in the back of it. More of them belong in Shoreditch and Covent Garden, and never in Kentish Town.
+- [x] Influencers, only where there's something to stand in front of: a stranger's doorstep in Notting Hill, the view from Primrose Hill and a cold lunch in Soho. He can take the photo, or get in the back of it. The pastel street in Notting Hill has one on every doorstep, and no way down it without walking through all of their photos. More of them belong in Shoreditch and Covent Garden, and never in Kentish Town.
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [x] The Gravy Run, a job with no fighting in it: he carries a full, wobbly gravy boat from one end of Camden to the other. Going too fast, bumping into people or being mugged by a pea spills some, and he is paid for what is left. (It replaces a logic puzzle about who ordered which roast, which was built and binned for not being fun.)

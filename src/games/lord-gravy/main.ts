@@ -131,6 +131,7 @@ import {
   huntNotes,
   huntObjective,
   huntReminder,
+  IN_SHOT,
   INES_STORY,
   INFLUENCER_CHOICES,
   INFLUENCER_WORDS,
@@ -176,6 +177,11 @@ import {
   QUIPS,
   REPORT_QUESTIONS,
   REPORT_START,
+  RESIDENT_ASKS,
+  RESIDENT_CHOICES,
+  RESIDENT_CLEARED,
+  RESIDENT_OUT_AGAIN,
+  RESIDENT_POSED,
   ROAD_SET,
   ROAD_UNLAID,
   ROAD_WET,
@@ -230,6 +236,7 @@ import {
   tookQuarter,
   tubeJourney,
   WATCHING,
+  WHOLE_STREET,
   WRONG_PUB,
   willMissTable,
   wokenUp,
@@ -244,6 +251,7 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
+import { POSER_SOLIDS, POSERS, RESIDENT, walkIntoShot } from "./influencer-street";
 import { INFLUENCER_SOLIDS, INFLUENCERS, type InfluencerId, isInfluencer, photobomb } from "./influencers";
 import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
 import { NORTH_BUS_STOPS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
@@ -365,7 +373,7 @@ const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...INFLUENCER_SOLIDS, ...PHONE_BOX_SOLIDS],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...INFLUENCER_SOLIDS, ...POSER_SOLIDS, ...PHONE_BOX_SOLIDS],
   peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES, ...NORTH_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
@@ -467,6 +475,9 @@ const start = () => {
   const kentishStanders = createStanders(KENTISH_ROAD);
   let hasEdge = false;
   const bombed = new Set<InfluencerId>();
+  /** Which photos he has walked through on the pastel street. */
+  const ruined = new Set<number>();
+  let hasClearedStreet = false;
   const zoo = createZoo();
   let phoneBoxesTried = 0;
   /** Seconds until the ringing phone box can be heard again. */
@@ -1386,6 +1397,34 @@ const start = () => {
     });
   };
 
+  const meetResident = () => {
+    if (hasClearedStreet) {
+      talk.open(RESIDENT_OUT_AGAIN);
+      return;
+    }
+    const clear = () => {
+      hasClearedStreet = true;
+      sound.play("sold");
+      talk.open(RESIDENT_CLEARED);
+    };
+    talk.open({
+      ...RESIDENT_ASKS,
+      choices: [{ label: RESIDENT_CHOICES.clear, run: clear }, { label: RESIDENT_CHOICES.pose, run: () => talk.open({ speaker: RESIDENT_ASKS.speaker, lines: [RESIDENT_POSED] }) }],
+    });
+  };
+  const ruinPhotos = () => {
+    const shot = walkIntoShot(ruined, game.player);
+    if (shot === null) return;
+    sound.play("sold");
+    if (ruined.size === POSERS.length) {
+      talk.open({ speaker: "Every photo on the street", lines: [IN_SHOT[shot], WHOLE_STREET] });
+      return;
+    }
+    flash([IN_SHOT[shot]]);
+    // Longer than most of what he says, and he's walking.
+    quipLeft = QUIP_SECONDS * 2;
+  };
+
   const meetStandards = () => {
     if (!game.eatenAt.includes("oxford")) {
       talk.open(STANDARDS_WORDS.before);
@@ -1547,7 +1586,7 @@ const start = () => {
       meetInfluencer(id);
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge, "trading-standards": meetStandards }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge, "trading-standards": meetStandards, [RESIDENT.id]: meetResident }[id];
     if (lookAt) {
       lookAt();
       return;
@@ -2137,6 +2176,7 @@ const start = () => {
       if (!visit && !talk.isOpen() && !loud && !strut) {
         // One thing at a time: not while there's a potato on the loose, and no potato while this is on.
         stepWalk(walk, game, STEP_SECONDS, Math.random, walkThings.now !== null).forEach(handle);
+        ruinPhotos();
         stepWalkThings(walkThings, game, STEP_SECONDS, walk.potato !== null || walk.theft !== null || run !== null).forEach(handle);
       }
       if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {

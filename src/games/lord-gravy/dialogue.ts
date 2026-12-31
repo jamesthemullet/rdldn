@@ -3251,6 +3251,37 @@ export const INFLUENCER_CHOICES = { take: "Take the photo", bomb: "Get in the ba
 /** Once he has been in all of them. */
 export const GRAVY_FAMOUS = "He’s everywhere. #WhoIsGravyMan’s trending. His mum’s shared it, and she’s cropped him out.";
 
+/** What he does to each photo on the pastel street, in the order of POSERS. */
+export const IN_SHOT = [
+  "CLICK. “It’s candid!” they say. It’s the ninetieth candid one.",
+  "CLICK. They’re laughing at a salad. The salad’s crying.",
+  "CLICK. “Act natural!” Lord Gravy acts natural. They’ve opened a window.",
+  "CLICK. “I woke up like this.” So did he. He’s got a chop on his face.",
+  "CLICK. They’re gazing into the distance. He’s the distance.",
+  "CLICK. “Can you crop him out?” They’ve tried. He goes round the edges.",
+];
+export const WHOLE_STREET = "That’s the whole street. He’s in every photo. In one of them, he’s in twice.";
+export const RESIDENT_ASKS: Conversation = {
+  speaker: "A man who lives here",
+  lines: [
+    "“I only popped out for some milk,” he says. He’s in his dressing gown. “That was Tuesday. I can’t get back in. Somebody’s being carefree on my doormat.”",
+    "“I painted it grey to put them off. They LOVED it. They’re calling it Sad Porridge.”",
+  ],
+};
+export const RESIDENT_CHOICES = { clear: "Clear the street", pose: "Pose with him" };
+export const RESIDENT_CLEARED: Conversation = {
+  speaker: "A man who lives here",
+  lines: [
+    "Lord Gravy lifts one cheek. It’s the sprouts. Every phone on the street goes out of focus.",
+    "The man’s in! He’s put the chain on. He’s left the milk. It’s cheese now. Lord Gravy’s having it.",
+  ],
+};
+export const RESIDENT_POSED = "CLICK. “I don’t want to be in it,” he says. It’s got nine thousand likes. They think he’s the front door.";
+export const RESIDENT_OUT_AGAIN: Conversation = {
+  speaker: "A man who lives here",
+  lines: ["He’s out again. “I forgot the bread,” he says.", "There’s somebody on his step already. They’ve brought a harp."],
+};
+
 /** Outside The Oxford. What they say depends on whether he has had the gravy, and whether it has been replaced. */
 export const STANDARDS_WORDS: Record<"before" | "shut" | "after", Conversation> = {
   before: {

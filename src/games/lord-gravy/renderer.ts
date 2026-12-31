@@ -403,7 +403,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
   markers.push(...phoneBoxArrows);
   const influencers = makeInfluencers();
-  street.add(...influencers.roots, ...influencers.markers);
+  street.add(influencers.root, ...influencers.markers);
   markers.push(...influencers.markers);
   const ringer = makeRinging();
   street.add(makePhoneBoxes(), ringer, ...phoneBoxArrows);
