@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES } from "./camden";
 import { HAUNTINGS, PUB_WORDS } from "./dialogue";
+import { HILL_DOORS } from "./harrow";
 import { NORTH_DOORS } from "./kentish-town";
 import { EAST_DOORS } from "./kings-cross";
 import { SCHOOL } from "./mission";
@@ -64,7 +65,7 @@ describe("visiting a pub", () => {
   it.each(PUBS.filter(({ isStall }) => !isStall))("has people and a wall worth reading in $id", ({ id }) => {
     expect(PUB_WORDS[id].people).toHaveLength(PEOPLE_SPOTS.length);
     expect(PUB_WORDS[id].wall?.lines.length).toBeGreaterThan(0);
-    expect([...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS].find((thing) => thing.id === id)?.verb).toBe("Go in");
+    expect([...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS, ...HILL_DOORS].find((thing) => thing.id === id)?.verb).toBe("Go in");
   });
 });
 

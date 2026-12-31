@@ -967,6 +967,91 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  castle: {
+    name: "The Castle",
+    people: [
+      {
+        speaker: "Somebody from the posh bit",
+        lines: [
+          "“You know, the posh bit where everyone is still complaining that they are surrounded by London.”",
+          "They’ve written to the council. They’d like it moved. Not Harrow. London.",
+        ],
+      },
+      {
+        speaker: "Somebody holding up some cauliflower",
+        lines: [
+          "“The complete lack of structure failed what was a reasonable cheesy taste.”",
+          "They let go of it. It doesn’t fall over. It just sort of lies down, like a man on a sofa. Lord Gravy lies down next to it.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "The clock room",
+      lines: [
+        "“It has lots of clocks. None of them work.”",
+        "Lord Gravy asks what time it is. It’s ten past four. It’s also noon. It’s also a barometer.",
+        "One of them says it’s Sunday dinner. It’s been saying that since 1974. He’s asked it to marry him.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The roast potatoes were simply not cooked enough.” One’s still got a worm in it. He’s called Clive. He’s fine.",
+        "“And why did I get a burnt Yorkshire pudding?” Lord Gravy holds a minute’s silence. It’s hard to say how long. It’s the clocks.",
+        "“And it had a really strong taste of beef”. It IS beef. He’s so relieved that he’s had to loosen his ruff.",
+        "“enough consistency for a southerner” That’s the gravy. He’s from up north. He’s asked it to say something in a proper accent.",
+      ],
+      verdict: "“Overall a fairly mixed roast. Some good parts – some bad parts.”",
+    },
+    extra: {
+      speaker: "A wild boar sausage roll",
+      lines: [
+        "“a rather immense wild boar sausage roll nonetheless.” It’s got its own postcode. It’s not a London one, and it’ll tell you so.",
+        "Lord Gravy salutes it. It’s flaky at first, but they get there.",
+      ],
+    },
+  },
+  "white-horse": {
+    name: "The White Horse",
+    people: [
+      {
+        speaker: "Somebody who’s only here for a bit",
+        lines: [
+          "“I was only living here for a few months, maybe a year or two.”",
+          "They’ve been here for seven. They still haven’t unpacked the big pan. Lord Gravy has a little cry about the pan.",
+        ],
+      },
+      {
+        speaker: "Somebody with three meats",
+        lines: [
+          "“an unnecessary confusion of meats.”",
+          "The chicken thinks it’s a pig. The pig thinks it’s stuffing. The stuffing’s gone very quiet. It knows something.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A takeaway menu, framed",
+      lines: [
+        "“the only takeaway I’ve eaten from around here. Albeit far, far too many times.”",
+        "Lord Gravy looks at it for ages. He licks the glass. Somebody asks if he’d like a moment. He’d like a bargain bucket.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The chicken breast was glorious – resounding in garlic”. Lord Gravy breathes out. A vampire falls off the roof.",
+        "“smooth as a double glazing salesman” That’s the mash. He’s bought nine windows and a porch.",
+        "“it was crispy and had spent a little time under a heat lamp.” The Yorkshire pudding’s got little white strap marks.",
+        "“it could have done to have been thicker. Yeah, it could always do to be thicker to me.” He’s asked for that in his wedding vows.",
+      ],
+      verdict: "“a proper home-cooked roast dinner.”",
+    },
+    extra: {
+      speaker: "A goodbye card",
+      lines: [
+        "“Harrow. Goodbye.” Everybody’s signed it. One of them’s put “who?”",
+        "Lord Gravy signs it in gravy. It’s run. It looks like he’s been shot. It’s very moving.",
+      ],
+    },
+  },
   "junction-tavern": {
     name: "Junction Tavern",
     people: [
@@ -1479,6 +1564,7 @@ const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolea
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
   if (area === "baker-street") return "He needs cash. He’s spent his expenses, like an MP. The Enterprise, up in Camden, pays him to collect glasses.";
   if (area === "kentish-town") return "He needs cash. There’s no work here, only ambition. The Enterprise, down in Camden, pays him to collect glasses.";
+  if (area === "harrow") return "He needs cash. There’s no work out here, and nobody’s heard of The Enterprise. It’s in Camden. The man on the barrier says he can go home for nothing, if he goes home.";
   if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone on the Euston Road, outside King’s Cross station, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
   if (area === "kings-cross") return "He needs cash. The Tube station will pay anybody to shout at tourists. It’s over the Euston Road, round the back.";
@@ -1949,6 +2035,42 @@ export const SIGNS: Record<string, Conversation> = {
     lines: [
       "“It kind of looks like it should be next to Shoreditch, but just doesn’t have any edge to it at all”",
       "Lord Gravy looks round for the edge. He finds one. It’s a kerb. He’s fallen off it.",
+    ],
+  },
+  "welcome-to-harrow": {
+    speaker: "Welcome to Harrow on the Hill",
+    lines: [
+      "“you are suddenly teleported out of London and into a quaint Berkshire village.”",
+      "Twinned with nowhere. Nowhere was good enough. Please wipe your feet, and then your train.",
+    ],
+  },
+  "harrow-border": {
+    speaker: "A man guarding the border",
+    lines: [
+      "“Passport.” Lord Gravy hands over his Roast Passport. The man goes through every page. “You’ve been to CAMDEN.” He puts on gloves.",
+      "“Anything to declare?” “I love you,” says Lord Gravy. There’s a long pause. The man stamps it.",
+      "“This isn’t London,” says the man. There’s a London bus behind him. He doesn’t turn round. He KNOWS it’s there.",
+    ],
+  },
+  "chicken-bungalow": {
+    speaker: "Chicken Bungalow",
+    lines: [
+      "It’s like the other one, but with no upstairs. Lord Gravy puts his whole face to the letterbox and breathes in until his ruff comes off.",
+      "“You’ve got to buy something, mate.” He buys a chip. He asks if it comes with a receipt, and a cuddle.",
+    ],
+  },
+  "harrow-church": {
+    speaker: "The church",
+    lines: [
+      "It’s got a very pointy spire. A weathercock’s on the top. It’s pointing at the pub.",
+      "Lord Gravy takes his crown off and says grace, to be on the safe side. The grace has got nine potatoes in it.",
+    ],
+  },
+  "harrow-hill": {
+    speaker: "The top of the Hill",
+    lines: [
+      "You can see London from up here. Everybody’s got their back to it.",
+      "Lord Gravy lies down and rolls to the bottom. It’s his favourite thing he’s done this year. He’s got a sheep.",
     ],
   },
   boredum: {
@@ -2945,6 +3067,14 @@ export const LOCAL_MUTTERINGS = {
     "“We’ve got four coffee shops and they’re all called Bean something.”",
     "“It’s nowhere near Kent. I’ve written to them.”",
   ],
+  harrow: [
+    "“It’s not London. It’s just got the same bins.”",
+    "“I went into town once. I had to have a lie down.”",
+    "“We’re basically the countryside. I saw a cow on a carton.”",
+    "“It’s only fifteen minutes to Baker Street. We don’t tell people.”",
+    "“I only moved here for six months. That was in 1997.”",
+    "“If I sneeze up here, they hear it in Pinner.”",
+  ],
   soho: [
     "“That place is opening soon. It’s been opening soon since Easter.”",
     "“I came here for one drink in 1987.”",
@@ -3215,7 +3345,25 @@ const NORTH_LINES = {
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type NorthLocal = keyof typeof NORTH_LINES;
-export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES, ...NORTH_LINES };
+const HILL_LINES = {
+  villager: {
+    mutterings: [
+      "“I live in a village. It’s in Zone 5.”",
+      "“Somebody’s parked a CAR on the ROAD.”",
+      "“I’ve complained about the view. It’s got Wembley in it.”",
+      "“That’s not smog, darling. That’s Neasden.”",
+      "“I’ve started a petition against the other petition.”",
+      "“The Tube only STOPS here. It doesn’t mean anything.”",
+    ],
+    chats: [
+      ["“You’re not in London now, you know.”", "“My Oyster card says I am, Geoffrey.”"],
+      ["“Where are you from?”", "“The bottom of the hill.” “Ah. An outsider.”"],
+      ["“I can see London from the bathroom.”", "“Have you tried frosted glass?”"],
+    ],
+  },
+} satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
+export type HillLocal = keyof typeof HILL_LINES;
+export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES, ...NORTH_LINES, ...HILL_LINES };
 
 /** The people who are only here for the photo. Asked nicely, then ruined. */
 export const INFLUENCER_WORDS: Record<InfluencerId, { asks: string[]; takes: string[]; bombs: string[]; again: string[] }> = {
@@ -3752,12 +3900,15 @@ export const TUBE_WORDS = {
     "notting-hill-gate": "Everybody getting off here is looking for a blue door. Everybody getting on has met the man behind it.",
     "st-pancras": "Six lines and four miles of corridor. The signs all point to each other.",
     "baker-street": "There’s a busker who only knows one song. It’s the one with the saxophone. He hasn’t got a saxophone. He’s doing it with his mouth.",
+    harrow: "Trains to London: some. The man on the barrier says “London” like it’s a rash.",
   } satisfies Record<StationId, string>,
   notOpen: "He hasn’t had a roast there yet. He’ll have to walk, like a peasant, and eat, like a lord.",
   way: ({ lines, change }: Trip) => (change ? `${lines[0]} line, then the ${lines[1]} line from ${change}` : `${lines[0]} line, straight there`),
-  go: (fare: number) => `Get on (${money(fare)})`,
+  go: (fare: number) => (fare === 0 ? "Get on (for nothing)" : `Get on (${money(fare)})`),
   fare: (fare: number, purse: number) =>
-    purse >= fare
+    fare === 0
+      ? `He’s got ${money(purse)}, and it’s £2. The man on the barrier looks at the tights. He opens the gate. “Just go,” he says.`
+      : purse >= fare
       ? `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}.`
       : `It’s ${money(fare)} to go anywhere. He’s got ${money(purse)}, and the barrier can smell it. He’ll have to walk.`,
 };
@@ -3824,7 +3975,8 @@ const CHANGES: Record<string, string> = {
   "Warren Street": "He changes at Warren Street, which turns out to be one long corridor with a rumour of a train at the end.",
   "Oxford Circus": "He changes at Oxford Circus, along with everybody else in the world. He’s carried to the right platform by the crowd. He never touched the floor.",
   "Tottenham Court Road": "He changes at Tottenham Court Road. It’s a five-minute walk, and it’s uphill in both directions.",
-  "King’s Cross St Pancras": "He changes at King’s Cross St Pancras. He follows a sign that says “Circle line”. He passes it twice more.",
+  "King’s Cross St Pancras": "He changes at King’s Cross St Pancras. He follows a sign that says “This way”. He passes it twice more.",
+  "Baker Street": "He changes at Baker Street, where everybody’s dressed as Sherlock Holmes. None of them can find the platform.",
 };
 /** One for each trip, in order, so that he never gets the same one twice running. */
 export const MISHAPS = [
@@ -3895,8 +4047,17 @@ const STRAIGHT_THERE: Record<Trip["lines"][number], string> = {
   Northern: "Straight there on the Northern line. It splits in two, joins up, and splits again, like a couple he knows in Morden.",
   Bakerloo: "Straight there on the Bakerloo line. It’s brown, it’s warm and it’s older than his nan. It’s the closest thing to gravy on the whole map.",
   Victoria: "Straight there on the Victoria line. It screams the whole way. So does he, to be polite.",
+  Metropolitan: "Straight there on the Metropolitan line, with his top half out of the roof. He’s got a pigeon in his teeth, and half of Neasden in his beard.",
   Circle: "Straight there on the Circle line, which isn’t a circle. He’s been round twice to check.",
 };
+/** What goes past on the way to Harrow, in the order of SIGHTS in ride.ts. One for each way. */
+export const RIDE_SIGHTS: { out: string; back: string }[] = [
+  { out: "There’s no room inside. He’s found some on top.", back: "Baker Street! He waves at everybody. Everybody looks at their phone." },
+  { out: "TUNNEL! He ducks. He’s kept the crown. He’s lost a parsnip.", back: "TUNNEL! He saw it coming this time. It still got the parsnip." },
+  { out: "Wembley! He’s singing. Nobody else is.", back: "Wembley! It’s still nil-nil." },
+  { out: "Somebody’s doing a barbecue. He’s got a burger. They haven’t.", back: "He gives the burger back. It’s been licked." },
+];
+export const RIDE_STATUS = { out: "The Metropolitan line to Harrow-on-the-Hill", back: "The Metropolitan line, back to London", skip: "Skip" };
 export const tubeJourney = ({ to, lines, change }: Trip, trips: number): Conversation => ({
   speaker: `The Tube to ${to.name}`,
   lines: [

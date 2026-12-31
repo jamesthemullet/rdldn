@@ -158,6 +158,10 @@ const LOOKS: Record<string, Look> = {
   parakeet: { wall: "#3a2418", panel: "#2f5a44", floor: "#5a3e2a", picture: "#7ac05a", gravy: "#a8794a", meat: "#a8504a", veg: "#5a8a3a", neon: "#ffc86a", tallPanels: true },
   // Swede, broccoli and something you could rinse a cup with.
   "junction-tavern": { wall: "#5f7a82", panel: "#3a2a1e", floor: "#a8784a", picture: "#f7f3ea", gravy: "#c9ad88", meat: "#8a5a48", veg: "#4f8a3a", burnt: true },
+  // Red cabbage, a cremated Yorkshire and a lot of clocks.
+  castle: { wall: "#8a4a38", panel: "#3a2418", floor: "#7a5030", picture: "#f4efe4", gravy: "#4a1a14", meat: "#b0605a", veg: "#7a2a5a", burnt: true, tallPanels: true },
+  // Chicken, with two other meats on top of it.
+  "white-horse": { wall: "#dfe3d8", panel: "#2f4238", floor: "#b08a5c", picture: "#c8302a", gravy: "#7a4a24", meat: "#ecd9b0", veg: "#8ab85a", pigs: true, stuffing: true },
   rotunda: { wall: "#d5dcd8", panel: "#3a5a66", floor: "#b08a5c", picture: "#a8433f", gravy: "#4a1a14", meat: "#d07a74", veg: "#3f7a35" },
   // Sugarsnap peas, which is as close as he has ever let one get.
   harrison: { wall: "#7a4a38", panel: "#1f3a30", floor: "#8a5c33", picture: "#f0d060", gravy: "#5f4a1c", meat: "#8a5040", veg: "#6fb04a", tallPanels: true },
@@ -486,6 +490,18 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(ball, paint("#f2dc3a"), [0.42, 0.12, 0.12], [0.12, 0.08, 0.1]),
       part(ball, paint("#5fae3a"), [0.02, 0.34, 0], [0.08, 0.05, 0.07])
     ),
+  castle: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.62, 0.52, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(new THREE.CylinderGeometry(0.2, 0.2, 1, 12).rotateZ(Math.PI / 2), paint("#c98a3a"), [0, 0.24, 0]),
+      part(new THREE.CylinderGeometry(0.15, 0.15, 1.04, 12).rotateZ(Math.PI / 2), paint("#9a5040"), [0, 0.24, 0]),
+      ...[-0.25, 0, 0.25].map((x) => part(box, paint("#8a5a24"), [x, 0.43, 0], [0.05, 0.04, 0.22]))
+    ),
+  "white-horse": () => {
+    const card = makeProp(part(box, paint("#f7f3ea"), [0, 0.4, 0], [0.7, 0.8, 0.04]), part(box, paint("#c8302a"), [0, 0.5, 0.03], [0.44, 0.1, 0.02]), part(box, paint("#8a8d94"), [0, 0.28, 0.03], [0.34, 0.05, 0.02]));
+    card.rotation.x = -0.25;
+    return makeProp(card, part(box, paint("#e8e0d0"), [0.05, 0.4, -0.3], [0.7, 0.8, 0.04]));
+  },
   // Worth more than the table, for a few weeks in 2020.
   rotunda: () =>
     makeProp(

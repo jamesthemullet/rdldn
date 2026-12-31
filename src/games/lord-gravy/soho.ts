@@ -42,6 +42,8 @@ export type District = {
   ponds?: Patch[];
   /** The middle of Marble Arch. */
   arch?: Point;
+  /** The middle of a church with a spire. */
+  church?: Point;
   /** Strings of little flags over the street. */
   bunting?: { minX: number; maxX: number; z: number }[];
 };

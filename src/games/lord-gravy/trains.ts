@@ -6,8 +6,8 @@ import type { Game } from "./sim";
 
 export const TUBE_FARE = 2;
 
-type Line = "Northern" | "Victoria" | "Central" | "Circle" | "Bakerloo";
-export type StationId = "camden-town" | "kentish-town" | "warren-street" | "oxford-circus" | "notting-hill-gate" | "st-pancras" | "baker-street";
+type Line = "Northern" | "Victoria" | "Central" | "Circle" | "Bakerloo" | "Metropolitan";
+export type StationId = "camden-town" | "kentish-town" | "warren-street" | "oxford-circus" | "notting-hill-gate" | "st-pancras" | "baker-street" | "harrow";
 /** Where he stands to go in, and the area it's in, if he has to have had a roast there first. */
 export type Station = Point & { id: StationId; name: string; area?: Pub["area"]; /** Busy enough to need somebody shouting on the escalators. */ isBusy?: boolean };
 export const STATIONS: Record<StationId, Station> = {
@@ -18,6 +18,8 @@ export const STATIONS: Record<StationId, Station> = {
   "notting-hill-gate": { id: "notting-hill-gate", name: "Notting Hill Gate", area: "notting-hill", x: -185, z: 292 },
   "st-pancras": { id: "st-pancras", name: "King’s Cross St Pancras", area: "kings-cross", x: 170, z: 112.1, isBusy: true },
   "baker-street": { id: "baker-street", name: "Baker Street", area: "baker-street", x: -71, z: 155.8 },
+  // Always open, because he can't walk there to have a roast first.
+  harrow: { id: "harrow", name: "Harrow-on-the-Hill", x: -394.5, z: -287 },
 };
 /** The way into one, for the list of things he can use. */
 export const wayIn = (id: StationId): Interactable => ({ id, x: STATIONS[id].x, z: STATIONS[id].z, label: `${STATIONS[id].name} station`, verb: "Go in" });
@@ -46,6 +48,13 @@ const ROUTES: { between: [StationId, StationId]; lines: Line[]; change?: string 
   { between: ["oxford-circus", "baker-street"], lines: ["Bakerloo"] },
   { between: ["notting-hill-gate", "baker-street"], lines: ["Circle"] },
   { between: ["st-pancras", "baker-street"], lines: ["Circle"] },
+  { between: ["camden-town", "harrow"], lines: ["Northern", "Metropolitan"], change: "King’s Cross St Pancras" },
+  { between: ["kentish-town", "harrow"], lines: ["Northern", "Metropolitan"], change: "King’s Cross St Pancras" },
+  { between: ["warren-street", "harrow"], lines: ["Victoria", "Metropolitan"], change: "King’s Cross St Pancras" },
+  { between: ["oxford-circus", "harrow"], lines: ["Bakerloo", "Metropolitan"], change: "Baker Street" },
+  { between: ["notting-hill-gate", "harrow"], lines: ["Circle", "Metropolitan"], change: "Baker Street" },
+  { between: ["st-pancras", "harrow"], lines: ["Metropolitan"] },
+  { between: ["baker-street", "harrow"], lines: ["Metropolitan"] },
 ];
 export type Trip = { to: Station; lines: Line[]; change?: string };
 export const tripsFrom = (from: StationId): Trip[] =>
@@ -54,15 +63,17 @@ export const tripsFrom = (from: StationId): Trip[] =>
     return b === from ? [{ to: STATIONS[a], lines: [...lines].reverse(), change }] : [];
   });
 
-/** A station opens once he has had a roast in its area. Camden's always is, so that he can get home, and so is Warren Street, which has nowhere to eat. Baker Street's is when he has a job to do there. */
+/** A station opens once he has had a roast in its area. Camden's always is, so that he can get home, and so is Warren Street, which has nowhere to eat, and Harrow, which he can't walk to. Baker Street's is when he has a job to do there. */
 export const isStationOpen = ({ eatenAt, mission }: Pick<Game, "eatenAt"> & Partial<Pick<Game, "mission">>, { id, area }: Station) =>
   !area ||
   (id === "baker-street" && isUndercover({ mission })) || PUBS.some((pub) => pub.area === area && eatenAt.includes(pub.id));
 
+/** What it costs him to get on here. Nothing from Harrow if he's skint, or he would have to live there. */
+export const fareFrom = (from: StationId, { money }: Pick<Game, "money">) => (from === "harrow" && money < TUBE_FARE ? 0 : TUBE_FARE);
 /** Pays, and gets off outside the other one. Returns whether he went. */
-export const travel = (game: Game, to: Station) => {
-  if (game.money < TUBE_FARE || !isStationOpen(game, to)) return false;
-  game.money -= TUBE_FARE;
+export const travel = (game: Game, to: Station, fare = TUBE_FARE) => {
+  if (game.money < fare || !isStationOpen(game, to)) return false;
+  game.money -= fare;
   // Not allowed on the train.
   game.bikeFor = 0;
   Object.assign(game.player, { x: to.x, z: to.z + 0.6, facing: 0, push: { x: 0, z: 0 } });

@@ -73,6 +73,21 @@ const makeArch = ({ x, z }: Point) => {
   return arch;
 };
 
+const makeChurch = ({ x, z }: Point) => {
+  const church = new THREE.Group();
+  church.position.set(x, 0, z);
+  const stone = paint("#a8a294");
+  church.add(
+    part(box, stone, [0, 2.2, 0], [6, 4.4, 9]),
+    part(box, paint("#5a6a72"), [0, 4.6, 0], [6.4, 0.4, 9.4]),
+    part(box, stone, [0, 3.6, 2.6], [3, 7.2, 3]),
+    part(new THREE.ConeGeometry(1.9, 6, 6), paint("#5a6a72"), [0, 10.2, 2.6]),
+    part(box, paint("#4a2a1c"), [0, 1.1, 4.52], [1.3, 2.2, 0.1]),
+    part(box, paint("#5ab0d8"), [0, 4.4, 4.12], [0.8, 1.6, 0.06])
+  );
+  return church;
+};
+
 export type DistrictModel = {
   root: THREE.Group;
   /** Big enough to be worth not drawing when he is nowhere near it. */
@@ -84,7 +99,7 @@ export type DistrictModel = {
   setSeason: (season: Season) => void;
 };
 
-export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], dancer, beanieStall, hasSpeakers, ponds = [], arch }: District): DistrictModel => {
+export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, parks, trees, signs, doors = [], people = [], bunting = [], stalls = [], locals = [], dancer, beanieStall, hasSpeakers, ponds = [], arch, church }: District): DistrictModel => {
   const root = new THREE.Group();
   const lay = (color: string, { minX, maxX, minZ, maxZ }: typeof ground, y: number, depth?: number) =>
     flat(color, minX, maxX, minZ, maxZ, y, depth);
@@ -98,7 +113,7 @@ export const makeDistrict = ({ patches, ground, roads, gaps, buildings: plans, p
   const buildings = plans.map(makeBuilding);
   const hut = parks.includes(SOHO_SQUARE) ? [makeHut()] : [];
   const water = ponds.map((pond) => lay("#5aa8c0", pond, HEIGHTS.road + 0.03));
-  const scenery = [...buildings.map(({ group }) => group), ...hut, ...(arch ? [makeArch(arch)] : []), ...(beanieStall ? [makeBeanieStall(beanieStall)] : []), ...(hasSpeakers ? [makeSpeakersCorner()] : []), ...locals.map(makeLocal)];
+  const scenery = [...buildings.map(({ group }) => group), ...hut, ...(arch ? [makeArch(arch)] : []), ...(church ? [makeChurch(church)] : []), ...(beanieStall ? [makeBeanieStall(beanieStall)] : []), ...(hasSpeakers ? [makeSpeakersCorner()] : []), ...locals.map(makeLocal)];
 
   // None in front of a building, which is enough to stop anybody.
   const isBlocked = ({ x, z }: Point) => plans.some((plan) => Math.abs(x - plan.x) < plan.w / 2 + 1.3 && Math.abs(z - plan.z) < plan.d / 2 + 1.3);

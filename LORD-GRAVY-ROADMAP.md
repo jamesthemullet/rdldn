@@ -41,7 +41,8 @@ London is squashed, but everything is in the right direction from everything els
 river and the canal.
 
 - Work out where each new area and pub goes from the coordinates behind the site's [maps page](https://rdldn.co.uk/maps/), never from memory or whichever plot is free. Test it, as `map.test.ts` does for Camden.
-- Areas join up, so he can walk between them. The first visit is on foot, and he can take the train once he has had a roast there.
+- Areas join up, so he can walk between them, except for Harrow, which is too far. The train there is a proper ride, and its station is always open.
+- The first visit is on foot, and he can take the train once he has had a roast there.
 - The canal towpath is the back way across London, built a stretch at a time: Camden to King's Cross, then Islington, over the top past Angel because the tunnel has no towpath, then Hackney and Victoria Park, and the turning for Hackney Wick.
 
 ## Every area has its own locals
@@ -55,6 +56,7 @@ character with something for Lord Gravy to do.
 | Camden | Punks (built), goths (only at Halloween so far), and tourists who have stopped dead |
 | Soho | Theatre types who never stop performing, media people having a “quick catch-up”, lost hen parties, gorgeous gay men and drag queens with a put-down for everything he's wearing, and **the Soho Silence Society**, who object to all of it and live in Surrey |
 | Kentish Town | People trying very hard to have an edge, who have ironed their ripped jeans and are home by ten |
+| Harrow on the Hill | People in tweed who live in a village, in Zone 5, and will tell you that it isn’t London |
 | Notting Hill | Tourists hunting for a blue door, people who have paid £9 for a broken lamp and won't stop telling you it's vintage, and trustafarians called Barnaby |
 | King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
 | Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |
@@ -165,6 +167,16 @@ Moved up from the expansions by James, and built before he has read King's Cross
 - [ ] 🛑 James reads the new words and plays it.
 
 Left for later: The Vine (7.21), which doesn't fit where it really is, and Nanny Bill's at The Abbey Tavern (7.22), a pop-up.
+
+## Next: Harrow on the Hill (2 pubs)
+
+Moved up from the expansions by James. It's at the end of the Metropolitan line and too far to walk to, so he goes by train and we watch it go.
+
+- [x] The train: out of Baker Street, through a tunnel, past Wembley and up to Harrow, with Lord Gravy out of the roof. He can skip it, and it's skipped for anybody who has asked for less movement. It's free to get home from Harrow if he's skint, so that he's never stuck there.
+- [x] The High Street, the hill and its church, with its own locals, a phone box and a man guarding the border.
+- [x] The Castle (6.80, £16: a room full of clocks that don't work) and The White Horse (8.23, £18.95: three meats and a goodbye). The site's maps page has The White Horse in Brixton, so its place on the map is from OpenStreetMap.
+- [ ] The area's own job, quest and baddie, once James has played it.
+- [ ] 🛑 James reads the new words and plays it.
 
 ## Chunk 2: Soho (17 pubs)
 

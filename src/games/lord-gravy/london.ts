@@ -4,12 +4,14 @@
 import { BOUNDS, type Point, type Road } from "./camden";
 
 export type Patch = typeof BOUNDS;
-type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster" | "notting-hill" | "kentish-town";
+type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster" | "notting-hill" | "kentish-town" | "harrow";
 type Area = {
   id: AreaId;
   name: string;
   /** Some areas go round corners, so they are made of more than one. */
   patches: Patch[];
+  /** Too far to walk, so there's only the train. */
+  isTrainOnly?: boolean;
   /** The middle of each pub. Camden's are in camden.ts. */
   pubs: Record<string, Point>;
 };
@@ -128,6 +130,17 @@ export const AREAS: Area[] = [
       "lion-and-unicorn": { x: 78, z: -25 },
     },
   },
+  {
+    // Right out at the end of the Metropolitan line, and nowhere near as far off as it really is.
+    id: "harrow",
+    name: "Harrow on the Hill",
+    isTrainOnly: true,
+    patches: [{ minX: -450, maxX: -384, minZ: -295, maxZ: -218 }],
+    pubs: {
+      castle: { x: -394.5, z: -263 },
+      "white-horse": { x: -417.5, z: -233 },
+    },
+  },
 ];
 
 /** Both run from west to east, and are the same width all the way along. */
@@ -189,6 +202,8 @@ export const TOWPATH: Patch[] = [
 ];
 /** All of it that has been built, and a bit of Camden, so that he can get from one to the other. */
 export const KENTISH_TOWN: Patch = { minX: 42, maxX: 88, minZ: BOUNDS.minZ, maxZ: -12 };
+/** All of it. Nothing joins it to anywhere else. */
+export const HARROW: Patch = { minX: -450, maxX: -384, minZ: -295, maxZ: -218 };
 /** As far east as York Way and the Caledonian Road. */
 export const KINGS_CROSS: Patch = { minX: 140, maxX: 230, minZ: 5, maxZ: 135 };
 /** Over the top of the tunnel, then along Essex Road to where the canal comes out. They overlap, so that he can get from one to the next. */
@@ -218,6 +233,7 @@ export const OPEN_GROUND: Patch[] = [
   ...BAYSWATER_ROAD,
   ...TOWPATH,
   KENTISH_TOWN,
+  HARROW,
   KINGS_CROSS,
   ...ISLINGTON,
   ...AREAS.filter(({ id }) => id === "soho" || id === "notting-hill").flatMap(({ patches }) => patches),

@@ -1,0 +1,54 @@
+// Who is in Harrow on the Hill, not being in London. What they say is in HILL_LINES in dialogue.ts.
+import type { Town } from "./crowd";
+import type { HillLocal } from "./dialogue";
+import { KENTISH_ROAD, NORTH_LOOKS } from "./kentish-town-people";
+import { BLACK, DENIM, HAIR, type Person, passerBy, SKIN } from "./people";
+
+type Local = Person & { kind?: HillLocal };
+const SKINS = Object.values(SKIN);
+const HAIRS = Object.values(HAIR);
+const TWEEDS = ["#7a6a48", "#5a6a48", "#8a7a5a", "#6a5a4a", "#4f5f4a"];
+const TOPS = ["#5a9ab0", "#d8a03a", "#b04a5a", "#e8dcc8", "#6a5a9a", "#3a7a6a", "#c97a4a"];
+const STYLES = ["short", "bun", "bob", "long"] as const;
+const EXTRAS: Partial<Person>[] = [
+  { kit: ["backpack"] },
+  { headwear: { style: "headscarf", colour: "#8a4a7a" }, skirt: "long" },
+  { aid: "wheelchair" },
+  { glasses: true, build: 1.12 },
+  { headwear: { style: "turban", colour: "#c9702a" }, beard: true },
+  { old: true, aid: "stick" },
+];
+/** The lists are all different lengths, so that no two of them match. */
+const makeLocal = (kind: HillLocal | null, i: number): Local => {
+  const skin = SKINS[(i * 5 + 2) % SKINS.length];
+  const hair = HAIRS[(i * 3 + 2) % HAIRS.length];
+  const height = 0.93 + ((i * 4) % 9) * 0.02;
+  const style = STYLES[(i * 3 + 1) % STYLES.length];
+  if (!kind) return passerBy(skin, [style, hair], TOPS[(i * 3) % TOPS.length], i % 2 === 0 ? DENIM : BLACK, { height, ...EXTRAS[i % EXTRAS.length] });
+  return {
+    ...passerBy(skin, [style, hair], TWEEDS[i % TWEEDS.length], i % 2 === 0 ? "#5a4a3a" : "#3a4a3a", {
+      height,
+      glasses: i % 3 === 0,
+      headwear: i % 2 === 0 ? { style: "cap", colour: TWEEDS[(i + 2) % TWEEDS.length] } : undefined,
+      holds: i % 4 === 1 ? "clipboard" : undefined,
+    }),
+    kind,
+  };
+};
+const at = (x: number, z: number, i: number) => ({ x, z, ...makeLocal("villager", i) });
+
+/** On the border, which he drew himself. */
+export const BORDER_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#4f5f4a", "#5a4a3a", { old: true, glasses: true, headwear: { style: "cap", colour: "#7a6a48" }, holds: "clipboard", over: { style: "sash", colour: "#8c1c13" } });
+/** In pairs, who are talking to each other. */
+const HARROW_STANDING = [at(-423, -240.5, 40), at(-421.8, -240.5, 41)];
+const KINDS: (HillLocal | null)[] = ["villager", null, "villager", null, null];
+/** Up and down the High Street. */
+export const HARROW_HIGH_STREET: Town = {
+  paths: ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ: -292, maxZ: -222 })),
+  shareOut: [0, 1],
+  people: Array.from({ length: 12 }, (_, i) => makeLocal(KINDS[i % KINDS.length], i)),
+  standing: HARROW_STANDING,
+  firstLook: KENTISH_ROAD.firstLook + NORTH_LOOKS.length,
+};
+/** In the order that their looks are counted. */
+export const HILL_LOOKS: Person[] = [...(HARROW_HIGH_STREET.people as Local[]), ...HARROW_STANDING];

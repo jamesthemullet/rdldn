@@ -19,6 +19,8 @@ import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { BT_TOWER, type Walk } from "./hampstead";
 import { makeHampstead } from "./hampstead-models";
 import { HAMPSTEAD_LOOKS } from "./hampstead-people";
+import { HILL_DISTRICTS } from "./harrow";
+import { HILL_LOOKS } from "./harrow-people";
 import { makeInfluencers } from "./influencer-models";
 import { NORTH_DISTRICTS, NORTH_DOORS } from "./kentish-town";
 import { NORTH_LOOKS } from "./kentish-town-people";
@@ -45,6 +47,8 @@ import { makeTrain } from "./railway-models";
 import { TEENAGERS } from "./rally";
 import { makeRally } from "./rally-models";
 import { PARK_DISTRICTS } from "./regents-park";
+import type { Ride } from "./ride";
+import { makeRide } from "./ride-models";
 import { BAR, DOORMAT, ROOM } from "./room";
 import { NEXT_DOOR, roomMiddle } from "./school";
 import { distanceFor, sharpness } from "./screen-size";
@@ -67,6 +71,8 @@ import type { Zoo } from "./zoo";
 /** From down on the pavement, where the BT Tower looks as big as it is. */
 const LOOKING_UP = { from: new THREE.Vector3(72.5, 1.6, 201), at: new THREE.Vector3(BT_TOWER.x + 2, BT_TOWER.height * 0.5, BT_TOWER.z) };
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
+/** Lower down, to see what's going past the train. */
+const TRACKSIDE = new THREE.Vector3(0, 7, 20);
 /** Everyone a Walker's look can point to. */
 /** All it needs to know about somebody to draw them. */
 type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor" | "isWaiting">;
@@ -74,7 +80,7 @@ const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 /** Who haunts each closed pub, where it isn't a potato. */
 const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon", oxford: "gravy" };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS, ...NORTH_LOOKS];
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS, ...NORTH_LOOKS, ...HILL_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -106,6 +112,7 @@ export type Renderer = {
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
+  drawRide: (ride: Ride, dt: number) => void;
   splat: (at: Point, color: string) => void;
   /** Where a spot just above somebody's head is on the screen, in pixels. */
   toScreen: (at: Point) => { x: number; y: number };
@@ -333,7 +340,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const districts = new Map<string, DistrictModel>();
   /** Builds whatever he is getting close to. Once it's there, it stays. */
   const buildNearby = ({ x, z }: Point) => {
-    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS]) {
+    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS, ...HILL_DISTRICTS]) {
       if (districts.has(district.id)) continue;
       const { minX, maxX, minZ, maxZ } = district.ground;
       const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
@@ -525,8 +532,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     }
   };
 
-  type View = { edges: typeof BOUNDS; moving: boolean; height?: number };
-  const follow = (x: number, z: number, { edges, moving, height = 0 }: View, dt: number) => {
+  type View = { edges: typeof BOUNDS; moving: boolean; height?: number; from?: THREE.Vector3 };
+  const follow = (x: number, z: number, { edges, moving, height = 0, from = CAMERA_OFFSET }: View, dt: number) => {
     if (shouldJump) Object.assign(pan, { x: 0, z: 0 });
     if (moving) {
       pan.x = THREE.MathUtils.damp(pan.x, 0, 6, dt);
@@ -543,7 +550,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     // Follows the height the camera has got to, so it eases back as he climbs.
     reach = distanceFor({ width: canvas.clientWidth, height: canvas.clientHeight }, zoom) * (1 + (HILL_VIEW * (lookAt.y - 1)) / PRIMROSE_HILL.h);
     centre.set(lookAt.x + pan.x, lookAt.y, lookAt.z + pan.z);
-    camera.position.copy(centre).addScaledVector(CAMERA_OFFSET, reach);
+    camera.position.copy(centre).addScaledVector(from, reach);
     // The mist moves back as the camera does, or zooming out would just show fog.
     fog.near = 34 * Math.max(1, reach);
     fog.far = 62 * Math.max(1, reach);
@@ -557,11 +564,14 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
   /** Not built until he takes the job. */
   let escalator: ReturnType<typeof makeEscalator> | null = null;
+  /** Nor is this, until he goes to Harrow. */
+  let line: ReturnType<typeof makeRide> | null = null;
   let ines: { root: THREE.Group; arrow: ReturnType<typeof makeMarker> } | null = null;
   /** Nor are these, until he gets on the crate. */
   let listeners: ReturnType<typeof makeListeners> | null = null;
   const showStreet = (visible: boolean) => {
     if (escalator) escalator.root.visible = false;
+    if (line) line.root.visible = false;
     scene.background = visible ? SKY : INDOORS;
     street.visible = visible;
     pub.root.visible = !visible;
@@ -777,6 +787,24 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lord.arm.visible = true;
       // Far enough to keep him out from under the stats when he gets to the top.
       follow(0, (BOTTOM + TOP) / 2 + 1 + player.z * 0.5, { edges: ESCALATOR_EDGES, moving: player.moving }, dt);
+    },
+    drawRide: (ride, dt) => {
+      time += dt;
+      showStreet(false);
+      scene.background = SKY;
+      pub.root.visible = false;
+      stack.root.visible = false;
+      if (!line) {
+        line = makeRide();
+        scene.add(line.root);
+      }
+      line.root.visible = true;
+      const { x, y, z } = line.draw(ride, time, dt);
+      // Looking where he's going, and at the camera.
+      drawLord({ x, z, facing: ride.isOutbound ? -0.7 : 0.7, moving: false, safe: 0 }, 0);
+      lord.root.position.y = y;
+      lord.arm.visible = true;
+      follow(x, z, { edges: { minX: x, maxX: x, minZ: z, maxZ: z }, moving: true, height: 1.4, from: TRACKSIDE }, dt);
     },
     splat: ({ x, z }, color) => {
       let splat = splats.find(({ left }) => left === 0);

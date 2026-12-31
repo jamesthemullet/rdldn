@@ -62,6 +62,9 @@ const REAL: Record<string, [number, number]> = {
   "lion-and-unicorn": [51.54809, -0.1398],
   "lord-southampton": [51.54974, -0.15631],
   enterprise: [51.54402, -0.15263],
+  castle: [51.57213, -0.33995],
+  // The maps page has this one in Brixton, so it's from OpenStreetMap.
+  "white-horse": [51.57034, -0.34538],
 };
 
 const planned = AREAS.flatMap(({ id: area, pubs }) => Object.entries(pubs).map(([id, at]) => ({ id, area, ...at })));
@@ -98,8 +101,8 @@ const waterAt = (line: Point[], x: number) => {
 };
 
 describe("London", () => {
-  it("has the 46 pubs that Camden doesn't, and knows where they really are", () => {
-    expect(planned).toHaveLength(46);
+  it("has the 48 pubs that Camden doesn't, and knows where they really are", () => {
+    expect(planned).toHaveLength(48);
     expect(places.filter(({ north, east }) => Number.isNaN(north + east))).toEqual([]);
   });
 
@@ -171,13 +174,13 @@ describe("the areas", () => {
     }
   });
 
-  it("can all be walked between, and none of it takes more than 20 minutes", () => {
+  it("can all be walked between, except for the ones that are too far, and none of it takes more than 20 minutes", () => {
     // Straight lines inside each area, and the walks between them.
     const ends = WALKS.flatMap(({ from, to, path }) => [{ area: from, ...path[0] }, { area: to, ...path[path.length - 1] }]);
-    const stops = [...places.map(({ area, x, z }) => ({ area, x, z })), ...ends];
+    const stops = [...places.filter(({ area }) => !areaOf(area).isTrainOnly).map(({ area, x, z }) => ({ area, x, z })), ...ends];
     const far = stops.map((a) => stops.map((b) => (a.area === b.area ? distance(a, b) : Number.POSITIVE_INFINITY)));
     WALKS.forEach(({ path }, i) => {
-      const [a, b] = [places.length + i * 2, places.length + i * 2 + 1];
+      const [a, b] = [stops.length - ends.length + i * 2, stops.length - ends.length + i * 2 + 1];
       const length = legsOf(path).reduce((total, { from, to }) => total + distance(from, to), 0);
       far[a][b] = length;
       far[b][a] = length;
