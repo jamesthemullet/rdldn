@@ -92,9 +92,15 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.game == 'true' || needs.changes.outputs.site == 'true') }}
     runs-on: ubuntu-latest
+    # A quarter of the tests on each machine, because Lord Gravy walks everywhere.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       GAME: ${{ needs.changes.outputs.game }}
       SITE: ${{ needs.changes.outputs.site }}
+      SHARD: --shard=${{ matrix.shard }}/4
       SCORE_SECRET: test-secret-for-ci
       PUBLIC_GRAPHQL_URL: https://blog.rdldn.co.uk/graphql
       DATABASE_URL: postgres://user:password@localhost:5432/test-db
@@ -113,17 +119,15 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+      # Not its system packages. These machines have all but some fonts already, and those can take minutes to download.
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-      - name: Install Playwright OS dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install chromium
       - name: Run end-to-end tests (Chromium)
         run: |
-          if [ "$SITE" = false ]; then yarn test:e2e --project=chromium lord-gravy
-          elif [ "$GAME" = false ]; then yarn test:e2e --project=chromium --grep-invert lord-gravy
-          else yarn test:e2e --project=chromium; fi
+          if [ "$SITE" = false ]; then yarn test:e2e --project=chromium "$SHARD" lord-gravy
+          elif [ "$GAME" = false ]; then yarn test:e2e --project=chromium "$SHARD" --grep-invert lord-gravy
+          else yarn test:e2e --project=chromium "$SHARD"; fi
   # Only checks the homepage.
   axe:
     needs: changes
