@@ -50,6 +50,8 @@ export const EXTRAS: Record<string, { label: string; verb: string }> = {
   oxford: { label: "A little pot of cauliflower cheese", verb: "Knock" },
   parakeet: { label: "An enormous gravy jug", verb: "Dive in" },
   "junction-tavern": { label: "A fishcake", verb: "Forgive" },
+  castle: { label: "A wild boar sausage roll", verb: "Salute" },
+  "white-horse": { label: "A goodbye card", verb: "Sign" },
   rotunda: { label: "The last toilet rolls", verb: "Guard" },
   harrison: { label: "A microwave", verb: "Press" },
   "drake-and-morgan": { label: "A blanket", verb: "Snuggle" },

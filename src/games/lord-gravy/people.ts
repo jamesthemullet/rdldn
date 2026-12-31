@@ -271,6 +271,14 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.light, hair: { style: "bob", colour: HAIR.brown }, top: "#3a8a9a", bottom: BLACK, holds: "cocktail" },
     { skin: SKIN.deep, hair: { style: "afro", colour: HAIR.black }, top: "#e8c23a", bottom: DENIM, build: 1.12, drink: "pint" },
   ],
+  castle: [
+    { skin: SKIN.pale, hair: { style: "short", colour: HAIR.white }, top: "#7a6a48", bottom: "#5a4a3a", glasses: true, old: true, drink: "pint" },
+    { skin: SKIN.dark, hair: { style: "bob", colour: HAIR.black }, top: "#c96a8a", bottom: DENIM, drink: "juice" },
+  ],
+  "white-horse": [
+    { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#3a6a9a", bottom: DENIM, holds: "phone" },
+    { skin: SKIN.light, hair: { style: "short", colour: HAIR.ginger }, top: "#e8dcc8", bottom: BLACK, beard: true, build: 1.12, drink: "pint" },
+  ],
   rotunda: [
     { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#5a6a7a", bottom: DENIM, glasses: true, beard: true, holds: "phone" },
     { skin: SKIN.pale, hair: { style: "bob", colour: HAIR.grey }, top: "#7a2f4a", bottom: BLACK, skirt: "long", old: true, holds: "cocktail" },
@@ -498,6 +506,8 @@ export const BAR_STAFF: Record<string, Person> = {
   oxford: { skin: SKIN.light, hair: { style: "bob", colour: HAIR.ginger }, top: "#26262c", bottom: DENIM },
   parakeet: { skin: SKIN.dark, hair: { style: "short", colour: HAIR.black }, top: "#2f6a4a", bottom: BLACK, beard: true },
   "junction-tavern": { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.black }, top: "#2f4a5a", bottom: DENIM },
+  castle: { skin: SKIN.brown, hair: { style: "long", colour: HAIR.black }, top: "#5a2a24", bottom: BLACK },
+  "white-horse": { skin: SKIN.pale, hair: { style: "bun", colour: HAIR.blonde }, top: "#2f4238", bottom: BLACK },
   rotunda: { skin: SKIN.dark, hair: { style: "bob", colour: HAIR.black }, top: "#e8e2d4", bottom: BLACK },
   harrison: { skin: SKIN.pale, hair: { style: "short", colour: HAIR.black }, top: "#1f3a30", bottom: DENIM, beard: true },
   "drake-and-morgan": { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#26262c", bottom: BLACK, glasses: true },

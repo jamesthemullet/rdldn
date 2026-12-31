@@ -136,6 +136,14 @@ The WordPress pages exist: Northern `12933`, District `12935`, Overground `12937
 - [ ] `best-roast-dinners-on-the-district-line.astro` + test.
 - [ ] `best-roast-dinners-on-the-overground.astro` + test (station list may need a decision on which Overground branches to include).
 
+### 24. Builds that survive the blog having a wobble — *Tech debt*
+`blog.rdldn.co.uk` sometimes answers with a web page, or drops the connection, and nothing tries again. One
+bad reply fails the whole build, or a batch of browser tests, with `Unexpected token '<'` or `fetch failed`.
+It failed checks on several Lord Gravy PRs in December 2026, and could fail a real deploy. This gets past short dropouts, not a long outage or a firewall block.
+
+- [ ] Review data: retry a few times with a short pause in `fetchGraphQL` (`src/lib/api.ts`), and say that the blog sent back a web page instead of `Unexpected token '<'`, plus tests.
+- [ ] Photos: the same for the ones downloaded during the build. Astro fetches those itself, so they need their own fix.
+
 ### 22. Ask readers to support the site — *Revenue*
 The site gets ~14k visits a month but its only income is a handful of paid Substack
 subscriptions, and nothing on the site mentions that paying is an option. Paid subscribers don't

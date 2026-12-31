@@ -1,6 +1,6 @@
 // The zoo, the boating lake and the boot camp in Regent's Park, and every phone box in London.
 import * as THREE from "three";
-import type { Block, Point } from "./camden";
+import { type Block, heightAt, type Point } from "./camden";
 import { ball, box, copies, flat, HEIGHTS, makeSign, paint, part, type Vec } from "./models";
 import { BLACK, HAIR, type Person, passerBy, SKIN } from "./people";
 import { makePerson } from "./person-model";
@@ -27,7 +27,7 @@ export const makeRinging = () => {
 export const makePhoneBoxes = () => {
   const root = new THREE.Group();
   const each = (geometry: THREE.BufferGeometry, color: string, parts: { at: Vec; size: Vec }[]) =>
-    copies(geometry, color, PHONE_BOXES.flatMap(({ x, z }) => parts.map(({ at: [dx, y, dz], size }) => ({ at: [x + dx, y, z + dz] as Vec, size }))));
+    copies(geometry, color, PHONE_BOXES.flatMap(({ x, z }) => parts.map(({ at: [dx, y, dz], size }) => ({ at: [x + dx, heightAt({ x, z }) + y, z + dz] as Vec, size }))));
   const bars = [0.75, 1.15, 1.55, 1.95];
   root.add(
     each(box, "#c8171e", [

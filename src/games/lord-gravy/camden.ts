@@ -30,6 +30,8 @@ export type Building = Block & {
   shop?: { colour: string; ink?: string; goods: Goods; isOnRoof?: boolean };
   /** Tall, thin houses with sash windows and railings, a few to a building. */
   isTerrace?: boolean;
+  /** An old one, with a pitched roof and flowers in the windows, and beams if it's timber. */
+  cottage?: "timber" | "plain";
   /** Pubs only. The accent goes on the door and the hanging sign. */
   front?: { trim: string; accent: string; features: FrontFeature[] };
 };
@@ -88,8 +90,28 @@ export const PRIMROSE_HILL = { x: -64, z: -20, r: 12, h: 3 };
 const PARLIAMENT_HILL = { x: -30, z: -56, r: 13, h: 3 };
 /** The only places that aren't flat. */
 export const HILLS = [PRIMROSE_HILL, PARLIAMENT_HILL];
+/** Harrow is on a hill that he has to walk up, from the station in the north to the village on the top, then down a bit on the far side. */
+export const HARROW_SLOPES = { foot: -228, top: -186, over: -130, bottom: -108, high: 8, low: 3 };
+/** Anything this far west is Harrow. */
+const HARROW_STARTS = -300;
+const smooth = (from: number, to: number, at: number) => {
+  const along = Math.min(1, Math.max(0, (at - from) / (to - from)));
+  return along * along * (3 - 2 * along);
+};
+const harrowHeight = (z: number) => {
+  const { foot, top, over, bottom, high, low } = HARROW_SLOPES;
+  return high * smooth(foot, top, z) - (high - low) * smooth(over, bottom, z);
+};
+/** In the churchyard, where you can see the whole town. */
+export const HARROW_VIEW = { x: -436, z: -184, r: 7 };
+/** How far he has got up something with a view, for how far back the camera goes. */
+export const viewAt = ({ x, z }: Point) => {
+  const out = Math.hypot(x - HARROW_VIEW.x, z - HARROW_VIEW.z) / HARROW_VIEW.r;
+  return x < HARROW_STARTS ? (out < 1 ? 3 * (1 - smooth(0, 1, out)) : 0) : hillAt({ x, z });
+};
 /** How high the ground is. The rules are flat, so only the drawing needs to know. */
-export const heightAt = ({ x, z }: Point) =>
+export const heightAt = ({ x, z }: Point) => (x < HARROW_STARTS ? harrowHeight(z) : hillAt({ x, z }));
+const hillAt = ({ x, z }: Point) =>
   HILLS.reduce((height, hill) => {
     const out = Math.hypot(x - hill.x, z - hill.z) / hill.r;
     return out >= 1 ? height : height + (hill.h * (Math.cos(out * Math.PI) + 1)) / 2;

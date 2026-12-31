@@ -12,6 +12,15 @@ import { STATIONS, wayIn } from "./trains";
 import { ROOFER } from "./yorkies";
 
 /** A part of London that isn't built until he gets near it. */
+/** What an old village has that the rest of London doesn't. See village-models.ts. */
+export type Village = {
+  lamps: Point[];
+  benches: Point[];
+  graves: Point[];
+  hedges: { from: Point; to: Point }[];
+  cobbles: Patch;
+  letterbox: Point;
+};
 export type District = {
   id: string;
   /** Where he can walk. */
@@ -42,6 +51,13 @@ export type District = {
   ponds?: Patch[];
   /** The middle of Marble Arch. */
   arch?: Point;
+  /** The middle of a church with a spire. */
+  church?: Point;
+  village?: Village;
+  /** Pavement, where the ground is grass. */
+  pavements?: Patch[];
+  /** Not flat. Its height only changes from north to south. */
+  isHilly?: boolean;
   /** Strings of little flags over the street. */
   bunting?: { minX: number; maxX: number; z: number }[];
 };
@@ -117,7 +133,7 @@ export const SOHO_SQUARE: Patch = { minX: 132, maxX: 148, minZ: 215.5, maxZ: 238
 export const SQUARE_HUT = { x: 140, z: 226.5, w: 3, d: 3 };
 /** The hen party, who will buy anything pink. */
 const HENS: Interactable = { id: "hens", x: 113, z: 254.8, label: "A hen party", verb: "Talk" };
-export type OpenPub = Pick<Building, "wall" | "sign" | "front">;
+export type OpenPub = Pick<Building, "wall" | "sign" | "front"> & Partial<Pick<Building, "roof" | "cottage">>;
 /** The ones he can go in. The rest of area.pubs are plain buildings until they open. */
 const OPEN: Record<string, OpenPub> = {
   devonshire: { wall: "#7a3a2e", sign: "The Devonshire", front: { trim: "#1c2a24", accent: "#c9a23a", features: ["hangingSign", "baskets", "blackboard"] } },

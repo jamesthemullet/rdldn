@@ -756,6 +756,29 @@ test("he can walk to Kentish Town from Camden, and give a man an edge", async ({
   await expect(page.getByRole("heading", { name: "A man with an edge" })).toBeVisible();
 });
 
+test("he can take the train to Harrow, watch it go, and get home with no money", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 12, z: 33, money: 3 })(page);
+  await page.goto("/games/lord-gravy");
+  const board = page.locator("#tube");
+  const skip = page.getByRole("button", { name: "Skip" });
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await board.getByRole("button", { name: "Harrow-on-the-Hill: Get on (£2)" }).click();
+  await expect(page.locator("#job")).toHaveText("The Metropolitan line to Harrow-on-the-Hill");
+  await expect(skip).toBeEnabled();
+  // All the way, so that everything on the line gets drawn.
+  await expect(page.getByRole("heading", { name: "The Tube to Harrow-on-the-Hill" })).toBeVisible({ timeout: 90_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.locator("#talk").getByRole("button").last().click();
+
+  await page.getByRole("button", { name: "Go in" }).click();
+  await board.getByRole("button", { name: "Camden Town: Get on (for nothing)" }).click();
+  await skip.click();
+  await expect(page.getByRole("heading", { name: "The Tube to Camden Town" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("he can ruin somebody's photo on Primrose Hill", async ({ page }) => {
   await startWith({ x: -67.3, z: -17, money: 5 })(page);
   await page.goto("/games/lord-gravy");

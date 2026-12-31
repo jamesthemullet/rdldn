@@ -2,18 +2,18 @@
 import { ASK_FOR_JOB, TUBE_WORDS } from "./dialogue";
 import { moveWithArrows } from "./menu-keys";
 import type { Game } from "./sim";
-import { isStationOpen, STATIONS, type StationId, type Trip, TUBE_FARE, tripsFrom } from "./trains";
+import { fareFrom, isStationOpen, STATIONS, type StationId, type Trip, tripsFrom } from "./trains";
 
 type Elements = { dialog: HTMLDialogElement; title: HTMLElement; note: HTMLElement; announcement: HTMLElement; fare: HTMLElement; list: HTMLElement; work: HTMLButtonElement };
 
-export const createTubeBoard = ({ dialog, title, note, announcement, fare, list, work }: Elements, game: Game, { onGo, onWork, announce }: { onGo: (trip: Trip) => void; onWork: () => void; announce: () => string }) => {
+export const createTubeBoard = ({ dialog, title, note, announcement, fare, list, work }: Elements, game: Game, { onGo, onWork, announce }: { onGo: (trip: Trip, fare: number) => void; onWork: () => void; announce: () => string }) => {
   moveWithArrows(dialog);
   work.textContent = ASK_FOR_JOB;
   work.addEventListener("click", () => {
     dialog.close();
     onWork();
   });
-  const makeRow = (trip: Trip) => {
+  const makeRow = (trip: Trip, price: number) => {
     const { to, lines } = trip;
     const row = document.createElement("li");
     row.dataset.line = lines[0];
@@ -28,12 +28,12 @@ export const createTubeBoard = ({ dialog, title, note, announcement, fare, list,
     way.textContent = TUBE_WORDS.way(trip);
     const go = document.createElement("button");
     go.type = "button";
-    go.textContent = TUBE_WORDS.go(TUBE_FARE);
-    go.setAttribute("aria-label", `${to.name}: ${TUBE_WORDS.go(TUBE_FARE)}`);
-    go.disabled = game.money < TUBE_FARE;
+    go.textContent = TUBE_WORDS.go(price);
+    go.setAttribute("aria-label", `${to.name}: ${TUBE_WORDS.go(price)}`);
+    go.disabled = game.money < price;
     go.addEventListener("click", () => {
       dialog.close();
-      onGo(trip);
+      onGo(trip, price);
     });
     row.append(go);
     return row;
@@ -41,11 +41,12 @@ export const createTubeBoard = ({ dialog, title, note, announcement, fare, list,
   return {
     isOpen: () => dialog.open,
     open: (from: StationId) => {
+      const price = fareFrom(from, game);
       title.textContent = `${STATIONS[from].name} station`;
       note.textContent = TUBE_WORDS.notes[from];
       announcement.textContent = announce();
-      fare.textContent = TUBE_WORDS.fare(TUBE_FARE, game.money);
-      list.replaceChildren(...tripsFrom(from).map(makeRow));
+      fare.textContent = TUBE_WORDS.fare(price, game.money);
+      list.replaceChildren(...tripsFrom(from).map((trip) => makeRow(trip, price)));
       work.hidden = !STATIONS[from].isBusy;
       dialog.showModal();
       dialog.querySelector<HTMLElement>("button:not(:disabled)")?.focus();

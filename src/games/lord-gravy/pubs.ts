@@ -16,7 +16,7 @@ export type Pub = {
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
   /** Where it is, if it isn't Camden. */
-  area?: "soho" | "notting-hill" | "kings-cross" | "baker-street" | "kentish-town";
+  area?: "soho" | "notting-hill" | "kings-cross" | "baker-street" | "kentish-town" | "harrow";
   /** Only lets him in while he's undercover. See mission.ts. */
   isUndercover?: boolean;
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
@@ -60,6 +60,9 @@ export const PUBS: Pub[] = [
     area: "kentish-town",
   },
   { id: "junction-tavern", slug: "junction-tavern-kentish-town", roast: { price: 16, score: 5.11 }, area: "kentish-town" },
+  // The second review of all, and his local at the time.
+  { id: "castle", slug: "the-castle-harrow", roast: { price: 16, score: 6.8 }, area: "harrow" },
+  { id: "white-horse", slug: "the-white-horse-harrow", roast: { price: 18.95, score: 8.23 }, area: "harrow" },
   { id: "rotunda", slug: "rotunda-kings-cross", roast: { price: 20, score: 8.25 }, area: "kings-cross" },
   { id: "harrison", slug: "harrison-kings-cross", roast: { price: 13.95, score: 7.99 }, area: "kings-cross" },
   { id: "drake-and-morgan", slug: "drake-morgan-kings-cross", roast: { price: 20, score: 3.82 }, area: "kings-cross" },

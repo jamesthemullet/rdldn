@@ -182,6 +182,8 @@ import {
   RESIDENT_CLEARED,
   RESIDENT_OUT_AGAIN,
   RESIDENT_POSED,
+  RIDE_SIGHTS,
+  RIDE_STATUS,
   ROAD_SET,
   ROAD_UNLAID,
   ROAD_WET,
@@ -251,6 +253,8 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
+import { HILL_BUS_STOPS, HILL_DOORS, HILL_INTERACTABLES, HILL_PEA_HOMES, HILL_SOLIDS } from "./harrow";
+import { HARROW_HIGH_STREET } from "./harrow-people";
 import { POSER_SOLIDS, POSERS, RESIDENT, walkIntoShot } from "./influencer-street";
 import { INFLUENCER_SOLIDS, INFLUENCERS, type InfluencerId, isInfluencer, photobomb } from "./influencers";
 import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
@@ -294,6 +298,7 @@ import { RALLY_PLACES, type Rally, stepRally } from "./rally";
 import { PARK_BUS_STOPS, PARK_DOORS, PARK_INTERACTABLES, PARK_PEA_HOMES, PARK_SOLIDS } from "./regents-park";
 import { createRenderer } from "./renderer";
 import { isLetIn, reputationOf } from "./reputation";
+import { isRide, type Ride, startRide, stepRide } from "./ride";
 import { canWatch, startWatching, type Watching, watchOn } from "./roadworks";
 import { type Season, seasonOf } from "./seasons";
 import {
@@ -341,6 +346,8 @@ const FULL_SCREEN_KEY = "lord-gravy-full-screen";
 const HEARING = 14;
 const STEP_SECONDS = 1 / 60;
 const QUIP_SECONDS = 1.6;
+/** Longer, because there's nothing else to do on a train. */
+const SIGHT_SECONDS = 3.2;
 /** As long as it takes to scroll past, which is set in lord-gravy.astro. */
 const ANNOUNCEMENT_SECONDS = 8;
 const HECKLE_SECONDS = 6;
@@ -362,6 +369,8 @@ const isOnHampsteadRoad = ({ x, z }: { x: number; z: number }) => x > -30 && x <
 const isByThePark = ({ x, z }: { x: number; z: number }) => x < 10 && z > -10 && z < 205;
 /** The same, for Kentish Town. */
 const isByKentishTown = ({ x, z }: { x: number; z: number }) => x > 10 && z < 10;
+/** And for Harrow, which is a long way from all of it. */
+const isInHarrow = ({ x }: { x: number }) => x < -300;
 /** And for how far east, as long as he's north of Soho. */
 const TOWPATH_WAKES = 15;
 const KINGS_CROSS_WAKES = 90;
@@ -373,17 +382,17 @@ const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...INFLUENCER_SOLIDS, ...POSER_SOLIDS, ...PHONE_BOX_SOLIDS],
-  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES, ...NORTH_PEA_HOMES],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...HILL_SOLIDS, ...INFLUENCER_SOLIDS, ...POSER_SOLIDS, ...PHONE_BOX_SOLIDS],
+  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES, ...NORTH_PEA_HOMES, ...HILL_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...NORTH_DOORS, ...INFLUENCERS, ...PHONE_BOX_DOORS],
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS, ...HILL_BUS_STOPS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...NORTH_DOORS, ...HILL_INTERACTABLES, ...HILL_DOORS, ...INFLUENCERS, ...PHONE_BOX_DOORS],
 };
 
 /** And everything else in Camden. */
 const RING_SECONDS = 4;
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS];
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS, ...HILL_DOORS];
 
 const find = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -473,6 +482,8 @@ const start = () => {
   const parkCrowd = createCrowd(Math.random, PARK_TOWN);
   const kentishRoad = createCrowd(Math.random, KENTISH_ROAD);
   const kentishStanders = createStanders(KENTISH_ROAD);
+  const harrowStreet = createCrowd(Math.random, HARROW_HIGH_STREET);
+  const harrowStanders = createStanders(HARROW_HIGH_STREET);
   let hasEdge = false;
   const bombed = new Set<InfluencerId>();
   /** Which photos he has walked through on the pastel street. */
@@ -484,7 +495,7 @@ const start = () => {
   let ringIn = 1;
   let hasHeardRinging = false;
   let hasBoughtTub = false;
-  const everyone = () => [...kentishRoad, ...kentishStanders, ...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const everyone = () => [...harrowStreet, ...harrowStanders, ...kentishRoad, ...kentishStanders, ...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
@@ -508,6 +519,7 @@ const start = () => {
   let shift: Shift | null = null;
   /** The escalator job, while he's on it. Not saved, so he has to finish it to get paid. */
   let duty: Duty | null = null;
+  let ride: (Ride & { arrive: () => void }) | null = null;
   /** The shouting match he is in the middle of. Not saved either. */
   let debate: Debate | null = null;
   let lastArguments: number[] = [];
@@ -611,7 +623,7 @@ const start = () => {
     { button: find<HTMLButtonElement>("diary-open"), dialog: find<HTMLDialogElement>("diary"), list: find("diary-tables") },
     game,
     {
-      canOpen: () => !talk.isOpen() && !passport.isOpen() && !announcerBoard.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !passport.isOpen() && !announcerBoard.isOpen() && !shift && !duty && !ride,
       onOpen: () => controls.release(),
       onCancel: () => saveNow(),
     }
@@ -628,7 +640,7 @@ const start = () => {
     game,
     {
       // A shift is against the clock, so it can wait.
-      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !announcerBoard.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty,
+      canOpen: () => !talk.isOpen() && !meh.isOpen() && !bookingSite.isOpen() && !announcerBoard.isOpen() && !diary.isOpen() && !tubeBoard.isOpen() && !shift && !duty && !ride,
       onOpen: () => controls.release(),
       reputation: () => reputationOf(game, quest),
       notes: () => (quest.hunt && !quest.hunt.isFound ? [HUNT_PLACES, ...huntNotes(quest.hunt)] : []),
@@ -642,13 +654,27 @@ const start = () => {
     {
     onWork: () => offerEscalator(),
     announce: () => announce(),
-    onGo: (trip) => {
-      if (!travel(game, trip.to)) return;
+    onGo: (trip, fare) => {
+      if (!travel(game, trip.to, fare)) return;
+      const arrive = () => {
+        ride = null;
+        quipLeft = 0;
+        controls.release();
+        renderer.jumpToPlayer();
+        fadeIn();
+        talk.open(tubeJourney(trip, trips));
+        trips += 1;
+      };
+      // It's nothing but movement, so anybody who has asked for less of that goes straight there.
+      if (calm || !isRide(trip)) {
+        arrive();
+        return;
+      }
+      ride = { ...startRide(trip), arrive };
+      quipLeft = 0;
       controls.release();
       renderer.jumpToPlayer();
       fadeIn();
-      talk.open(tubeJourney(trip, trips));
-      trips += 1;
     },
     }
   );
@@ -2014,7 +2040,7 @@ const start = () => {
   /** Waits its turn, so that it doesn't talk over anything else. */
   const announceTitle = () => {
     const reputation = reputationOf(game, quest);
-    if (title === reputationTitle(reputation) || quipLeft > 0 || shift || duty || talk.isOpen()) return;
+    if (title === reputationTitle(reputation) || quipLeft > 0 || shift || duty || ride || talk.isOpen()) return;
     title = reputationTitle(reputation);
     flash([reputationUp(reputation)]);
   };
@@ -2043,19 +2069,20 @@ const start = () => {
     const errand = strut ? strutWay(strut.hasTurned) : job;
     const goal = loud ? LOUD_GOAL : run ? gravyRunWay(run.to) : errand;
     setText(find("objective"), goal);
-    find("objective").hidden = shift !== null || duty !== null || debate !== null || goal === "";
-    jobStatus.hidden = !shift && !duty && !run && !strut && !loud && !debate;
+    find("objective").hidden = shift !== null || duty !== null || ride !== null || debate !== null || goal === "";
+    jobStatus.hidden = !shift && !duty && !ride && !run && !strut && !loud && !debate;
     if (loud) setText(jobStatus, loudStatus(loud.volume, loud.left));
     if (strut) setText(jobStatus, strutStatus(strut.left));
     if (run) setText(jobStatus, gravyRunStatus(run.gravy, run.wobble, HOT_SECONDS - run.seconds));
     if (debate) setText(jobStatus, debateStatus(Math.min(ROUNDS, debate.round + 1), ROUNDS, debate.fans, LISTENERS));
+    if (ride) setText(jobStatus, RIDE_STATUS[ride.isOutbound ? "out" : "back"]);
     if (duty) setText(jobStatus, escalatorStatus(duty.left, duty.earned, duty.tuts, MOST_TUTS));
     if (shift) setText(jobStatus, `${Math.ceil(shift.left)}s left · Carrying ${shift.carried}`);
-    const nearby = visit ? visit.nearby : loud || duty ? null : game.nearby;
+    const nearby = visit ? visit.nearby : loud || duty || ride ? null : game.nearby;
     useButton.hidden = shift !== null || duty !== null;
-    ladleButton.hidden = visit !== null;
-    useButton.disabled = !nearby;
-    setText(useButton, nearby?.verb ?? "Talk");
+    ladleButton.hidden = visit !== null || ride !== null;
+    useButton.disabled = !nearby && !ride;
+    setText(useButton, ride ? RIDE_STATUS.skip : (nearby?.verb ?? "Talk"));
     setText(find("prompt"), nearby && !talk.isOpen() && !shift ? (newFront(nearby.id, game)?.sign ?? nearby.label) : "");
   };
 
@@ -2064,15 +2091,15 @@ const start = () => {
     const isNear = ({ x, z }: { x: number; z: number }) => Math.hypot(x - game.player.x, z - game.player.z) < HEARING;
     const isParty = visit !== null && visit.partyFor > 0;
     sound.update({
-      people: visit || duty ? 10 : everyone().filter(isNear).length,
-      traffic: visit || duty ? 0 : [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
+      people: visit || duty || ride ? 10 : everyone().filter(isNear).length,
+      traffic: visit || duty || ride ? 0 : [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic].reduce((total, road) => total + road.vehicles.filter((vehicle) => isNear(placeOf(road, vehicle))).length, 0),
       music: loud?.volume ?? (isParty ? 60 : 0),
     });
   };
 
   /** Puts the speech bubble over whoever is talking. */
   const updateBubble = () => {
-    const speech = visit || duty || talk.isOpen() ? null : overheard.now;
+    const speech = visit || duty || ride || talk.isOpen() ? null : overheard.now;
     bubble.hidden = !speech;
     if (!speech) return;
     setText(bubble, speech.line);
@@ -2113,13 +2140,21 @@ const start = () => {
       return;
     }
     const [missed] = missedTables(game);
-    if (missed && !visit && !shift && !duty && sundaysAhead === 0) {
+    if (missed && !ride && !visit && !shift && !duty && sundaysAhead === 0) {
       const paid = chargeNoShow(game, missed);
       talk.open(noShow(missed, noShowFee(missed), paid));
       return;
     }
     const input = controls.read();
-    if (duty) {
+    if (ride) {
+      const current = ride;
+      const { sight, isOver } = stepRide(current, STEP_SECONDS);
+      if (sight !== null) {
+        setText(quip, RIDE_SIGHTS[sight][current.isOutbound ? "out" : "back"]);
+        quipLeft = SIGHT_SECONDS;
+      }
+      if (isOver || input.use) current.arrive();
+    } else if (duty) {
       const current = duty;
       if (input.ladle && current.player.swing === 0) sound.play("swing");
       for (const event of stepDuty(current, input, STEP_SECONDS)) handleDuty(event, current);
@@ -2146,6 +2181,7 @@ const start = () => {
         if (!talk.isOpen()) stepZoo(zoo, game, STEP_SECONDS).forEach(handle);
       }
       if (isByKentishTown(game.player)) stepCrowd(kentishRoad, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk));
+      if (isInHarrow(game.player)) stepCrowd(harrowStreet, game, STEP_SECONDS);
       hearPhone();
       if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
@@ -2225,7 +2261,8 @@ const start = () => {
     find("announcement").hidden = announcementLeft === 0;
     updateHud();
     if (!talk.isOpen()) walk.isLookingUp = false;
-    if (duty) renderer.drawDuty(duty, dt);
+    if (ride) renderer.drawRide(ride, dt);
+    else if (duty) renderer.drawDuty(duty, dt);
     else if (shift && visit) renderer.drawShift(shift, visit.pubId, dt);
     else if (visit) renderer.drawVisit(visit, game, dt);
     else {
@@ -2239,6 +2276,7 @@ const start = () => {
       thinOut(hampsteadBend, pace.size, game.player);
       thinOut(parkCrowd, pace.size, game.player);
       thinOut(kentishRoad, pace.size, game.player);
+      thinOut(harrowStreet, pace.size, game.player);
       thinOut(yorkWay, pace.size / 2, game.player);
       thinOut(eustonRoad, pace.size / 2, game.player);
       thinOut(upperStreet, pace.size / 2, game.player);

@@ -131,10 +131,34 @@ export type BuildingModel = {
   roof: THREE.MeshLambertMaterial;
 };
 
+/** A pitched roof, one unit each way, with its ridge running from west to east. */
+const pitched = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-0.5, 0), new THREE.Vector2(0.5, 0), new THREE.Vector2(0, 1)]), { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5).rotateY(Math.PI / 2);
+/** Beams that nobody has straightened since 1600, and window boxes. */
+const makeCottage = ({ w, d, h, cottage }: Building) => {
+  const beam = paint("#3a2417");
+  const leaf = paint("#4f8f3f");
+  const petal = paint("#e95fa8");
+  const front = d / 2;
+  const count = Math.floor(w / 2.2);
+  const posts = Array.from({ length: count + 1 }, (_, i) => (i - count / 2) * 2.1);
+  const windows = posts.slice(1).map((x) => x - 1.05);
+  const pieces = [
+    ...windows.flatMap((x) => [part(box, leaf, [x, h - 1.5, front + 0.16], [1, 0.18, 0.24]), part(box, petal, [x, h - 1.38, front + 0.18], [0.86, 0.12, 0.18])]),
+    ...(cottage === "timber"
+      ? [
+          part(box, beam, [0, h - 0.12, front + 0.04], [w, 0.24, 0.14]),
+          part(box, beam, [0, 2.45, front + 0.04], [w, 0.2, 0.14]),
+          ...posts.map((x) => part(box, beam, [x, (h + 2.45) / 2, front + 0.04], [0.18, h - 2.45, 0.14])),
+        ]
+      : []),
+  ];
+  return { pieces, materials: [beam, leaf, petal] };
+};
+
 const DOOR_HEIGHT = 2.2;
 const BOARD = "board";
 export const makeBuilding = (building: Building): BuildingModel => {
-  const { x, z, w, d, h, sign, stuckOn, shop, isTerrace } = building;
+  const { x, z, w, d, h, sign, stuckOn, shop, isTerrace, cottage } = building;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
   const wall = paint(building.wall);
@@ -145,9 +169,14 @@ export const makeBuilding = (building: Building): BuildingModel => {
   const front = d / 2;
   group.add(
     part(box, wall, [0, h / 2, 0], [w, h, d]),
-    part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
-    part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9])
+    cottage ? part(pitched, roof, [0, h, 0], [w + 0.7, 2.7, d + 1]) : part(box, roof, [0, h + 0.15, 0], [w + 0.4, 0.3, d + 0.4]),
+    part(box, wall, [w / 2 - 1.2, h + (cottage ? 1.7 : 0.8), -d / 4], [0.9, cottage ? 2.6 : 1.4, 0.9])
   );
+  if (cottage) {
+    const { pieces, materials: theirs } = makeCottage(building);
+    materials.push(...theirs);
+    group.add(...pieces);
+  }
   // A shop has a front of its own, or has its back to him. So does a terrace.
   if (!shop && !isTerrace) group.add(part(box, wood, [0, DOOR_HEIGHT / 2, front + 0.03], [1.5, DOOR_HEIGHT, 0.1]));
   const frontage = makeFrontage(building);
@@ -219,7 +248,7 @@ export const makeRoadworks = (patches: Patch[], isOpen: (at: Point) => boolean) 
       color,
       spots
         .filter((_, i) => keep(Math.floor(i / 2)))
-        .map(({ x, z, alongX }) => ({ at: [x, 0.5, z], size: alongX ? [1.9, 1, 0.25] : [0.25, 1, 1.9] }))
+        .map(({ x, z, alongX }) => ({ at: [x, heightAt({ x, z }) + 0.5, z], size: alongX ? [1.9, 1, 0.25] : [0.25, 1, 1.9] }))
     );
   return [barriers("#d2372f", (i) => i % 2 === 0), barriers("#f4efe4", (i) => i % 2 === 1)];
 };
@@ -273,17 +302,17 @@ const makeLitter = (trees: Point[]) =>
 export const makeTrees = (trees: Point[]) => {
   const root = new THREE.Group();
   const litter = makeLitter(trees);
-  const leaves = copies(ball, "#3d7a32", trees.map(({ x, z }) => ({ at: [x, 2.7, z], size: [1.6, 1.7, 1.6] })));
+  const leaves = copies(ball, "#3d7a32", trees.map(({ x, z }) => ({ at: [x, heightAt({ x, z }) + 2.7, z], size: [1.6, 1.7, 1.6] })));
   const branches = new THREE.Group();
   for (const { x, z } of trees) {
     for (const lean of [-0.6, 0, 0.6]) {
-      const branch = part(box, paint("#6b4526"), [x - lean * 0.9, 2.2, z], [0.14, 1.6, 0.14]);
+      const branch = part(box, paint("#6b4526"), [x - lean * 0.9, heightAt({ x, z }) + 2.2, z], [0.14, 1.6, 0.14]);
       branch.rotation.z = lean;
       branches.add(branch);
     }
   }
   const trunk = new THREE.CylinderGeometry(0.25, 0.35, 1, 6);
-  root.add(litter, leaves, branches, copies(trunk, "#6b4526", trees.map(({ x, z }) => ({ at: [x, 0.8, z], size: [1, 1.6, 1] }))));
+  root.add(litter, leaves, branches, copies(trunk, "#6b4526", trees.map(({ x, z }) => ({ at: [x, heightAt({ x, z }) + 0.8, z], size: [1, 1.6, 1] }))));
   const setSeason = (season: Season) => {
     const colours = SEASONS[season];
     leaves.material.color.set(colours.leaves);
