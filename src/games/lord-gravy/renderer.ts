@@ -23,10 +23,11 @@ import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { EAST_LOOKS, FIRST_JOGGER, JOGGER_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
+import { GYM, isUndercover, roomFor, SCHOOL } from "./mission";
 import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
-import { makePark, makePhoneBoxes } from "./park-models";
+import { makePark, makePhoneBoxes, makeRinging } from "./park-models";
 import { PARK_LOOKS } from "./park-people";
 import { createPavementCyclists, type PavementCyclist } from "./pavement-cyclists";
 import { DANCER_LOOKS, isSunburnt, PASSERS_BY, PUNK_LOOKS, STANDER_PEOPLE } from "./people";
@@ -41,7 +42,8 @@ import { makeTrain } from "./railway-models";
 import { TEENAGERS } from "./rally";
 import { makeRally } from "./rally-models";
 import { PARK_DISTRICTS } from "./regents-park";
-import { BAR, ROOM } from "./room";
+import { BAR, DOORMAT, ROOM } from "./room";
+import { NEXT_DOOR, roomMiddle } from "./school";
 import { distanceFor, sharpness } from "./screen-size";
 import type { Season } from "./seasons";
 import { type Game, SWING_SECONDS } from "./sim";
@@ -97,7 +99,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; walkThings: WalkThings; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; walkThings: WalkThings; boots: Boots; roller: Roller; zoo: Zoo; ringing: Point | null }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -385,7 +387,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
 
   const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
   markers.push(...phoneBoxArrows);
-  street.add(makePhoneBoxes(), ...phoneBoxArrows);
+  const ringer = makeRinging();
+  street.add(makePhoneBoxes(), ringer, ...phoneBoxArrows);
+  const drawRinging = (at: Point | null) => {
+    ringer.visible = at !== null && isInView(at);
+    if (!at) return;
+    ringer.position.set(at.x, 3.1, at.z);
+    // It shakes for as long as it rings.
+    ringer.rotation.z = calm || time % 1.6 > 1 ? 0 : Math.sin(time * 40) * 0.12;
+  };
 
   /** Not built until he's in the west of Camden, on his way there. */
   let park: ReturnType<typeof makePark> | null = null;
@@ -549,6 +559,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   // The room is small, so the camera only drifts after him.
   const followIndoors = ({ x, z, moving }: Point & { moving: boolean }, dt: number) =>
     follow(x * 0.6, z * 0.4 + 0.3, { edges: ROOM_EDGES, moving }, dt);
+  /** The school is three rooms wide, so there it goes all the way with him. */
+  const SCHOOL_EDGES = { ...ROOM_EDGES, minX: -NEXT_DOOR - ROOM.w / 2, maxX: NEXT_DOOR + ROOM.w / 2 };
+  const followAtSchool = ({ x, z, moving }: Point & { moving: boolean }, dt: number) => follow(x, z * 0.4 + 0.3, { edges: SCHOOL_EDGES, moving }, dt);
 
   /** She turns up all over London, so she isn't part of anywhere. */
   const drawInes = (game: Game, exit: Exit | null) => {
@@ -569,7 +582,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, walkThings, boots, roller, zoo }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, walkThings, boots, roller, zoo, ringing }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -607,6 +620,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       lord.beanie.visible = game.beanie === "on" && lord.crown.visible;
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       lord.stain.visible = isStained(game);
+      lord.disguise.visible = isUndercover(game);
       drawTar(game, boots, roller);
       drawBaddies(game);
       people.draw(quest, time, calm);
@@ -632,6 +646,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawHampstead(walk, game.player);
       drawWalkThings(walkThings);
       drawPark(zoo, game.player);
+      drawRinging(ringing);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {
         for (const dancer of dancers) {
@@ -668,6 +683,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       time += dt;
       showStreet(false);
       lord.stain.visible = isStained(game);
+      lord.disguise.visible = isUndercover(game);
       stack.root.visible = false;
       drawLord(visit.player, 0);
       for (const punter of pub.punters) punter.visible = false;
@@ -680,16 +696,21 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       people.forEach(({ root: person, canHop }, i) => {
         person.visible = true;
         // They turn to look at him.
-        person.rotation.y = Math.atan2(visit.player.x - person.position.x, visit.player.z - person.position.z);
+        person.rotation.y = Math.atan2(visit.player.x - roomMiddle(visit.room) - person.position.x, visit.player.z - person.position.z);
         person.position.y = calm || !canHop ? 0 : Math.max(0, Math.sin(time * (isParty ? 7 : 2) + i * 2)) * (isParty ? 0.3 : 0.06);
       });
       potato.visible = visit.isTriumphant;
       if (!calm) potato.rotation.y = time * 2;
       roast.visible = visit.hasOrdered;
-      const next = visit.hasOrdered ? DINNER_TABLE : BAR;
+      const isSchool = visit.pubId === SCHOOL;
+      // At the school, it's whichever room the job has got to, and then the way out.
+      const nextRoom = isSchool ? roomFor(game.mission) : visit.room;
+      const whereNext = nextRoom ? BAR : DOORMAT;
+      const next = visit.hasOrdered ? DINNER_TABLE : whereNext;
       pub.pointer.visible = true;
-      pub.pointer.position.set(next.x, 2.4 + (calm ? 0 : Math.sin(time * 3) * 0.15), next.z);
-      followIndoors(visit.player, dt);
+      pub.pointer.position.set(next.x + roomMiddle(nextRoom ?? GYM), 2.4 + (calm ? 0 : Math.sin(time * 3) * 0.15), next.z);
+      if (isSchool) followAtSchool(visit.player, dt);
+      else followIndoors(visit.player, dt);
     },
     drawShift: (shift, pubId, dt) => {
       time += dt;

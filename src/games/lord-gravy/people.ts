@@ -278,6 +278,18 @@ export const PUB_PEOPLE: Record<string, Person[]> = {
     { skin: SKIN.light, hair: { style: "bun", colour: HAIR.blonde }, top: "#4a8a7a", bottom: "#c8b890", glasses: true, holds: "phone" },
     { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#d84a9a", bottom: BLACK, beard: true, drink: "pint" },
   ],
+  "london-business-school": [
+    { skin: SKIN.brown, hair: { style: "bun", colour: HAIR.black }, top: "#24344f", bottom: "#c8b890", glasses: true, holds: "phone" },
+    { skin: SKIN.pale, hair: { style: "short", colour: HAIR.blonde }, top: "#8fb0d8", bottom: "#3a4358", drink: "juice" },
+  ],
+  "lbs-gym": [
+    { skin: SKIN.deep, hair: { style: "short", colour: HAIR.black }, top: "#e0702f", bottom: BLACK, height: 1.08 },
+    { skin: SKIN.light, hair: { style: "bun", colour: HAIR.ginger }, top: "#3aa08a", bottom: BLACK, holds: "phone" },
+  ],
+  "lbs-shop": [
+    { skin: SKIN.olive, hair: { style: "bob", colour: HAIR.black }, top: "#d8d0c0", bottom: DENIM, glasses: true, holds: "phone" },
+    { skin: SKIN.dark, hair: { style: "braids", colour: HAIR.black }, top: "#5a3a7a", bottom: DENIM, drink: "juice" },
+  ],
   "drake-and-morgan": [
     { skin: SKIN.olive, hair: { style: "long", colour: HAIR.brown }, top: "#d8a0a0", bottom: "#3a4358", holds: "cocktail" },
     { skin: SKIN.dark, hair: { style: "bald", colour: HAIR.black }, top: "#e0b030", bottom: BLACK, build: 1.15, holds: "cocktail" },
@@ -473,6 +485,9 @@ export const BAR_STAFF: Record<string, Person> = {
   "islington-town-house": { skin: SKIN.pale, hair: { style: "short", colour: HAIR.brown }, top: "#f4f4f4", bottom: BLACK },
   baring: { skin: SKIN.olive, hair: { style: "bun", colour: HAIR.black }, top: "#2f4a44", bottom: BLACK },
   "tamil-crown": { skin: SKIN.deep, hair: { style: "long", colour: HAIR.black }, top: "#7a2f1a", bottom: BLACK },
+  "london-business-school": { skin: SKIN.light, hair: { style: "short", colour: HAIR.grey }, top: "#f4f4f4", bottom: "#3a4358" },
+  "lbs-gym": { skin: SKIN.brown, hair: { style: "short", colour: HAIR.black }, top: "#24344f", bottom: BLACK },
+  "lbs-shop": { skin: SKIN.dark, hair: { style: "bob", colour: HAIR.brown }, top: "#7a2a4a", bottom: BLACK, glasses: true },
   "bar-and-block-2025": { skin: SKIN.olive, hair: { style: "short", colour: HAIR.brown }, top: "#7a2420", bottom: BLACK, glasses: true },
   "york-albany-squat": { skin: SKIN.brown, hair: { style: "long", colour: "#d0589a" }, top: "#3a3f2a", bottom: BLACK },
 };

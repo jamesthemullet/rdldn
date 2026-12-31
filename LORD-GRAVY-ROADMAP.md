@@ -281,7 +281,7 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 James's second ever roast, so it comes early, after Lord Gravy's first. It was a mystery shop. The rest of Westminster waits its turn.
 
 - [x] The walk through Regent's Park from Camden, past London Zoo, the boating lake and a boot camp, to the first block of Baker Street. Phone boxes all over the map. See `regents-park.ts`, `zoo.ts` and `phone-boxes.ts`.
-- [ ] The mission: after his first roast, a phone box in Camden rings. Dressed as a student, he asks about joining the gym, buys what's on the list from the shop, has the roast in the canteen (2.30, £5.85) and fills in a report from memory. The more he noticed, the more he's paid. Nobody rumbles him, because nobody rumbled James. He can take the train there once he's had the roast.
+- [x] The mission: after his first roast, whichever phone box is nearest rings, wherever he is in London. Dressed as a student, he asks about joining the gym, buys what's on the list from the shop, has the roast in the canteen (2.30, £5.85) and fills in a report from memory. The more he noticed, the more he's paid. Nobody rumbles him, because nobody rumbled James. The gym, the shop and the canteen are three rooms in a row, and he walks between them: see `school.ts`. The train to Baker Street is open while he's on the job, and once he's had the roast. Add `?pub=london-business-school` to the address to start outside. See `mission.ts`.
 
 ### Events the first release can reach
 Christmas 2016 and the snap election (June 2017). The date only depends on how many roasts he has eaten, so about 45 of them reach the end of 2017, wherever he has been.

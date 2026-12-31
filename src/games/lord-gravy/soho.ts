@@ -8,6 +8,7 @@ import { ACTS } from "./loud-night";
 import type { Person } from "./people";
 import { SOHO_TOWN } from "./soho-people";
 import { ANITA } from "./strut";
+import { STATIONS, wayIn } from "./trains";
 import { ROOFER } from "./yorkies";
 
 /** A part of London that isn't built until he gets near it. */
@@ -96,16 +97,16 @@ const hampsteadRoad: District = {
     // Where the road stops, behind the shops on Oxford Street.
     { x: 0, z: 192, w: 12, d: 7.5 },
     // And down to Oxford Street.
-    { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: "Warren Street" },
-    ...[163, 175, 187, 199].map((z, i) => ({ x: 88, z, w: 10, d: 9, ...[...SOFA_SHOPS, CORNER_SHOPS[1]][i] })),
-    ...[174, 198].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 198 ? CORNER_SHOPS[0] : {}) })),
+    { x: 88, z: 151, w: 10, d: 9, ...TUBE, sign: STATIONS["warren-street"].name },
+    ...[163, 175, 187, 199.5].map((z, i) => ({ x: 88, z, w: 10, d: 9, ...[...SOFA_SHOPS, CORNER_SHOPS[1]][i] })),
+    ...[174, 199.5].map((z) => ({ x: 62, z, w: 10, d: 9, ...(z === 199.5 ? CORNER_SHOPS[0] : {}) })),
     // What the tower stands on. The rest of it is in hampstead-models.ts.
     { x: BT_TOWER.x, z: BT_TOWER.z, w: 10, d: 9, sign: "BT Tower" },
   ]),
   parks: [],
   trees: [],
   signs: [{ id: "to-soho", x: 4.6, z: 39.5, label: "Which way to Soho", verb: "Read" }],
-  people: HAMPSTEAD_SIGHTS,
+  people: [...HAMPSTEAD_SIGHTS, wayIn("warren-street")],
 };
 
 const area = AREAS.find(({ id }) => id === "soho");
@@ -147,10 +148,15 @@ const soho: District = {
       { minX: 5, maxX: 190, minZ: 308.5, maxZ: 312.5 },
     ],
   },
-  gaps: SOHO_ROADS.map(({ minZ, maxZ }) => ({ minX: patch.minX - 1, maxX: patch.maxX + 1, minZ, maxZ })),
+  gaps: [
+    ...SOHO_ROADS.map(({ minZ, maxZ }) => ({ minX: patch.minX - 1, maxX: patch.maxX + 1, minZ, maxZ })),
+    // Either side of the way in, where Hampstead Road's shops are enough to stop anybody.
+    { minX: 57, maxX: 94, minZ: patch.minZ - 1, maxZ: patch.minZ + 1 },
+  ],
   buildings: build([
     ...Object.entries(area.pubs).map(([id, { x, z }]) => ({ x, z, w: 10, d: 8, ...OPEN[id] })),
-    // The rest of Oxford Street.
+    // The rest of Oxford Street. No gaps, or there would be roadworks in them.
+    { x: 51, z: 200, w: 10, d: 8, sign: "Vape Expectations", shop: { colour: "#4a2f7a", goods: "sale" } },
     { x: 99.5, z: 200, w: 10, d: 8, sign: "Foot Looker", shop: { colour: "#1c1a1c", goods: "shoes" } },
     { x: 110.5, z: 200, w: 10, d: 8, sign: "Poundlandish", shop: { colour: "#2a6ab0", goods: "sale" } },
     { x: 121.5, z: 200, w: 10, d: 8, sign: "Urban Outfritters", shop: { colour: "#8a6a4a", goods: "clothes" } },

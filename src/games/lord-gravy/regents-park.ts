@@ -1,9 +1,10 @@
 // The way from Camden to Baker Street through Regent's Park, past the zoo and the boating lake, and the one block of
-// Baker Street that has been built. London Business School is shut until his mission. Where it all is comes from london.ts.
+// Baker Street that has been built. He only gets into London Business School on a mission: see mission.ts. Where it all is comes from london.ts.
 import type { Block, Interactable, Point } from "./camden";
 import { AREAS, BAKER_STREET, REGENTS_PARK } from "./london";
 import { HAIR, passerBy, SKIN } from "./people";
 import { build, type District, TUBE } from "./soho";
+import { wayIn } from "./trains";
 import { ANIMALS, PENS } from "./zoo";
 
 const school = AREAS.find(({ id }) => id === "westminster")?.pubs["london-business-school"];
@@ -68,8 +69,9 @@ const regentsPark: District = {
     { id: "boot-camp", x: INSTRUCTOR.x - 1.3, z: INSTRUCTOR.z, label: "A boot camp", verb: "Join in" },
     DETECTIVE,
     { id: "waxworks", x: -56.5, z: 131, label: "Madame Two Spuds", verb: "Look" },
-    { id: "baker-street", x: -71, z: 155.8, label: "Baker Street station", verb: "Read" },
+    wayIn("baker-street"),
   ],
+  doors: [{ id: "london-business-school", x: school.x, z: school.z + 5, label: "London Business School", verb: "Go in" }],
   locals: [{ ...DETECTIVE, look: passerBy(SKIN.pale, ["short", HAIR.brown], "#8a6a48", "#5a4a3a", { headwear: { style: "cap", colour: "#7a5a38" }, height: 1.08, build: 0.88, holds: "clipboard" }) }],
 };
 
@@ -83,6 +85,7 @@ export const PARK_SOLIDS: Block[] = [
   ...[...TREES, INSTRUCTOR, ...BOOT_CAMP, DETECTIVE].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const PARK_INTERACTABLES: Interactable[] = PARK_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
+export const PARK_DOORS: Interactable[] = PARK_DISTRICTS.flatMap(({ doors = [] }) => doors);
 export const PARK_BUS_STOPS: Point[] = [
   { x: -61.5, z: 76 },
   { x: -47, z: 121.5 },

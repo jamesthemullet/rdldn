@@ -12,6 +12,18 @@ const drum = new THREE.CylinderGeometry(1, 1, 1, 12);
 const ON_GRASS = HEIGHTS.road + 0.02;
 
 /** All of them at once, because there are only ever a few shapes to draw. */
+/** Goes over whichever box is ringing. */
+export const makeRinging = () => {
+  const root = new THREE.Group();
+  const yellow = paint("#ffd23e");
+  root.add(
+    part(box, yellow, [0, 0.3, 0], [0.9, 0.16, 0.2]),
+    ...[-0.38, 0.38].map((x) => part(box, yellow, [x, 0.14, 0], [0.24, 0.24, 0.24])),
+    ...[-1, 1].flatMap((side) => [0.75, 1].map((x) => part(box, yellow, [side * x, 0.3, 0], [0.07, x * 0.6, 0.07])))
+  );
+  return root;
+};
+
 export const makePhoneBoxes = () => {
   const root = new THREE.Group();
   const each = (geometry: THREE.BufferGeometry, color: string, parts: { at: Vec; size: Vec }[]) =>

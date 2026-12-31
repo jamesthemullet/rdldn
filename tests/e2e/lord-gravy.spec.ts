@@ -199,9 +199,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/30" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Passport 1/31" }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(30);
+  await expect(passport.getByRole("listitem")).toHaveCount(31);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -445,6 +445,68 @@ test("he can walk out of Camden through the zoo, and go in a phone box", async (
   await second.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
   await expect(second.getByRole("heading", { name: "A phone box" })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("a phone box rings after his first roast, in Notting Hill as well, and gives him a job", async ({ page }) => {
+  await startWith({ x: -208, z: 243.6, money: 1, eatenAt: ["hillgate"] })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#objective")).toHaveText("Answer the ringing phone box", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Go in" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Accept the mission" }).click();
+  await expect(page.locator("#money")).toHaveText("£16");
+  await expect(page.locator("#objective")).toContainText("Ask about the gym");
+});
+
+test("he can go mystery shopping at London Business School", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/games/lord-gravy?pub=london-business-school");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  const next = page.getByRole("button", { name: "Next" });
+  const done = page.getByRole("button", { name: "Right then" });
+  const goTo = async (key: string, prompt: string) => {
+    await page.keyboard.down(key);
+    await expect(page.locator("#prompt")).toHaveText(prompt, SLOW_WALK);
+    await page.waitForTimeout(500);
+    await page.keyboard.up(key);
+  };
+  await goTo("ArrowUp", "The bar");
+  await page.getByRole("button", { name: "Enquire" }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Where do you keep the gravy?" }).click();
+  await done.click();
+  await page.getByRole("button", { name: "How much is it to join?" }).click();
+  await done.click();
+  await next.click();
+  await done.click();
+  // Along to the wall, down it to the doorway, and as far as he can get into the shop.
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(2500);
+  await page.keyboard.down("ArrowDown");
+  await page.waitForTimeout(5000);
+  await page.keyboard.up("ArrowDown");
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.down("ArrowLeft");
+  await goTo("ArrowUp", "The bar");
+  await page.keyboard.up("ArrowLeft");
+  await page.getByRole("button", { name: "Shop", exact: true }).click();
+  await next.click();
+  await page.getByRole("button", { name: "Yellow" }).click();
+  await expect(page.locator("#objective")).toContainText("school canteen");
+  expect(errors).toEqual([]);
+});
+
+test("he hands in his report from a phone box, and gets paid for what he noticed", async ({ page }) => {
+  const mission = { stage: "report", facts: { poster: 0, colour: 1, total: 2 }, hasRightPen: true };
+  await startWith({ x: -48, z: 148.6, money: 0, eatenAt: ["hillgate", "london-business-school"], mission })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  for (const answer of ["A kitten on a branch", "£3.70", "A salad", "On its side"]) await page.getByRole("button", { name: answer }).click();
+  await expect(page.getByRole("heading", { name: "4 out of 5" })).toBeVisible();
+  await expect(page.locator("#money")).toHaveText("£16");
 });
 
 test("he gets paid to watch a man dig a hole, on the way to Soho", async ({ page }) => {

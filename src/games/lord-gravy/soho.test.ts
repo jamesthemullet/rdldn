@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES, NIGHT_BUS_STOPS, type Point, SOLIDS, START } from "./camden";
 import { PUB_WORDS, SIGNS } from "./dialogue";
-import { AREAS, keepOnMap, OPEN_GROUND, SOHO_ROADS } from "./london";
+import { AREAS, isInside, keepOnMap, OPEN_GROUND, SOHO_ROADS } from "./london";
 import { PUBS } from "./pubs";
 import { createGame, hurtPlayer, PEA_SIGHT, parseSave, resolveCollisions } from "./sim";
 import { DISTRICTS, SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_PEA_HOMES, SOHO_SOLIDS } from "./soho";
@@ -51,6 +51,20 @@ describe("the way to Soho", () => {
       expect(id in SIGNS, id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
       for (const home of SOHO_PEA_HOMES) expect(Math.hypot(home.x - x, home.z - z)).toBeGreaterThan(PEA_SIGHT);
+    }
+  });
+});
+
+describe("the corner of Oxford Street", () => {
+  it("is open pavement right up to the shops, with no roadworks round it", () => {
+    const [hampsteadRoad, soho] = DISTRICTS;
+    for (let x = 46; x < 149; x += 1) {
+      const at = { x, z: 206 };
+      expect(resolveCollisions(at, 0.5, SOHO_SOLIDS), String(x)).toMatchObject(at);
+      // The front of a shop, or the way up to Warren Street.
+      const isHidden = [...soho.buildings, ...hampsteadRoad.buildings].some((shop) => Math.abs(x - shop.x) <= shop.w / 2 + 1.3 && Math.abs(shop.z + shop.d / 2 - 204) < 0.1);
+      expect(isHidden || (x > 68 && x < 82), String(x)).toBe(true);
+      if (x > 57 && x < 94) expect([...OPEN_GROUND, ...soho.gaps].some((patch) => isInside({ x, z: 205 }, patch)), String(x)).toBe(true);
     }
   });
 });

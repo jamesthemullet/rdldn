@@ -19,7 +19,7 @@ export const AREAS: Area[] = [
   {
     id: "soho",
     name: "Soho",
-    patches: [{ minX: 45, maxX: 150, minZ: 208, maxZ: 314 }],
+    patches: [{ minX: 45, maxX: 150, minZ: 205, maxZ: 314 }],
     pubs: {
       devonshire: { x: 95, z: 302 },
       "blacklock-soho": { x: 104, z: 284 },

@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { MAX_CARRIED } from "./glasses";
-import { ball, box, copies, paint, part, type Vec } from "./models";
+import { SCHOOL } from "./mission";
+import { ball, box, copies, makeSign, paint, part, type Vec } from "./models";
 import { BAR_STAFF, PUB_PEOPLE, SHIFT_PEOPLE } from "./people";
 import { makePerson } from "./person-model";
 import { BAR, DOORMAT, ROOM, TABLES } from "./room";
+import { BESIDE_DOORWAY, DOORWAY, NEXT_DOOR, roomMiddle, SCHOOL_ROOMS } from "./school";
 import { DINNER_TABLE, EXTRA_TABLE, PEOPLE_SPOTS, WALL_SPOT } from "./visit";
 
 const glassShape = new THREE.CylinderGeometry(0.16, 0.12, 0.42, 8);
@@ -43,6 +45,9 @@ type Look = {
   roti?: boolean;
   /** The Old Queen's Head: garlic alioli, and one pea that shouldn't have been there. */
   alioli?: boolean;
+  /** London Business School hid a salad on it, and served the Yorkshire pudding the wrong way up. */
+  salad?: boolean;
+  upsideDown?: boolean;
   /** Strung along the back wall. */
   bunting?: boolean;
   neon?: string;
@@ -155,6 +160,9 @@ const LOOKS: Record<string, Look> = {
   "islington-town-house": { wall: "#8a8f9a", panel: "#26262c", floor: "#6b4a30", picture: "#3a9a45", gravy: "#0c0908", pork: true, veg: "#c9702a" },
   baring: { wall: "#f2efe6", panel: "#2f4a44", floor: "#c9a878", picture: "#e8e2d4", gravy: "#4a2412", meat: "#b04a4a", veg: "#9ab85a", burnt: true },
   "tamil-crown": { wall: "#d9a05a", panel: "#7a2f1a", floor: "#8a5c33", picture: "#3a7a5a", gravy: "#c9742a", meat: "#8a4a30", veg: "#8a2f6a", noYorkshire: true, roti: true },
+  "london-business-school": { wall: "#e8eaee", panel: "#24344f", floor: "#a8aab0", picture: "#c8402f", gravy: "#9a7450", meat: "#c0605a", veg: "#c8b83a", salad: true, upsideDown: true },
+  "lbs-gym": { wall: "#c8d4dc", panel: "#24344f", floor: "#4a5058", picture: "#f0d060", gravy: "#9a7450" },
+  "lbs-shop": { wall: "#f0e8d8", panel: "#7a2a4a", floor: "#b8a890", picture: "#c98a52", gravy: "#9a7450" },
   // The same room, eight years more tired.
   "bar-and-block-2025": { wall: "#9a948a", panel: "#5a5654", floor: "#6f5a46", picture: "#7aa060", gravy: "#9a7448", meat: "#dccfb4", veg: "#b8c890", pigs: true },
   // The same room after a few months of house meetings.
@@ -168,14 +176,14 @@ const LOOKS: Record<string, Look> = {
 };
 
 /** A plate that hints at the score: proper roasties or sad wedges, thick gravy or thin. */
-const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, heap, tray, pigs, burnt, roti, alioli, meat, veg = "#f08a2c" }: Look) => {
+const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoise, stuffing, wellington, salad, upsideDown, heap, tray, pigs, burnt, roti, alioli, meat, veg = "#f08a2c" }: Look) => {
   const root = new THREE.Group();
   root.position.set(DINNER_TABLE.x, 0.84, DINNER_TABLE.z);
   root.add(
     part(new THREE.CylinderGeometry(0.72, 0.6, 0.08, 16), paint("#f7f3ea"), [0, 0.04, 0]),
     part(new THREE.CylinderGeometry(0.55, 0.55, 0.03, 16), paint(gravy), [0, 0.09, 0]),
     part(box, paint(meat ?? (wedges ? "#7a6458" : "#8b4a3a")), [0.2, 0.15, 0.2], [0.5, pork ? 0.18 : 0.1, 0.3]),
-    ...(noYorkshire ? [] : [part(new THREE.CylinderGeometry(0.26, 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22])]),
+    ...(noYorkshire ? [] : [part(new THREE.CylinderGeometry(upsideDown ? 0.17 : 0.26, upsideDown ? 0.26 : 0.17, 0.22, 9), paint(wedges ? "#4a3018" : "#d99a3a"), [0.22, 0.24, -0.22])]),
     // Greens instead of a carrot, for anyone having the pork.
     part(box, paint(veg), [-0.05, 0.14, 0.38], [0.4, 0.08, pork ? 0.16 : 0.09])
   );
@@ -204,6 +212,7 @@ const makeRoast = ({ gravy, wedges, pork, baked, noYorkshire, chorizo, dauphinoi
     root.add(flat, part(ball, paint("#c98a4a"), [0.3, 0.24, -0.2], [0.07, 0.02, 0.06]), part(ball, paint("#c98a4a"), [0.12, 0.2, -0.32], [0.06, 0.02, 0.05]));
   }
   if (alioli) root.add(part(ball, paint("#fbf6dc"), [0.42, 0.14, 0], [0.18, 0.07, 0.16]), part(ball, paint("#5fae3a"), [-0.32, 0.15, 0.42], [0.06, 0.06, 0.06]));
+  if (salad) root.add(...[[-0.12, -0.5], [0.02, -0.46], [0.1, -0.54], [-0.04, -0.56]].map(([x, z], i) => part(ball, paint(i === 2 ? "#d8302a" : "#7fd04a"), [x, 0.18, z], i === 2 ? [0.07, 0.07, 0.07] : [0.12, 0.07, 0.1])));
   if (stuffing) root.add(part(ball, paint("#a8602f"), [0.02, 0.22, 0.42], [0.13, 0.13, 0.13]));
   if (wellington) {
     root.add(
@@ -495,6 +504,22 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(box, paint("#f4efe4"), [0, 0.45, 0.31], [0.5, 0.3, 0.01]),
       part(box, paint("#f7f3ea"), [0, 0.92, 0], [0.34, 0.3, 0.02])
     ),
+  "london-business-school": () =>
+    makeProp(part(box, paint("#24344f"), [0, 0.45, 0], [0.8, 0.9, 0.05]), ...[0.7, 0.52, 0.34, 0.16].map((y) => part(box, paint("#f7f3ea"), [0, y, 0.03], [0.56, 0.06, 0.02]))),
+  "lbs-gym": () =>
+    makeProp(
+      part(box, paint("#26262c"), [0, 0.08, 0.1], [0.8, 0.14, 1.3]),
+      part(box, paint("#5a626c"), [0, 0.16, 0.1], [0.6, 0.03, 1.2]),
+      ...[-0.36, 0.36].map((x) => part(box, paint("#c8d0d8"), [x, 0.6, -0.45], [0.07, 1, 0.07])),
+      part(box, paint("#26262c"), [0, 1.1, -0.45], [0.84, 0.3, 0.08]),
+      part(box, paint("#5fd08a"), [0, 1.12, -0.4], [0.4, 0.16, 0.02])
+    ),
+  "lbs-shop": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.28, 0.24, 0.6, 14), paint("#8a3a1c"), [0, 0.3, 0]),
+      part(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 14), paint("#f0b13e"), [0, 0.64, 0]),
+      part(new THREE.CylinderGeometry(0.29, 0.27, 0.24, 14), paint("#f7f3ea"), [0, 0.34, 0])
+    ),
   // In a puddle that comes back every time.
   "bar-and-block-2025": () =>
     makeProp(
@@ -511,16 +536,46 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
     ),
 };
 
+/** A sign over the counter, and what's on the shelf behind it, so that nobody mistakes the gym for the canteen. */
+const makeSchoolWall = (id: string) => {
+  const back = -ROOM.d / 2 + 0.2;
+  const along = (count: number, gap: number, y: number, size: Vec) => Array.from({ length: count }, (_, i) => ({ at: [(i - (count - 1) / 2) * gap, y, back] as Vec, size }));
+  const root = new THREE.Group();
+  const sign = makeSign({ "lbs-gym": "The Gym", "lbs-shop": "The Shop" }[id] ?? "The Canteen", 4);
+  sign.position.set(0, 3, back + 0.15);
+  root.add(sign);
+  if (id === "lbs-gym") {
+    const disc = new THREE.CylinderGeometry(0.3, 0.3, 0.14, 16).rotateX(Math.PI / 2);
+    root.add(copies(disc, "#26262c", along(9, 1.2, 2, [1, 1, 1])), copies(disc, "#c8402f", along(9, 1.2, 2, [0.4, 0.4, 1.2])));
+  } else if (id === "lbs-shop") {
+    for (const [i, colour] of ["#e95fa8", "#f0d03e", "#5fae3a"].entries()) {
+      root.add(copies(box, colour, along(24, 0.45, 1.75 + i * 0.36, [0.34, 0.26, 0.2]).filter((_, n) => n % 3 === i)), copies(box, "#f7f3ea", along(24, 0.45, 1.75 + i * 0.36, [0.34, 0.26, 0.2]).filter((_, n) => n % 3 !== i)));
+    }
+  } else {
+    for (let i = 0; i < 4; i += 1) root.add(copies(box, i % 2 ? "#8a5a3a" : "#c98a52", along(6, 1.7, 1.65 + i * 0.16, [1.2, 0.09, 0.3])));
+  }
+  return root;
+};
+
 const makePubDressing = (id: string, look: Look) => {
+  const inSchool = SCHOOL_ROOMS.indexOf(id);
+  const isSchool = inSchool >= 0;
+  const width = isSchool ? NEXT_DOOR : ROOM.w + 0.6;
   const root = new THREE.Group();
   const wall = paint(look.wall);
   const panel = paint(look.panel);
   root.add(
-    part(box, paint(look.floor), [0, -0.05, 0], [ROOM.w, 0.1, ROOM.d]),
-    part(box, wall, [0, 1.6, -ROOM.d / 2 - 0.15], [ROOM.w + 0.6, 3.2, 0.3]),
+    part(box, paint(look.floor), [0, -0.05, 0], [isSchool ? NEXT_DOOR : ROOM.w, 0.1, ROOM.d]),
+    part(box, wall, [0, 1.6, -ROOM.d / 2 - 0.15], [width, 3.2, 0.3]),
     part(box, panel, [0, 0.7, -ROOM.d / 2 + 0.02], [ROOM.w, 1.4, 0.06]),
-    part(box, panel, [-ROOM.w / 2 - 0.15, 0.6, 0], [0.3, 1.2, ROOM.d]),
-    part(box, panel, [ROOM.w / 2 + 0.15, 0.6, 0], [0.3, 1.2, ROOM.d]),
+    ...(inSchool > 0
+      ? [
+          ...BESIDE_DOORWAY.map(({ z, d }) => part(box, panel, [-ROOM.w / 2 - 0.15, 0.6, z], [0.3, 1.2, d])),
+          ...[-1, 1].map((side) => part(box, paint("#f0b13e"), [-ROOM.w / 2 - 0.15, 1, DOORWAY.z + side * (DOORWAY.w / 2 + 0.1)], [0.4, 2, 0.2])),
+        ]
+      : [part(box, panel, [-ROOM.w / 2 - 0.15, 0.6, 0], [0.3, 1.2, ROOM.d])]),
+    // The next room along has this wall.
+    ...(isSchool && inSchool < SCHOOL_ROOMS.length - 1 ? [] : [part(box, panel, [ROOM.w / 2 + 0.15, 0.6, 0], [0.3, 1.2, ROOM.d])]),
     // Taller here, so there is something to hang the picture on.
     part(box, wall, [-ROOM.w / 2 - 0.15, 1.4, WALL_SPOT.z], [0.3, 2.8, 2.4]),
     part(box, paint("#f0b13e"), [-ROOM.w / 2 + 0.03, 1.7, WALL_SPOT.z], [0.08, 1.5, 1.3]),
@@ -559,6 +614,7 @@ const makePubDressing = (id: string, look: Look) => {
     root.add(...[1.75, 2.85].map((y) => part(box, glow, [0, y, -ROOM.d / 2 + 0.08], [ROOM.w - 1, 0.07, 0.05])));
   }
   if (id === "spread-eagle") root.add(makeBeards());
+  if (isSchool) root.add(makeSchoolWall(id));
   const extra = EXTRA_PROPS[id]?.() ?? new THREE.Group();
   extra.position.set(EXTRA_TABLE.x, 0.81, EXTRA_TABLE.z);
   root.add(extra);
@@ -592,7 +648,8 @@ const makeDisco = () => {
   return { root, drift };
 };
 
-export const makePubInterior = () => {
+/** The bar, the tables and the floorboards, which are the same everywhere. */
+const makeFixtures = ({ hasMat = true, hasBottles = true } = {}) => {
   const root = new THREE.Group();
   const wood = "#6b3e1f";
   const boards = Array.from({ length: ROOM.d }, (_, i) => ({
@@ -606,12 +663,36 @@ export const makePubInterior = () => {
   root.add(
     part(box, paint(wood), [BAR.x, 0.6, BAR.z], [BAR.w, 1.2, BAR.d]),
     part(box, paint("#f0b13e"), [BAR.x, 1.23, BAR.z], [BAR.w + 0.2, 0.08, BAR.d + 0.2]),
-    part(box, paint("#a8433f"), [DOORMAT.x, 0.03, DOORMAT.z], [2, 0.05, 0.8]),
+    ...(hasMat ? [part(box, paint("#a8433f"), [DOORMAT.x, 0.03, DOORMAT.z], [2, 0.05, 0.8])] : []),
     copies(box, "#4a2a12", boards),
-    copies(box, "#c9552f", bottles),
+    ...(hasBottles ? [copies(box, "#c9552f", bottles)] : []),
     copies(box, wood, TABLES.map(({ x, z, w, d }) => ({ at: [x, 0.75, z], size: [w, 0.12, d] }))),
     copies(box, "#4a2a12", TABLES.map(({ x, z }) => ({ at: [x, 0.36, z], size: [0.3, 0.72, 0.3] })))
   );
+  return root;
+};
+
+/** All three rooms at once, so that he can see into the next one. */
+const makeSchool = () => {
+  const root = new THREE.Group();
+  const rooms = new Map(
+    SCHOOL_ROOMS.map((id, i) => {
+      const dressing = makePubDressing(id, LOOKS[id]);
+      const room = new THREE.Group();
+      room.position.x = roomMiddle(id);
+      room.add(makeFixtures({ hasMat: i === 0, hasBottles: false }), dressing.root);
+      root.add(room);
+      dressing.roast.visible = false;
+      return [id, dressing] as const;
+    })
+  );
+  return { root, rooms };
+};
+
+export const makePubInterior = () => {
+  const root = new THREE.Group();
+  const fixtures = makeFixtures();
+  root.add(fixtures);
 
   const empties = TABLES.map(({ x, z }) =>
     [-0.3, 0.3].map((dx) => {
@@ -628,7 +709,21 @@ export const makePubInterior = () => {
 
   const pubs = new Map<string, ReturnType<typeof makePubDressing>>();
   /** Shows one pub's decor and hides the rest. Nothing is built until he first goes in, or they'd all slow down the start. */
+  let school: ReturnType<typeof makeSchool> | null = null;
   const dress = (id: string) => {
+    const isSchool = SCHOOL_ROOMS.includes(id);
+    fixtures.visible = !isSchool;
+    if (school) school.root.visible = isSchool;
+    if (isSchool) {
+      if (!school) {
+        school = makeSchool();
+        root.add(school.root);
+      }
+      for (const { root: other } of pubs.values()) other.visible = false;
+      const here = school.rooms.get(id) ?? makePubDressing(id, LOOKS[id]);
+      // There's only ever one dinner, wherever he has wandered off to.
+      return { ...here, roast: school.rooms.get(SCHOOL)?.roast ?? here.roast };
+    }
     const pub = pubs.get(id) ?? makePubDressing(id, LOOKS[id]);
     if (!pubs.has(id)) {
       pubs.set(id, pub);

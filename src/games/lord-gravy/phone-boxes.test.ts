@@ -10,7 +10,7 @@ import { WEST_BUS_STOPS, WEST_DISTRICTS, WEST_DOORS, WEST_INTERACTABLES, WEST_SO
 import { OXFORD_STREET, PORTOBELLO } from "./notting-hill-people";
 import { PARK_TOWN } from "./park-people";
 import { isPhoneBox, PHONE_BOX_DOORS, PHONE_BOX_SOLIDS, PHONE_BOXES } from "./phone-boxes";
-import { PARK_BUS_STOPS, PARK_DISTRICTS, PARK_INTERACTABLES, PARK_SOLIDS } from "./regents-park";
+import { PARK_BUS_STOPS, PARK_DISTRICTS, PARK_DOORS, PARK_INTERACTABLES, PARK_SOLIDS } from "./regents-park";
 import { resolveCollisions } from "./sim";
 import { DISTRICTS, SOHO_BUS_STOPS, SOHO_CHARACTERS, SOHO_DOORS, SOHO_INTERACTABLES, SOHO_SOLIDS } from "./soho";
 import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
@@ -18,7 +18,7 @@ import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 const districts = [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS];
 const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS];
 const things = [
-  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES,
+  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS,
   ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS,
 ];
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);

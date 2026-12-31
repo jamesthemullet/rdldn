@@ -4,10 +4,11 @@ import { makeFrontage } from "./frontage-models";
 import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { WEST_DISTRICTS, WEST_DOORS } from "./notting-hill";
 import { PUBS } from "./pubs";
+import { PARK_DISTRICTS, PARK_DOORS } from "./regents-park";
 import { DISTRICTS, SOHO_DOORS } from "./soho";
 
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS];
-const EVERY_BUILDING = [...BUILDINGS, ...[...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS].flatMap(({ buildings }) => buildings)];
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS];
+const EVERY_BUILDING = [...BUILDINGS, ...[...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS].flatMap(({ buildings }) => buildings)];
 
 const pubs = PUBS.filter(({ isStall }) => !isStall).map(({ id }) => {
   const name = DOORS.find((thing) => thing.id === id)?.label;

@@ -1,6 +1,7 @@
 // The rules of the game. No graphics, DOM or storage in here, so all of it can be tested.
 import type { Block, Interactable, Point } from "./camden";
 import { keepOnMap } from "./london";
+import { type Mission, parseMission } from "./mission";
 
 export const MAX_ENERGY = 6;
 /** How many squashed peas make a mouthful. */
@@ -42,7 +43,7 @@ const THICK_SECONDS = 6;
 const TIN_DISTANCE = 1;
 const TIN_RESPAWN_SECONDS = 30;
 export const HELPINGS_PER_TIN = 3;
-const MAX_GRANULES = 9;
+export const MAX_GRANULES = 9;
 
 export type World = {
   start: Point;
@@ -133,6 +134,8 @@ export type Game = {
   hasAlarm: boolean;
   /** Easter eggs he has already found, by index. Emptied when time moves on. */
   eggs: number[];
+  /** The London Business School job, once he has answered the phone. */
+  mission: Mission | null;
   /** Seconds until the falafel stops. Not saved: he has suffered enough. */
   queasyFor: number;
   /** Up to his ankles in a road. Not saved. */
@@ -191,6 +194,7 @@ export type Save = {
   bookings: Record<string, number>;
   hasAlarm: boolean;
   eggs: number[];
+  mission: Mission | null;
 };
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -237,6 +241,7 @@ export const createGame = (world: World, save?: Save): Game => ({
   bookings: save?.bookings ?? {},
   hasAlarm: save?.hasAlarm ?? false,
   eggs: save?.eggs ?? [],
+  mission: save?.mission ?? null,
   isStuckInTar: false,
   swim: null,
   queasyFor: 0,
@@ -253,7 +258,7 @@ export const sellGranules = (game: Game, price: number) => {
   return paid;
 };
 
-export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, announcerSunday, announcerShifts, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs }: Game): Save => ({
+export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt, shiftsWorked, sundays, stamps, tattoos, lessons, beanie, announcerSunday, announcerShifts, escalatorSunday, debateSunday, debatesWon, roadworksSunday, sofaSunday, inesMet, inesSunday, hasSoldBoa, yorkies, tilesSold, acts, bookings, hasAlarm, eggs, mission }: Game): Save => ({
   x: player.x,
   z: player.z,
   energy,
@@ -283,6 +288,7 @@ export const toSave = ({ player, energy, money, peasSquashed, granules, eatenAt,
   bookings,
   hasAlarm,
   eggs,
+  mission,
 });
 
 const parseStamps = (data: unknown): Record<string, Stamp> => {
@@ -340,6 +346,7 @@ export const parseSave = (raw: string | null): Save | undefined => {
       bookings: Object.fromEntries(Object.entries(data.bookings ?? {}).filter(([, sunday]) => isNumber(sunday))),
       hasAlarm: data.hasAlarm === true,
       eggs: eggs.filter(isNumber),
+      mission: parseMission(data.mission),
     };
   } catch {
     return undefined;
