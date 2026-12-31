@@ -267,6 +267,7 @@ import { STRUT_PAY, type Strut, type StrutEvent, startStrut, stepStrut } from ".
 import { createTalk } from "./talk";
 import { createBoots, createRoller, isStained, percentOff, roadState, rollerBlock, stepBoots, stepRoller, TAR_PUB } from "./tar";
 import { getTattoo, TATTOOS } from "./tattoos";
+import { bounce } from "./towpath";
 import { createTowpathCyclists, cyclistsOut, stepTowpathCyclists, type TowpathCyclistEvent } from "./towpath-cyclists";
 import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreetClear, placeOf, setClosed, stepTraffic, type TrafficEvent } from "./traffic";
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
@@ -1578,7 +1579,8 @@ const start = () => {
       return;
     }
     handle(event);
-    if (event.type === "hurt") sayQuip("towpathHit");
+    // Being in the canal is the better joke.
+    if (event.type === "hurt" && !game.swim) sayQuip("towpathHit");
   };
 
   const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent | WalkThingEvent | ZooEvent) => {
@@ -1899,6 +1901,8 @@ const start = () => {
       if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {
         stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
         stepTowpathCyclists(towpathCyclists, game, world, STEP_SECONDS).forEach(handleTowpathCyclist);
+        const glares = bounce([...joggers, ...towpathCyclists.filter(({ sunkFor }) => sunkFor === 0)], STEP_SECONDS);
+        if (quipLeft === 0 && glares.some(({ x, z }) => Math.hypot(x - game.player.x, z - game.player.z) < 12)) sayQuip("glare");
       }
       stepCrowd(crowd, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk), traffic.map((road) => canCrossHighStreet(road, traffic)));
       if (!visit && !talk.isOpen()) {
@@ -1959,7 +1963,7 @@ const start = () => {
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, walkThings, boots, roller, zoo }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, pauseFor: Math.max(jogger.pauseFor, jogger.glare?.left ?? 0), look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, walkThings, boots, roller, zoo }, dt);
     }
     updateBubble();
     updateSound();

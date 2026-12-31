@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
 import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
-import { makeCanal } from "./canal-models";
+import { makeCanal, waterHeight } from "./canal-models";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
@@ -284,6 +284,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
     const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
     lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
+
+  /** Up to his chest in it, facing the camera, so that everybody can see. */
+  const drawSwim = ({ swim }: Game) => {
+    lord.root.rotation.z = swim && !calm ? Math.sin(time * 9) * 0.15 : 0;
+    if (!swim) return;
+    lord.root.visible = true;
+    lord.root.position.set(swim.at.x, waterHeight(swim.at) - 1.1 + (calm ? 0 : Math.sin(time * 5) * 0.12), swim.at.z);
+    lord.root.rotation.y = 0;
   };
 
   /** Flakes stay put as he walks about: it's only the box they fall through that follows him. */
@@ -574,6 +583,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
       lord.root.position.y = height + (debate ? CRATE_HEIGHT : 0);
+      drawSwim(game);
       if (debate && !listeners) {
         listeners = makeListeners();
         street.add(listeners.root);
@@ -612,7 +622,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       towpathCyclists.forEach(({ x, z, facing, sunkFor }, i) => {
         towpathBicycles[i].visible = sunkFor === 0 && isInView({ x, z });
         towpathBicycles[i].position.set(x, 0, z);
-        towpathBicycles[i].rotation.y = facing;
+        // Turning takes a moment, the short way round.
+        const { rotation } = towpathBicycles[i];
+        rotation.y += Math.atan2(Math.sin(facing - rotation.y), Math.cos(facing - rotation.y)) * 0.2;
       });
       drawInes(game, inesExit);
       drawCanal(game.player);

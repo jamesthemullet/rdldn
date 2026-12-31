@@ -1,54 +1,35 @@
 // The aggressive joggers on the canal towpath, who were in his very first review of King's Cross.
 // They don't go round him. No graphics in here, so all of it can be tested.
-import type { Point } from "./camden";
-import { makeLine } from "./line";
-import { CANAL_WATER } from "./london";
-import { type Game, type GameEvent, hurtPlayer, isInLadleArc, PLAYER_SPEED, type World } from "./sim";
+import { type Game, type GameEvent, isInLadleArc, PLAYER_SPEED, type World } from "./sim";
+import { createWeaver, isBesideWater, knockIn, type SplashEvent, TOWPATH_LENGTH, type Weaver, weave } from "./towpath";
 
-/** Beside the water, all the way from Camden to the tunnel. Anybody walking on the far side is safe. */
-export const JOGGING_LINE: Point[] = [
-  { x: 47, z: 4.9 },
-  { x: 132.1, z: 4.9 },
-  { x: 132.1, z: 38.9 },
-  { x: 220, z: 38.9 },
-];
-const line = makeLine(JOGGING_LINE);
-export const LINE_LENGTH = line.length;
-export const pointAlong = line.at;
 /** The slowest of them. He's in a cape, and full of roast, so he can't outrun any of them on foot. */
 const SPEED = PLAYER_SPEED + 1.1;
 /** A lot more of them in January, when it's their New Year's resolution. */
 export const joggersOut = (isJanuary: boolean) => (isJanuary ? 12 : 5);
+/** How fast they go from one side of the path to the other. */
+const SWERVE = 2.2;
 const HIT_DISTANCE = 0.95;
 const SHOUT_DISTANCE = 12;
-/** Any closer to the water than this and he goes in. */
-export const TOO_CLOSE = 2.3;
 const SHOVE = 9;
 const SHOVED_SECONDS = 1.4;
 const SULK_SECONDS = 3.5;
 
-export type Jogger = Point & {
-  /** How far along the line they are. */
-  along: number;
-  direction: 1 | -1;
+export type Jogger = Weaver & {
   speed: number;
-  facing: number;
   /** Seconds left of standing about being furious, with their watch paused. */
   pauseFor: number;
   hasShouted: boolean;
 };
-export type JoggerEvent = GameEvent | { type: "behindYou" } | { type: "shoved" } | { type: "splash"; at: Point } | { type: "watchPaused" };
+export type JoggerEvent = GameEvent | { type: "behindYou" } | { type: "shoved" } | SplashEvent | { type: "watchPaused" };
 
 export const createJoggers = (howMany: number): Jogger[] =>
-  Array.from({ length: howMany }, (_, i) => {
-    const along = ((i + 0.5) / howMany) * LINE_LENGTH;
-    const { x, z, heading } = pointAlong(along);
-    const direction = i % 2 === 0 ? 1 : -1;
-    return { x, z, along, direction, speed: SPEED + (i % 3) * 0.4, facing: direction === 1 ? heading : heading + Math.PI, pauseFor: 0, hasShouted: false };
-  });
-
-const toWater = ({ x, z }: Point) =>
-  Math.min(...CANAL_WATER.map(({ minX, maxX, minZ, maxZ }) => Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ))));
+  Array.from({ length: howMany }, (_, i) => ({
+    ...createWeaver(((i + 0.5) / howMany) * TOWPATH_LENGTH, i % 2 === 0 ? 1 : -1, i),
+    speed: SPEED + (i % 3) * 0.4,
+    pauseFor: 0,
+    hasShouted: false,
+  }));
 
 /** Runs after step. */
 export const stepJoggers = (joggers: Jogger[], game: Game, world: World, dt: number, random: () => number = Math.random): JoggerEvent[] => {
@@ -64,10 +45,9 @@ export const stepJoggers = (joggers: Jogger[], game: Game, world: World, dt: num
       events.push({ type: "watchPaused" });
       continue;
     }
-    jogger.along += jogger.direction * jogger.speed * dt;
-    if (jogger.along <= 0 || jogger.along >= LINE_LENGTH) jogger.direction = jogger.along <= 0 ? 1 : -1;
-    const { x, z, heading } = pointAlong(jogger.along);
-    Object.assign(jogger, { x, z, facing: jogger.direction === 1 ? heading : heading + Math.PI });
+    if (jogger.glare) continue;
+    weave(jogger, jogger.speed, SWERVE, player, dt, random);
+    const { x, z } = jogger;
 
     const ahead = (player.x - x) * Math.sin(jogger.facing) + (player.z - z) * Math.cos(jogger.facing);
     const aside = Math.abs((player.x - x) * Math.cos(jogger.facing) - (player.z - z) * Math.sin(jogger.facing));
@@ -77,12 +57,8 @@ export const stepJoggers = (joggers: Jogger[], game: Game, world: World, dt: num
       events.push({ type: "behindYou" });
     }
     if (player.safe > 0 || Math.hypot(player.x - x, player.z - z) > HIT_DISTANCE) continue;
-    if (toWater(player) < TOO_CLOSE) {
-      const at = { x: player.x, z: player.z };
-      const hurt = hurtPlayer(game, jogger, "canal", world, random);
-      // He climbs out by himself, so there's no need to throw him anywhere.
-      player.push = { x: 0, z: 0 };
-      events.push({ type: "splash", at }, hurt);
+    if (isBesideWater(player)) {
+      events.push(...knockIn(game, jogger, "canal", world, random));
       continue;
     }
     // Along the path, the way they're going.
