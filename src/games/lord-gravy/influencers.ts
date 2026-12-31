@@ -1,11 +1,18 @@
 // People with a lot of followers and nowhere to be, wherever there's something nice to stand in front of.
 // What they say is in dialogue.ts, and influencer-models.ts draws them.
 import type { Block, Interactable, Point } from "./camden";
-import { BLACK, HAIR, type Person, passerBy, SKIN } from "./people";
+import { type Person, passerBy, SKIN } from "./people";
 
 export type InfluencerId = "influencer-doorstep" | "influencer-hill" | "influencer-lunch";
 type Shoot = Point & { id: InfluencerId; label: string; look: Person; friend: Person; prop: "light" | "lunch" | null };
 
+const SKINS = [SKIN.light, SKIN.pale, SKIN.olive, SKIN.light, SKIN.brown];
+const BLONDES = ["#f0d678", "#e8c85a", "#f7e6a8", "#d9b25c"];
+const TOPS = ["#f79ac0", "#f4efe4", "#e95fa8", "#d8b8e8", "#f7c9d8", "#a8d8e8", "#ff7ab0"];
+const SKIRTS = ["#f4efe4", "#e95fa8", "#f7b8d0", "#c9a0e0", "#26262c", "#f7e39a"];
+/** They all follow each other, and it shows. The lists are different lengths, so that no two are quite the same. */
+export const makeInfluencer = (i: number, extras: Partial<Person> = {}): Person =>
+  passerBy(SKINS[i % SKINS.length], ["long", BLONDES[i % BLONDES.length]], TOPS[i % TOPS.length], SKIRTS[i % SKIRTS.length], { skirt: "short", build: 0.94, height: 0.97 + (i % 4) * 0.02, ...extras });
 /** How far away whoever has to hold the phone stands. */
 export const FRIEND_AWAY = 2.8;
 export const SHOOTS: Shoot[] = [
@@ -15,8 +22,8 @@ export const SHOOTS: Shoot[] = [
     x: -224,
     z: 268.8,
     label: "Somebody on a stranger’s doorstep",
-    look: passerBy(SKIN.olive, ["long", HAIR.blonde], "#f7c9d8", "#f4efe4", { skirt: "long", headwear: { style: "sunHat", colour: "#f2dfa8" } }),
-    friend: passerBy(SKIN.brown, ["short", HAIR.black], "#8a8a92", BLACK, { holds: "phone", kit: ["backpack"] }),
+    look: makeInfluencer(0, { headwear: { style: "sunHat", colour: "#f2dfa8" } }),
+    friend: makeInfluencer(1, { holds: "phone" }),
     prop: "light",
   },
   {
@@ -25,8 +32,8 @@ export const SHOOTS: Shoot[] = [
     x: -66,
     z: -17,
     label: "Somebody in front of the view",
-    look: passerBy(SKIN.deep, ["braids", HAIR.black], "#e8743a", "#e8743a", { glasses: true, height: 1.03 }),
-    friend: passerBy(SKIN.pale, ["bun", HAIR.ginger], "#4a5a8a", BLACK, { holds: "phone", old: true }),
+    look: makeInfluencer(2, { glasses: true }),
+    friend: makeInfluencer(3, { holds: "phone" }),
     prop: null,
   },
   {
@@ -35,8 +42,8 @@ export const SHOOTS: Shoot[] = [
     x: 84,
     z: 288.4,
     label: "Somebody filming their lunch",
-    look: passerBy(SKIN.light, ["short", "#e08ab0"], "#26262c", "#c9b48a", { beard: true, over: { style: "boa", colour: "#8ad0c0" } }),
-    friend: passerBy(SKIN.dark, ["bob", HAIR.brown], "#d8c23a", BLACK, { holds: "phone", glasses: true }),
+    look: makeInfluencer(4, { over: { style: "boa", colour: "#f79ac0" } }),
+    friend: makeInfluencer(5, { holds: "phone", glasses: true }),
     prop: "lunch",
   },
 ];

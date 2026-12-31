@@ -49,6 +49,12 @@ describe("the pastel street", () => {
     }
   });
 
+  it("has nobody on it who isn't dressed for it", () => {
+    const everybody = [...POSERS, ...SHOOTS].flatMap(({ look, friend }) => [look, friend]).concat(SOLO_POSERS.map(({ look }) => look));
+    for (const { hair, skirt, beard } of everybody) expect([hair.style, skirt, beard]).toEqual(["long", "short", undefined]);
+    expect(new Set(everybody.map((look) => JSON.stringify(look))).size).toBe(everybody.length);
+  });
+
   it("only counts each photo once, and has something to say about all of them", () => {
     const ruined = new Set<number>();
     const [{ x, z }] = POSERS;

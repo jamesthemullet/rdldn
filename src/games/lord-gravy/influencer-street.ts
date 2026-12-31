@@ -1,7 +1,8 @@
 // The prettiest street in Notting Hill, which has somebody posing on every doorstep. There's no way down it without
 // walking through all of their photos. What it says is in dialogue.ts, and influencer-models.ts draws them.
 import type { Block, Interactable, Point } from "./camden";
-import { BLACK, DENIM, HAIR, type Person, passerBy, SKIN } from "./people";
+import { makeInfluencer } from "./influencers";
+import { HAIR, type Person, passerBy, SKIN } from "./people";
 
 type Poser = Point & { look: Person; prop?: "light" | "bicycle" | "balloons" | "flowers" };
 /** From the wall to whoever has the phone. It leaves no room to go round the back. */
@@ -13,51 +14,51 @@ export const POSERS: (Poser & { friend: Person })[] = [
   {
     x: -244,
     z: STEP,
-    look: passerBy(SKIN.pale, ["long", HAIR.ginger], "#f4efe4", "#8ab0d0", { skirt: "long", headwear: { style: "beret", colour: "#d8604a" } }),
-    friend: passerBy(SKIN.dark, ["short", HAIR.black], "#5a7a5a", DENIM, { holds: "phone", beard: true }),
+    look: makeInfluencer(6, { headwear: { style: "beret", colour: "#e95fa8" } }),
+    friend: makeInfluencer(7, { holds: "phone" }),
     prop: "bicycle",
   },
   {
     x: -234,
     z: STEP,
-    look: passerBy(SKIN.brown, ["bun", HAIR.black], "#e8c85a", "#f4efe4", { glasses: true, aid: "wheelchair" }),
-    friend: passerBy(SKIN.light, ["bob", HAIR.blonde], "#33507a", BLACK, { holds: "phone" }),
+    look: makeInfluencer(8, { glasses: true, aid: "wheelchair" }),
+    friend: makeInfluencer(9, { holds: "phone" }),
     prop: "balloons",
   },
   {
     x: -195,
     z: STEP,
-    look: passerBy(SKIN.dark, ["short", HAIR.black], "#c84a80", "#c84a80", { beard: true, glasses: true, height: 1.04 }),
-    friend: passerBy(SKIN.olive, ["long", HAIR.brown], "#d8d0c0", DENIM, { holds: "phone", kit: ["backpack"] }),
+    look: makeInfluencer(10, { over: { style: "boa", colour: "#f4efe4" } }),
+    friend: makeInfluencer(11, { holds: "phone", glasses: true }),
     prop: "light",
   },
   {
     x: -185,
     z: STEP,
-    look: passerBy(SKIN.light, ["bob", "#8ad0e0"], "#26262c", "#d8b8e8", { skirt: "short", holds: "cocktail" }),
-    friend: passerBy(SKIN.brown, ["bald", HAIR.black], "#8a8a92", BLACK, { holds: "phone", old: true }),
+    look: makeInfluencer(12, { holds: "cocktail" }),
+    friend: makeInfluencer(13, { holds: "phone" }),
     prop: "flowers",
   },
   {
     x: -174,
     z: STEP,
-    look: passerBy(SKIN.olive, ["braids", HAIR.brown], "#3a8a9a", "#f4efe4", { headwear: { style: "sunHat", colour: "#f7c9d8" }, build: 1.12 }),
-    friend: passerBy(SKIN.pale, ["short", HAIR.brown], "#e89a5a", DENIM, { holds: "phone", glasses: true }),
+    look: makeInfluencer(14, { headwear: { style: "sunHat", colour: "#f7c9d8" } }),
+    friend: makeInfluencer(15, { holds: "phone" }),
     prop: "bicycle",
   },
   {
     x: -164,
     z: STEP,
-    look: passerBy(SKIN.deep, ["long", HAIR.black], "#f4efe4", "#f4efe4", { headwear: { style: "headscarf", colour: "#e8c85a" }, skirt: "long" }),
-    friend: passerBy(SKIN.light, ["bun", HAIR.grey], "#6a4ab0", BLACK, { holds: "phone" }),
+    look: makeInfluencer(16, { over: { style: "sash", colour: "#f79ac0" } }),
+    friend: makeInfluencer(17, { holds: "phone" }),
     prop: "light",
   },
 ];
 /** Between the houses, with nobody to do it for them. */
 export const SOLO_POSERS: Poser[] = [
-  { x: -239, z: 268.3, look: passerBy(SKIN.deep, ["short", HAIR.blonde], "#8a4a8a", BLACK, { holds: "selfieStick" }) },
-  { x: -229, z: 268.3, look: passerBy(SKIN.pale, ["braids", "#e08ab0"], "#5f9a4a", DENIM, { holds: "selfieStick", kit: ["camera"] }) },
-  { x: -169, z: 268.3, look: passerBy(SKIN.brown, ["long", HAIR.brown], "#d8604a", "#c9b48a", { holds: "selfieStick", glasses: true }) },
+  { x: -239, z: 268.3, look: makeInfluencer(18, { holds: "selfieStick" }) },
+  { x: -229, z: 268.3, look: makeInfluencer(19, { holds: "selfieStick", glasses: true }) },
+  { x: -169, z: 268.3, look: makeInfluencer(20, { holds: "selfieStick" }) },
 ];
 /** He only popped out for some milk. */
 export const RESIDENT: Interactable = { id: "pastel-resident", x: -190, z: 268.6, label: "A man who lives here", verb: "Talk" };

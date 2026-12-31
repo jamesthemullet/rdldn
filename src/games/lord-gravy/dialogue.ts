@@ -3225,26 +3225,26 @@ export const INFLUENCER_WORDS: Record<InfluencerId, { asks: string[]; takes: str
       "“Would you take one of us? Get the door in. Get the wisteria in. Don’t get HIM in.”",
     ],
     takes: ["Lord Gravy takes forty photos. Thirty-nine are of his thumb. The other’s of his knee, and it’s got lovely light on it."],
-    bombs: ["CLICK. He’s in the back, with the milk, doing it straight from the bottle. “You’ve RUINED it,” they say. The phone goes ping. It doesn’t stop going ping."],
-    again: ["“Everybody’s asking who you are,” they say. “I’ve told them you’re the wisteria.”"],
+    bombs: ["CLICK. He’s in the back, with the milk, doing it straight from the bottle. “You’ve RUINED it,” she says. The phone goes ping. It doesn’t stop going ping."],
+    again: ["“Everybody’s asking who you are,” she says. “I’ve told them you’re the wisteria.”"],
   },
   "influencer-hill": {
     asks: [
       "“Could you move London a bit to the left?” Lord Gravy leans on it. It won’t go.",
-      "They’ve been up here since four for the sunset. It’s been behind them the whole time.",
+      "She’s been up here since four for the sunset. It’s been behind her the whole time.",
     ],
     takes: ["“Say cheese!” says Lord Gravy. Nobody does. He says it himself. He says it again, slower. He’s had to sit down."],
-    bombs: ["CLICK. He comes up behind them like a big hairy moon. “What’s THAT?” they say. “It’s golden hour,” says Lord Gravy, and drops his cape."],
-    again: ["“We’ve had four hundred comments,” they say. “Three hundred of them want to know if it’s a bear.”"],
+    bombs: ["CLICK. He comes up behind her like a big hairy moon. “What’s THAT?” she says. “It’s golden hour,” says Lord Gravy, and drops his cape."],
+    again: ["“We’ve had four hundred comments,” she says. “Three hundred of them want to know if it’s a bear.”"],
   },
   "influencer-lunch": {
     asks: [
       "“DON’T TOUCH IT. Nobody breathe on it.” It’s a roast dinner. It’s been out here since Thursday.",
-      "“I’m just getting the gravy pour,” they say. This is the sixty-first pour. The potatoes have asked for armbands.",
+      "“I’m just getting the gravy pour,” she says. This is the sixty-first pour. The potatoes have asked for armbands.",
     ],
     takes: ["He holds the phone. He holds it very still. He’s licked the screen."],
-    bombs: ["CLICK. His whole head’s in the plate. “That was CONTENT,” they whisper. “I’m content too,” says Lord Gravy, with a parsnip up his nose."],
-    again: ["“It’s my most popular post ever,” they say. “They’ve asked for you to do it to a trifle.”"],
+    bombs: ["CLICK. His whole head’s in the plate. “That was CONTENT,” she whispers. “I’m content too,” says Lord Gravy, with a parsnip up his nose."],
+    again: ["“It’s my most popular post ever,” she says. “They’ve asked for you to do it to a trifle.”"],
   },
 };
 export const INFLUENCER_CHOICES = { take: "Take the photo", bomb: "Get in the back of it" };
@@ -3253,11 +3253,11 @@ export const GRAVY_FAMOUS = "He’s everywhere. #WhoIsGravyMan’s trending. His
 
 /** What he does to each photo on the pastel street, in the order of POSERS. */
 export const IN_SHOT = [
-  "CLICK. “It’s candid!” they say. It’s the ninetieth candid one.",
-  "CLICK. They’re laughing at a salad. The salad’s crying.",
+  "CLICK. “It’s candid!” she says. It’s the ninetieth candid one.",
+  "CLICK. She’s laughing at a salad. The salad’s crying.",
   "CLICK. “Act natural!” Lord Gravy acts natural. They’ve opened a window.",
   "CLICK. “I woke up like this.” So did he. He’s got a chop on his face.",
-  "CLICK. They’re gazing into the distance. He’s the distance.",
+  "CLICK. She’s gazing into the distance. He’s the distance.",
   "CLICK. “Can you crop him out?” They’ve tried. He goes round the edges.",
 ];
 export const WHOLE_STREET = "That’s the whole street. He’s in every photo. In one of them, he’s in twice.";
