@@ -1,0 +1,122 @@
+/* Phones: only his energy, what he's doing and a Menu button stay on the screen. phone-menu.ts opens the rest.
+   The selectors are longer than they look like they need to be, to beat the styles in lord-gravy.astro. */
+.game .hud .menu-button,
+.game .hud #full-screen,
+.game .hud .home-screen-hint {
+  display: none;
+}
+
+/* Has to match SMALL_SCREEN in full-screen.ts. */
+@media (any-pointer: coarse) and (max-width: 700px), (any-pointer: coarse) and (max-height: 500px) {
+  .game .hud .menu-button {
+    display: flex;
+    order: 2;
+    min-height: 44px;
+    margin-left: auto;
+    padding-inline: 14px;
+  }
+
+  .game .hud:not(.menu-open) .in-menu,
+  .game .hud:not(.menu-open) .stat-name {
+    display: none;
+  }
+
+  /* Prices don't mean much if he can't see what he's got. */
+  .game:has(.talk:not([hidden])) .hud .stat.money {
+    display: flex;
+  }
+
+  .game .hud .stat {
+    font-size: 13px;
+  }
+
+  .game .hud #objective {
+    flex: 1 1 140px;
+    order: 1;
+    min-width: 0;
+  }
+
+  .game .hud:not(.menu-open) #objective {
+    display: block;
+    align-self: center;
+    overflow: hidden;
+    line-height: 24px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .game .hud #job {
+    order: 3;
+  }
+
+  .game .hud.menu-open {
+    max-height: calc(100% - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 10px;
+    overflow: auto;
+    border: 2px solid #f0b13e;
+    border-radius: 14px;
+    background: rgb(42 21 8 / 0.95);
+    pointer-events: auto;
+  }
+
+  .game .hud.menu-open #objective {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .game .hud.menu-open .hud-button,
+  .game .hud.menu-open .leave {
+    order: 4;
+    min-height: 44px;
+    padding-inline: 14px;
+    border: 1px solid #f0b13e;
+  }
+
+  .game .hud.menu-open .menu-button {
+    order: -2;
+    flex-basis: 100%;
+    justify-content: center;
+    background: #f0b13e;
+    color: #2a1508;
+  }
+
+  .game .hud.menu-open #full-screen {
+    display: flex;
+  }
+
+  .game .hud.menu-open .home-screen-hint {
+    display: block;
+    order: 5;
+    font-size: 14px;
+  }
+
+  /* Pinching does the same, so the buttons can wait in the menu for anybody who can't. */
+  main.game .zoom {
+    display: none;
+  }
+
+  .game:has(.hud.menu-open) .zoom {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: flex;
+    z-index: 1;
+  }
+
+  .game:has(.hud.menu-open) .overheard,
+  .game:has(.hud.menu-open) .controls {
+    visibility: hidden;
+  }
+
+  .game .controls .stick {
+    border-color: rgb(248 230 189 / 0.5);
+    background: rgb(42 21 8 / 0.25);
+  }
+
+  .game .controls .knob {
+    opacity: 0.75;
+  }
+
+  main.game .announcement {
+    top: calc(100px + env(safe-area-inset-top));
+  }
+}
