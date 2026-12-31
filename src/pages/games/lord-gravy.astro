@@ -3,6 +3,7 @@
 // It's a private test for now: noindex here, and left out of the sitemap in src/lib/sitemapFilter.ts.
 // It isn't there at all until the flag is switched on at /flags.
 import { isFlagOn } from "../../lib/featureFlags";
+import "../../games/lord-gravy/small-screen.css";
 
 // An empty 404, which Astro fills in with the site's own 404 page.
 if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 404 });
@@ -15,6 +16,11 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#2a1508" />
+    <!-- An iPhone only hides the browser's bars for a page opened from the Home Screen. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lord Gravy" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
     <title>The Adventures of Lord Gravy | Roast Dinners In London</title>
   </head>
@@ -23,29 +29,32 @@ if (!isFlagOn(Astro.cookies, "lordGravy")) return new Response(null, { status: 4
       <h1 class="visually-hidden">The Adventures of Lord Gravy</h1>
       <canvas id="view" aria-label="Lord Gravy walking around London"></canvas>
 
-      <div class="hud">
-        <p class="stat"><span class="visually-hidden">Date</span> <span id="date"></span></p>
+      <div id="hud" class="hud">
+        <button id="menu-open" type="button" class="stat hud-button menu-button" aria-expanded="false" aria-controls="hud">Menu</button>
+        <p class="stat in-menu"><span class="visually-hidden">Date</span> <span id="date"></span></p>
         <p class="stat">
-          Energy
+          <span class="stat-name">Energy</span>
           <span id="energy" class="energy" aria-hidden="true"></span>
           <span id="energy-text" class="visually-hidden"></span>
         </p>
-        <p class="stat"><span class="visually-hidden">Money</span> <span id="money"></span></p>
-        <p class="stat">Peas squashed <span id="peas">0</span></p>
-        <p class="stat">Granules <span id="granules">0</span></p>
-        <p class="stat">Reputation <span id="reputation">0</span></p>
-        <p class="stat">Golden potatoes <span id="potatoes">0</span></p>
+        <p class="stat money in-menu"><span class="visually-hidden">Money</span> <span id="money"></span></p>
+        <p class="stat in-menu">Peas squashed <span id="peas">0</span></p>
+        <p class="stat in-menu">Granules <span id="granules">0</span></p>
+        <p class="stat in-menu">Reputation <span id="reputation">0</span></p>
+        <p class="stat in-menu">Golden potatoes <span id="potatoes">0</span></p>
         <p id="objective" class="stat job" hidden></p>
         <p id="job" class="stat job" hidden></p>
         <p id="fps" class="stat" hidden></p>
-        <button id="passport-open" type="button" class="stat hud-button">Passport</button>
-        <button id="diary-open" type="button" class="stat hud-button" hidden>Diary</button>
-        <button id="sound" type="button" class="stat hud-button">Sound: off</button>
-        <button id="meh-open" type="button" class="stat hud-button" hidden></button>
-        <a class="stat leave" href="/">Leave</a>
+        <button id="passport-open" type="button" class="stat hud-button in-menu" data-closes-menu>Passport</button>
+        <button id="diary-open" type="button" class="stat hud-button in-menu" data-closes-menu hidden>Diary</button>
+        <button id="sound" type="button" class="stat hud-button in-menu">Sound: off</button>
+        <button id="full-screen" type="button" class="stat hud-button in-menu" hidden>Full screen: off</button>
+        <button id="meh-open" type="button" class="stat hud-button in-menu" data-closes-menu hidden></button>
+        <a class="stat leave in-menu" href="/">Leave</a>
+        <p id="home-screen-hint" class="home-screen-hint in-menu" hidden>To play in full screen on an iPhone, tap Share, then Add to Home Screen. It starts a new game there.</p>
       </div>
 
-      <div class="zoom">
+      <div id="zoom" class="zoom">
         <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
         <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
       </div>

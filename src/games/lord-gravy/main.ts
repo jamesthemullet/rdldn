@@ -201,6 +201,7 @@ import { type EggEvent, REAL_EGGS, stepEggs } from "./eggs";
 import { canWorkEscalator, type Duty, type DutyEvent, GOOD_DUTY, MOST_TUTS, PAY_PER_TOURIST, startDuty, stepDuty } from "./escalator";
 import { EVENT_PLACES, type EventId, eventOn } from "./events";
 import { type Exit, INES, inesPlace, isDancer, meetInes, stepExit, talkTo } from "./flamenco";
+import { createFullScreen } from "./full-screen";
 import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, startShift, stepShift } from "./glasses";
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
@@ -218,6 +219,7 @@ import { PARK_TOWN } from "./park-people";
 import { createPassport } from "./passport";
 import { type CyclistEvent, createPavementCyclists, stepPavementCyclists } from "./pavement-cyclists";
 import { isPhoneBox, PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
+import { createPhoneMenu } from "./phone-menu";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
 import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
@@ -281,6 +283,7 @@ const MEH_KEY = "lord-gravy-meh-v1";
 const HEARD_KEY = "lord-gravy-heard-v1";
 const ZOOM_KEY = "lord-gravy-zoom";
 const SOUND_KEY = "lord-gravy-sound";
+const FULL_SCREEN_KEY = "lord-gravy-full-screen";
 /** How far away he can hear people and traffic. */
 const HEARING = 14;
 const STEP_SECONDS = 1 / 60;
@@ -360,6 +363,11 @@ const start = () => {
     use: useButton,
     ladle: ladleButton,
   });
+  createFullScreen(
+    { button: find<HTMLButtonElement>("full-screen"), hint: find("home-screen-hint") },
+    { read: () => read(FULL_SCREEN_KEY), write: (value) => write(FULL_SCREEN_KEY, value) }
+  );
+  const phoneMenu = createPhoneMenu({ hud: find("hud"), button: find<HTMLButtonElement>("menu-open"), zoom: find("zoom") }, controls.release);
   const quip = find("quip");
   const bubble = find("overheard");
   const energyBar = find("energy");
@@ -1810,6 +1818,7 @@ const start = () => {
   };
 
   const tick = () => {
+    if (phoneMenu.isOpen()) return;
     if (bookingSite.isOpen()) {
       bookingSite.step(STEP_SECONDS);
       return;

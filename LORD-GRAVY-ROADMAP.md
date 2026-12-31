@@ -298,6 +298,7 @@ Built so far: the rally outside Jeremy Corncobyn's house, from 7 May to 18 June 
 ## Public release
 
 - [x] Sound, off until switched on: people, traffic, splats, and music for the Loud Night. Done early, because the Loud Night was silent without it.
+- [x] On phones, most of the stats are behind a Menu button, and the first tap goes full screen. iPhones only do that from the Home Screen. See `small-screen.css`, `phone-menu.ts` and `full-screen.ts`.
 - Saves that follow the player between devices when signed in.
 - A picture to share when a golden potato is found.
 - Playable by keyboard alone, with reduced motion respected and words that work with a screen reader.
