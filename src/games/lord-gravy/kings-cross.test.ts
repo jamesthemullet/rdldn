@@ -3,13 +3,14 @@ import { isResolutionSeason, sundayAfter } from "./calendar";
 import { INTERACTABLES, type Point, SOLIDS } from "./camden";
 import { createAcross, createCrowd, createStanders, PERSONAL_SPACE, stepAcross, stepCrowd } from "./crowd";
 import { PUB_WORDS, roastOffer, SIGNS } from "./dialogue";
-import { createJoggers, JOGGING_LINE, joggersOut, LINE_LENGTH, pointAlong, stepJoggers, TOO_CLOSE } from "./joggers";
+import { createJoggers, joggersOut, stepJoggers } from "./joggers";
 import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { EAST_LOOKS, ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, ISLINGTON_STANDING, JOGGER_LOOKS, KINGS_CROSS_STANDING, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
-import { AREAS, CANAL_WATER, EAST_ROADS, isInside, OPEN_GROUND } from "./london";
+import { AREAS, CANAL_WATER, EAST_ROADS, isInside } from "./london";
 import { OXFORD_STREET, PORTOBELLO, WEST_LOOKS } from "./notting-hill-people";
 import { PUBS } from "./pubs";
 import { createGame, MAX_ENERGY, PEA_SIGHT, PLAYER_SPEED, resolveCollisions, type World } from "./sim";
+import { EDGE, TOO_CLOSE, towpathAt } from "./towpath";
 import { isStation } from "./trains";
 import { YORKIE_HOMES, YORKIE_SIGHT } from "./yorkies";
 
@@ -165,50 +166,36 @@ describe("the joggers", () => {
     for (const { speed } of createJoggers(JOGGER_LOOKS.length)) expect(speed).toBeGreaterThan(PLAYER_SPEED);
   });
 
-  const run = (at: Point, seconds: number, swing = 0) => {
+  /** One of them, going past with this much between them and the middle. */
+  const run = (at: Point, seconds: number, { swing = 0, aside = -1.1 } = {}) => {
     const game = createGame(world);
     Object.assign(game.player, at, { swing, facing: -Math.PI / 2 });
     const joggers = createJoggers(1);
-    Object.assign(joggers[0], { along: 20, direction: 1 });
+    const { x, z } = towpathAt(20, aside);
+    Object.assign(joggers[0], { x, z, along: 20, direction: 1, aside, aim: aside, swerveIn: seconds });
     const seen: string[] = [];
     for (let t = 0; t < seconds; t += 1 / 60) seen.push(...stepJoggers(joggers, game, world, 1 / 60, () => 0.5).map(({ type }) => type));
     return { game, seen, jogger: joggers[0] };
   };
 
-  it("keep to the towpath, all the way there and back", () => {
-    for (let along = 0; along <= LINE_LENGTH; along += 1) {
-      const at = pointAlong(along);
-      expect(gap(resolveCollisions(at, 0.4, solids), at), JSON.stringify(at)).toBeLessThan(0.01);
-      expect(OPEN_GROUND.some((patch) => isInside(at, patch))).toBe(true);
-    }
-    const joggers = createJoggers(JOGGER_LOOKS.length);
-    const game = createGame(world);
-    Object.assign(game.player, { x: 130, z: 41 });
-    const seen = new Set<number>();
-    for (let t = 0; t < 120; t += 1 / 60) {
-      stepJoggers(joggers, game, world, 1 / 60, () => 0.5);
-      seen.add(joggers[0].direction);
-    }
-    expect(seen.size).toBe(2);
-  });
-
   it("shout, then knock him in the canal if he's beside it", () => {
-    const { x } = JOGGING_LINE[0];
-    const { game, seen } = run({ x: x + 32, z: 4.9 }, 4);
+    const { game, seen } = run({ x: 79, z: 4.9 }, 4);
     expect(seen).toEqual(["behindYou", "splash", "hurt"]);
     expect(game.energy).toBe(MAX_ENERGY - 1);
   });
 
-  it("only shove him if he's further from the edge, and leave him alone on the far side", () => {
-    const { x } = JOGGING_LINE[0];
-    const { game, seen } = run({ x: x + 32, z: 3 + TOO_CLOSE + 0.1 }, 4);
+  it("only shove him if he's further from the edge", () => {
+    const { game, seen } = run({ x: 79, z: 3 + TOO_CLOSE + 0.1 }, 4);
     expect(seen).toEqual(["behindYou", "shoved"]);
     expect(game.energy).toBe(MAX_ENERGY);
-    expect(run({ x: x + 32, z: 7.6 }, 4).seen).toEqual([]);
+  });
+
+  it("can get him right beside the wall", () => {
+    expect(run({ x: 79, z: 8.4 }, 4, { aside: EDGE }).seen).toContain("shoved");
   });
 
   it("stop to be furious if he waves a ladle at them", () => {
-    const { seen, jogger, game } = run({ x: JOGGING_LINE[0].x + 21, z: 5.5 }, 1, 0.2);
+    const { seen, jogger, game } = run({ x: 68, z: 5.5 }, 1, { swing: 0.2 });
     expect(seen).toContain("watchPaused");
     expect(jogger.pauseFor).toBeGreaterThan(0);
     expect(game.energy).toBe(MAX_ENERGY);

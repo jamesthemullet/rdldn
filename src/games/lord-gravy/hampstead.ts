@@ -85,10 +85,10 @@ export const createWalk = (random: () => number = Math.random): Walk => ({ potat
 const gapTo = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 const less = (seconds: number, dt: number) => Math.max(0, seconds - dt);
 
-const stepPotato = (walk: Walk, game: Game, dt: number, random: () => number): WalkEvent[] => {
+const stepPotato = (walk: Walk, game: Game, dt: number, random: () => number, isBusy: boolean): WalkEvent[] => {
   const { player } = game;
   if (!walk.potato) {
-    if (!player.moving || !HAMPSTEAD_ROAD.some((patch) => isInside(player, patch))) return [];
+    if (isBusy || !player.moving || !HAMPSTEAD_ROAD.some((patch) => isInside(player, patch))) return [];
     walk.waitFor = less(walk.waitFor, dt);
     if (walk.waitFor > 0) return [];
     const from = POTATO_LINE.nearest(player);
@@ -118,9 +118,9 @@ const stepPotato = (walk: Walk, game: Game, dt: number, random: () => number): W
   return gapTo(player, potato) < CLOSE_ENOUGH_TO_CARE ? [{ type: "potatoStolen" }] : [];
 };
 
-/** Runs after step. */
-export const stepWalk = (walk: Walk, game: Game, dt: number, random: () => number = Math.random): WalkEvent[] => {
-  const events = stepPotato(walk, game, dt, random);
+/** Runs after step. No potato gets away while he's busy with something else. */
+export const stepWalk = (walk: Walk, game: Game, dt: number, random: () => number = Math.random, isBusy = false): WalkEvent[] => {
+  const events = stepPotato(walk, game, dt, random, isBusy);
   walk.catsWaitFor = less(walk.catsWaitFor, dt);
   for (const passing of ["theft", "swipe"] as const) {
     const thing = walk[passing];

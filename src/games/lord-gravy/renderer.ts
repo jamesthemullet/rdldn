@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBonfireNight, makeHalloween } from "./autumn-models";
 import { ALL_ROADS, BOUNDS, BUILDINGS, GRANULE_TINS, heightAt, INTERACTABLES, type Point, PRIMROSE_HILL, PUNKS } from "./camden";
-import { makeCanal } from "./canal-models";
+import { makeCanal, waterHeight } from "./canal-models";
 import { makeChristmas, makeSantaHat } from "./christmas-models";
 import { makeClosure } from "./closure-models";
 import { costumeFor, makeCostume } from "./costumes";
@@ -54,6 +54,8 @@ import { createTowpathCyclists, JANUARY_CYCLISTS, type TowpathCyclist } from "./
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, type Visit } from "./visit";
+import { hasHisCrown, type WalkThings } from "./walk-things";
+import { makeWalkThings } from "./walk-things-models";
 import { makeStreetLife, type StreetLife } from "./yorkie-models";
 import type { Zoo } from "./zoo";
 
@@ -95,7 +97,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; walkThings: WalkThings; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -272,6 +274,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   resize();
 
   const drawLord = (player: Point & { facing: number; moving: boolean; safe: number }, swing: number) => {
+    lord.crown.visible = true;
     lord.root.position.set(player.x, 0, player.z);
     lord.root.rotation.y = player.facing;
     lord.root.visible = player.safe === 0 || calm || Math.floor(time * 12) % 2 === 0;
@@ -281,6 +284,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
     lord.body.position.y = calm ? 0 : Math.abs(stride) * 0.08;
     const swung = swing > 0 ? 1 - swing / SWING_SECONDS : 0;
     lord.arm.rotation.y = swing > 0 ? -1.3 + swung * 2.8 : 0;
+  };
+
+  /** Up to his chest in it, facing the camera, so that everybody can see. */
+  const drawSwim = ({ swim }: Game) => {
+    lord.root.rotation.z = swim && !calm ? Math.sin(time * 9) * 0.15 : 0;
+    if (!swim) return;
+    lord.root.visible = true;
+    lord.root.position.set(swim.at.x, waterHeight(swim.at) - 1.1 + (calm ? 0 : Math.sin(time * 5) * 0.12), swim.at.z);
+    lord.root.rotation.y = 0;
   };
 
   /** Flakes stay put as he walks about: it's only the box they fall through that follows him. */
@@ -395,6 +407,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       street.add(hampstead.root);
     }
     hampstead?.draw(walk, player, time, calm, isInView);
+  };
+
+  /** Not built until something happens. */
+  let happenings: ReturnType<typeof makeWalkThings> | null = null;
+  const drawWalkThings = (things: WalkThings) => {
+    if (!happenings && things.now) {
+      happenings = makeWalkThings();
+      street.add(happenings.root);
+    }
+    happenings?.draw(things, time, calm, heightAt);
   };
 
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
@@ -547,7 +569,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller, zoo }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, walkThings, boots, roller, zoo }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -561,6 +583,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       const height = heightAt(game.player);
       drawLord(game.player, game.player.swing);
       lord.root.position.y = height + (debate ? CRATE_HEIGHT : 0);
+      drawSwim(game);
       if (debate && !listeners) {
         listeners = makeListeners();
         street.add(listeners.root);
@@ -580,7 +603,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
-      lord.beanie.visible = game.beanie === "on";
+      lord.crown.visible = hasHisCrown(walkThings);
+      lord.beanie.visible = game.beanie === "on" && lord.crown.visible;
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       lord.stain.visible = isStained(game);
       drawTar(game, boots, roller);
@@ -598,12 +622,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       towpathCyclists.forEach(({ x, z, facing, sunkFor }, i) => {
         towpathBicycles[i].visible = sunkFor === 0 && isInView({ x, z });
         towpathBicycles[i].position.set(x, 0, z);
-        towpathBicycles[i].rotation.y = facing;
+        // Turning takes a moment, the short way round.
+        const { rotation } = towpathBicycles[i];
+        rotation.y += Math.atan2(Math.sin(facing - rotation.y), Math.cos(facing - rotation.y)) * 0.2;
       });
       drawInes(game, inesExit);
       drawCanal(game.player);
       drawRally();
       drawHampstead(walk, game.player);
+      drawWalkThings(walkThings);
       drawPark(zoo, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {

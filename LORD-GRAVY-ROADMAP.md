@@ -194,7 +194,8 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 James finds the walks a bit quiet. These are ideas, not promises: pick one or two for each walk, and leave some quiet stretches so that the busy bits feel busy. None of them should stop him getting where he's going.
 
 **Any walk**
-- [ ] Small things that happen now and then, and never the same one twice running: a pigeon stealing his crown, a marathon coming the other way, a man who needs help with a sofa.
+- [x] Small things that happen now and then, and never the same one twice running: a pigeon stealing his crown, and a marathon coming the other way. See `walk-things.ts`.
+- [ ] A man who needs help with a sofa, taking his turn with the pigeon and the marathon.
 
 **Covent Garden** (when it's built)
 - [ ] A busker who only knows one song, and changes the words to be about whatever Lord Gravy did last. James wants to keep this one for here.
@@ -244,7 +245,7 @@ Each new area can have its own burnt Yorkshire puddings: add to `YORKIE_HOMES` a
 - The first cross-city mission.
 
 #### Getting there
-- [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`. There are cyclists as well, in the next lane, who go in the canal if he gets the ladle in first. See `towpath-cyclists.ts`.
+- [x] The canal towpath from Camden, with narrowboats, ducks and aggressive joggers, who shove him, or knock him in if he's walking beside the water. The canal turns corners because the map can't do diagonals. See `joggers.ts` and `canal-models.ts`. There are cyclists as well, who go in the canal if he gets the ladle in first. It's like the dodgems: they all swerve about over the whole path and bounce off each other, sometimes stopping for a stare, and he spends a couple of seconds in the water when he's knocked in. See `towpath.ts` and `towpath-cyclists.ts`.
 - [x] King's Cross's streets and crowds, as far east as the Caledonian Road: both stations, Granary Square and its fountains, commuters running for trains, and couples arguing about sourdough. See `kings-cross.ts`.
 - [x] Two more burnt Yorkshire puddings, one of them on the towpath.
 - [x] Islington's streets, over the top of the tunnel: Upper Street, Essex Road, the market on Camden Passage, Jeremy Corncobyn and his marrows (with a rally outside for the June 2017 election, see `rally.ts`), and the canal where it comes out again. See `islington.ts`.
