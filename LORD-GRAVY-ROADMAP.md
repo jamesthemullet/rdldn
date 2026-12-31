@@ -56,7 +56,7 @@ character with something for Lord Gravy to do.
 | Camden | Punks (built), goths (only at Halloween so far), and tourists who have stopped dead |
 | Soho | Theatre types who never stop performing, media people having a “quick catch-up”, lost hen parties, gorgeous gay men and drag queens with a put-down for everything he's wearing, and **the Soho Silence Society**, who object to all of it and live in Surrey |
 | Kentish Town | People trying very hard to have an edge, who have ironed their ripped jeans and are home by ten |
-| Harrow on the Hill | People in tweed who live in a village, in Zone 5, and will tell you that it isn’t London |
+| Harrow on the Hill | People in tweed who live in a village, in Zone 5, and will tell you that it isn’t London. About half of everybody here is Indian, as in real life |
 | Notting Hill | Tourists hunting for a blue door, people who have paid £9 for a broken lamp and won't stop telling you it's vintage, and trustafarians called Barnaby |
 | King's Cross and Islington | Commuters running for trains, and couples arguing about sourdough |
 | Shoreditch | **Hipsters:** skateboarders, unicyclists, enormous moustaches, tiny hats, and a man who only drinks coffee he has met |

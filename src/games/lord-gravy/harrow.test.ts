@@ -3,7 +3,7 @@ import { HARROW_HILL, type Point } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
 import { roastOffer, SIGNS } from "./dialogue";
 import { HILL_BUS_STOPS, HILL_DISTRICTS, HILL_DOORS, HILL_INTERACTABLES, HILL_PEA_HOMES, HILL_SOLIDS } from "./harrow";
-import { BORDER_LOOK, HARROW_HIGH_STREET, HILL_LOOKS } from "./harrow-people";
+import { BORDER_LOOK, HARROW_HIGH_STREET, HILL_LOOKS, INDIAN_SKINS } from "./harrow-people";
 import { KENTISH_ROAD, NORTH_LOOKS } from "./kentish-town-people";
 import { HARROW, isInside, OPEN_GROUND } from "./london";
 import { PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
@@ -69,6 +69,14 @@ describe("the people of Harrow", () => {
     expect(HARROW_HIGH_STREET.firstLook).toBe(KENTISH_ROAD.firstLook + NORTH_LOOKS.length);
     expect(HILL_LOOKS).toHaveLength(HARROW_HIGH_STREET.people.length + HARROW_HIGH_STREET.standing.length);
     expect(new Set(HILL_LOOKS.map((look) => JSON.stringify(look))).size).toBe(HILL_LOOKS.length);
+  });
+
+  it("are about half Indian, and so are the ones who say it isn't London", () => {
+    const share = (looks: { skin: string }[]) => looks.filter(({ skin }) => INDIAN_SKINS.includes(skin)).length / looks.length;
+    expect(share(HILL_LOOKS)).toBeCloseTo(0.5);
+    const villagers = HILL_LOOKS.filter((look) => "kind" in look);
+    expect(share(villagers)).toBeGreaterThan(0.3);
+    expect(share(villagers)).toBeLessThan(0.7);
   });
 
   it("aren't dressed as tourists", () => {

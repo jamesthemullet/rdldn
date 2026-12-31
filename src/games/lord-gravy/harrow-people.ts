@@ -5,7 +5,9 @@ import { KENTISH_ROAD, NORTH_LOOKS } from "./kentish-town-people";
 import { BLACK, DENIM, HAIR, type Person, passerBy, SKIN } from "./people";
 
 type Local = Person & { kind?: HillLocal };
-const SKINS = Object.values(SKIN);
+/** About half of Harrow is Indian, in real life and here. */
+export const INDIAN_SKINS = [SKIN.brown, SKIN.olive];
+const SKINS = Object.values(SKIN).filter((skin) => !INDIAN_SKINS.includes(skin));
 const HAIRS = Object.values(HAIR);
 const TWEEDS = ["#7a6a48", "#5a6a48", "#8a7a5a", "#6a5a4a", "#4f5f4a"];
 const TOPS = ["#5a9ab0", "#d8a03a", "#b04a5a", "#e8dcc8", "#6a5a9a", "#3a7a6a", "#c97a4a"];
@@ -15,21 +17,35 @@ const EXTRAS: Partial<Person>[] = [
   { headwear: { style: "headscarf", colour: "#8a4a7a" }, skirt: "long" },
   { aid: "wheelchair" },
   { glasses: true, build: 1.12 },
-  { headwear: { style: "turban", colour: "#c9702a" }, beard: true },
   { old: true, aid: "stick" },
 ];
+/** Mostly in what anybody else would wear on a Sunday. */
+const INDIAN_EXTRAS: Partial<Person>[] = [
+  { kit: ["backpack"] },
+  // A sari.
+  { top: "#c2307a", bottom: "#c2307a", skirt: "long", over: { style: "sash", colour: "#e8b83a" } },
+  { glasses: true, holds: "phone" },
+  { headwear: { style: "turban", colour: "#c9702a" }, beard: true },
+  // A kurta.
+  { top: "#e8dcc0", bottom: "#f4efe4", old: true, aid: "stick" },
+  { top: "#1f7a6a", bottom: "#1f7a6a", skirt: "long", over: { style: "sash", colour: "#d8506a" } },
+  { build: 1.12 },
+];
+const INDIAN_HAIRS = [HAIR.black, HAIR.black, HAIR.grey];
+const isIndian = (i: number) => i % 2 === 0;
 /** The lists are all different lengths, so that no two of them match. */
 const makeLocal = (kind: HillLocal | null, i: number): Local => {
-  const skin = SKINS[(i * 5 + 2) % SKINS.length];
-  const hair = HAIRS[(i * 3 + 2) % HAIRS.length];
+  const nth = Math.floor(i / 2);
+  const skin = isIndian(i) ? INDIAN_SKINS[nth % INDIAN_SKINS.length] : SKINS[nth % SKINS.length];
+  const hair = isIndian(i) ? INDIAN_HAIRS[nth % INDIAN_HAIRS.length] : HAIRS[(i * 3 + 2) % HAIRS.length];
   const height = 0.93 + ((i * 4) % 9) * 0.02;
   const style = STYLES[(i * 3 + 1) % STYLES.length];
-  if (!kind) return passerBy(skin, [style, hair], TOPS[(i * 3) % TOPS.length], i % 2 === 0 ? DENIM : BLACK, { height, ...EXTRAS[i % EXTRAS.length] });
+  if (!kind) return passerBy(skin, [style, hair], TOPS[(i * 3) % TOPS.length], i % 2 === 0 ? DENIM : BLACK, { height, ...(isIndian(i) ? INDIAN_EXTRAS[nth % INDIAN_EXTRAS.length] : EXTRAS[nth % EXTRAS.length]) });
   return {
     ...passerBy(skin, [style, hair], TWEEDS[i % TWEEDS.length], i % 2 === 0 ? "#5a4a3a" : "#3a4a3a", {
       height,
       glasses: i % 3 === 0,
-      headwear: i % 2 === 0 ? { style: "cap", colour: TWEEDS[(i + 2) % TWEEDS.length] } : undefined,
+      headwear: i % 3 === 0 ? { style: "cap", colour: TWEEDS[(i + 2) % TWEEDS.length] } : undefined,
       holds: i % 4 === 1 ? "clipboard" : undefined,
     }),
     kind,
@@ -41,7 +57,7 @@ const at = (x: number, z: number, i: number) => ({ x, z, ...makeLocal("villager"
 export const BORDER_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#4f5f4a", "#5a4a3a", { old: true, glasses: true, headwear: { style: "cap", colour: "#7a6a48" }, holds: "clipboard", over: { style: "sash", colour: "#8c1c13" } });
 /** In pairs, who are talking to each other. */
 const HARROW_STANDING = [at(-423, -240.5, 40), at(-421.8, -240.5, 41)];
-const KINDS: (HillLocal | null)[] = ["villager", null, "villager", null, null];
+const KINDS: (HillLocal | null)[] = ["villager", "villager", null, null, null];
 /** Up and down the High Street. */
 export const HARROW_HIGH_STREET: Town = {
   paths: ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ: -292, maxZ: -222 })),
