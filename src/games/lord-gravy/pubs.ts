@@ -11,7 +11,7 @@ export type Pub = {
   /** Ordered and eaten on the street, so there is no inside. */
   isStall?: boolean;
   revisit?: Revisit;
-  /** Gone in real life. Once he has had every roast it did, it's boarded up and haunted. */
+  /** Gone in real life. Once he has had every roast it did, it's boarded up and haunted. If it was taken over, that's only until the new one opens. */
   hasClosed?: boolean;
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
@@ -56,6 +56,7 @@ export const PUBS: Pub[] = [
     slug: "oxford-kentish-town",
     roast: { price: 16, score: 7.2 },
     revisit: { id: "parakeet", slug: "the-parakeet-kentish-town", roast: { price: 26.5, score: 7 }, year: 2024, front: { sign: "The Parakeet", wall: "#3f7a5a" } },
+    hasClosed: true,
     area: "kentish-town",
   },
   { id: "junction-tavern", slug: "junction-tavern-kentish-town", roast: { price: 16, score: 5.11 }, area: "kentish-town" },
@@ -96,7 +97,11 @@ export const newFront = (id: string, game: { eatenAt: string[]; sundays: number 
   return pub?.revisit?.front && hasMovedOn(pub, game) ? pub.revisit.front : undefined;
 };
 
-export const isBoardedUp = ({ id, hasClosed, revisit }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(revisit?.id ?? id);
+export const isBoardedUp = (pub: Pub, game: { eatenAt: string[]; sundays: number }) => {
+  const { id, hasClosed, revisit } = pub;
+  if (!hasClosed) return false;
+  return revisit?.front ? game.eatenAt.includes(id) && !hasMovedOn(pub, game) : game.eatenAt.includes(revisit?.id ?? id);
+};
 
 /** Only highly rated pubs with a roast can hide the first golden potato, and never one that has closed. It's always in Camden. */
 export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed, area }) => (roast && roast.score >= 7 && !hasClosed && !area ? [id] : []));

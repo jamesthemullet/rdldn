@@ -73,7 +73,7 @@ type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor" | 
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 /** Who haunts each closed pub, where it isn't a potato. */
-const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon" };
+const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon", oxford: "gravy" };
 const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS, ...NORTH_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
@@ -144,8 +144,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const potato = makeGoldenPotato();
   const bike = makeBike();
   const hauntings = PUBS.filter(({ hasClosed }) => hasClosed).flatMap((closed) => {
-    const spot = [...INTERACTABLES, ...SOHO_DOORS, ...EAST_DOORS].find(({ id }) => id === closed.id);
-    const building = [...BUILDINGS, ...[...DISTRICTS, ...EAST_DISTRICTS].flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
+    const spot = [...INTERACTABLES, ...SOHO_DOORS, ...EAST_DOORS, ...NORTH_DOORS].find(({ id }) => id === closed.id);
+    const building = [...BUILDINGS, ...[...DISTRICTS, ...EAST_DISTRICTS, ...NORTH_DISTRICTS].flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building, GHOSTS[closed.id]) }] : [];
   });
   const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1), ...EAST_ROADS].map(makeTraffic);
@@ -629,7 +629,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const thing of scenery) thing.visible = isInView(thing.position);
       for (const { closed, root, ghost } of hauntings) {
-        root.visible = isBoardedUp(closed, game.eatenAt) && isInView(root.position);
+        root.visible = isBoardedUp(closed, game) && isInView(root.position);
         ghost.position.set(calm ? 1.8 : Math.sin(time * 0.6) * 2.4, 2.9 + (calm ? 0 : Math.sin(time * 1.7) * 0.25), 0.9);
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);

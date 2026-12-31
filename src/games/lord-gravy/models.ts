@@ -372,7 +372,7 @@ const makeBurritoStall = () => {
   return root;
 };
 
-export type GhostKind = "potato" | "piano" | "airCon";
+export type GhostKind = "potato" | "piano" | "airCon" | "gravy";
 /** Planks over the door and windows of a pub that has closed, and whatever won't leave. */
 export const makeHaunting = ({ x, z, w, d, h }: Building, kind: GhostKind = "potato") => {
   const root = new THREE.Group();
@@ -400,6 +400,16 @@ export const makeHaunting = ({ x, z, w, d, h }: Building, kind: GhostKind = "pot
       part(box, mist, [0, -0.1, 0.22], [1.4, 0.14, 0.4]),
       ...[-0.5, -0.32, -0.08, 0.1, 0.28, 0.52].map((dx) => part(box, paint("#26262c"), [dx, -0.02, 0.24], [0.08, 0.04, 0.26])),
       ...[-0.3, 0.3].map((dx) => part(ball, paint("#26262c"), [dx, 0.28, 0.1], [0.07, 0.12, 0.05]))
+    );
+  } else if (kind === "gravy") {
+    // Even for a ghost, you can see straight through it.
+    mist.opacity = 0.35;
+    ghost.add(
+      part(ball, mist, [0, 0, 0], [0.75, 0.36, 0.42]),
+      part(ball, mist, [-0.72, 0.18, 0], [0.32, 0.14, 0.2]),
+      part(new THREE.TorusGeometry(0.24, 0.06, 8, 14), mist, [0.78, 0.08, 0]),
+      ...[-0.42, -0.72, -1.02].map((y, i) => part(ball, mist, [-0.95, y + 0.3, 0], [0.07 - i * 0.01, 0.12, 0.07])),
+      ...[-0.18, 0.2].map((dx) => part(ball, paint("#26262c"), [dx, 0.06, 0.4], [0.07, 0.12, 0.05]))
     );
   } else ghost.add(
     part(ball, mist, [0, 0, 0], [0.7, 0.5, 0.45]),

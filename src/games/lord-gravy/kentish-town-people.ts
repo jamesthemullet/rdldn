@@ -41,6 +41,11 @@ const makeLocal = (kind: NorthLocal | null, i: number): Local => {
 };
 const at = (x: number, z: number, i: number) => ({ x, z, ...makeLocal("edgeless", i) });
 
+/** From Trading Standards. */
+export const STANDARDS_LOOKS: Person[] = [
+  passerBy(SKIN.dark, ["bun", HAIR.black], "#3a4a5a", BLACK, { holds: "clipboard", glasses: true, over: { style: "hiVis", colour: "#d8e83a" } }),
+  passerBy(SKIN.pale, ["bald", HAIR.grey], "#5a5a62", "#3a3a46", { holds: "clipboard", over: { style: "hiVis", colour: "#d8e83a" }, height: 1.06 }),
+];
 export const NO_EDGE_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.brown], "#26262c", "#c9b48a", { glasses: true, headwear: { style: "woolly", colour: "#d8a03a" }, kit: ["bumbag"] });
 /** In pairs, who are talking to each other. */
 export const KENTISH_STANDING = [at(47, -47, 40), at(48.2, -47, 41), at(84.4, -57, 42), at(85.6, -57, 43)];

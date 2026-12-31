@@ -24,9 +24,12 @@ it("sells every helping of granules at once", () => {
 });
 
 it("only boards up a closed pub once he has eaten there", () => {
-  const boarded = (eatenAt: string[]) => PUBS.filter((pub) => isBoardedUp(pub, eatenAt)).map(({ id }) => id);
+  const boarded = (eatenAt: string[], sundays = 5) => PUBS.filter((pub) => isBoardedUp(pub, { eatenAt, sundays })).map(({ id }) => id);
   expect(boarded([])).toEqual([]);
-  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty"]);
+  expect(boarded(PUBS.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty", "oxford"]);
+  // The Parakeet has moved in.
+  expect(boarded(["oxford"], sundaysUntil("2024-01-21") ?? 0)).toEqual([]);
+  expect(boarded(["oxford", "parakeet"], 430)).toEqual([]);
   expect(boarded(EVERY_ROAST.map(({ id }) => id))).toEqual(["york-albany", "cafe-kitty", "bar-and-block"]);
 });
 

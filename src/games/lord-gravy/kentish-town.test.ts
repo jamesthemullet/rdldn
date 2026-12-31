@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { INTERACTABLES, type Point, ROADS, SOLIDS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
 import { roastOffer, SIGNS } from "./dialogue";
-import { NO_EDGE, NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
+import { NO_EDGE, NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS, STANDARDS } from "./kentish-town";
 import { KENTISH_ROAD, NO_EDGE_LOOK, NORTH_LOOKS } from "./kentish-town-people";
 import { EAST_SOLIDS } from "./kings-cross";
 import { PARK_LOOKS, PARK_TOWN } from "./park-people";
@@ -38,7 +38,7 @@ describe("Kentish Town", () => {
 
   it("has something to say everywhere, with no peas near", () => {
     for (const { id } of NORTH_INTERACTABLES) {
-      expect(id in SIGNS || isStation(id) || id === NO_EDGE.id, id).toBe(true);
+      expect(id in SIGNS || isStation(id) || [NO_EDGE.id, STANDARDS.id].includes(id), id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
     }
     for (const at of [...NORTH_INTERACTABLES, ...NORTH_DOORS, ...NORTH_BUS_STOPS]) {

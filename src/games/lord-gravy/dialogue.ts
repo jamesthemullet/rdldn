@@ -1540,6 +1540,24 @@ export const HAUNTINGS: Partial<Record<string, { haunted: Conversation; help: st
       ],
     },
   },
+  oxford: {
+    haunted: {
+      speaker: "The ghost of some gravy",
+      lines: [
+        "It’s boarded up. Something’s coming out through the letterbox. You can see straight through it. You always could.",
+        "“WoooOOOooo,” it says. “I’m doomed to walk the earth until somebody thickens me. Well. Not walk. Run.”",
+        "There’s a note on the planks. “BACK IN 2024, WITH FEATHERS.”",
+      ],
+    },
+    help: "Thicken it",
+    atRest: {
+      speaker: "The ghost of some gravy",
+      lines: [
+        "Lord Gravy tips in whatever’s in his pockets. It’s mostly flour. “Ooh,” says the gravy. “I’ve got LEGS.”",
+        "“I can lie down now,” it sighs. It couldn’t before. It just went everywhere.",
+      ],
+    },
+  },
 };
 
 export const squatDeal = (granules: number, pay: number): Conversation => ({
@@ -3232,6 +3250,35 @@ export const INFLUENCER_WORDS: Record<InfluencerId, { asks: string[]; takes: str
 export const INFLUENCER_CHOICES = { take: "Take the photo", bomb: "Get in the back of it" };
 /** Once he has been in all of them. */
 export const GRAVY_FAMOUS = "He’s everywhere. #WhoIsGravyMan’s trending. His mum’s shared it, and she’s cropped him out.";
+
+/** Outside The Oxford. What they say depends on whether he has had the gravy, and whether it has been replaced. */
+export const STANDARDS_WORDS: Record<"before" | "shut" | "after", Conversation> = {
+  before: {
+    speaker: "Two from Trading Standards",
+    lines: [
+      "“We’ve had a letter,” they say. It says the gravy “needs reporting to trading standards.” It’s in crayon. Lord Gravy’s got crayon in his beard.",
+      "They’ve got a dipstick, and a chart to hold it against. It goes GRAVY, JUS, POND.",
+    ],
+  },
+  shut: {
+    speaker: "Two from Trading Standards",
+    lines: [
+      "“It wasn’t us that shut it,” they say. “We only came to wring it out.”",
+      "They’ve kept some of the gravy in a jar. It’s got a newt in it. The newt’s asked for a straw.",
+    ],
+  },
+  after: {
+    speaker: "Two from Trading Standards",
+    lines: [
+      "“still watery in viscosity.” They’ve got the dipstick out again. It’s come back cleaner.",
+      "“It’s had seven years,” they say. One of them’s had two children. They’re both called Bisto.",
+    ],
+  },
+};
+export const STANDARDS_CHOICES: { say: string; happens: string }[] = [
+  { say: "Give a statement", happens: "“the weakest, most watery gravy I have probably ever encountered.” He does it in voices. It’s nine pages. By page four, they’re holding hands." },
+  { say: "Hand over the evidence", happens: "He’s still got some in his cheeks. PFFFFFFFT. “Thank you,” they say. They’d both had their mouths open." },
+];
 
 /** He wants some advice, and the only bit that works is gravy. */
 export const NO_EDGE_ASKS: Conversation = {

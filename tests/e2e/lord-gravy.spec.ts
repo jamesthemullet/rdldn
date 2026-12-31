@@ -537,12 +537,17 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await expect(page.locator("#money")).toHaveText("£5.50");
 });
 
-test("The Oxford is The Parakeet when he goes back in 2024, and stays that way", async ({ page }) => {
+test("The Oxford shuts after its roast, and is The Parakeet from 2024", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 5 })(page);
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#prompt")).toHaveText("The Oxford", { timeout: 30_000 });
+
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 6, eatenAt: ["oxford"] })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "The ghost of some gravy" })).toBeVisible();
 
   await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 400, eatenAt: ["oxford"] })(page);
   await page.reload();

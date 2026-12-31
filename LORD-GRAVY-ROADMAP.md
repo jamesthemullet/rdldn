@@ -158,7 +158,7 @@ Moved up from the expansions by James, and built before he has read King's Cross
 
 - [x] The walk and the streets: the top road carries on into Kentish Town, with a Tube station, a phone box, its own locals and a man with no edge. There's a plain building wherever a pub hasn't opened yet.
 - [x] The Lion & Unicorn (7.81, £17.50: always sat right by the fire, with cauliflower cheese he didn't order) and the Junction Tavern (5.11, £16: "Fishcake at roast club", and somebody has to ask permission).
-- [x] The Oxford (7.20, £16), which is The Parakeet (7.00, £26.50) when he goes back in 2024. Same building, with a new name and colour over the door.
+- [x] The Oxford (7.20, £16), which is The Parakeet (7.00, £26.50) when he goes back in 2024. Same building, with a new name and colour over the door. It's boarded up in between, and haunted by gravy you can see through. Trading Standards are outside, because the review says it "needs reporting" to them. They never say that they shut it, because they didn't.
 - [ ] Bull & Gate (6.03, £17). Read the review first.
 - [ ] The Gipsy Queen (8.68, £17.50, closed). It's further west in real life, so it goes in Camden, near The Lord Southampton. It's haunted once he has eaten there, and could hide a golden potato.
 - [ ] The area's own job, quest and baddie, once James has played the first three pubs.

@@ -1,7 +1,7 @@
 // Kentish Town, just east of Camden, on the far side of the canal from King's Cross. There is a plain building
 // standing wherever a pub hasn't opened yet. Where it all is comes from london.ts.
 import { type Block, type Interactable, type Point, ROADS } from "./camden";
-import { KENTISH_STANDING, NO_EDGE_LOOK } from "./kentish-town-people";
+import { KENTISH_STANDING, NO_EDGE_LOOK, STANDARDS_LOOKS } from "./kentish-town-people";
 import { AREAS, KENTISH_TOWN } from "./london";
 import { build, type District, type OpenPub, TUBE } from "./soho";
 import { STATIONS, wayIn } from "./trains";
@@ -19,6 +19,9 @@ const OPEN: Record<string, OpenPub> = {
 };
 /** He moved here for the edge. */
 export const NO_EDGE: Interactable = { id: "no-edge", x: 75, z: -45, label: "A man with no edge", verb: "Talk" };
+/** Outside The Oxford, about the gravy. The other one stands beside them. */
+export const STANDARDS: Interactable = { id: "trading-standards", x: 51.8, z: -23.6, label: "Two from Trading Standards", verb: "Talk" };
+const OFFICERS: Point[] = [STANDARDS, { x: STANDARDS.x - 1.3, z: STANDARDS.z }];
 /** There's a real one, a bit further north. */
 const FARM = { minX: 46, maxX: 60, minZ: -21, maxZ: -12.5 };
 const FARM_TREES: Point[] = [{ x: 47.5, z: -19.5 }, { x: 58.5, z: -14 }];
@@ -60,16 +63,17 @@ const kentishTown: District = {
   people: [
     wayIn("kentish-town"),
     NO_EDGE,
+    STANDARDS,
     { id: "boredum", x: 55.5, z: -56, label: "The Boredum", verb: "Look" },
     { id: "city-farm", x: 53, z: -13.4, label: "A city farm", verb: "Look" },
   ],
-  locals: [{ ...NO_EDGE, look: NO_EDGE_LOOK }],
+  locals: [{ ...NO_EDGE, look: NO_EDGE_LOOK }, ...OFFICERS.map((at, i) => ({ ...at, look: STANDARDS_LOOKS[i] }))],
 };
 
 export const NORTH_DISTRICTS: District[] = [kentishTown];
 export const NORTH_SOLIDS: Block[] = [
   ...kentishTown.buildings,
-  ...[...FARM_TREES, NO_EDGE, ...KENTISH_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
+  ...[...FARM_TREES, NO_EDGE, ...OFFICERS, ...KENTISH_STANDING].map(({ x, z }) => ({ x, z, w: 0.8, d: 0.8 })),
 ];
 export const NORTH_INTERACTABLES: Interactable[] = NORTH_DISTRICTS.flatMap(({ signs, people = [] }) => [...signs, ...people]);
 export const NORTH_DOORS: Interactable[] = NORTH_DISTRICTS.flatMap(({ doors = [] }) => doors);

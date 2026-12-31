@@ -198,6 +198,8 @@ import {
   SNACK_WORDS,
   SOFA_OFFER,
   STAIN_MUTTERINGS,
+  STANDARDS_CHOICES,
+  STANDARDS_WORDS,
   STILL_HAS_AN_EDGE,
   SUNDAY_ROLLOVER,
   saidFine,
@@ -1384,6 +1386,15 @@ const start = () => {
     });
   };
 
+  const meetStandards = () => {
+    if (!game.eatenAt.includes("oxford")) {
+      talk.open(STANDARDS_WORDS.before);
+      return;
+    }
+    const words = STANDARDS_WORDS[newFront("oxford", game) ? "after" : "shut"];
+    talk.open({ ...words, choices: STANDARDS_CHOICES.map(({ say, happens }) => ({ label: say, run: () => talk.open({ speaker: words.speaker, lines: [happens] }) })) });
+  };
+
   const meetInfluencer = (id: InfluencerId) => {
     const { asks, takes, bombs, again } = INFLUENCER_WORDS[id];
     const speaker = INFLUENCERS.find((influencer) => influencer.id === id)?.label ?? "";
@@ -1536,7 +1547,7 @@ const start = () => {
       meetInfluencer(id);
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge }[id];
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge, "trading-standards": meetStandards }[id];
     if (lookAt) {
       lookAt();
       return;
@@ -1682,7 +1693,7 @@ const start = () => {
       else talk.open(schoolShut(game.eatenAt.includes(SCHOOL)));
       return;
     }
-    if (isBoardedUp(pub, game.eatenAt)) {
+    if (isBoardedUp(pub, game)) {
       const ghost = HAUNTINGS[id];
       if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
       else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(SQUAT) } });
