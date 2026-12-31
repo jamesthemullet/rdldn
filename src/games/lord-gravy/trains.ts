@@ -12,7 +12,7 @@ export type StationId = "camden-town" | "kentish-town" | "warren-street" | "oxfo
 export type Station = Point & { id: StationId; name: string; area?: Pub["area"]; /** Busy enough to need somebody shouting on the escalators. */ isBusy?: boolean };
 export const STATIONS: Record<StationId, Station> = {
   "camden-town": { id: "camden-town", name: "Camden Town", x: 12, z: 32.5 },
-  "kentish-town": { id: "kentish-town", name: "Kentish Town", x: 78, z: -62 },
+  "kentish-town": { id: "kentish-town", name: "Kentish Town", area: "kentish-town", x: 78, z: -62 },
   "warren-street": { id: "warren-street", name: "Warren Street", x: 81.2, z: 156 },
   "oxford-circus": { id: "oxford-circus", name: "Oxford Circus", area: "soho", x: 40, z: 205.6, isBusy: true },
   "notting-hill-gate": { id: "notting-hill-gate", name: "Notting Hill Gate", area: "notting-hill", x: -185, z: 292 },
@@ -54,7 +54,7 @@ export const tripsFrom = (from: StationId): Trip[] =>
     return b === from ? [{ to: STATIONS[a], lines: [...lines].reverse(), change }] : [];
   });
 
-/** A station opens once he has had a roast in its area. Camden's always is, so that he can get home, and so are Warren Street and Kentish Town, which have nowhere to eat. (Kentish Town will, once its pubs open.) Baker Street's is when he has a job to do there. */
+/** A station opens once he has had a roast in its area. Camden's always is, so that he can get home, and so is Warren Street, which has nowhere to eat. Baker Street's is when he has a job to do there. */
 export const isStationOpen = ({ eatenAt, mission }: Pick<Game, "eatenAt"> & Partial<Pick<Game, "mission">>, { id, area }: Station) =>
   !area ||
   (id === "baker-street" && isUndercover({ mission })) || PUBS.some((pub) => pub.area === area && eatenAt.includes(pub.id));

@@ -109,6 +109,7 @@ About twice the size, so that the new pubs, jobs and finds have somewhere to go.
 - [x] Lime bikes, dumped all over the pavement: £1 for 30 fast seconds, then he dumps it as well. They turn up in December 2018, like the real ones.
 
 ### Things to do
+- [x] Influencers, only where there's something to stand in front of: a stranger's doorstep in Notting Hill, the view from Primrose Hill and a cold lunch in Soho. He can take the photo, or get in the back of it. More of them belong in Shoreditch and Covent Garden, and never in Kentish Town.
 - [x] Two punks on the bridge, who charge £1 for a photo.
 - [x] A tattoo shop: a chicken on one arm and a gravy boat on the other.
 - [x] The Gravy Run, a job with no fighting in it: he carries a full, wobbly gravy boat from one end of Camden to the other. Going too fast, bumping into people or being mugged by a pea spills some, and he is paid for what is left. (It replaces a logic puzzle about who ordered which roast, which was built and binned for not being fun.)
@@ -155,8 +156,8 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 
 Moved up from the expansions by James, and built before he has read King's Cross and Islington's words. It's just east of Camden, along the top road, and north of the canal.
 
-- [x] The walk and the streets: the top road carries on into Kentish Town, with a Tube station, a phone box, its own locals and a man with no edge. There's a plain building wherever a pub will go. **The station is always open until the pubs are**, like Warren Street's. After that, give it `area: "kentish-town"` in `STATIONS`.
-- [ ] The Lion & Unicorn (7.81, £17.50: always sat right by the fire, with cauliflower cheese he didn't order) and the Junction Tavern (5.11, £16: "Fishcake at roast club", and somebody has to ask permission).
+- [x] The walk and the streets: the top road carries on into Kentish Town, with a Tube station, a phone box, its own locals and a man with no edge. There's a plain building wherever a pub hasn't opened yet.
+- [x] The Lion & Unicorn (7.81, £17.50: always sat right by the fire, with cauliflower cheese he didn't order) and the Junction Tavern (5.11, £16: "Fishcake at roast club", and somebody has to ask permission).
 - [ ] The Oxford (7.20, £16), which is The Parakeet (7.00, £26.50) when he goes back in 2024. Same building, two names, so use `revisit`.
 - [ ] Bull & Gate (6.03, £17). Read the review first.
 - [ ] The Gipsy Queen (8.68, £17.50, closed). It's further west in real life, so it goes in Camden, near The Lord Southampton. It's haunted once he has eaten there, and could hide a golden potato.

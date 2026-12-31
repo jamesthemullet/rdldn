@@ -3,7 +3,8 @@ import { BOUNDS, INTERACTABLES, type Point, ROADS, SOLIDS } from "./camden";
 import { PATHS } from "./crowd";
 import { PHONE_BOX_WORDS } from "./dialogue";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
-import { NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_INTERACTABLES, NORTH_SOLIDS } from "./kentish-town";
+import { INFLUENCERS } from "./influencers";
+import { NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_SOLIDS } from "./kentish-town";
 import { KENTISH_ROAD } from "./kentish-town-people";
 import { EAST_BUS_STOPS, EAST_DISTRICTS, EAST_DOORS, EAST_INTERACTABLES, EAST_SOLIDS } from "./kings-cross";
 import { ESSEX_ROAD, EUSTON_ROAD, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
@@ -20,7 +21,7 @@ import { OLD_COMPTON, SOHO_TOWN } from "./soho-people";
 const districts = [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS];
 const solids = [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS];
 const things = [
-  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES,
+  ...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...NORTH_DOORS, ...INFLUENCERS,
   ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS,
 ];
 const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);

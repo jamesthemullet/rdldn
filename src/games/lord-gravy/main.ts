@@ -98,6 +98,7 @@ import {
   FULLY_BOOKED,
   GET_ON_CRATE,
   GRAVY_ALL_GONE,
+  GRAVY_FAMOUS,
   GRAVY_RUN_NAG,
   GYM_AGAIN,
   GYM_DESK,
@@ -131,6 +132,8 @@ import {
   huntObjective,
   huntReminder,
   INES_STORY,
+  INFLUENCER_CHOICES,
+  INFLUENCER_WORDS,
   INTRO,
   jobDone,
   jobOffer,
@@ -239,8 +242,9 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
+import { INFLUENCER_SOLIDS, INFLUENCERS, type InfluencerId, isInfluencer, photobomb } from "./influencers";
 import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
-import { NORTH_BUS_STOPS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
+import { NORTH_BUS_STOPS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
 import { KENTISH_ROAD } from "./kentish-town-people";
 import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
@@ -359,17 +363,17 @@ const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...PHONE_BOX_SOLIDS],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...INFLUENCER_SOLIDS, ...PHONE_BOX_SOLIDS],
   peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES, ...NORTH_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
   busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...PHONE_BOX_DOORS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...NORTH_DOORS, ...INFLUENCERS, ...PHONE_BOX_DOORS],
 };
 
 /** And everything else in Camden. */
 const RING_SECONDS = 4;
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS];
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS];
 
 const find = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -460,6 +464,7 @@ const start = () => {
   const kentishRoad = createCrowd(Math.random, KENTISH_ROAD);
   const kentishStanders = createStanders(KENTISH_ROAD);
   let hasEdge = false;
+  const bombed = new Set<InfluencerId>();
   const zoo = createZoo();
   let phoneBoxesTried = 0;
   /** Seconds until the ringing phone box can be heard again. */
@@ -1379,6 +1384,25 @@ const start = () => {
     });
   };
 
+  const meetInfluencer = (id: InfluencerId) => {
+    const { asks, takes, bombs, again } = INFLUENCER_WORDS[id];
+    const speaker = INFLUENCERS.find((influencer) => influencer.id === id)?.label ?? "";
+    if (bombed.has(id)) {
+      talk.open({ speaker, lines: again });
+      return;
+    }
+    const bomb = () => {
+      const isFamous = photobomb(bombed, id);
+      sound.play("sold");
+      talk.open({ speaker, lines: isFamous ? [...bombs, GRAVY_FAMOUS] : bombs });
+    };
+    talk.open({
+      speaker,
+      lines: asks,
+      choices: [{ label: INFLUENCER_CHOICES.take, run: () => talk.open({ speaker, lines: takes }) }, { label: INFLUENCER_CHOICES.bomb, run: bomb }],
+    });
+  };
+
   const takeMission = () => {
     const mission = createMission();
     game.mission = mission;
@@ -1506,6 +1530,10 @@ const start = () => {
     }
     if (id === "speakers-corner") {
       visitSpeakersCorner();
+      return;
+    }
+    if (isInfluencer(id)) {
+      meetInfluencer(id);
       return;
     }
     const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge }[id];

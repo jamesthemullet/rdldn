@@ -19,6 +19,7 @@ import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { BT_TOWER, type Walk } from "./hampstead";
 import { makeHampstead } from "./hampstead-models";
 import { HAMPSTEAD_LOOKS } from "./hampstead-people";
+import { makeInfluencers } from "./influencer-models";
 import { NORTH_DISTRICTS } from "./kentish-town";
 import { NORTH_LOOKS } from "./kentish-town-people";
 import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
@@ -389,6 +390,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
 
   const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
   markers.push(...phoneBoxArrows);
+  const influencers = makeInfluencers();
+  street.add(...influencers.roots, ...influencers.markers);
+  markers.push(...influencers.markers);
   const ringer = makeRinging();
   street.add(makePhoneBoxes(), ringer, ...phoneBoxArrows);
   const drawRinging = (at: Point | null) => {
@@ -660,6 +664,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         }
       }
       train.draw(time);
+      influencers.draw(time, isInView, calm);
       drawSnow(game.player);
       easter.draw(game);
       if (eventNow === "halloween") halloween.draw(time, calm);

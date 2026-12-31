@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { BUILDINGS, INTERACTABLES } from "./camden";
 import { makeFrontage } from "./frontage-models";
-import { NORTH_DISTRICTS } from "./kentish-town";
+import { NORTH_DISTRICTS, NORTH_DOORS } from "./kentish-town";
 import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { makeBuilding } from "./models";
 import { WEST_DISTRICTS, WEST_DOORS } from "./notting-hill";
@@ -10,7 +10,7 @@ import { PUBS } from "./pubs";
 import { PARK_DISTRICTS, PARK_DOORS } from "./regents-park";
 import { DISTRICTS, SOHO_DOORS } from "./soho";
 
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS];
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS];
 const EVERY_BUILDING = [...BUILDINGS, ...[...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS].flatMap(({ buildings }) => buildings)];
 
 const pubs = PUBS.filter(({ isStall }) => !isStall).map(({ id }) => {

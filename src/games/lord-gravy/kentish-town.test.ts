@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { INTERACTABLES, type Point, ROADS, SOLIDS } from "./camden";
 import { createCrowd, stepCrowd } from "./crowd";
-import { SIGNS } from "./dialogue";
-import { NO_EDGE, NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
+import { roastOffer, SIGNS } from "./dialogue";
+import { NO_EDGE, NORTH_BUS_STOPS, NORTH_DISTRICTS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
 import { KENTISH_ROAD, NO_EDGE_LOOK, NORTH_LOOKS } from "./kentish-town-people";
 import { EAST_SOLIDS } from "./kings-cross";
 import { PARK_LOOKS, PARK_TOWN } from "./park-people";
@@ -31,7 +31,7 @@ const reachable = (() => {
 
 describe("Kentish Town", () => {
   it("can be walked to from Camden, and everything in it can be reached", () => {
-    for (const at of [...NORTH_INTERACTABLES, ...NORTH_BUS_STOPS]) {
+    for (const at of [...NORTH_INTERACTABLES, ...NORTH_DOORS, ...NORTH_BUS_STOPS]) {
       expect(reachable.some((spot) => gap(spot, at) < 1.6), JSON.stringify(at)).toBe(true);
     }
   });
@@ -41,7 +41,7 @@ describe("Kentish Town", () => {
       expect(id in SIGNS || isStation(id) || id === NO_EDGE.id, id).toBe(true);
       expect(INTERACTABLES.some((thing) => thing.id === id), id).toBe(false);
     }
-    for (const at of [...NORTH_INTERACTABLES, ...NORTH_BUS_STOPS]) {
+    for (const at of [...NORTH_INTERACTABLES, ...NORTH_DOORS, ...NORTH_BUS_STOPS]) {
       for (const home of NORTH_PEA_HOMES) expect(gap(home, at), JSON.stringify([home, at])).toBeGreaterThan(PEA_SIGHT);
     }
   });
@@ -65,6 +65,10 @@ describe("Kentish Town", () => {
       for (const { x, z, w, d } of [...buildings.slice(i + 1), ...SOLIDS]) expect(hits(a, x - w / 2, x + w / 2, z - d / 2, z + d / 2), `${a.x}, ${a.z} and ${x}, ${z}`).toBe(false);
     });
   });
+});
+
+it("sends him back to Camden for cash", () => {
+  expect(roastOffer("lion-and-unicorn", 17.5, 5, true).lines[1]).toContain("The Enterprise");
 });
 
 describe("the people of Kentish Town", () => {

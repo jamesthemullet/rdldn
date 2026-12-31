@@ -726,6 +726,15 @@ test("he can walk to Kentish Town from Camden, and give a man an edge", async ({
   await expect(page.getByRole("heading", { name: "A man with an edge" })).toBeVisible();
 });
 
+test("he can ruin somebody's photo on Primrose Hill", async ({ page }) => {
+  await startWith({ x: -67.3, z: -17, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Get in the back of it" }).click();
+  await expect(page.locator("#talk-line")).toContainText("big hairy moon");
+});
+
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {
   await startWith({ x: 290, z: 47.4, money: 5 })(page);
   await page.goto("/games/lord-gravy");

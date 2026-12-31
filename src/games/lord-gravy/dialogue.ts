@@ -6,6 +6,7 @@ import type { Comeback } from "./debate";
 import type { EventId } from "./events";
 import type { DancerId } from "./flamenco";
 import { TOO_WOBBLY } from "./gravy-run";
+import type { InfluencerId } from "./influencers";
 import { RECEIPTS, type Stage } from "./mission";
 import { type Hunt, says, stillToAsk, WITNESSES, type Witness } from "./potato-puzzle";
 import { PUBS } from "./pubs";
@@ -839,6 +840,91 @@ export const PUB_WORDS: Record<string, PubWords> = {
       ],
     },
   },
+  "lion-and-unicorn": {
+    name: "The Lion & Unicorn",
+    people: [
+      {
+        speaker: "Somebody who’s given up cauliflower cheese",
+        lines: [
+          "“so often they are disappointing, mushy cauliflower with no cheese flavour”",
+          "There’s a bowl of it in front of them. They didn’t order it. There’s another one on the chair. There’s one in their hood.",
+        ],
+      },
+      {
+        speaker: "Somebody saying hello to the dog",
+        lines: [
+          "“they have an adorable pub dog, Eddie, so ahhhh doggy.”",
+          "Lord Gravy bends down to be licked. It goes on for a while. It’s the beard. There’s a whole Tuesday in there.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "A picture of an imaginary yacht",
+      lines: [
+        "“Someone even sold an imaginary yacht for a $67,799.54 loss the other day.”",
+        "Lord Gravy offers an imaginary tenner. He’s outbid by an imaginary man.",
+        "“there isn’t a roast dinner NFT.” He’s drawn one on a napkin. He’s eaten the napkin.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“The roast potatoes were reassuringly rubbish.” It’s nice to have something you can rely on.",
+        "“Plump, juicy, fat little sausages with perfectly cooked streaky bacon wrapped around.” Lord Gravy looks down at his cummerbund. He feels appreciated.",
+        "“Kind of decent really, quite crispy, quite fresh.” The Yorkshire pudding’s having that on its headstone.",
+        "“And the gravy was thick. THICK! Like we do up north.” He’s stood up. He’s got his hand on his heart. His other hand’s in the gravy.",
+      ],
+      verdict: "“this was a surprisingly good roast dinner.”",
+    },
+    extra: {
+      speaker: "The table by the fire",
+      lines: [
+        "“Yes, right next to the fire. Again.” His crown’s gone soft.",
+        "“Why does this always happen to me at the moment?” He turns himself over, so that he’s done on both sides.",
+      ],
+    },
+  },
+  "junction-tavern": {
+    name: "Junction Tavern",
+    people: [
+      {
+        speaker: "Somebody with a guilty look",
+        lines: [
+          "“Fishcake on a Sunday. Fishcake at roast club.”",
+          "They asked permission first. There was a form. It had to be signed by a carrot.",
+        ],
+      },
+      {
+        speaker: "Somebody with a career plan",
+        lines: [
+          "“Maybe I should give up and become a cheese model.”",
+          "“I could sit on a bench all day eating blocks of cheese.” Lord Gravy’s already on the bench. He’s brought his own Cheddar. He’s giving it cheekbones.",
+        ],
+      },
+    ],
+    wall: {
+      speaker: "An empty picture frame",
+      lines: [
+        "“It’ll never win best pub of the year award, but it felt homely enough”",
+        "It’s where the award would go. Lord Gravy puts his face in it, and holds it there until somebody claps.",
+      ],
+    },
+    roast: {
+      plate: [
+        "“my steak knife (yes, steak knife for lamb) really struggled to cut them.” Those are the potatoes. One’s gone through a window.",
+        "“lamb shank should be at least a tad extraordinary – not just ordinary.” It’s doing its best. It’s got a leg up on most of the plate.",
+        "“The outer rim was quite burnt.” That’s the Yorkshire pudding. Lord Gravy crosses his legs.",
+        "“The gravy itself was effectively water, with the barest amount of gravy granules.” A duck’s landed in it.",
+      ],
+      verdict: "“There are many better roast dinners in London.”",
+    },
+    extra: {
+      speaker: "A fishcake",
+      lines: [
+        "“that is a fine looking fishcake” Lord Gravy looks both ways. He’s a married man. It’s to a ladle, but still.",
+        "“Oh, and fishcake lady said her dinner was great.” He gives it his blessing. He gives it some gravy. It’s one of us now.",
+      ],
+    },
+  },
   rotunda: {
     name: "Rotunda",
     people: [
@@ -1308,6 +1394,7 @@ const whereToEarn = (id: string, canDoEscalator: boolean, canDoAnnouncer: boolea
   const area = PUBS.find((pub) => pub.id === id || pub.revisit?.id === id)?.area;
   if (!area) return "He needs cash. The Enterprise, up the High Street on the right, pays him to collect glasses.";
   if (area === "baker-street") return "He needs cash. He’s spent his expenses, like an MP. The Enterprise, up in Camden, pays him to collect glasses.";
+  if (area === "kentish-town") return "He needs cash. There’s no work here, only ambition. The Enterprise, down in Camden, pays him to collect glasses.";
   if (area === "kings-cross" && canDoAnnouncer) return "He needs cash. There’s a microphone on the Euston Road, outside King’s Cross station, and nobody’s minding it.";
   if (!canDoEscalator) return "He needs cash. The Tube has had enough of him for one week. There’s The Enterprise, back up in Camden, collecting glasses. Or there’s always showbiz, in Soho.";
   if (area === "kings-cross") return "He needs cash. The Tube station will pay anybody to shout at tourists. It’s over the Euston Road, round the back.";
@@ -3027,6 +3114,40 @@ const NORTH_LINES = {
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;
 export type NorthLocal = keyof typeof NORTH_LINES;
 export const LOCAL_LINES = { ...SOHO_LINES, ...WEST_LINES, ...EAST_LINES, ...NORTH_LINES };
+
+/** The people who are only here for the photo. Asked nicely, then ruined. */
+export const INFLUENCER_WORDS: Record<InfluencerId, { asks: string[]; takes: string[]; bombs: string[]; again: string[] }> = {
+  "influencer-doorstep": {
+    asks: [
+      "“Welcome to my gorgeous home!” The door opens. It’s a man in a dressing gown. “It’s MY gorgeous home,” he says. “You’re sat on my milk.”",
+      "“Would you take one of us? Get the door in. Get the wisteria in. Don’t get HIM in.”",
+    ],
+    takes: ["Lord Gravy takes forty photos. Thirty-nine are of his thumb. The other’s of his knee, and it’s got lovely light on it."],
+    bombs: ["CLICK. He’s in the back, with the milk, doing it straight from the bottle. “You’ve RUINED it,” they say. The phone goes ping. It doesn’t stop going ping."],
+    again: ["“Everybody’s asking who you are,” they say. “I’ve told them you’re the wisteria.”"],
+  },
+  "influencer-hill": {
+    asks: [
+      "“Could you move London a bit to the left?” Lord Gravy leans on it. It won’t go.",
+      "They’ve been up here since four for the sunset. It’s been behind them the whole time.",
+    ],
+    takes: ["“Say cheese!” says Lord Gravy. Nobody does. He says it himself. He says it again, slower. He’s had to sit down."],
+    bombs: ["CLICK. He comes up behind them like a big hairy moon. “What’s THAT?” they say. “It’s golden hour,” says Lord Gravy, and drops his cape."],
+    again: ["“We’ve had four hundred comments,” they say. “Three hundred of them want to know if it’s a bear.”"],
+  },
+  "influencer-lunch": {
+    asks: [
+      "“DON’T TOUCH IT. Nobody breathe on it.” It’s a roast dinner. It’s been out here since Thursday.",
+      "“I’m just getting the gravy pour,” they say. This is the sixty-first pour. The potatoes have asked for armbands.",
+    ],
+    takes: ["He holds the phone. He holds it very still. He’s licked the screen."],
+    bombs: ["CLICK. His whole head’s in the plate. “That was CONTENT,” they whisper. “I’m content too,” says Lord Gravy, with a parsnip up his nose."],
+    again: ["“It’s my most popular post ever,” they say. “They’ve asked for you to do it to a trifle.”"],
+  },
+};
+export const INFLUENCER_CHOICES = { take: "Take the photo", bomb: "Get in the back of it" };
+/** Once he has been in all of them. */
+export const GRAVY_FAMOUS = "He’s everywhere. #WhoIsGravyMan’s trending. His mum’s shared it, and she’s cropped him out.";
 
 /** He wants some advice, and the only bit that works is gravy. */
 export const NO_EDGE_ASKS: Conversation = {

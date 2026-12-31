@@ -50,16 +50,17 @@ it("only needs somebody on the escalators where it's really busy", () => {
 describe("which stations are open", () => {
   const open = (eatenAt: string[]) => Object.values(STATIONS).filter((station) => isStationOpen({ eatenAt }, station));
 
-  it("is only Camden, Kentish Town and Warren Street until he has eaten somewhere else", () => {
-    expect(open([])).toEqual([camden, kentish, warren]);
-    expect(open(["lock-tavern"])).toEqual([camden, kentish, warren]);
+  it("is only Camden and Warren Street until he has eaten somewhere else", () => {
+    expect(open([])).toEqual([camden, warren]);
+    expect(open(["lock-tavern"])).toEqual([camden, warren]);
   });
 
   it("includes anywhere he has had a roast", () => {
-    expect(open(["temper"])).toEqual([camden, kentish, warren, oxford]);
-    expect(open(["hillgate"])).toEqual([camden, kentish, warren, notting]);
-    expect(open(["temper", "hillgate"])).toEqual([camden, kentish, warren, oxford, notting]);
-    expect(open(["rotunda"])).toEqual([camden, kentish, warren, pancras]);
+    expect(open(["temper"])).toEqual([camden, warren, oxford]);
+    expect(open(["hillgate"])).toEqual([camden, warren, notting]);
+    expect(open(["temper", "hillgate"])).toEqual([camden, warren, oxford, notting]);
+    expect(open(["rotunda"])).toEqual([camden, warren, pancras]);
+    expect(open(["junction-tavern"])).toEqual([camden, kentish, warren]);
   });
 });
 

@@ -116,7 +116,7 @@ export const AREAS: Area[] = [
     },
   },
   {
-    // Moved up from the expansions, like Notting Hill. None of them are open yet.
+    // Moved up from the expansions, like Notting Hill. Two of them are open.
     id: "kentish-town",
     name: "Kentish Town",
     patches: [{ minX: BOUNDS.maxX, maxX: 88, minZ: BOUNDS.minZ, maxZ: -12 }],
