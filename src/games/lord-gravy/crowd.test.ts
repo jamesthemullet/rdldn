@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BIKE_PLACES, PUNKS, SOLIDS, STANDERS, START } from "./camden";
+import { BIKE_PLACES, PUNKS, ROADS, SOLIDS, STANDERS, START } from "./camden";
 import {
   type Crowd,
   createCrowd,
@@ -60,6 +60,19 @@ describe("the High Street crowd", () => {
     expect(seen.tooNear).toBeLessThan(0.001);
     expect(seen.tooFar).toBeLessThan(0.001);
     expect(seen.past).toBeLessThan(1);
+  });
+
+  it("stands still at the kerb when the lights are against them, out of the road", () => {
+    const random = seeded(7);
+    const crowd = createCrowd(random);
+    const game = createGame(world);
+    const reds = ROADS.map(() => false);
+    for (let i = 0; i < 60 * 60; i += 1) stepCrowd(crowd, game, frame, random, reds);
+    const waiting = crowd.filter(({ isWaiting }) => isWaiting);
+    expect(waiting.length).toBeGreaterThan(5);
+    for (const { x, z } of waiting) expect(ROADS.some(({ minZ, maxZ }) => z > minZ && z < maxZ), `${x}, ${z}`).toBe(false);
+    for (let i = 0; i < 60; i += 1) stepCrowd(crowd, game, frame, random, ROADS.map(() => true));
+    expect(crowd.filter(({ isWaiting }) => isWaiting)).toHaveLength(0);
   });
 
   it("keeps every path clear of walls and water", () => {

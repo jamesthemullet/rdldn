@@ -19,12 +19,15 @@ import { makeGravyBoat, makeGravyRun } from "./gravy-run-model";
 import { BT_TOWER, type Walk } from "./hampstead";
 import { makeHampstead } from "./hampstead-models";
 import { HAMPSTEAD_LOOKS } from "./hampstead-people";
+import { makeInfluencers } from "./influencer-models";
+import { NORTH_DISTRICTS, NORTH_DOORS } from "./kentish-town";
+import { NORTH_LOOKS } from "./kentish-town-people";
 import { EAST_DISTRICTS, EAST_DOORS } from "./kings-cross";
 import { EAST_LOOKS, FIRST_JOGGER, JOGGER_LOOKS } from "./kings-cross-people";
 import { EAST_ROADS, isInside, OPEN_GROUND, SOHO_ROADS, WEST_ROADS } from "./london";
 import { makeLoudNight } from "./loud-night-models";
 import { GYM, isUndercover, roomFor, SCHOOL } from "./mission";
-import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, SPLAT } from "./models";
+import { type GhostKind, makeBike, makeCamden, makeHaunting, makeLordGravy, makeMarker, makePea, makePuddle, makeSplat, makeSunburn, makeTin, repaint, SPLAT } from "./models";
 import { WEST_DISTRICTS } from "./notting-hill";
 import { WEST_LOOKS } from "./notting-hill-people";
 import { makePark, makePhoneBoxes, makeRinging } from "./park-models";
@@ -35,7 +38,7 @@ import { makePerson, type PersonModel } from "./person-model";
 import { PHONE_BOX_DOORS } from "./phone-boxes";
 import { FLOCKS } from "./pigeons";
 import { makePubInterior, makeStack } from "./pub-interior";
-import { isBoardedUp, PUBS } from "./pubs";
+import { isBoardedUp, newFront, PUBS } from "./pubs";
 import type { Quest } from "./quest";
 import { makeGoldenPotato, makeQuestPeople } from "./quest-models";
 import { makeTrain } from "./railway-models";
@@ -66,12 +69,12 @@ const LOOKING_UP = { from: new THREE.Vector3(72.5, 1.6, 201), at: new THREE.Vect
 const CAMERA_OFFSET = new THREE.Vector3(0, 17, 12.5);
 /** Everyone a Walker's look can point to. */
 /** All it needs to know about somebody to draw them. */
-type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor">;
+type Seen = Pick<Walker, "look" | "x" | "z" | "facing" | "speed" | "pauseFor" | "isWaiting">;
 const DAYLIGHT = 1.9;
 const LOUD_WEATHER = { sky: "#2b2350", sun: "#c9a8ff", strength: 0.5 };
 /** Who haunts each closed pub, where it isn't a potato. */
-const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon" };
-const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS];
+const GHOSTS: Record<string, GhostKind> = { "cafe-kitty": "piano", "bar-and-block": "airCon", oxford: "gravy" };
+const CROWD_LOOKS = [...PASSERS_BY, ...STANDER_PEOPLE, ...SOHO_LOOKS, ...WEST_LOOKS, ...EAST_LOOKS, ...HAMPSTEAD_LOOKS, ...PARK_LOOKS, ...NORTH_LOOKS];
 /** Nothing further off than this from the middle of the view can be seen, at the normal zoom. */
 const FURTHEST_SEEN = 45;
 /** Built when he is this close, which is before he could see it even from the top of a hill. */
@@ -141,8 +144,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const potato = makeGoldenPotato();
   const bike = makeBike();
   const hauntings = PUBS.filter(({ hasClosed }) => hasClosed).flatMap((closed) => {
-    const spot = [...INTERACTABLES, ...SOHO_DOORS, ...EAST_DOORS].find(({ id }) => id === closed.id);
-    const building = [...BUILDINGS, ...[...DISTRICTS, ...EAST_DISTRICTS].flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
+    const spot = [...INTERACTABLES, ...SOHO_DOORS, ...EAST_DOORS, ...NORTH_DOORS].find(({ id }) => id === closed.id);
+    const building = [...BUILDINGS, ...[...DISTRICTS, ...EAST_DISTRICTS, ...NORTH_DISTRICTS].flatMap(({ buildings: theirs }) => theirs)].find(({ sign }) => sign === spot?.label);
     return building ? [{ closed, ...makeHaunting(building, GHOSTS[closed.id]) }] : [];
   });
   const roads = [...ALL_ROADS, ...SOHO_ROADS, ...WEST_ROADS.slice(1), ...EAST_ROADS].map(makeTraffic);
@@ -330,7 +333,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   const districts = new Map<string, DistrictModel>();
   /** Builds whatever he is getting close to. Once it's there, it stays. */
   const buildNearby = ({ x, z }: Point) => {
-    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS]) {
+    for (const district of [...DISTRICTS, ...WEST_DISTRICTS, ...EAST_DISTRICTS, ...PARK_DISTRICTS, ...NORTH_DISTRICTS]) {
       if (districts.has(district.id)) continue;
       const { minX, maxX, minZ, maxZ } = district.ground;
       const away = Math.hypot(Math.max(minX - x, 0, x - maxX), Math.max(minZ - z, 0, z - maxZ));
@@ -342,6 +345,18 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       scenery.push(...model.scenery);
       buildings.push(...model.buildings);
       markers.push(...model.markers);
+    }
+  };
+
+  const mightChange = new Set(NORTH_DOORS.filter(({ id }) => PUBS.some((pub) => pub.id === id && pub.revisit?.front)));
+  /** Does up any pub that has changed hands, the first time it's near enough to have been built. */
+  const repaintPubs = (game: Game) => {
+    for (const door of mightChange) {
+      const front = newFront(door.id, game);
+      const model = front && buildings.find(({ building }) => building.sign === door.label);
+      if (!model) continue;
+      repaint(model, front);
+      mightChange.delete(door);
     }
   };
 
@@ -387,6 +402,9 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
 
   const phoneBoxArrows = PHONE_BOX_DOORS.map(({ id, x, z }) => makeMarker(id, x, z));
   markers.push(...phoneBoxArrows);
+  const influencers = makeInfluencers();
+  street.add(influencers.root, ...influencers.markers);
+  markers.push(...influencers.markers);
   const ringer = makeRinging();
   street.add(makePhoneBoxes(), ringer, ...phoneBoxArrows);
   const drawRinging = (at: Point | null) => {
@@ -437,12 +455,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       if (!shouldJump) break;
     }
     for (const model of passersBy) if (model) model.root.visible = false;
-    for (const { look, x, z, facing, speed, pauseFor } of crowd) {
+    for (const { look, x, z, facing, speed, pauseFor, isWaiting } of crowd) {
       const model = passersBy[look];
       if (!model || !isInView({ x, z })) continue;
       const { root, canHop } = model;
       root.visible = true;
-      const stride = pauseFor > 0 || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
+      const stride = pauseFor > 0 || isWaiting || calm || !canHop ? 0 : Math.sin(time * speed * 4 + look);
       const dance = isLoud && canHop && !calm ? Math.abs(Math.sin(time * 6 + look)) * 0.28 : 0;
       root.position.set(x, heightAt({ x, z }) + Math.abs(stride) * 0.07 + dance, z);
       // Turning takes a moment, the short way round.
@@ -611,7 +629,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const thing of scenery) thing.visible = isInView(thing.position);
       for (const { closed, root, ghost } of hauntings) {
-        root.visible = isBoardedUp(closed, game.eatenAt) && isInView(root.position);
+        root.visible = isBoardedUp(closed, game) && isInView(root.position);
         ghost.position.set(calm ? 1.8 : Math.sin(time * 0.6) * 2.4, 2.9 + (calm ? 0 : Math.sin(time * 1.7) * 0.25), 0.9);
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
@@ -658,10 +676,12 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
         }
       }
       train.draw(time);
+      influencers.draw(time, isInView, calm);
       drawSnow(game.player);
       easter.draw(game);
       if (eventNow === "halloween") halloween.draw(time, calm);
       if (eventNow === "bonfire-night") bonfireNight.draw(time, game.player, calm);
+      repaintPubs(game);
       fadeBuildings(game, dt);
       for (const marker of [...markers, ...eventMarkers, ...closure.markers]) {
         // Once he's there, the name above the Talk button takes over.

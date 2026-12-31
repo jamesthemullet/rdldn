@@ -4,6 +4,7 @@ import { BEANIE_SELLER, BEANIE_STALL } from "./beanie";
 import type { Block, Building, Interactable, Point } from "./camden";
 import { HIS_CRATE, RIVAL_CRATE } from "./debate";
 import { DANCERS, talkTo } from "./flamenco";
+import { RESIDENT } from "./influencer-street";
 import { AREAS, BAYSWATER_ROAD, OXFORD_STREET_ENDS, WEST_ROADS } from "./london";
 import { WEST_STANDING } from "./notting-hill-people";
 import { CANE_LOOK } from "./people";
@@ -168,7 +169,7 @@ const nottingHill: District = {
     { id: "blue-door", x: BLUE_DOOR.x, z: 269, label: "A blue door", verb: "Knock" },
   ],
   doors: Object.entries(PUB_FRONTS).map(([id, { sign = id }]) => ({ id, x: area.pubs[id].x, z: area.pubs[id].z + 5, label: sign, verb: "Go in" })),
-  people: [wayIn("notting-hill-gate"), { id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }, talkTo(DANCERS["flamenco-notting-hill"])],
+  people: [wayIn("notting-hill-gate"), { id: "lamps", x: -200.2, z: 254.4, label: "A man with a broken lamp", verb: "Browse" }, talkTo(DANCERS["flamenco-notting-hill"]), RESIDENT],
   dancer: DANCERS["flamenco-notting-hill"],
   bunting: [217, 233, 243, 274].map((z) => ({ minX: -208.6, maxX: -199.4, z })),
 };
@@ -202,5 +203,5 @@ export const WEST_PEA_HOMES: Point[] = [
   { x: -95, z: 325 },
   { x: -176, z: 238 },
   { x: -155, z: 262 },
-  { x: -238, z: 270 },
+  { x: -245, z: 238 },
 ];

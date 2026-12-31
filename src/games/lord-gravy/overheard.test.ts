@@ -87,6 +87,7 @@ describe("overhearing people", () => {
     ["baker-street", -46, 140],
     ["heath", -30, -56],
     ["soho", 96, 250],
+    ["kentish-town", 67, -30],
   ])("hears local talk in %s", (id, x, z) => {
     expect(localityOf({ x, z })).toBe(id);
     const lines = listen(createOverheard(), [{ ...near(), x, z }], 60, { x, z });

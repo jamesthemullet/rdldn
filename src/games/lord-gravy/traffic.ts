@@ -26,8 +26,9 @@ const lanesOf = ({ minZ, maxZ, isNorthbound }: Road) =>
 /** Between the bend in Hampstead Road and Oxford Street, so that he can't see where they start from either. */
 const FAR_SOUTH = 180;
 /** Where they come from and go to, well out of sight. */
-export const endsOf = ({ isNorthbound, flow }: Road) =>
+export const endsOf = ({ isNorthbound, flow, ends }: Road): [number, number] =>
   flow?.ends ??
+  ends ??
   (isNorthbound ? [BOUNDS.minZ - 24, FAR_SOUTH] : [BOUNDS.minX - 24, BOUNDS.maxX + 24]);
 /** From the map to the road, or back again. */
 const turned = <P extends Point>({ isNorthbound }: Road, { x, z }: P): Point => (isNorthbound ? { x: z, z: x } : { x, z });
@@ -128,9 +129,8 @@ export const jumpsLights = ({ kind, id }: Pick<Vehicle, "kind" | "id">) => kind 
 export const isInSameLane = (a: Vehicle, b: Vehicle) => a.lane === b.lane && !jumpsLights(a) && !jumpsLights(b);
 /** Whether the green man is showing, for people going the same way as the High Street. */
 export const canWalk = (traffic: Traffic) => ["highStreet", "clear", "walk"].includes(phaseOf(traffic));
-/** The same, but they look first, in case a bus has been left halfway over the crossing. */
+/** The same, but they look first, and wait for anything that's still clearing the crossing. */
 export const isSafeToWalk = (traffic: Traffic) =>
-  phaseOf(traffic) === "walk" ||
   (canWalk(traffic) &&
     !traffic.vehicles.some(({ x, kind }) =>
       traffic.road.crossings.some((crossing) => Math.abs(x - crossing.x) < crossing.halfWidth + SIZES[kind].length / 2)
@@ -252,6 +252,20 @@ const isExitBlocked = ({ vehicles }: Traffic, vehicle: Vehicle, exit: number) =>
     return room > -SIZES[other.kind].length && room < SIZES[vehicle.kind].length + BUMPER_GAP;
   });
 
+/** Whether everything between here and the next lights could stop there, and still leave room for it to get right over. */
+const hasRoomBeyond = ({ vehicles, road }: Traffic, vehicle: Vehicle, exit: number) => {
+  const { direction, kind } = vehicle;
+  const lines = road.crossings.map(({ x, halfWidth }) => (x - direction * (halfWidth + 0.8) - exit) * direction).filter((line) => line > 0);
+  if (lines.length === 0) return true;
+  const line = Math.min(...lines);
+  const queue = vehicles.filter((other) => {
+    if (other === vehicle || !isInSameLane(other, vehicle) || (other.x - vehicle.x) * direction <= 0) return false;
+    // Anything that's over the line already is somebody else's problem.
+    return (other.x - exit) * direction + SIZES[other.kind].length / 2 < line + 0.7;
+  });
+  return queue.reduce((room, other) => room - SIZES[other.kind].length - BUMPER_GAP, line) > SIZES[kind].length;
+};
+
 type Around = { player: Point; people: Point[]; crossing: (Block & { speed: number })[]; all: Traffic[] };
 const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, all }: Around, dt: number): TrafficEvent[] => {
   const { kind, direction } = vehicle;
@@ -264,9 +278,6 @@ const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, a
   for (const { x, halfWidth, junctionWith } of crossings) {
     // Some people take their time, so a green light isn't enough.
     const isBusy = people.some((person) => Math.abs(person.x - x) < halfWidth && person.z > minZ - 0.3 && person.z < maxZ + 0.3);
-    // Caught in the middle, so it waits there until everybody is over.
-    const isInMiddle = Math.abs(vehicle.x - x) < halfWidth + length / 2;
-    if (isInMiddle && vehicle.speed < 0.5 && (isBusy || (!junctionWith && !isJumper && phaseOf(traffic) === "walk"))) wanted = 0;
     // Green or not, it can't go while something on the other road is still clearing the junction.
     const isRed = !canCarsGo(traffic, junctionWith, all);
     const isTaken = crossing.some((block) => {
@@ -280,7 +291,7 @@ const drive = (traffic: Traffic, vehicle: Vehicle, { player, people, crossing, a
     });
     // Red lights are for other people, but it does slow down for them.
     if (isRed && isJumper && Math.abs(vehicle.x - x) < halfWidth + 3) wanted = Math.min(wanted, CYCLIST_AT_RED);
-    if (isBusy || isTaken || (isRed && !isJumper) || isExitBlocked(traffic, vehicle, x + direction * halfWidth)) {
+    if (isBusy || isTaken || (isRed && !isJumper) || isExitBlocked(traffic, vehicle, x + direction * halfWidth) || (!isJumper && !hasRoomBeyond(traffic, vehicle, x + direction * halfWidth))) {
       const toLine = (x - direction * (halfWidth + 0.8) - vehicle.x) * direction - length / 2;
       // Too late to stop, so it carries on. That's what amber is for.
       const canStop = toLine > -0.7 && speedToStopIn(toLine + 0.4) >= vehicle.speed - 0.5;
@@ -329,7 +340,7 @@ const isTouching = (vehicle: Vehicle, at: Point, radius: number) => {
 export const stepTraffic = (
   traffic: Traffic,
   game: Game,
-  people: Point[],
+  people: (Point & { isWaiting?: boolean })[],
   world: World,
   dt: number,
   random: () => number = Math.random,
@@ -348,7 +359,8 @@ export const stepTraffic = (
   const events: TrafficEvent[] = [];
   traffic.clock = (traffic.clock + dt) % CYCLE;
   arrive(traffic, dt, random);
-  const inRoad = people.map((person) => turned(road, person)).filter(({ z }) => z > road.minZ - 1 && z < road.maxZ + 1);
+  // Nobody stops for the ones on the kerb, who are waiting for it to go.
+  const inRoad = people.filter(({ isWaiting }) => !isWaiting).map((person) => turned(road, person)).filter(({ z }) => z > road.minZ - 1 && z < road.maxZ + 1);
 
   for (const vehicle of traffic.vehicles) {
     events.push(...drive(traffic, vehicle, { player: turned(road, player), people: inRoad, crossing, all }, dt));

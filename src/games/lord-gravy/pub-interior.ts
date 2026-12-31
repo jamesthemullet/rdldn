@@ -150,6 +150,14 @@ const LOOKS: Record<string, Look> = {
   "prince-bonaparte": { wall: "#7a8088", panel: "#3a2a3a", floor: "#a8784a", picture: "#f7f3ea", gravy: "#5a1c1c", meat: "#a84a44", veg: "#7a2a5a" },
   // The carrot was the best thing on the plate, so it's the usual orange.
   hillgate: { wall: "#dfe8e6", panel: "#2f5a6a", floor: "#a57a4c", picture: "#f4efe4", gravy: "#a8794a", wellington: true },
+  // Chicken that has never seen a hot pan, red cabbage and gravy like they do up north.
+  "lion-and-unicorn": { wall: "#7a3038", panel: "#4a2a1c", floor: "#8a5c33", picture: "#5ab0d8", gravy: "#3f1c0c", meat: "#ecd9b8", veg: "#7a2a5a", pigs: true },
+  // Exposed brick, pork belly, a lot of kale and hot water.
+  oxford: { wall: "#a8583f", panel: "#4a5a66", floor: "#a57a4c", picture: "#e8dcc0", gravy: "#d8c4a4", pork: true, meat: "#e6bd96", veg: "#2f6a35", stripes: "#96492f" },
+  // The same room after two chefs, a lot of dark wood and some green paint.
+  parakeet: { wall: "#3a2418", panel: "#2f5a44", floor: "#5a3e2a", picture: "#7ac05a", gravy: "#a8794a", meat: "#a8504a", veg: "#5a8a3a", neon: "#ffc86a", tallPanels: true },
+  // Swede, broccoli and something you could rinse a cup with.
+  "junction-tavern": { wall: "#5f7a82", panel: "#3a2a1e", floor: "#a8784a", picture: "#f7f3ea", gravy: "#c9ad88", meat: "#8a5a48", veg: "#4f8a3a", burnt: true },
   rotunda: { wall: "#d5dcd8", panel: "#3a5a66", floor: "#b08a5c", picture: "#a8433f", gravy: "#4a1a14", meat: "#d07a74", veg: "#3f7a35" },
   // Sugarsnap peas, which is as close as he has ever let one get.
   harrison: { wall: "#7a4a38", panel: "#1f3a30", floor: "#8a5c33", picture: "#f0d060", gravy: "#5f4a1c", meat: "#8a5040", veg: "#6fb04a", tallPanels: true },
@@ -448,6 +456,35 @@ const EXTRA_PROPS: Record<string, () => THREE.Group> = {
       part(ball, paint("#d98a2f"), [-0.05, 0.22, 0], [0.24, 0.18, 0.2]),
       part(ball, paint("#d98a2f"), [0.18, 0.26, 0], [0.15, 0.13, 0.14]),
       part(box, paint("#5a7a3a"), [0.36, 0.3, 0], [0.12, 0.06, 0.06])
+    ),
+  "lion-and-unicorn": () =>
+    makeProp(
+      part(box, paint("#5a5a62"), [0, 0.45, 0], [1.1, 0.9, 0.6]),
+      part(box, paint("#1c1414"), [0, 0.38, 0.29], [0.8, 0.62, 0.06]),
+      part(box, paint("#6b3e1f"), [0, 0.95, 0.03], [1.3, 0.1, 0.74]),
+      ...[-0.2, 0, 0.2].map((x, i) => part(new THREE.ConeGeometry(0.13, 0.42 + (i % 2) * 0.12, 7), new THREE.MeshBasicMaterial({ color: i % 2 ? "#ffd23f" : "#ff8a1e" }), [x, 0.32, 0.38]))
+    ),
+  oxford: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.42, 0.36, 0.05, 14), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(new THREE.CylinderGeometry(0.28, 0.24, 0.32, 14), paint("#2a4a6a"), [0, 0.21, 0]),
+      ...([[-0.1, 0.05], [0.1, 0.08], [0, -0.1]] as const).map(([x, z]) => part(ball, paint("#f4dc8a"), [x, 0.4, z], [0.13, 0.1, 0.12]))
+    ),
+  parakeet: () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.34, 0.44, 1, 14), paint("#f7f3ea"), [0, 0.5, 0]),
+      part(new THREE.CylinderGeometry(0.29, 0.29, 0.02, 14), paint("#a8d0e8"), [0, 1.01, 0]),
+      part(box, paint("#f7f3ea"), [0.56, 0.75, 0], [0.32, 0.1, 0.12]),
+      part(box, paint("#f7f3ea"), [0.56, 0.3, 0], [0.32, 0.1, 0.12]),
+      part(box, paint("#f7f3ea"), [0.68, 0.52, 0], [0.1, 0.54, 0.12])
+    ),
+  "junction-tavern": () =>
+    makeProp(
+      part(new THREE.CylinderGeometry(0.56, 0.46, 0.06, 16), paint("#f7f3ea"), [0, 0.03, 0]),
+      part(new THREE.CylinderGeometry(0.32, 0.32, 0.2, 14), paint("#d99a3a"), [0, 0.16, 0]),
+      part(new THREE.CylinderGeometry(0.28, 0.32, 0.05, 14), paint("#b9702a"), [0, 0.28, 0]),
+      part(ball, paint("#f2dc3a"), [0.42, 0.12, 0.12], [0.12, 0.08, 0.1]),
+      part(ball, paint("#5fae3a"), [0.02, 0.34, 0], [0.08, 0.05, 0.07])
     ),
   // Worth more than the table, for a few weeks in 2020.
   rotunda: () =>

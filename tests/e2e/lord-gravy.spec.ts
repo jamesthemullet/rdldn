@@ -1,6 +1,7 @@
 // Only the main things he can do, and whatever needs a real browser. The rules are covered by the
 // unit tests in src/games/lord-gravy, which are far quicker, so most new features don't need a test here.
 import { expect, type Page, test } from "@playwright/test";
+import { EVERY_ROAST } from "../../src/games/lord-gravy/pubs";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await context.addCookies([{ name: "flag_lordGravy", value: "true", url: baseURL }]);
@@ -199,9 +200,9 @@ test("somebody by Oxford Circus knows about a second golden potato, and he keeps
 test("his passport has a stamp for each roast he has eaten", async ({ page }) => {
   await startWith({ x: 3.5, z: 23, money: 0, eatenAt: ["lock-tavern"], stamps: { "lock-tavern": { sundays: 0, guess: 4 } } })(page);
   await page.goto("/games/lord-gravy");
-  await page.getByRole("button", { name: "Passport 1/31" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: `Passport 1/${EVERY_ROAST.length}` }).click({ timeout: 30_000 });
   const passport = page.getByRole("dialog", { name: "Roast Passport" });
-  await expect(passport.getByRole("listitem")).toHaveCount(31);
+  await expect(passport.getByRole("listitem")).toHaveCount(EVERY_ROAST.length);
   await expect(passport.locator(".stamped")).toHaveText(/The Lock Tavern.*18 Dec 2016.*3\.50.*4\.0/);
   await expect(page.locator("#reputation")).toHaveText("15");
   await expect(passport).toContainText("Roast Reputation: 15");
@@ -481,11 +482,15 @@ test("he can go mystery shopping at London Business School", async ({ page }) =>
   await done.click();
   await next.click();
   await done.click();
-  // Along to the wall, down it to the doorway, and as far as he can get into the shop.
+  // Along to the wall, down it to the doorway, and as far as he can get into the shop, which is the only room with
+  // any granules. Waiting for what he walks past, not for a time, because a busy machine takes longer.
+  const prompt = page.locator("#prompt");
+  await expect(prompt).toHaveText("The bar");
   await page.keyboard.down("ArrowRight");
-  await page.waitForTimeout(2500);
+  await expect(prompt).toHaveText("", SLOW_WALK);
   await page.keyboard.down("ArrowDown");
-  await page.waitForTimeout(5000);
+  await expect(prompt).toHaveText("A tub of gravy granules", SLOW_WALK);
+  await expect(prompt).toHaveText("", SLOW_WALK);
   await page.keyboard.up("ArrowDown");
   await page.keyboard.up("ArrowRight");
   await page.keyboard.down("ArrowLeft");
@@ -534,6 +539,31 @@ test("he can have a roast in Notting Hill, and comes out where he went in", asyn
   await goToBar(page);
   await page.getByRole("button", { name: "Buy it (£14.50)" }).click();
   await expect(page.locator("#money")).toHaveText("£5.50");
+});
+
+test("The Oxford shuts after its roast, and is The Parakeet from 2024", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#prompt")).toHaveText("The Oxford", { timeout: 30_000 });
+
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 6, eatenAt: ["oxford"] })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Go in" }).click({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "The ghost of some gravy" })).toBeVisible();
+
+  await startWith({ x: 55.5, z: -24.4, money: 30, sundays: 400, eatenAt: ["oxford"] })(page);
+  await page.reload();
+  await expect(page.locator("#prompt")).toHaveText("The Parakeet", { timeout: 30_000 });
+  await goToBar(page);
+  await page.getByRole("button", { name: "Buy it (£26.50)" }).click();
+  await expect(page.locator("#money")).toHaveText("£3.50");
+
+  await startWith({ x: 55.5, z: -24.4, money: 5, sundays: 401, eatenAt: ["oxford", "parakeet"] })(page);
+  await page.reload();
+  await expect(page.locator("#prompt")).toHaveText("The Parakeet", { timeout: 30_000 });
+  expect(errors).toEqual([]);
 });
 
 test("he can go back to Bar & Block in 2025, and it's haunted after that", async ({ page }) => {
@@ -708,6 +738,43 @@ test("he says the right thing when he picks up a tin", async ({ page }) => {
   await page.goto("/games/lord-gravy");
   await expect(page.locator("#quip")).toHaveText("Granules! Go and thicken something.", { timeout: 30_000 });
   await expect(page.locator("#granules")).toHaveText("3");
+});
+
+test("he can walk to Kentish Town from Camden, and give a man an edge", async ({ page }) => {
+  await startWith({ x: 40, z: -36, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#prompt")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("d");
+  await expect(page.locator("#prompt")).toHaveText("Welcome to Kentish Town", { timeout: 20_000 });
+  await page.keyboard.up("d");
+
+  await startWith({ x: 75, z: -43.6, money: 5 })(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Flick gravy at him" }).click();
+  await expect(page.getByRole("heading", { name: "A man with an edge" })).toBeVisible();
+});
+
+test("he can ruin somebody's photo on Primrose Hill", async ({ page }) => {
+  await startWith({ x: -67.3, z: -17, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await page.getByRole("button", { name: "Talk" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Get in the back of it" }).click();
+  await expect(page.locator("#talk-line")).toContainText("big hairy moon");
+});
+
+test("he can't walk down the prettiest street in Notting Hill without being in the photos", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await startWith({ x: -247, z: 270, money: 5 })(page);
+  await page.goto("/games/lord-gravy");
+  await expect(page.locator("#loading")).toBeHidden({ timeout: 30_000 });
+  await page.keyboard.down("ArrowRight");
+  await expect(page.locator("#quip")).toContainText("CLICK", { timeout: 30_000 });
+  await page.keyboard.up("ArrowRight");
+  expect(errors).toEqual([]);
 });
 
 test("he can haggle with a mannequin on Camden Passage", async ({ page }) => {

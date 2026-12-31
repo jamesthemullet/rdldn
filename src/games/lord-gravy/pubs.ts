@@ -3,7 +3,7 @@ import { sundayAfter } from "./calendar";
 
 export type Roast = { price: number; score: number };
 /** A second review, for anywhere he can go back to once it's that year. It has its own room, stamp and score. */
-export type Revisit = { id: string; slug: string; roast: Roast; year: number };
+export type Revisit = { id: string; slug: string; roast: Roast; year: number; /** If it has changed hands since: what it says over the door, and what they painted it. */ front?: { sign: string; wall: string } };
 export type Pub = {
   id: string;
   slug: string;
@@ -11,12 +11,12 @@ export type Pub = {
   /** Ordered and eaten on the street, so there is no inside. */
   isStall?: boolean;
   revisit?: Revisit;
-  /** Gone in real life. Once he has had every roast it did, it's boarded up and haunted. */
+  /** Gone in real life. Once he has had every roast it did, it's boarded up and haunted. If it was taken over, that's only until the new one opens. */
   hasClosed?: boolean;
   /** How many Sundays ahead he has to book. */
   booksAhead?: number;
   /** Where it is, if it isn't Camden. */
-  area?: "soho" | "notting-hill" | "kings-cross" | "baker-street";
+  area?: "soho" | "notting-hill" | "kings-cross" | "baker-street" | "kentish-town";
   /** Only lets him in while he's undercover. See mission.ts. */
   isUndercover?: boolean;
   /** The Roast Reputation it takes to get a table. Made up for the game, unlike the rest of these. */
@@ -50,6 +50,16 @@ export const PUBS: Pub[] = [
   { id: "cock-and-bottle", slug: "the-cock-bottle-notting-hill", roast: { price: 19, score: 7.11 }, area: "notting-hill" },
   { id: "prince-bonaparte", slug: "prince-bonaparte-notting-hill", roast: { price: 17.5, score: 7.09 }, area: "notting-hill" },
   { id: "hillgate", slug: "the-hillgate-notting-hill", roast: { price: 19, score: 7.06 }, area: "notting-hill" },
+  { id: "lion-and-unicorn", slug: "the-lion-and-unicorn-kentish-town", roast: { price: 17.5, score: 7.81 }, area: "kentish-town" },
+  {
+    id: "oxford",
+    slug: "oxford-kentish-town",
+    roast: { price: 16, score: 7.2 },
+    revisit: { id: "parakeet", slug: "the-parakeet-kentish-town", roast: { price: 26.5, score: 7 }, year: 2024, front: { sign: "The Parakeet", wall: "#3f7a5a" } },
+    hasClosed: true,
+    area: "kentish-town",
+  },
+  { id: "junction-tavern", slug: "junction-tavern-kentish-town", roast: { price: 16, score: 5.11 }, area: "kentish-town" },
   { id: "rotunda", slug: "rotunda-kings-cross", roast: { price: 20, score: 8.25 }, area: "kings-cross" },
   { id: "harrison", slug: "harrison-kings-cross", roast: { price: 13.95, score: 7.99 }, area: "kings-cross" },
   { id: "drake-and-morgan", slug: "drake-morgan-kings-cross", roast: { price: 20, score: 3.82 }, area: "kings-cross" },
@@ -79,7 +89,19 @@ export const EVERY_ROAST: { id: string; slug: string; roast: Roast; needs?: numb
 export const canRevisit = ({ id, revisit }: Pub, { eatenAt, sundays }: { eatenAt: string[]; sundays: number }) =>
   revisit !== undefined && eatenAt.includes(id) && !eatenAt.includes(revisit.id) && sundayAfter(sundays).getUTCFullYear() >= revisit.year;
 
-export const isBoardedUp = ({ id, hasClosed, revisit }: Pub, eatenAt: string[]) => hasClosed === true && eatenAt.includes(revisit?.id ?? id);
+/** Whether it's the later version of itself for good, or about to be. */
+export const hasMovedOn = (pub: Pub, game: { eatenAt: string[]; sundays: number }) => canRevisit(pub, game) || (pub.revisit !== undefined && game.eatenAt.includes(pub.revisit.id));
+/** Its new name and colour, once it has them. */
+export const newFront = (id: string, game: { eatenAt: string[]; sundays: number }) => {
+  const pub = PUBS.find((each) => each.id === id);
+  return pub?.revisit?.front && hasMovedOn(pub, game) ? pub.revisit.front : undefined;
+};
+
+export const isBoardedUp = (pub: Pub, game: { eatenAt: string[]; sundays: number }) => {
+  const { id, hasClosed, revisit } = pub;
+  if (!hasClosed) return false;
+  return revisit?.front ? game.eatenAt.includes(id) && !hasMovedOn(pub, game) : game.eatenAt.includes(revisit?.id ?? id);
+};
 
 /** Only highly rated pubs with a roast can hide the first golden potato, and never one that has closed. It's always in Camden. */
 export const POTATO_PUBS = PUBS.flatMap(({ id, roast, hasClosed, area }) => (roast && roast.score >= 7 && !hasClosed && !area ? [id] : []));

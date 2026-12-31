@@ -280,6 +280,8 @@ describe("the crossings", () => {
     const middles = ROADS.map(({ minZ, maxZ }) => (minZ + maxZ) / 2);
     let was = crowd.map(({ z }) => z);
     let hits = 0;
+    let longestInTheWay = 0;
+    const inTheWay = new Map<(typeof roads)[number]["vehicles"][number], number>();
     for (let i = 0; i < 180 * 60; i += 1) {
       stepCrowd(crowd, game, frame, random, roads.map(isSafeToWalk), roads.map((road) => canCrossHighStreet(road, roads)));
       crowd.forEach(({ path, isCrossing }, who) => {
@@ -296,6 +298,10 @@ describe("the crossings", () => {
       was = crowd.map(({ z }) => z);
       for (const road of roads) {
         for (const vehicle of road.vehicles) {
+          const isOnCrossing = road.road.crossings.some(({ x, halfWidth }) => Math.abs(vehicle.x - x) < halfWidth + SIZES[vehicle.kind].length / 2);
+          const seconds = isOnCrossing && canWalk(road) && vehicle.speed < 0.3 ? (inTheWay.get(vehicle) ?? 0) + frame : 0;
+          inTheWay.set(vehicle, seconds);
+          longestInTheWay = Math.max(longestInTheWay, seconds);
           if (vehicle.speed < 1) continue;
           const { x, z, w, d } = blockOf(road, vehicle);
           for (const walker of crowd) if (Math.abs(walker.x - x) < w / 2 && Math.abs(walker.z - z) < d / 2) hits += 1;
@@ -303,6 +309,8 @@ describe("the crossings", () => {
       }
     }
     expect(hits).toBe(0);
+    // They clear it, rather than sit there until everybody has walked round them.
+    expect(longestInTheWay).toBeLessThan(5);
     expect(overHighStreet).toBeGreaterThan(5);
     expect(crossed[0].size).toBeGreaterThan(15);
     expect(crossed[1].size).toBeGreaterThan(8);

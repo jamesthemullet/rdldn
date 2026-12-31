@@ -101,6 +101,9 @@ const makeHeadwear = ({ headwear }: Person): Piece[] => {
       makeMesh(box, colour, [0, 1.62, -0.44], [0.8, 1.1, 0.05]),
     ];
   }
+  if (style === "woolly") {
+    return [makeMesh(ball, colour, [0, 2.06, -0.03], [0.48, 0.36, 0.48]), makeMesh(tube(0.47, 0.48), colour, [0, 1.98, -0.03], [1, 0.14, 1])];
+  }
   if (style === "beanie") return makeBeanie([0, 2, -0.02], 0.48);
   if (style === "sunHat") {
     return [makeMesh(tube(0.72, 0.76), colour, [0, 2.02, -0.02], [1, 0.05, 1]), makeMesh(ball, colour, [0, 2.08, -0.02], [0.42, 0.26, 0.42])];

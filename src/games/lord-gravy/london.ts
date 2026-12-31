@@ -4,7 +4,7 @@
 import { BOUNDS, type Point, type Road } from "./camden";
 
 export type Patch = typeof BOUNDS;
-type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster" | "notting-hill";
+type AreaId = "camden" | "soho" | "kings-cross" | "shoreditch" | "london-bridge" | "westminster" | "notting-hill" | "kentish-town";
 type Area = {
   id: AreaId;
   name: string;
@@ -115,6 +115,19 @@ export const AREAS: Area[] = [
       "mall-tavern": { x: -164, z: 326 },
     },
   },
+  {
+    // Moved up from the expansions, like Notting Hill. Three of them are open.
+    id: "kentish-town",
+    name: "Kentish Town",
+    patches: [{ minX: BOUNDS.maxX, maxX: 88, minZ: BOUNDS.minZ, maxZ: -12 }],
+    pubs: {
+      "junction-tavern": { x: 78, z: -54 },
+      "bull-and-gate": { x: 55.5, z: -47 },
+      // The Oxford, until it's The Parakeet.
+      oxford: { x: 55.5, z: -30 },
+      "lion-and-unicorn": { x: 78, z: -25 },
+    },
+  },
 ];
 
 /** Both run from west to east, and are the same width all the way along. */
@@ -174,6 +187,8 @@ export const TOWPATH: Patch[] = [
   { minX: 128, maxX: 134, minZ: 3, maxZ: 43 },
   { minX: 128, maxX: 142, minZ: 37, maxZ: 43 },
 ];
+/** All of it that has been built, and a bit of Camden, so that he can get from one to the other. */
+export const KENTISH_TOWN: Patch = { minX: 42, maxX: 88, minZ: BOUNDS.minZ, maxZ: -12 };
 /** As far east as York Way and the Caledonian Road. */
 export const KINGS_CROSS: Patch = { minX: 140, maxX: 230, minZ: 5, maxZ: 135 };
 /** Over the top of the tunnel, then along Essex Road to where the canal comes out. They overlap, so that he can get from one to the next. */
@@ -202,6 +217,7 @@ export const OPEN_GROUND: Patch[] = [
   BAKER_STREET,
   ...BAYSWATER_ROAD,
   ...TOWPATH,
+  KENTISH_TOWN,
   KINGS_CROSS,
   ...ISLINGTON,
   ...AREAS.filter(({ id }) => id === "soho" || id === "notting-hill").flatMap(({ patches }) => patches),
@@ -282,6 +298,7 @@ export const WALKS: { name: string; from: AreaId; to: AreaId; path: Point[] }[] 
     to: "soho",
     path: [{ x: 0, z: 36 }, { x: 0, z: 150 }, { x: 75, z: 150 }, { x: 75, z: 208 }],
   },
+  { name: "The top road", from: "camden", to: "kentish-town", path: [{ x: 43, z: -36 }, { x: 60, z: -36 }] },
   { name: "The canal towpath", from: "camden", to: "kings-cross", path: [{ x: 43, z: 5 }, { x: 131, z: 5 }, { x: 131, z: 40 }, { x: 141, z: 40 }] },
   { name: "Regent’s Park", from: "camden", to: "westminster", path: [{ x: -58, z: 36 }, { x: -58, z: 118 }] },
   { name: "Bloomsbury", from: "soho", to: "kings-cross", path: [{ x: 120, z: 208 }, { x: 200, z: 135 }] },

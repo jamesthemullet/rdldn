@@ -131,6 +131,8 @@ export type BuildingModel = {
   roof: THREE.MeshLambertMaterial;
 };
 
+const DOOR_HEIGHT = 2.2;
+const BOARD = "board";
 export const makeBuilding = (building: Building): BuildingModel => {
   const { x, z, w, d, h, sign, stuckOn, shop, isTerrace } = building;
   const group = new THREE.Group();
@@ -147,17 +149,19 @@ export const makeBuilding = (building: Building): BuildingModel => {
     part(box, wall, [w / 2 - 1.2, h + 0.8, -d / 4], [0.9, 1.4, 0.9])
   );
   // A shop has a front of its own, or has its back to him. So does a terrace.
-  if (!shop && !isTerrace) group.add(part(box, wood, [0, 1.1, front + 0.03], [1.5, 2.2, 0.1]));
+  if (!shop && !isTerrace) group.add(part(box, wood, [0, DOOR_HEIGHT / 2, front + 0.03], [1.5, DOOR_HEIGHT, 0.1]));
   const frontage = makeFrontage(building);
   if (frontage) {
     materials.push(frontage.material);
     group.add(frontage);
   }
+  // Anything lower would put the windows on top of the door, where the two of them flicker.
+  const hasUpstairs = h - 1.35 > DOOR_HEIGHT;
   const windowCount = isTerrace ? 0 : Math.floor(w / 2.2);
   for (let i = 0; i < windowCount; i += 1) {
     const at = (i - (windowCount - 1) / 2) * 2.1;
     if (!shop && Math.abs(at) > 1.2) group.add(part(box, window, [at, 1.4, front + 0.03], [1.1, 1.2, 0.1]));
-    if (!shop?.isOnRoof) group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
+    if (hasUpstairs && !shop?.isOnRoof) group.add(part(box, window, [at, h - 0.9, front + 0.03], [0.9, 0.9, 0.1]));
   }
   if (sign) {
     const board = new THREE.MeshBasicMaterial({ map: signTexture(sign, shop && { board: shop.colour, ink: shop.ink ?? "#ffffff", font: "bold 52px Arial, sans-serif" }) });
@@ -166,6 +170,7 @@ export const makeBuilding = (building: Building): BuildingModel => {
     const mesh = part(new THREE.PlaneGeometry(1, 1), board, shop?.isOnRoof ? [0, h + 1, 0] : [0, 2.95, front + (shop ? 0.6 : 0.35)], [width, width * 0.156, 1]);
     // Tipped back towards the camera so that it can be read from above.
     mesh.rotation.x = -0.5;
+    mesh.name = BOARD;
     group.add(mesh);
   }
   if (stuckOn) {
@@ -174,6 +179,15 @@ export const makeBuilding = (building: Building): BuildingModel => {
     group.add(thing.root);
   }
   return { building, group, materials, roof };
+};
+
+/** Under new management. */
+export const repaint = ({ group, materials: [wall] }: BuildingModel, front: { sign: string; wall: string }) => {
+  if (wall instanceof THREE.MeshLambertMaterial) wall.color.set(front.wall);
+  const board = group.getObjectByName(BOARD);
+  if (!(board instanceof THREE.Mesh) || !(board.material instanceof THREE.MeshBasicMaterial)) return;
+  board.material.map?.dispose();
+  board.material.map = signTexture(front.sign);
 };
 
 /** How far the scenery carries on past the roadworks, so the edge of the world stays out of sight. */
@@ -358,7 +372,7 @@ const makeBurritoStall = () => {
   return root;
 };
 
-export type GhostKind = "potato" | "piano" | "airCon";
+export type GhostKind = "potato" | "piano" | "airCon" | "gravy";
 /** Planks over the door and windows of a pub that has closed, and whatever won't leave. */
 export const makeHaunting = ({ x, z, w, d, h }: Building, kind: GhostKind = "potato") => {
   const root = new THREE.Group();
@@ -386,6 +400,16 @@ export const makeHaunting = ({ x, z, w, d, h }: Building, kind: GhostKind = "pot
       part(box, mist, [0, -0.1, 0.22], [1.4, 0.14, 0.4]),
       ...[-0.5, -0.32, -0.08, 0.1, 0.28, 0.52].map((dx) => part(box, paint("#26262c"), [dx, -0.02, 0.24], [0.08, 0.04, 0.26])),
       ...[-0.3, 0.3].map((dx) => part(ball, paint("#26262c"), [dx, 0.28, 0.1], [0.07, 0.12, 0.05]))
+    );
+  } else if (kind === "gravy") {
+    // Even for a ghost, you can see straight through it.
+    mist.opacity = 0.35;
+    ghost.add(
+      part(ball, mist, [0, 0, 0], [0.75, 0.36, 0.42]),
+      part(ball, mist, [-0.72, 0.18, 0], [0.32, 0.14, 0.2]),
+      part(new THREE.TorusGeometry(0.24, 0.06, 8, 14), mist, [0.78, 0.08, 0]),
+      ...[-0.42, -0.72, -1.02].map((y, i) => part(ball, mist, [-0.95, y + 0.3, 0], [0.07 - i * 0.01, 0.12, 0.07])),
+      ...[-0.18, 0.2].map((dx) => part(ball, paint("#26262c"), [dx, 0.06, 0.4], [0.07, 0.12, 0.05]))
     );
   } else ghost.add(
     part(ball, mist, [0, 0, 0], [0.7, 0.5, 0.45]),

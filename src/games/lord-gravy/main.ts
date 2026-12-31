@@ -82,6 +82,7 @@ import {
   debateWon,
   detectiveWords,
   devonshireBooked,
+  EDGE_ADVICE,
   ESCALATOR_REST,
   EVENT_MUTTERINGS,
   EXTRA_GRAVY_DRUNK,
@@ -93,9 +94,11 @@ import {
   escalatorOffer,
   escalatorSacked,
   escalatorStatus,
+  FLICK_GRAVY,
   FULLY_BOOKED,
   GET_ON_CRATE,
   GRAVY_ALL_GONE,
+  GRAVY_FAMOUS,
   GRAVY_RUN_NAG,
   GYM_AGAIN,
   GYM_DESK,
@@ -108,6 +111,7 @@ import {
   gravyRunStatus,
   gravyRunWay,
   HALF_OFFER,
+  HAS_AN_EDGE,
   HAUNTED,
   HAUNTINGS,
   HECKLES,
@@ -127,7 +131,10 @@ import {
   huntNotes,
   huntObjective,
   huntReminder,
+  IN_SHOT,
   INES_STORY,
+  INFLUENCER_CHOICES,
+  INFLUENCER_WORDS,
   INTRO,
   jobDone,
   jobOffer,
@@ -153,6 +160,7 @@ import {
   money,
   mothersDayFull,
   NO_ARMS_LEFT,
+  NO_EDGE_ASKS,
   NOT_THE_ROAST,
   nightBus,
   noShow,
@@ -169,6 +177,11 @@ import {
   QUIPS,
   REPORT_QUESTIONS,
   REPORT_START,
+  RESIDENT_ASKS,
+  RESIDENT_CHOICES,
+  RESIDENT_CLEARED,
+  RESIDENT_OUT_AGAIN,
+  RESIDENT_POSED,
   ROAD_SET,
   ROAD_UNLAID,
   ROAD_WET,
@@ -191,6 +204,9 @@ import {
   SNACK_WORDS,
   SOFA_OFFER,
   STAIN_MUTTERINGS,
+  STANDARDS_CHOICES,
+  STANDARDS_WORDS,
+  STILL_HAS_AN_EDGE,
   SUNDAY_ROLLOVER,
   saidFine,
   sameAgain,
@@ -220,6 +236,7 @@ import {
   tookQuarter,
   tubeJourney,
   WATCHING,
+  WHOLE_STREET,
   WRONG_PUB,
   willMissTable,
   wokenUp,
@@ -234,7 +251,11 @@ import { GOOD_SHIFT, nextRowdiness, PAY_PER_GLASS, type Shift, type ShiftEvent, 
 import { FULL_PAY, getMugged, HOT_SECONDS, HOT_TIP, payFor, type Run, type RunEvent, startRun, stepRun } from "./gravy-run";
 import { createWalk, sitOnSofa, stepWalk, type WalkEvent } from "./hampstead";
 import { HAMPSTEAD_BEND, HAMPSTEAD_TOWN } from "./hampstead-people";
+import { POSER_SOLIDS, POSERS, RESIDENT, walkIntoShot } from "./influencer-street";
+import { INFLUENCER_SOLIDS, INFLUENCERS, type InfluencerId, isInfluencer, photobomb } from "./influencers";
 import { createJoggers, type JoggerEvent, joggersOut, stepJoggers } from "./joggers";
+import { NORTH_BUS_STOPS, NORTH_DOORS, NORTH_INTERACTABLES, NORTH_PEA_HOMES, NORTH_SOLIDS } from "./kentish-town";
+import { KENTISH_ROAD } from "./kentish-town-people";
 import { EAST_BUS_STOPS, EAST_DOORS, EAST_INTERACTABLES, EAST_PEA_HOMES, EAST_SOLIDS, MICROPHONE } from "./kings-cross";
 import { ESSEX_ROAD, EUSTON_ROAD, FIRST_JOGGER, UPPER_STREET, YORK_WAY } from "./kings-cross-people";
 import { EAST_ROADS, SOHO_ROADS, WEST_ROADS } from "./london";
@@ -251,7 +272,7 @@ import { isPhoneBox, PHONE_BOX_DOORS, PHONE_BOX_SOLIDS } from "./phone-boxes";
 import { createPhoneMenu } from "./phone-menu";
 import { type Crumb, createPigeons, stepPigeons } from "./pigeons";
 import { findHidden, hear, isWitness, SUSPECTS, says, startHunt } from "./potato-puzzle";
-import { canRevisit, guessBonus, isBoardedUp, PUBS, type Pub } from "./pubs";
+import { canRevisit, guessBonus, hasMovedOn, isBoardedUp, newFront, PUBS, type Pub } from "./pubs";
 import {
   createQuest,
   ELON_HITS_NEEDED,
@@ -339,6 +360,8 @@ const PORTOBELLO_WAKES = -100;
 const isOnHampsteadRoad = ({ x, z }: { x: number; z: number }) => x > -30 && x < 110 && z > 15 && z < 230;
 /** The same, for Regent's Park and Baker Street. */
 const isByThePark = ({ x, z }: { x: number; z: number }) => x < 10 && z > -10 && z < 205;
+/** The same, for Kentish Town. */
+const isByKentishTown = ({ x, z }: { x: number; z: number }) => x > 10 && z < 10;
 /** And for how far east, as long as he's north of Soho. */
 const TOWPATH_WAKES = 15;
 const KINGS_CROSS_WAKES = 90;
@@ -350,17 +373,17 @@ const BOA_PRICE = 12;
 const LAMP_PRICE = 9;
 const WORLD: World = {
   start: START,
-  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...PHONE_BOX_SOLIDS],
-  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES],
+  solids: [...SOLIDS, ...SOHO_SOLIDS, ...WEST_SOLIDS, ...EAST_SOLIDS, ...PARK_SOLIDS, ...NORTH_SOLIDS, ...INFLUENCER_SOLIDS, ...POSER_SOLIDS, ...PHONE_BOX_SOLIDS],
+  peaHomes: [...PEA_HOMES, ...SOHO_PEA_HOMES, ...WEST_PEA_HOMES, ...EAST_PEA_HOMES, ...PARK_PEA_HOMES, ...NORTH_PEA_HOMES],
   puddleHomes: PUDDLE_HOMES,
   tins: GRANULE_TINS,
-  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS],
-  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...PHONE_BOX_DOORS],
+  busStops: [...NIGHT_BUS_STOPS, ...SOHO_BUS_STOPS, ...WEST_BUS_STOPS, ...EAST_BUS_STOPS, ...PARK_BUS_STOPS, ...NORTH_BUS_STOPS],
+  interactables: [...INTERACTABLES, ...SOHO_INTERACTABLES, ...SOHO_DOORS, ...SOHO_CHARACTERS, ...WEST_INTERACTABLES, ...WEST_DOORS, ...EAST_INTERACTABLES, ...EAST_DOORS, ...PARK_INTERACTABLES, ...PARK_DOORS, ...NORTH_INTERACTABLES, ...NORTH_DOORS, ...INFLUENCERS, ...PHONE_BOX_DOORS],
 };
 
 /** And everything else in Camden. */
 const RING_SECONDS = 4;
-const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS];
+const DOORS = [...INTERACTABLES, ...SOHO_DOORS, ...WEST_DOORS, ...EAST_DOORS, ...PARK_DOORS, ...NORTH_DOORS];
 
 const find = <T extends HTMLElement>(id: string): T => {
   const element = document.getElementById(id);
@@ -448,13 +471,20 @@ const start = () => {
   const hampsteadRoad = createCrowd(Math.random, HAMPSTEAD_TOWN);
   const hampsteadBend = createAcross(Math.random, HAMPSTEAD_BEND);
   const parkCrowd = createCrowd(Math.random, PARK_TOWN);
+  const kentishRoad = createCrowd(Math.random, KENTISH_ROAD);
+  const kentishStanders = createStanders(KENTISH_ROAD);
+  let hasEdge = false;
+  const bombed = new Set<InfluencerId>();
+  /** Which photos he has walked through on the pastel street. */
+  const ruined = new Set<number>();
+  let hasClearedStreet = false;
   const zoo = createZoo();
   let phoneBoxesTried = 0;
   /** Seconds until the ringing phone box can be heard again. */
   let ringIn = 1;
   let hasHeardRinging = false;
   let hasBoughtTub = false;
-  const everyone = () => [...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
+  const everyone = () => [...kentishRoad, ...kentishStanders, ...parkCrowd, ...hampsteadRoad, ...hampsteadBend, ...yorkWay, ...eustonRoad, ...upperStreet, ...essexRoad, ...eastStanders, ...crowd, ...standers, ...sohoCrowd, ...oldCompton, ...sohoStanders, ...oxfordStreet, ...portobello, ...westStanders];
   const sohoTraffic = createAllTraffic(WORLD, Math.random, SOHO_ROADS);
   const [, backStreet] = sohoTraffic;
   /** Oxford Street is one of Soho's. */
@@ -1350,6 +1380,79 @@ const start = () => {
     talk.open(detectiveWords(last ? PUB_WORDS[last].name : null));
   };
 
+  /** Whatever anybody tells him, it always comes down to gravy. */
+  const giveEdge = () => {
+    if (hasEdge) {
+      talk.open(STILL_HAS_AN_EDGE);
+      return;
+    }
+    const flick = () => {
+      hasEdge = true;
+      sound.play("swing");
+      talk.open(HAS_AN_EDGE);
+    };
+    talk.open({
+      ...NO_EDGE_ASKS,
+      choices: [...EDGE_ADVICE.map(({ say, happens }) => ({ label: say, run: () => talk.open({ speaker: NO_EDGE_ASKS.speaker, lines: [happens], onDone: giveEdge }) })), { label: FLICK_GRAVY, run: flick }],
+    });
+  };
+
+  const meetResident = () => {
+    if (hasClearedStreet) {
+      talk.open(RESIDENT_OUT_AGAIN);
+      return;
+    }
+    const clear = () => {
+      hasClearedStreet = true;
+      sound.play("sold");
+      talk.open(RESIDENT_CLEARED);
+    };
+    talk.open({
+      ...RESIDENT_ASKS,
+      choices: [{ label: RESIDENT_CHOICES.clear, run: clear }, { label: RESIDENT_CHOICES.pose, run: () => talk.open({ speaker: RESIDENT_ASKS.speaker, lines: [RESIDENT_POSED] }) }],
+    });
+  };
+  const ruinPhotos = () => {
+    const shot = walkIntoShot(ruined, game.player);
+    if (shot === null) return;
+    sound.play("sold");
+    if (ruined.size === POSERS.length) {
+      talk.open({ speaker: "Every photo on the street", lines: [IN_SHOT[shot], WHOLE_STREET] });
+      return;
+    }
+    flash([IN_SHOT[shot]]);
+    // Longer than most of what he says, and he's walking.
+    quipLeft = QUIP_SECONDS * 2;
+  };
+
+  const meetStandards = () => {
+    if (!game.eatenAt.includes("oxford")) {
+      talk.open(STANDARDS_WORDS.before);
+      return;
+    }
+    const words = STANDARDS_WORDS[newFront("oxford", game) ? "after" : "shut"];
+    talk.open({ ...words, choices: STANDARDS_CHOICES.map(({ say, happens }) => ({ label: say, run: () => talk.open({ speaker: words.speaker, lines: [happens] }) })) });
+  };
+
+  const meetInfluencer = (id: InfluencerId) => {
+    const { asks, takes, bombs, again } = INFLUENCER_WORDS[id];
+    const speaker = INFLUENCERS.find((influencer) => influencer.id === id)?.label ?? "";
+    if (bombed.has(id)) {
+      talk.open({ speaker, lines: again });
+      return;
+    }
+    const bomb = () => {
+      const isFamous = photobomb(bombed, id);
+      sound.play("sold");
+      talk.open({ speaker, lines: isFamous ? [...bombs, GRAVY_FAMOUS] : bombs });
+    };
+    talk.open({
+      speaker,
+      lines: asks,
+      choices: [{ label: INFLUENCER_CHOICES.take, run: () => talk.open({ speaker, lines: takes }) }, { label: INFLUENCER_CHOICES.bomb, run: bomb }],
+    });
+  };
+
   const takeMission = () => {
     const mission = createMission();
     game.mission = mission;
@@ -1479,7 +1582,11 @@ const start = () => {
       visitSpeakersCorner();
       return;
     }
-    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective }[id];
+    if (isInfluencer(id)) {
+      meetInfluencer(id);
+      return;
+    }
+    const lookAt = { roadworks: lookAtHole, sofa: lookAtSofa, corncobyn: visitCorncobyn, "tar-gang": talkToBarry, detective: meetDetective, "no-edge": giveEdge, "trading-standards": meetStandards, [RESIDENT.id]: meetResident }[id];
     if (lookAt) {
       lookAt();
       return;
@@ -1625,13 +1732,13 @@ const start = () => {
       else talk.open(schoolShut(game.eatenAt.includes(SCHOOL)));
       return;
     }
-    if (isBoardedUp(pub, game.eatenAt)) {
+    if (isBoardedUp(pub, game)) {
       const ghost = HAUNTINGS[id];
       if (ghost) talk.open({ ...ghost.haunted, action: { label: ghost.help, run: () => talk.open(ghost.atRest) } });
       else talk.open({ ...HAUNTED, action: { label: "Climb in", run: () => enter(SQUAT) } });
       return;
     }
-    const room = enter(pub.revisit && canRevisit(pub, game) ? pub.revisit.id : id);
+    const room = enter(pub.revisit && hasMovedOn(pub, game) ? pub.revisit.id : id);
     // Where there's no roast there's a job, so offer it straight away.
     if (!pub.roast) goToBar(pub, room);
   };
@@ -1949,7 +2056,7 @@ const start = () => {
     ladleButton.hidden = visit !== null;
     useButton.disabled = !nearby;
     setText(useButton, nearby?.verb ?? "Talk");
-    setText(find("prompt"), nearby && !talk.isOpen() && !shift ? nearby.label : "");
+    setText(find("prompt"), nearby && !talk.isOpen() && !shift ? (newFront(nearby.id, game)?.sign ?? nearby.label) : "");
   };
 
   /** Indoors is always busy, and always a bit too warm. */
@@ -2038,6 +2145,7 @@ const start = () => {
         stepCrowd(parkCrowd, game, STEP_SECONDS);
         if (!talk.isOpen()) stepZoo(zoo, game, STEP_SECONDS).forEach(handle);
       }
+      if (isByKentishTown(game.player)) stepCrowd(kentishRoad, game, STEP_SECONDS, Math.random, traffic.map(isSafeToWalk));
       hearPhone();
       if (inesExit) inesExit = stepExit(inesExit, STEP_SECONDS);
       // They wait for him to turn up. Camden can't, or the traffic would stop for anybody left in the road.
@@ -2068,6 +2176,7 @@ const start = () => {
       if (!visit && !talk.isOpen() && !loud && !strut) {
         // One thing at a time: not while there's a potato on the loose, and no potato while this is on.
         stepWalk(walk, game, STEP_SECONDS, Math.random, walkThings.now !== null).forEach(handle);
+        ruinPhotos();
         stepWalkThings(walkThings, game, STEP_SECONDS, walk.potato !== null || walk.theft !== null || run !== null).forEach(handle);
       }
       if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {
@@ -2081,7 +2190,7 @@ const start = () => {
         stepPavementCyclists(cyclists, game, crowd, world, STEP_SECONDS, (road, x) => isClearAt(traffic[road], x)).forEach(handleCyclist);
       }
       if (!visit && !talk.isOpen()) {
-        const people = [...crowd, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
+        const people = [...crowd, ...kentishRoad, ...cyclists, ...(isOnBeat(quest) ? [quest.officer] : [])];
         for (const road of traffic) stepTraffic(road, game, people, world, STEP_SECONDS, Math.random, traffic).forEach(handleTraffic);
       }
       if (!visit && !talk.isOpen()) {
@@ -2129,6 +2238,7 @@ const start = () => {
       thinOut(hampsteadRoad, pace.size, game.player);
       thinOut(hampsteadBend, pace.size, game.player);
       thinOut(parkCrowd, pace.size, game.player);
+      thinOut(kentishRoad, pace.size, game.player);
       thinOut(yorkWay, pace.size / 2, game.player);
       thinOut(eustonRoad, pace.size / 2, game.player);
       thinOut(upperStreet, pace.size / 2, game.player);
