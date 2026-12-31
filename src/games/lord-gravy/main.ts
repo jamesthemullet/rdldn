@@ -272,6 +272,7 @@ import { canCrossHighStreet, createAllTraffic, isClearAt, isSafeToWalk, isStreet
 import { isStation, isStationOpen, STATIONS, travel } from "./trains";
 import { createTubeBoard } from "./tube-board";
 import { SQUAT, startVisit, stepVisit, type Visit, type VisitEvent } from "./visit";
+import { createWalkThings, stepWalkThings, type WalkThingEvent } from "./walk-things";
 import { createYorkies, ROOFER, sellTiles, stepYorkies, tilesWanted, type YorkieEvent } from "./yorkies";
 import { createZoo, stepZoo, type ZooEvent } from "./zoo";
 
@@ -418,6 +419,7 @@ const start = () => {
   const cyclists = createPavementCyclists();
   let towpathCyclists = createTowpathCyclists(cyclistsOut(isJanuary));
   const walk = createWalk();
+  const walkThings = createWalkThings();
   const life = { yorkies: createYorkies(), crumbs: [] as Crumb[], birds: createPigeons() };
   /** Seconds until the pigeons are worth another joke. */
   let pigeonJokeIn = 8;
@@ -1579,7 +1581,7 @@ const start = () => {
     if (event.type === "hurt") sayQuip("towpathHit");
   };
 
-  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent | ZooEvent) => {
+  const handle = (event: QuestEvent | EggEvent | YorkieEvent | JoggerEvent | WalkEvent | WalkThingEvent | ZooEvent) => {
     switch (event.type) {
       case "hurt":
         if (run) {
@@ -1658,6 +1660,13 @@ const start = () => {
       case "potatoCaught":
       case "potatoStolen":
       case "catSwipe":
+      case "crownPinched":
+      case "crownHopped":
+      case "crownBack":
+      case "crownDropped":
+      case "marathon":
+      case "marathonJostle":
+      case "marathonPotato":
       case "shoved":
       case "watchPaused":
       case "yorkieClonk":
@@ -1882,7 +1891,11 @@ const start = () => {
         }
         if (!talk.isOpen()) for (const road of eastTraffic) stepTraffic(road, game, [], world, STEP_SECONDS).forEach(handleTraffic);
       }
-      if (!visit && !talk.isOpen() && !loud && !strut) stepWalk(walk, game, STEP_SECONDS).forEach(handle);
+      if (!visit && !talk.isOpen() && !loud && !strut) {
+        // One thing at a time: not while there's a potato on the loose, and no potato while this is on.
+        stepWalk(walk, game, STEP_SECONDS, Math.random, walkThings.now !== null).forEach(handle);
+        stepWalkThings(walkThings, game, STEP_SECONDS, walk.potato !== null || walk.theft !== null || run !== null).forEach(handle);
+      }
       if (!visit && !talk.isOpen() && game.player.x > TOWPATH_WAKES && game.player.z < SOHO_WAKES) {
         stepJoggers(joggers, game, world, STEP_SECONDS).forEach(handle);
         stepTowpathCyclists(towpathCyclists, game, world, STEP_SECONDS).forEach(handleTowpathCyclist);
@@ -1946,7 +1959,7 @@ const start = () => {
       thinOut(essexRoad, pace.size / 2, game.player);
       const marchers = (loud?.marchers ?? []).map(({ slot, ...rest }) => ({ ...rest, look: FIRST_MARCHER + slot, pauseFor: 0 }));
       // First, because they only get drawn once somebody has been made for them.
-      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, boots, roller, zoo }, dt);
+      renderer.draw({ game, quest, crowd: [...marchers, ...joggers.map((jogger, i) => ({ ...jogger, look: FIRST_JOGGER + i })), ...everyone()], isLoud: loud !== null, traffic: [...traffic, ...sohoTraffic, ...westTraffic, ...eastTraffic], cyclists, towpathCyclists, run, debate, inesExit: inesExit ?? inesStays, life, walk, walkThings, boots, roller, zoo }, dt);
     }
     updateBubble();
     updateSound();

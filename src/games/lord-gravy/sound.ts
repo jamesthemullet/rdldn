@@ -68,6 +68,9 @@ export const EFFECTS: Partial<Record<keyof typeof QUIPS | "swing" | "announced" 
   // Wings.
   scattered: { hisses: [0, 0.08, 0.15, 0.23, 0.32, 0.42].map((after) => ({ filter: "bandpass", at: 900, seconds: 0.06, loud: 0.3, after })) },
   potatoCaught: KERCHING,
+  crownPinched: { hisses: [0, 0.08, 0.15, 0.23, 0.32, 0.42].map((after) => ({ filter: "bandpass", at: 900, seconds: 0.06, loud: 0.3, after })) },
+  crownHopped: { hisses: [0, 0.08, 0.15].map((after) => ({ filter: "bandpass", at: 900, seconds: 0.06, loud: 0.3, after })) },
+  crownBack: KERCHING,
   licked: { hisses: [{ filter: "lowpass", at: 700, seconds: 0.5, loud: 0.4 }] },
   copied: { hisses: [{ filter: "bandpass", at: 700, seconds: 0.18, loud: 0.3 }] },
   catSwipe: { hisses: [{ filter: "highpass", at: 2500, seconds: 0.25, loud: 0.4 }] },

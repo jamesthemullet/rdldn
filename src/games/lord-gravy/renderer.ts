@@ -54,6 +54,8 @@ import { createTowpathCyclists, JANUARY_CYCLISTS, type TowpathCyclist } from "./
 import type { Traffic } from "./traffic";
 import { makePavementCyclist, makeTraffic } from "./traffic-models";
 import { DINNER_TABLE, type Visit } from "./visit";
+import { hasHisCrown, type WalkThings } from "./walk-things";
+import { makeWalkThings } from "./walk-things-models";
 import { makeStreetLife, type StreetLife } from "./yorkie-models";
 import type { Zoo } from "./zoo";
 
@@ -95,7 +97,7 @@ const SNOW = { flakes: 220, across: 44, high: 15, speed: 2.2 };
 const INDOORS = new THREE.Color("#1c0f07");
 
 export type Renderer = {
-  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
+  draw: (scene: { game: Game; quest: Quest; crowd: Seen[]; isLoud: boolean; traffic: Traffic[]; cyclists: PavementCyclist[]; towpathCyclists: TowpathCyclist[]; run: Run | null; debate: Debate | null; inesExit: Exit | null; life: StreetLife; walk: Walk; walkThings: WalkThings; boots: Boots; roller: Roller; zoo: Zoo }, dt: number) => void;
   drawShift: (shift: Shift, pubId: string, dt: number) => void;
   drawVisit: (visit: Visit, game: Game, dt: number) => void;
   drawDuty: (duty: Duty, dt: number) => void;
@@ -272,6 +274,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   resize();
 
   const drawLord = (player: Point & { facing: number; moving: boolean; safe: number }, swing: number) => {
+    lord.crown.visible = true;
     lord.root.position.set(player.x, 0, player.z);
     lord.root.rotation.y = player.facing;
     lord.root.visible = player.safe === 0 || calm || Math.floor(time * 12) % 2 === 0;
@@ -395,6 +398,16 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       street.add(hampstead.root);
     }
     hampstead?.draw(walk, player, time, calm, isInView);
+  };
+
+  /** Not built until something happens. */
+  let happenings: ReturnType<typeof makeWalkThings> | null = null;
+  const drawWalkThings = (things: WalkThings) => {
+    if (!happenings && things.now) {
+      happenings = makeWalkThings();
+      street.add(happenings.root);
+    }
+    happenings?.draw(things, time, calm, heightAt);
   };
 
   const drawCrowd = (crowd: Seen[], player: Point, isLoud: boolean) => {
@@ -547,7 +560,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
   };
 
   return {
-    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, boots, roller, zoo }, dt) => {
+    draw: ({ game, quest, crowd, isLoud, traffic, cyclists, towpathCyclists, run, debate, inesExit, life, walk, walkThings, boots, roller, zoo }, dt) => {
       if (isLoud !== wasLoud) {
         wasLoud = isLoud;
         loudNight.root.visible = isLoud;
@@ -580,7 +593,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       }
       for (const pile of bikePiles) pile.visible = hasBikes && isInView(pile.position);
       for (const [id, ink] of Object.entries(lord.tattoos)) ink.visible = game.tattoos.includes(id);
-      lord.beanie.visible = game.beanie === "on";
+      lord.crown.visible = hasHisCrown(walkThings);
+      lord.beanie.visible = game.beanie === "on" && lord.crown.visible;
       lord.boa.visible = game.lessons > 0 && !game.hasSoldBoa;
       lord.stain.visible = isStained(game);
       drawTar(game, boots, roller);
@@ -604,6 +618,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, calm: boolean): Render
       drawCanal(game.player);
       drawRally();
       drawHampstead(walk, game.player);
+      drawWalkThings(walkThings);
       drawPark(zoo, game.player);
       streetLife.draw(life, game.tilesSold, time, calm, isInView);
       for (const { dancers } of districts.values()) {

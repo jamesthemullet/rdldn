@@ -194,7 +194,8 @@ Moved up from the expansions by James. **Do this before the rest of Chunk 2**, a
 James finds the walks a bit quiet. These are ideas, not promises: pick one or two for each walk, and leave some quiet stretches so that the busy bits feel busy. None of them should stop him getting where he's going.
 
 **Any walk**
-- [ ] Small things that happen now and then, and never the same one twice running: a pigeon stealing his crown, a marathon coming the other way, a man who needs help with a sofa.
+- [x] Small things that happen now and then, and never the same one twice running: a pigeon stealing his crown, and a marathon coming the other way. See `walk-things.ts`.
+- [ ] A man who needs help with a sofa, taking his turn with the pigeon and the marathon.
 
 **Covent Garden** (when it's built)
 - [ ] A busker who only knows one song, and changes the words to be about whatever Lord Gravy did last. James wants to keep this one for here.
