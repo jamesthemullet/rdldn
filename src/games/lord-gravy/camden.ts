@@ -87,7 +87,7 @@ export const ALL_ROADS = [...ROADS, HIGH_STREET];
 export const PRIMROSE_HILL = { x: -64, z: -20, r: 12, h: 3 };
 const PARLIAMENT_HILL = { x: -30, z: -56, r: 13, h: 3 };
 /** A long way from here, but it has to be in the list below. */
-export const HARROW_HILL = { x: -436, z: -250, r: 12, h: 3 };
+export const HARROW_HILL = { x: -436, z: -190, r: 12, h: 3 };
 /** The only places that aren't flat. */
 export const HILLS = [PRIMROSE_HILL, PARLIAMENT_HILL, HARROW_HILL];
 /** How high the ground is. The rules are flat, so only the drawing needs to know. */

@@ -173,7 +173,7 @@ Left for later: The Vine (7.21), which doesn't fit where it really is, and Nanny
 Moved up from the expansions by James. It's at the end of the Metropolitan line and too far to walk to, so he goes by train and we watch it go.
 
 - [x] The train: out of Baker Street, through a tunnel, past Wembley and up to Harrow, with Lord Gravy out of the roof. He can skip it, and it's skipped for anybody who has asked for less movement. It's free to get home from Harrow if he's skint, so that he's never stuck there.
-- [x] The High Street, the hill and its church, with its own locals, a phone box and a man guarding the border.
+- [x] From the station: a modern town centre, then suburban semis, then the old village on the hill, with its church, Harrow School and a man guarding the border. The tweed is only in the village.
 - [x] The Castle (6.80, £16: a room full of clocks that don't work) and The White Horse (8.23, £18.95: three meats and a goodbye). The site's maps page has The White Horse in Brixton, so its place on the map is from OpenStreetMap.
 - [ ] The area's own job, quest and baddie, once James has played it.
 - [ ] 🛑 James reads the new words and plays it.

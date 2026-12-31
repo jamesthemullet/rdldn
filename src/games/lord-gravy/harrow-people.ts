@@ -53,16 +53,26 @@ const makeLocal = (kind: HillLocal | null, i: number): Local => {
 };
 const at = (x: number, z: number, i: number) => ({ x, z, ...makeLocal("villager", i) });
 
+/** Up at the school, where the hats are straw and there's no asking why. */
+const makePupil = (x: number, z: number, i: number): Local & { x: number; z: number } => ({
+  x,
+  z,
+  ...passerBy([SKIN.brown, SKIN.pale][i], ["short", [HAIR.black, HAIR.ginger][i]], "#24344f", "#8a8d94", { height: 0.86 + i * 0.03, headwear: { style: "sunHat", colour: "#ecd9a0" } }),
+  kind: "pupil",
+});
+
 /** On the border, which he drew himself. */
 export const BORDER_LOOK: Person = passerBy(SKIN.pale, ["short", HAIR.grey], "#4f5f4a", "#5a4a3a", { old: true, glasses: true, headwear: { style: "cap", colour: "#7a6a48" }, holds: "clipboard", over: { style: "sash", colour: "#8c1c13" } });
 /** In pairs, who are talking to each other. */
-const HARROW_STANDING = [at(-423, -240.5, 40), at(-421.8, -240.5, 41)];
-const KINDS: (HillLocal | null)[] = ["villager", "villager", null, null, null];
-/** Up and down the High Street. */
+const HARROW_STANDING = [at(-413.6, -192.5, 40), at(-412.4, -192.5, 41), makePupil(-398.2, -170, 0), makePupil(-397, -170, 1)];
+/** In the same order as the paths, so that the tweed is all in the village. */
+const KINDS: (HillLocal | null)[] = [null, null, "villager", "villager"];
+/** Up and down the road. */
 export const HARROW_HIGH_STREET: Town = {
-  paths: ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ: -292, maxZ: -222 })),
-  shareOut: [0, 1],
-  people: Array.from({ length: 12 }, (_, i) => makeLocal(KINDS[i % KINDS.length], i)),
+  // Both sides of the road from the station through the suburbs, then both sides of the village.
+  paths: [[-292, -229], [-220, -154]].flatMap(([minZ, maxZ]) => ([1, -1] as const).map((side) => ({ middle: -406, side, nearest: 2.4, furthest: 4.2, minZ, maxZ }))),
+  shareOut: [0, 1, 2, 3],
+  people: Array.from({ length: 16 }, (_, i) => makeLocal(KINDS[i % KINDS.length], i)),
   standing: HARROW_STANDING,
   firstLook: KENTISH_ROAD.firstLook + NORTH_LOOKS.length,
 };

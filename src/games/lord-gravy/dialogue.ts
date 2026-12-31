@@ -2044,6 +2044,35 @@ export const SIGNS: Record<string, Conversation> = {
       "Twinned with nowhere. Nowhere was good enough. Please wipe your feet, and then your train.",
     ],
   },
+  "harrow-town": {
+    speaker: "Harrow town centre",
+    lines: [
+      "“Harrow is a nice place to have a family.” Lord Gravy hasn’t got one. He’s got a ladle. He holds its hand.",
+      "This way for the shops. That way for the hedges. Keep going up until somebody tells you that you’ve left London.",
+    ],
+  },
+  "naan-the-wiser": {
+    speaker: "Naan the Wiser",
+    lines: [
+      "“they tell me how good Harrow is for Asian (not just Indian) food.”",
+      "They’re right. It’s got NINE gravies. Every one of them’s thicker than anything he’s had on a roast. He’s taken his crown off. He’s weeping.",
+      "“Would you like a table?” “I’d like a BATH.”",
+    ],
+  },
+  "harrow-semi": {
+    speaker: "A very nice driveway",
+    lines: [
+      "Two cars, one hedge and a gnome. The hedge has been cut with a spirit level. The gnome’s got a parking permit.",
+      "Lord Gravy leans on the hedge. Eleven curtains move. He’s on nine doorbells. By the time he’s stood up, he’s on the Facebook group.",
+    ],
+  },
+  "harrow-school": {
+    speaker: "Harrow School",
+    lines: [
+      "It’s been here since 1572, and so have some of the peas. Lord Gravy asks what the school dinners are like. They’re called “luncheon”. He has to be held back.",
+      "He’d like to put his name down. He’s a grown man. They’re very polite about it. They let him have a go of the hat.",
+    ],
+  },
   "harrow-border": {
     speaker: "A man guarding the border",
     lines: [
@@ -3359,6 +3388,13 @@ const HILL_LINES = {
       ["“You’re not in London now, you know.”", "“My Oyster card says I am, Geoffrey.”"],
       ["“Where are you from?”", "“The bottom of the hill.” “Ah. An outsider.”"],
       ["“I can see London from the bathroom.”", "“Have you tried frosted glass?”"],
+    ],
+  },
+  pupil: {
+    mutterings: ["“The hat’s compulsory. The wind isn’t.”", "“I’ve got double Latin, and then more Latin.”", "“Sir says gravy’s a verb.”", "“My hat’s been eaten by a horse. I’ve got a note.”"],
+    chats: [
+      ["“What’s for luncheon?”", "“Swan, I think. Or it might be fish fingers.”"],
+      ["“Is that man a king?”", "“No. He’d be in the year above.”"],
     ],
   },
 } satisfies Record<string, { mutterings: string[]; chats: [string, string][] }>;

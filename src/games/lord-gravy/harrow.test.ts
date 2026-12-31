@@ -74,7 +74,7 @@ describe("the people of Harrow", () => {
   it("are about half Indian, and so are the ones who say it isn't London", () => {
     const share = (looks: { skin: string }[]) => looks.filter(({ skin }) => INDIAN_SKINS.includes(skin)).length / looks.length;
     expect(share(HILL_LOOKS)).toBeCloseTo(0.5);
-    const villagers = HILL_LOOKS.filter((look) => "kind" in look);
+    const villagers = HILL_LOOKS.filter((look) => "kind" in look && look.kind === "villager");
     expect(share(villagers)).toBeGreaterThan(0.3);
     expect(share(villagers)).toBeLessThan(0.7);
   });
